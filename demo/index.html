@@ -818,6 +818,71 @@
     highlightRing.visible = false;
     scene.add(highlightRing);
 
+    // Solid furniture & wall AABB colliders (minX, maxX, minZ, maxZ)
+    const PLAYER_RADIUS = 0.24;
+    const STATIC_COLLIDERS = [
+      // Sturdy Desk (-1.35, -1.25, 1.25 x 0.70)
+      { id: 'desk', minX: -1.975, maxX: -0.725, minZ: -1.60, maxZ: -0.90 },
+      // Sofa (-1.68, 0.35, 0.75 x 1.55)
+      { id: 'sofa', minX: -2.06, maxX: -1.30, minZ: -0.43, maxZ: 1.13 },
+      // Tall Bookshelf (1.95, -0.45, 0.36 x 0.85)
+      { id: 'shelf', minX: 1.77, maxX: 2.15, minZ: -0.88, maxZ: -0.02 },
+      // Potted Plant (1.75, -1.60)
+      { id: 'plant', minX: 1.53, maxX: 1.97, minZ: -1.82, maxZ: -1.38 },
+      // AFAD Go-Bag (-1.15, 1.55)
+      { id: 'kit', minX: -1.33, maxX: -0.97, minZ: 1.44, maxZ: 1.66 },
+      // Fire Extinguisher (1.55, 1.45)
+      { id: 'ext', minX: 1.43, maxX: 1.67, minZ: 1.33, maxZ: 1.57 },
+      // South Wall left & right of doorway (thickness 0.14m around z = HALF_D)
+      { id: 'wall_s_l', minX: -HALF_W - 0.1, maxX: -DOOR_W / 2, minZ: HALF_D - 0.07, maxZ: HALF_D + 0.07 },
+      { id: 'wall_s_r', minX: DOOR_W / 2, maxX: HALF_W + 0.1, minZ: HALF_D - 0.07, maxZ: HALF_D + 0.07 }
+    ];
+
+    function resolveCollisions(x, z) {
+      let rx = Math.max(-HALF_W + PLAYER_RADIUS, Math.min(HALF_W - PLAYER_RADIUS, x));
+      let rz = Math.max(-HALF_D + PLAYER_RADIUS, Math.min(HALF_D + HALL_D - PLAYER_RADIUS, z));
+
+      const boxes = [...STATIC_COLLIDERS];
+      if (!state.doorOpened) {
+        boxes.push({ id: 'closed_door', minX: -DOOR_W / 2, maxX: DOOR_W / 2, minZ: HALF_D - 0.07, maxZ: HALF_D + 0.07 });
+      }
+      if (state.scenario === 'fire') {
+        boxes.push({ id: 'fire_bin', minX: 1.22, maxX: 1.68, minZ: -1.48, maxZ: -1.02 });
+      }
+
+      // 2 passes for clean corner sliding
+      for (let pass = 0; pass < 2; pass++) {
+        for (const b of boxes) {
+          if (b.id === 'kit' && !kitGroup.visible) continue;
+          const cx = Math.max(b.minX, Math.min(rx, b.maxX));
+          const cz = Math.max(b.minZ, Math.min(rz, b.maxZ));
+          const dx = rx - cx;
+          const dz = rz - cz;
+          const distSq = dx * dx + dz * dz;
+          if (distSq < PLAYER_RADIUS * PLAYER_RADIUS) {
+            const dist = Math.sqrt(distSq);
+            if (dist > 1e-5) {
+              const push = PLAYER_RADIUS - dist;
+              rx += (dx / dist) * push;
+              rz += (dz / dist) * push;
+            } else {
+              // Inside box fallback: push out along shallowest axis
+              const dl = rx - b.minX, dr = b.maxX - rx;
+              const dt = rz - b.minZ, db = b.maxZ - rz;
+              const m = Math.min(dl, dr, dt, db);
+              if (m === dl) rx = b.minX - PLAYER_RADIUS;
+              else if (m === dr) rx = b.maxX + PLAYER_RADIUS;
+              else if (m === dt) rz = b.minZ - PLAYER_RADIUS;
+              else rz = b.maxZ + PLAYER_RADIUS;
+            }
+          }
+        }
+        rx = Math.max(-HALF_W + PLAYER_RADIUS, Math.min(HALF_W - PLAYER_RADIUS, rx));
+        rz = Math.max(-HALF_D + PLAYER_RADIUS, Math.min(HALF_D + HALL_D - PLAYER_RADIUS, rz));
+      }
+      return [rx, rz];
+    }
+
     const interactables = [
       { id: 'DROP_COVER_HOLD', name: 'Sağlam Masa (Çök-Kapan-Tutun)', zone: 'desk_safe_zone', pos: new THREE.Vector3(-1.35, 0, -1.25), scenarios: ['earthquake'] },
       { id: 'CHECK_HAZARDS', name: 'Sigorta Kutusu (Tehlike Kontrol)', zone: 'east_wall', pos: new THREE.Vector3(HALF_W - 0.2, 0, 0.75), scenarios: ['earthquake'] },
@@ -966,6 +1031,7 @@
 
       fireGroup.visible = sc === 'fire';
       smokeGroup.visible = sc === 'fire';
+      kitGroup.visible = true;
       alarmLight.intensity = 0;
 
       document.getElementById('btnEq').classList.toggle('active', sc === 'earthquake');
@@ -1010,6 +1076,7 @@
         return;
       }
       if (item.id === 'DROP_COVER_HOLD') state.crouching = true;
+      if (item.id === 'GRAB_EMERGENCY_BAG') kitGroup.visible = false;
       recordEvent(item.id, item.zone, false, item.name, `${item.name} tamamlandı`);
     }
 
@@ -1139,19 +1206,10 @@
         fwd /= len; right /= len;
         const nx = state.x + (-Math.sin(state.yaw) * fwd + Math.cos(state.yaw) * right) * speed * dt;
         const nz = state.z + (-Math.cos(state.yaw) * fwd - Math.sin(state.yaw) * right) * speed * dt;
-
-        const pad = 0.28;
-        const clampedX = Math.max(-HALF_W + pad, Math.min(HALF_W - pad, nx));
-        // Allow walking THROUGH the doorway into the corridor once the door is opened!
-        const inDoorwayX = Math.abs(clampedX) < (DOOR_W / 2 - 0.14);
-        const maxZ = (state.doorOpened && (inDoorwayX || state.z > HALF_D))
-          ? (HALF_D + HALL_D - pad)
-          : (HALF_D - pad);
-        const clampedZ = Math.max(-HALF_D + pad, Math.min(maxZ, nz));
-
-        state.x = clampedX;
-        state.z = clampedZ;
-        speedMps = speed;
+        const [rx, rz] = resolveCollisions(nx, nz);
+        speedMps = Math.hypot(rx - state.x, rz - state.z) / Math.max(dt, 1e-4);
+        state.x = rx;
+        state.z = rz;
       }
 
       // Detect physically walking out into the evacuation corridor!
