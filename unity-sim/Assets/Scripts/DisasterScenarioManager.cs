@@ -58,7 +58,7 @@ namespace LunaSim
             if (fireVisualRoot != null) fireVisualRoot.SetActive(scenario == "fire");
             if (smokeLayerVisual != null) smokeLayerVisual.SetActive(scenario == "fire");
 
-            foreach (var obj in FindObjectsOfType<InteractableObject>())
+            foreach (var obj in FindObjectsByType<InteractableObject>(FindObjectsSortMode.None))
                 obj.ResetState();
 
             if (recorder != null)
@@ -150,7 +150,7 @@ namespace LunaSim
         {
             _nearbyInteractable = null;
             float bestDist = float.MaxValue;
-            foreach (var item in FindObjectsOfType<InteractableObject>())
+            foreach (var item in FindObjectsByType<InteractableObject>(FindObjectsSortMode.None))
             {
                 if (item.oneShot && item.Used) continue;
                 float d = Vector3.Distance(player.transform.position, item.transform.position);

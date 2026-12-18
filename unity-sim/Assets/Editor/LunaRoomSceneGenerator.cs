@@ -59,14 +59,44 @@ namespace LunaSim.Editor
             AddInteractable(door, "Exit Door (Evacuate)", "EVACUATE_EXIT", "exit_door");
 
             // Fire & Smoke visuals (toggled during Fire scenario)
-            var fireObj = CreateBox("FireSource", new Vector3(0.75f, 0.25f, 0.75f), new Vector3(0.45f, 0.5f, 0.45f), new Color(1.0f, 0.45f, 0.05f), roomRoot.transform);
+            var fireObj = CreateBox("FireSource", new Vector3(0.75f, 0.2f, 0.75f), new Vector3(0.35f, 0.35f, 0.35f), new Color(1.0f, 0.4f, 0.05f), roomRoot.transform);
             var fireLight = fireObj.AddComponent<Light>();
-            fireLight.color = new Color(1f, 0.5f, 0.1f);
-            fireLight.range = 4f;
-            fireLight.intensity = 2.5f;
+            fireLight.color = new Color(1f, 0.45f, 0.1f);
+            fireLight.range = 4.5f;
+            fireLight.intensity = 3.0f;
 
-            var smokeObj = CreateBox("SmokeLayer", new Vector3(0f, 2.0f, 0f), new Vector3(size - 0.15f, 0.8f, size - 0.15f), new Color(0.25f, 0.25f, 0.25f, 0.5f), roomRoot.transform);
+            var firePs = fireObj.AddComponent<ParticleSystem>();
+            var fMain = firePs.main;
+            fMain.startColor = new Color(1f, 0.45f, 0.05f, 0.9f);
+            fMain.startLifetime = 0.8f;
+            fMain.startSpeed = 0.8f;
+            fMain.startSize = 0.25f;
+            var fShape = firePs.shape;
+            fShape.shapeType = ParticleSystemShapeType.Cone;
+            fShape.angle = 18f;
+            fShape.radius = 0.15f;
+
+            var smokeObj = CreateBox("SmokeLayer", new Vector3(0f, 2.05f, 0f), new Vector3(size - 0.15f, 0.7f, size - 0.15f), new Color(0.22f, 0.22f, 0.25f, 0.5f), roomRoot.transform);
             Object.DestroyImmediate(smokeObj.GetComponent<Collider>());
+            var smokePs = smokeObj.AddComponent<ParticleSystem>();
+            var sMain = smokePs.main;
+            sMain.startColor = new Color(0.2f, 0.2f, 0.22f, 0.55f);
+            sMain.startLifetime = 2.5f;
+            sMain.startSpeed = 0.15f;
+            sMain.startSize = 0.65f;
+            var sShape = smokePs.shape;
+            sShape.shapeType = ParticleSystemShapeType.Box;
+            sShape.scale = new Vector3(size - 0.4f, 0.2f, size - 0.4f);
+
+            // Interior ceiling light so the enclosed 5m2 room is well lit
+            var lampObj = new GameObject("RoomCeilingLight");
+            lampObj.transform.SetParent(roomRoot.transform);
+            lampObj.transform.position = new Vector3(0f, wallH - 0.2f, 0f);
+            var lamp = lampObj.AddComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.range = 8f;
+            lamp.intensity = 2.0f;
+            lamp.color = new Color(1f, 0.96f, 0.9f);
 
             // Player with CharacterController + Camera
             var playerObj = new GameObject("Player_WalkMode");
@@ -119,9 +149,13 @@ namespace LunaSim.Editor
             var renderer = go.GetComponent<Renderer>();
             if (renderer != null)
             {
-                var mat = new Material(Shader.Find("Standard"));
-                mat.color = color;
-                renderer.sharedMaterial = mat;
+                var shader = Shader.Find("Standard") ?? Shader.Find("Universal Render Pipeline/Lit");
+                if (shader != null)
+                {
+                    var mat = new Material(shader);
+                    mat.color = color;
+                    renderer.sharedMaterial = mat;
+                }
             }
             return go;
         }
