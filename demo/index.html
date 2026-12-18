@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUNA — 5 m² Afet Simülasyonu & Canlı AI Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b101b;
+      --panel: #121928;
+      --card: #182235;
+      --border: #25334d;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 410px;
+    }
+
+    /* Left 3D Viewport */
+    .viewport-wrap {
+      position: relative;
+      background: #060911;
+      overflow: hidden;
+    }
+    #canvas3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+    .hud-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 12px;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(11, 16, 27, 0.84);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .hud-pill h1 {
+      font-size: 15px;
+      color: var(--accent);
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+    .scenario-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #22304b; border-color: var(--accent); }
+    button.active { background: #0ea5e9; border-color: #38bdf8; color: #04101a; }
+    button.danger { background: #7f1d1d; border-color: var(--danger); }
+
+    .status-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      background: rgba(239, 68, 68, 0.9);
+      color: #fff;
+      display: none;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+    }
+    .status-banner.safe { background: rgba(34, 197, 94, 0.92); color: #031509; }
+
+    .crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      margin: -5px 0 0 -5px;
+      border: 2px solid rgba(255,255,255,0.75);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .interact-prompt {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(14, 165, 233, 0.92);
+      color: #03131f;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      display: none;
+      pointer-events: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    }
+    .controls-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+    .keys-hint {
+      background: rgba(11, 16, 27, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .keys-hint kbd {
+      background: #1f2b42;
+      color: var(--text);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #354769;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+    }
+    #minimap {
+      width: 130px;
+      height: 130px;
+      background: rgba(11, 16, 27, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    /* Right Dashboard */
+    .sidebar {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .card-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .score-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .score-num {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #1e293b;
+      color: var(--muted);
+    }
+    .badge.ok { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .badge.err { background: rgba(239,68,68,0.2); color: #f87171; }
+
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
+    .checklist li {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: rgba(11, 16, 27, 0.5);
+      border: 1px solid transparent;
+    }
+    .checklist li.done { border-color: rgba(34,197,94,0.45); color: #bbf7d0; }
+
+    .event-log {
+      max-height: 135px;
+      overflow-y: auto;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ev-item {
+      padding: 4px 6px;
+      border-radius: 4px;
+      background: rgba(11,16,27,0.6);
+      border-left: 3px solid var(--accent);
+    }
+    .ev-item.err { border-left-color: var(--danger); color: #fca5a5; }
+
+    .bar-row { margin-bottom: 7px; font-size: 12px; }
+    .bar-head { display: flex; justify-content: space-between; margin-bottom: 3px; color: var(--muted); }
+    .bar-track { height: 7px; background: #0b101b; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #22c55e); border-radius: 99px; }
+
+    .rag-item {
+      font-size: 11.5px;
+      line-height: 1.45;
+      padding: 7px 8px;
+      border-radius: 6px;
+      background: rgba(11,16,27,0.55);
+      border-left: 3px solid var(--warn);
+      margin-bottom: 6px;
+    }
+    .rag-item strong { display: block; color: #fde68a; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+  <div class="viewport-wrap">
+    <canvas id="canvas3d"></canvas>
+    <div class="crosshair"></div>
+    <div id="statusBanner" class="status-banner">DEPREM SARSINTISI AKTİF — ÇÖK-KAPAN-TUTUN!</div>
+    <div id="interactPrompt" class="interact-prompt"></div>
+
+    <div class="hud-top">
+      <div class="hud-pill">
+        <h1>LUNA — 5 m² Afet Simülasyonu (WASD)</h1>
+        <div id="hudMeta">Senaryo: DEPREM | Süre: 0.0s | Duruş: AYAKTA</div>
+        <div class="scenario-btns">
+          <button id="btnEq" class="active">[1] Deprem</button>
+          <button id="btnFire">[2] Yangın</button>
+          <button id="btnCrouch">[C] Çömel</button>
+          <button id="btnExport">JSON Kaydet</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="keys-hint">
+        Odaya tıkla (Fare bakış) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Yürü ·
+        <kbd>←</kbd><kbd>→</kbd> Dön · <kbd>C</kbd> Çömel · <kbd>E</kbd> Etkileşim · <kbd>Esc</kbd> Fareyi bırak
+      </div>
+      <canvas id="minimap" width="130" height="130"></canvas>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="card">
+      <div class="card-title">
+        <span>Component 2 — DAG Scoring Engine</span>
+        <span id="apiStatus" class="badge ok">Python API Bağlı</span>
+      </div>
+      <div class="score-row">
+        <div id="scoreVal" class="score-num">0</div>
+        <div style="text-align:right;font-size:12px;color:var(--muted)">
+          <div>Ceza: <strong id="penaltyVal" style="color:var(--danger)">0</strong></div>
+          <div id="saveNote"></div>
+        </div>
+      </div>
+      <ul id="checklist" class="checklist"></ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Canlı Telemetri Event Log</span>
+        <span id="sampleCount" class="badge">0 pose</span>
+      </div>
+      <div id="eventLog" class="event-log"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Component 4 — BKT Mastery Tracker</span>
+        <span id="bktAuc" class="badge ok">AUC: --</span>
+      </div>
+      <div id="masteryBars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Component 10 — AFAD RAG Referansları</span>
+        <span class="badge">PDF Grounding</span>
+      </div>
+      <div id="ragBox"></div>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
+
+    const ROOM = 2.24;
+    const HALF = ROOM / 2;
+    const WALL_H = 2.6;
+
+    // Three.js setup
+    const canvas = document.getElementById('canvas3d');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0d1320);
+
+    const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 30);
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.7));
+    const roomLight = new THREE.PointLight(0xfff4e0, 2.2, 8);
+    roomLight.position.set(0, 2.35, 0);
+    scene.add(roomLight);
+
+    function box(w, h, d, color, x, y, z, opacity = 1) {
+      const mat = new THREE.MeshStandardMaterial({
+        color, roughness: 0.7, transparent: opacity < 1, opacity
+      });
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      scene.add(mesh);
+      return mesh;
+    }
+
+    // 5 m2 Room geometry
+    box(ROOM, 0.08, ROOM, 0x6b645c, 0, -0.04, 0); // Floor
+    box(ROOM, 0.08, ROOM, 0xdbe2ef, 0, WALL_H + 0.04, 0); // Ceiling
+    box(ROOM, WALL_H, 0.08, 0xcbd5e1, 0, WALL_H / 2, -HALF); // North
+    box(ROOM, WALL_H, 0.08, 0xcbd5e1, 0, WALL_H / 2, HALF);  // South
+    box(0.08, WALL_H, ROOM, 0xb8c5d6, HALF, WALL_H / 2, 0);  // East
+    box(0.08, WALL_H, ROOM, 0xb8c5d6, -HALF, WALL_H / 2, 0); // West
+
+    // Room props matching Unity scene coordinates
+    const windowMesh = box(0.9, 0.9, 0.05, 0x60a5fa, 0.4, 1.4, -HALF + 0.05);
+    const deskMesh = box(0.75, 0.76, 0.55, 0x784421, -0.7, 0.38, -0.55);
+    const breakerMesh = box(0.08, 0.35, 0.25, 0x475569, HALF - 0.07, 1.35, 0.35);
+    const kitMesh = box(0.32, 0.4, 0.22, 0xdc2626, -0.75, 0.2, 0.8);
+    const alarmMesh = box(0.16, 0.16, 0.06, 0xef4444, 0.65, 1.3, HALF - 0.07);
+    const extMesh = box(0.18, 0.6, 0.18, 0xb91c1c, 0.85, 0.3, 0.75);
+    const doorMesh = box(0.85, 2.1, 0.08, 0x5c3a21, 0, 1.05, HALF - 0.06);
+
+    // Fire & smoke visuals
+    const fireMesh = box(0.45, 0.5, 0.45, 0xf97316, 0.75, 0.25, -0.75, 0.92);
+    const fireLight = new THREE.PointLight(0xff6b00, 3.0, 5);
+    fireLight.position.set(0.75, 0.6, -0.75);
+    scene.add(fireLight);
+    const smokeMesh = box(ROOM - 0.15, 0.75, ROOM - 0.15, 0x334155, 0, 2.05, 0, 0.42);
+
+    const interactables = [
+      { id: 'DROP_COVER_HOLD', name: 'Sağlam Masa (Çök-Kapan-Tutun)', zone: 'desk_safe_zone', mesh: deskMesh, scenarios: ['earthquake'] },
+      { id: 'CHECK_HAZARDS', name: 'Sigorta Kutusu (Tehlike Kontrol)', zone: 'east_wall', mesh: breakerMesh, scenarios: ['earthquake'] },
+      { id: 'GRAB_EMERGENCY_BAG', name: 'Afet Çantası', zone: 'door_side', mesh: kitMesh, scenarios: ['earthquake'] },
+      { id: 'TRIGGER_FIRE_ALARM', name: 'Yangın Alarm Butonu', zone: 'door_side', mesh: alarmMesh, scenarios: ['fire'] },
+      { id: 'USE_EXTINGUISHER', name: 'Yangın Söndürücü (PASS)', zone: 'fire_corner', mesh: extMesh, scenarios: ['fire'] },
+      { id: 'CHECK_DOOR_TEMP', name: 'Çıkış Kapısı Sıcaklık Kontrol', zone: 'exit_door', mesh: doorMesh, scenarios: ['fire'] },
+      { id: 'EVACUATE_EXIT', name: 'Çıkış Kapısı (Tahliye)', zone: 'exit_door', mesh: doorMesh, scenarios: ['earthquake', 'fire'] }
+    ];
+
+    const EXPECTED_STEPS = {
+      earthquake: [
+        ['MOVE_AWAY_FROM_WINDOW', 'Pencereden Uzaklaş'],
+        ['DROP_COVER_HOLD', 'Çök-Kapan-Tutun (Masa)'],
+        ['SHAKING_STOPPED', 'Sarsıntı Bitimini Bekle'],
+        ['CHECK_HAZARDS', 'Sigorta/Tehlike Kontrol'],
+        ['GRAB_EMERGENCY_BAG', 'Afet Çantasını Al'],
+        ['EVACUATE_EXIT', 'Güvenli Tahliye']
+      ],
+      fire: [
+        ['TRIGGER_FIRE_ALARM', 'Yangın Alarmına Bas'],
+        ['CROUCH_BELOW_SMOKE', 'Duman Altında Çömel'],
+        ['USE_EXTINGUISHER', 'Yangın Tüpü (PASS)'],
+        ['CHECK_DOOR_TEMP', 'Kapı Sıcaklığı Kontrol'],
+        ['EVACUATE_EXIT', 'Güvenli Tahliye']
+      ]
+    };
+
+    // Player & Session State
+    const state = {
+      scenario: 'earthquake',
+      sessionId: '',
+      startMs: 0,
+      shakingActive: true,
+      shakingStoppedLogged: false,
+      windowClearedLogged: false,
+      crouchSmokeLogged: false,
+      fireExtinguished: false,
+      doorChecked: false,
+      completed: false,
+      x: 0, z: 0, yaw: Math.PI, pitch: 0,
+      crouching: false,
+      keys: new Set(),
+      events: [],
+      poseSamples: [],
+      lastPoseAt: 0,
+      nearby: null,
+      ragChunks: []
+    };
+
+    function tSec() { return Number(((performance.now() - state.startMs) / 1000).toFixed(2)); }
+
+    function buildSessionPayload() {
+      return {
+        schema_version: '1.0.0',
+        session_id: state.sessionId,
+        user_id: 'vscode_demo_user',
+        scenario: state.scenario,
+        control_mode: 'wasd_walk',
+        room_size_m: { width: 2.24, depth: 2.24, height: 2.6 },
+        started_at_utc: new Date(Date.now() - (performance.now() - state.startMs)).toISOString(),
+        duration_sec: tSec(),
+        events: state.events,
+        pose_samples: state.poseSamples
+      };
+    }
+
+    async function refreshScore() {
+      try {
+        const res = await fetch('/api/score', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildSessionPayload())
+        });
+        const report = await res.json();
+        document.getElementById('scoreVal').textContent = report.final_score;
+        document.getElementById('penaltyVal').textContent = report.total_penalty;
+        renderChecklist(new Set(report.completed_actions || []));
+      } catch (e) {
+        document.getElementById('apiStatus').textContent = 'API Hatası';
+        document.getElementById('apiStatus').className = 'badge err';
+      }
+    }
+
+    function recordEvent(actionId, zone, isError, target, details) {
+      if (!isError && state.events.some(e => e.action_id === actionId && !e.is_error)) return;
+      const ev = { t_sec: tSec(), action_id: actionId, zone, is_error: isError, target_object: target, details };
+      state.events.push(ev);
+      const log = document.getElementById('eventLog');
+      const div = document.createElement('div');
+      div.className = 'ev-item' + (isError ? ' err' : '');
+      div.textContent = `[${ev.t_sec.toFixed(1)}s] ${actionId} — ${details}`;
+      log.prepend(div);
+      refreshScore();
+    }
+
+    function renderChecklist(doneSet) {
+      const ul = document.getElementById('checklist');
+      ul.innerHTML = '';
+      for (const [id, label] of EXPECTED_STEPS[state.scenario]) {
+        const li = document.createElement('li');
+        const done = doneSet.has(id);
+        li.className = done ? 'done' : '';
+        li.innerHTML = `<span>${done ? '✓' : '○'} ${label}</span><span style="opacity:.65;font-size:11px">${id}</span>`;
+        ul.appendChild(li);
+      }
+    }
+
+    function renderRag() {
+      const boxEl = document.getElementById('ragBox');
+      boxEl.innerHTML = '';
+      state.ragChunks
+        .filter(c => c.scenario === state.scenario)
+        .forEach(c => {
+          const d = document.createElement('div');
+          d.className = 'rag-item';
+          d.innerHTML = `<strong>${c.section}</strong>${c.text}`;
+          boxEl.appendChild(d);
+        });
+    }
+
+    function startScenario(sc) {
+      state.scenario = sc;
+      state.sessionId = `${sc}_${Date.now()}`;
+      state.startMs = performance.now();
+      state.shakingActive = sc === 'earthquake';
+      state.shakingStoppedLogged = false;
+      state.windowClearedLogged = false;
+      state.crouchSmokeLogged = false;
+      state.fireExtinguished = false;
+      state.doorChecked = false;
+      state.completed = false;
+      state.x = 0.2; state.z = -0.35; state.yaw = 0; state.pitch = 0;
+      state.crouching = false;
+      state.events = [];
+      state.poseSamples = [];
+      state.lastPoseAt = 0;
+
+      fireMesh.visible = sc === 'fire';
+      fireLight.visible = sc === 'fire';
+      smokeMesh.visible = sc === 'fire';
+
+      document.getElementById('btnEq').classList.toggle('active', sc === 'earthquake');
+      document.getElementById('btnFire').classList.toggle('active', sc === 'fire');
+      document.getElementById('eventLog').innerHTML = '';
+      document.getElementById('saveNote').textContent = '';
+
+      recordEvent('SIM_START', 'center', false, 'Room', `${sc.toUpperCase()} senaryosu başladı`);
+      renderRag();
+    }
+
+    function interactNearby() {
+      if (!state.nearby || state.completed) return;
+      const item = state.nearby;
+      if (item.id === 'USE_EXTINGUISHER') {
+        state.fireExtinguished = true;
+        fireMesh.visible = false;
+        fireLight.visible = false;
+        recordEvent('USE_EXTINGUISHER', item.zone, false, item.name, 'PASS yöntemiyle yangın söndürüldü');
+        return;
+      }
+      if (item.id === 'CHECK_DOOR_TEMP') {
+        state.doorChecked = true;
+        recordEvent('CHECK_DOOR_TEMP', item.zone, false, item.name, 'Kapı sıcaklığı kontrol edildi');
+        return;
+      }
+      if (item.id === 'EVACUATE_EXIT') {
+        const premature = state.scenario === 'earthquake' && state.shakingActive;
+        recordEvent(
+          'EVACUATE_EXIT',
+          item.zone,
+          premature,
+          item.name,
+          premature ? 'KRİTİK HATA: Sarsıntı bitmeden çıkışa yönelindi!' : 'Odadan güvenli tahliye tamamlandı'
+        );
+        if (!premature) state.completed = true;
+        return;
+      }
+      if (item.id === 'DROP_COVER_HOLD') {
+        state.crouching = true;
+      }
+      recordEvent(item.id, item.zone, false, item.name, `${item.name} tamamlandı`);
+    }
+
+    // Inputs
+    canvas.addEventListener('click', () => canvas.requestPointerLock?.());
+    document.addEventListener('mousemove', e => {
+      if (document.pointerLockElement === canvas) {
+        state.yaw -= e.movementX * 0.0028;
+        state.pitch = Math.max(-1.1, Math.min(1.1, state.pitch - e.movementY * 0.0028));
+      }
+    });
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      state.keys.add(k);
+      if (k === 'c') state.crouching = !state.crouching;
+      if (k === '1') startScenario('earthquake');
+      if (k === '2') startScenario('fire');
+      if (k === 'e') interactNearby();
+    });
+    window.addEventListener('keyup', e => state.keys.delete(e.key.toLowerCase()));
+
+    document.getElementById('btnEq').onclick = () => startScenario('earthquake');
+    document.getElementById('btnFire').onclick = () => startScenario('fire');
+    document.getElementById('btnCrouch').onclick = () => { state.crouching = !state.crouching; };
+    document.getElementById('btnExport').onclick = async () => {
+      const payload = buildSessionPayload();
+      const res = await fetch('/api/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const out = await res.json();
+      document.getElementById('saveNote').textContent = `Kaydedildi: ${out.saved_to}`;
+    };
+
+    // Load BKT & RAG from Python backend
+    async function loadBackendData() {
+      const [mRes, rRes] = await Promise.all([fetch('/api/mastery'), fetch('/api/rag')]);
+      const mData = await mRes.json();
+      const rData = await rRes.json();
+      state.ragChunks = rData.chunks || [];
+
+      if (mData.test_metrics) {
+        document.getElementById('bktAuc').textContent = `AUC: ${mData.test_metrics.roc_auc}`;
+        const bars = document.getElementById('masteryBars');
+        bars.innerHTML = '';
+        for (const [skill, val] of Object.entries(mData.test_avg_final_mastery_by_skill || {})) {
+          const pct = Math.round(val * 100);
+          bars.innerHTML += `
+            <div class="bar-row">
+              <div class="bar-head"><span>${skill}</span><span>${pct}%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            </div>`;
+        }
+      }
+      renderRag();
+    }
+
+    // Minimap drawing
+    const mm = document.getElementById('minimap').getContext('2d');
+    function drawMinimap() {
+      mm.clearRect(0, 0, 130, 130);
+      mm.strokeStyle = '#38bdf8';
+      mm.strokeRect(10, 10, 110, 110);
+      const mapX = v => 65 + (v / HALF) * 50;
+      const mapZ = v => 65 + (v / HALF) * 50;
+
+      // Desk, Fire, Door markers
+      mm.fillStyle = '#a16207'; mm.fillRect(mapX(-0.7) - 9, mapZ(-0.55) - 7, 18, 14);
+      mm.fillStyle = '#22c55e'; mm.fillRect(mapX(0) - 10, mapZ(HALF - 0.06) - 3, 20, 6);
+      if (state.scenario === 'fire' && !state.fireExtinguished) {
+        mm.fillStyle = '#f97316';
+        mm.beginPath(); mm.arc(mapX(0.75), mapZ(-0.75), 7, 0, Math.PI * 2); mm.fill();
+      }
+      // Player dot + look direction
+      const px = mapX(state.x), pz = mapZ(state.z);
+      mm.fillStyle = '#38bdf8';
+      mm.beginPath(); mm.arc(px, pz, 4.5, 0, Math.PI * 2); mm.fill();
+      mm.strokeStyle = '#fff';
+      mm.beginPath(); mm.moveTo(px, pz);
+      mm.lineTo(px - Math.sin(state.yaw) * 12, pz - Math.cos(state.yaw) * 12);
+      mm.stroke();
+    }
+
+    function resize() {
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let prevTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - prevTime) / 1000);
+      prevTime = now;
+
+      // Keyboard look fallback
+      if (state.keys.has('arrowleft')) state.yaw += 1.8 * dt;
+      if (state.keys.has('arrowright')) state.yaw -= 1.8 * dt;
+
+      // WASD Movement
+      let fwd = 0, right = 0;
+      if (state.keys.has('w') || state.keys.has('arrowup')) fwd += 1;
+      if (state.keys.has('s') || state.keys.has('arrowdown')) fwd -= 1;
+      if (state.keys.has('d')) right += 1;
+      if (state.keys.has('a')) right -= 1;
+
+      const speed = state.crouching ? 0.9 : 1.75;
+      let speedMps = 0;
+      if (fwd !== 0 || right !== 0) {
+        const len = Math.hypot(fwd, right);
+        fwd /= len; right /= len;
+        const dx = (-Math.sin(state.yaw) * fwd + Math.cos(state.yaw) * right) * speed * dt;
+        const dz = (-Math.cos(state.yaw) * fwd - Math.sin(state.yaw) * right) * speed * dt;
+        const bound = HALF - 0.22;
+        state.x = Math.max(-bound, Math.min(bound, state.x + dx));
+        state.z = Math.max(-bound, Math.min(bound, state.z + dz));
+        speedMps = speed;
+      }
+
+      const elapsed = tSec();
+      const banner = document.getElementById('statusBanner');
+
+      // Scenario logic
+      if (state.scenario === 'earthquake') {
+        if (state.shakingActive && elapsed < 12) {
+          banner.style.display = 'block';
+          banner.className = 'status-banner';
+          banner.textContent = `DEPREM SARSINTISI (${(12 - elapsed).toFixed(0)}s) — PENCEREDEN UZAKLAŞ & MASAYA ÇÖMEL!`;
+          const dWin = Math.hypot(state.x - windowMesh.position.x, state.z - windowMesh.position.z);
+          if (!state.windowClearedLogged && dWin > 1.15) {
+            state.windowClearedLogged = true;
+            recordEvent('MOVE_AWAY_FROM_WINDOW', 'safe_inner', false, 'Window', 'Pencere cam riskinden uzaklaşıldı');
+          }
+          const dDesk = Math.hypot(state.x - deskMesh.position.x, state.z - deskMesh.position.z);
+          if (state.crouching && dDesk < 0.95) {
+            recordEvent('DROP_COVER_HOLD', 'desk_safe_zone', false, 'SturdyDesk', 'Sağlam masa yanında Çök-Kapan-Tutun yapıldı');
+          }
+        } else if (state.shakingActive) {
+          state.shakingActive = false;
+          state.shakingStoppedLogged = true;
+          recordEvent('SHAKING_STOPPED', 'room', false, 'Room', 'Sarsıntı durdu; kontrol sonrası tahliye edilebilir');
+          banner.style.display = 'block';
+          banner.className = 'status-banner safe';
+          banner.textContent = 'SARSINTI DURDU — SİGORTA/ÇANTA KONTROLÜ & GÜVENLİ TAHLİYE!';
+        }
+      } else {
+        banner.style.display = 'block';
+        banner.className = state.fireExtinguished ? 'status-banner safe' : 'status-banner';
+        banner.textContent = state.fireExtinguished
+          ? 'YANGIN KONTROL ALTINDA — KAPIYI KONTROL EDİP TAHLİYE OLUN'
+          : 'YANGIN ALARMI — ALARMA BAS, DUMAN ALTINDA ÇÖMEL, PASS UYGULA!';
+        if (state.crouching && !state.crouchSmokeLogged) {
+          state.crouchSmokeLogged = true;
+          recordEvent('CROUCH_BELOW_SMOKE', 'center', false, 'Room', 'Duman tabakasının altında çömelerek hareket edildi');
+        }
+        fireLight.intensity = 2.4 + Math.sin(now * 0.02) * 0.8;
+      }
+
+      // Camera posture + earthquake shake
+      const targetY = state.crouching ? 0.85 : 1.6;
+      const shakeX = state.shakingActive ? (Math.random() - 0.5) * 0.06 : 0;
+      const shakeY = state.shakingActive ? (Math.random() - 0.5) * 0.06 : 0;
+      camera.position.set(state.x + shakeX, targetY + shakeY, state.z);
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = state.yaw;
+      camera.rotation.x = state.pitch;
+
+      // Nearest interactable
+      state.nearby = null;
+      let best = 1.25;
+      for (const item of interactables) {
+        if (!item.scenarios.includes(state.scenario)) continue;
+        if (item.id === 'CHECK_DOOR_TEMP' && state.doorChecked) continue;
+        if (item.id === 'EVACUATE_EXIT' && state.scenario === 'fire' && !state.doorChecked) continue;
+        const d = Math.hypot(state.x - item.mesh.position.x, state.z - item.mesh.position.z);
+        if (d < best) { best = d; state.nearby = item; }
+      }
+      const promptEl = document.getElementById('interactPrompt');
+      if (state.nearby && !state.completed) {
+        promptEl.style.display = 'block';
+        promptEl.textContent = `[E] Etkileşim: ${state.nearby.name}`;
+      } else {
+        promptEl.style.display = 'none';
+      }
+
+      // 5 Hz Pose sampling
+      if (!state.completed && elapsed - state.lastPoseAt >= 0.2) {
+        state.lastPoseAt = elapsed;
+        const hAnchor = state.scenario === 'fire' ? fireMesh.position : windowMesh.position;
+        state.poseSamples.push({
+          t_sec: elapsed,
+          x: Number(state.x.toFixed(3)),
+          y: targetY,
+          z: Number(state.z.toFixed(3)),
+          yaw_deg: Number(((state.yaw * 180) / Math.PI).toFixed(1)),
+          pitch_deg: Number(((state.pitch * 180) / Math.PI).toFixed(1)),
+          is_crouching: state.crouching,
+          speed_mps: speedMps,
+          hazard_distance_m: Number(Math.hypot(state.x - hAnchor.x, state.z - hAnchor.z).toFixed(2))
+        });
+        document.getElementById('sampleCount').textContent = `${state.poseSamples.length} pose`;
+      }
+
+      document.getElementById('hudMeta').textContent =
+        `Senaryo: ${state.scenario.toUpperCase()} | Süre: ${elapsed.toFixed(1)}s | Duruş: ${state.crouching ? 'ÇÖMELİK' : 'AYAKTA'}`;
+
+      drawMinimap();
+      renderer.render(scene, camera);
+    }
+
+    loadBackendData();
+    startScenario('earthquake');
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
