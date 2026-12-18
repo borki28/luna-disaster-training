@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LUNA — 3D Afet Simülasyonu & Canlı AI Dashboard</title>
+  <title>LUNA — 3D Afet Simülasyonu, Gerçek Pencere & Tahliye Merdivenleri</title>
   <style>
     :root {
       color-scheme: dark;
@@ -29,37 +29,19 @@
       grid-template-columns: 1fr 415px;
     }
 
-    .viewport-wrap {
-      position: relative;
-      background: #04070e;
-      overflow: hidden;
-    }
-    #canvas3d {
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: crosshair;
-    }
+    .viewport-wrap { position: relative; background: #04070e; overflow: hidden; }
+    #canvas3d { width: 100%; height: 100%; display: block; cursor: crosshair; }
 
     #smokeVignette {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
+      position: absolute; inset: 0; pointer-events: none;
       background: radial-gradient(circle at 50% 60%, transparent 28%, rgba(12, 15, 22, 0.88) 100%);
-      opacity: 0;
-      transition: opacity 0.4s ease;
+      opacity: 0; transition: opacity 0.4s ease;
     }
 
     .hud-top {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      right: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-      gap: 12px;
+      position: absolute; top: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; gap: 12px;
     }
     .hud-pill {
       pointer-events: auto;
@@ -72,204 +54,100 @@
       line-height: 1.45;
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
     }
-    .hud-pill h1 {
-      font-size: 15px;
-      color: var(--accent);
-      margin-bottom: 3px;
-      letter-spacing: 0.3px;
-    }
-    .scenario-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 8px;
-    }
+    .hud-pill h1 { font-size: 15px; color: var(--accent); margin-bottom: 3px; }
+    .scenario-btns { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
     button {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 6px 11px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
     }
     button:hover { background: #223250; border-color: var(--accent); transform: translateY(-1px); }
     button.active { background: linear-gradient(135deg, #0ea5e9, #38bdf8); border-color: #7dd3fc; color: #03111c; }
     button.muted { opacity: 0.65; }
 
     .status-banner {
-      position: absolute;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
+      position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+      padding: 8px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      letter-spacing: 0.35px;
       background: linear-gradient(90deg, rgba(220,38,38,0.95), rgba(234,88,12,0.95));
-      color: #fff;
-      display: none;
+      color: #fff; display: none;
       box-shadow: 0 6px 24px rgba(239,68,68,0.45);
       border: 1px solid rgba(255,255,255,0.2);
       white-space: nowrap;
     }
     .status-banner.safe {
       background: linear-gradient(90deg, rgba(22,163,74,0.95), rgba(16,185,129,0.95));
-      color: #021409;
-      box-shadow: 0 6px 24px rgba(34,197,94,0.38);
+      color: #021409; box-shadow: 0 6px 24px rgba(34,197,94,0.38);
     }
 
     .crosshair {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 12px;
-      height: 12px;
-      margin: -6px 0 0 -6px;
-      border: 2px solid rgba(255,255,255,0.8);
-      border-radius: 50%;
-      pointer-events: none;
-      box-shadow: 0 0 6px rgba(0,0,0,0.6);
-      transition: transform 0.12s, border-color 0.12s;
+      position: absolute; top: 50%; left: 50%; width: 12px; height: 12px;
+      margin: -6px 0 0 -6px; border: 2px solid rgba(255,255,255,0.8);
+      border-radius: 50%; pointer-events: none;
+      box-shadow: 0 0 6px rgba(0,0,0,0.6); transition: transform 0.12s, border-color 0.12s;
     }
-    .crosshair.target {
-      transform: scale(1.45);
-      border-color: #38bdf8;
-    }
+    .crosshair.target { transform: scale(1.45); border-color: #38bdf8; }
 
     .interact-prompt {
-      position: absolute;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%);
+      position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%);
       background: linear-gradient(135deg, rgba(14,165,233,0.95), rgba(56,189,248,0.95));
-      color: #03131f;
-      font-weight: 700;
-      font-size: 13px;
-      padding: 9px 18px;
-      border-radius: 10px;
-      display: none;
-      pointer-events: none;
+      color: #03131f; font-weight: 700; font-size: 13px; padding: 9px 18px;
+      border-radius: 10px; display: none; pointer-events: none;
       box-shadow: 0 8px 24px rgba(14,165,233,0.4);
     }
 
     .controls-bar {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      right: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      pointer-events: none;
+      position: absolute; bottom: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none;
     }
     .keys-hint {
-      background: rgba(9, 14, 24, 0.84);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-      border-radius: 9px;
-      padding: 8px 12px;
-      font-size: 12px;
-      color: var(--muted);
+      background: rgba(9, 14, 24, 0.84); border: 1px solid var(--border);
+      backdrop-filter: blur(8px); border-radius: 9px; padding: 8px 12px;
+      font-size: 12px; color: var(--muted);
     }
     .keys-hint kbd {
-      background: #1d2b44;
-      color: var(--text);
-      padding: 2px 6px;
-      border-radius: 4px;
-      border: 1px solid #354b70;
-      font-family: Consolas, monospace;
-      font-size: 11px;
+      background: #1d2b44; color: var(--text); padding: 2px 6px; border-radius: 4px;
+      border: 1px solid #354b70; font-family: Consolas, monospace; font-size: 11px;
     }
     #minimap {
-      width: 144px;
-      height: 176px;
+      width: 158px; height: 190px;
       background: rgba(9, 14, 24, 0.9);
       border: 1px solid rgba(56,189,248,0.35);
-      border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
     }
 
-    /* Right Dashboard */
     .sidebar {
-      background: var(--panel);
-      border-left: 1px solid var(--border);
-      overflow-y: auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      background: var(--panel); border-left: 1px solid var(--border);
+      overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px;
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 12px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
     .card-title {
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--muted); margin-bottom: 8px; display: flex;
+      justify-content: space-between; align-items: center;
     }
-    .score-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
+    .score-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
     .score-num {
-      font-size: 38px;
-      font-weight: 800;
+      font-size: 38px; font-weight: 800;
       background: linear-gradient(90deg, #38bdf8, #4ade80);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .badge {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      background: #1e293b;
-      color: var(--muted);
-    }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; background: #1e293b; color: var(--muted); }
     .badge.ok { background: rgba(34,197,94,0.18); color: #4ade80; }
     .badge.err { background: rgba(239,68,68,0.18); color: #f87171; }
 
     .checklist { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
     .checklist li {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 9px;
-      border-radius: 7px;
-      background: rgba(8, 13, 23, 0.55);
-      border: 1px solid transparent;
-      transition: all 0.2s ease;
+      display: flex; justify-content: space-between; padding: 6px 9px; border-radius: 7px;
+      background: rgba(8, 13, 23, 0.55); border: 1px solid transparent; transition: all 0.2s ease;
     }
     .checklist li.done { border-color: rgba(34,197,94,0.45); background: rgba(22,163,74,0.14); color: #bbf7d0; }
 
     .event-log {
-      max-height: 135px;
-      overflow-y: auto;
-      font-family: Consolas, monospace;
-      font-size: 11.5px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      max-height: 135px; overflow-y: auto; font-family: Consolas, monospace;
+      font-size: 11.5px; display: flex; flex-direction: column; gap: 4px;
     }
-    .ev-item {
-      padding: 4px 7px;
-      border-radius: 5px;
-      background: rgba(8,13,23,0.65);
-      border-left: 3px solid var(--accent);
-    }
+    .ev-item { padding: 4px 7px; border-radius: 5px; background: rgba(8,13,23,0.65); border-left: 3px solid var(--accent); }
     .ev-item.err { border-left-color: var(--danger); color: #fca5a5; }
 
     .bar-row { margin-bottom: 7px; font-size: 12px; }
@@ -278,13 +156,8 @@
     .bar-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #22c55e); border-radius: 99px; }
 
     .rag-item {
-      font-size: 11.5px;
-      line-height: 1.45;
-      padding: 7px 9px;
-      border-radius: 7px;
-      background: rgba(8,13,23,0.55);
-      border-left: 3px solid var(--warn);
-      margin-bottom: 6px;
+      font-size: 11.5px; line-height: 1.45; padding: 7px 9px; border-radius: 7px;
+      background: rgba(8,13,23,0.55); border-left: 3px solid var(--warn); margin-bottom: 6px;
     }
     .rag-item strong { display: block; color: #fde68a; margin-bottom: 2px; }
   </style>
@@ -299,8 +172,8 @@
 
     <div class="hud-top">
       <div class="hud-pill">
-        <h1>LUNA — 3D Afet Eğitim Odası & Tahliye Koridoru</h1>
-        <div id="hudMeta">Senaryo: DEPREM | Süre: 0.0s | Duruş: AYAKTA</div>
+        <h1>LUNA — 3D Afet Eğitim Dairesi & Tahliye Merdivenleri</h1>
+        <div id="hudMeta">Senaryo: DEPREM | Konum: ANA ODA | Süre: 0.0s</div>
         <div class="scenario-btns">
           <button id="btnEq" class="active">[1] Deprem</button>
           <button id="btnFire">[2] Yangın</button>
@@ -313,10 +186,10 @@
 
     <div class="controls-bar">
       <div class="keys-hint">
-        Odaya tıkla (Fare bakış) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Yürü ·
-        <kbd>←</kbd><kbd>→</kbd> Dön · <kbd>C</kbd> Çömel · <kbd>E</kbd> Etkileşim (Kapıyı aç & koridora çık!) · <kbd>Esc</kbd> İmleç
+        Tıkla (Fare bakış) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Yürü ·
+        <kbd>←</kbd><kbd>→</kbd> Dön · <kbd>C</kbd> Çömel · <kbd>E</kbd> Etkileşim (Kapıyı aç → Merdivenden in!) · <kbd>Esc</kbd> İmleç
       </div>
-      <canvas id="minimap" width="144" height="176"></canvas>
+      <canvas id="minimap" width="158" height="190"></canvas>
     </div>
   </div>
 
@@ -364,70 +237,63 @@
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
 
-    // Spacious Room (4.4m x 4.0m x 2.9m) + Exterior Evacuation Corridor (z: +2.0 to +4.8)
-    const ROOM_W = 4.4;
-    const ROOM_D = 4.0;
-    const HALF_W = ROOM_W / 2;   // 2.2
-    const HALF_D = ROOM_D / 2;   // 2.0
-    const WALL_H = 2.9;
-    const DOOR_W = 1.04;
-    const DOOR_H = 2.18;
-    const HALL_D = 2.8;          // Corridor extends from z = +2.0 to z = +4.8
+    // === ARCHITECTURAL DIMENSIONS ===
+    // Main Room: 6.0m wide (x: -3..+3) x 5.2m deep (z: -2.6..+2.6) x 3.1m high
+    // Hallway:   x: -3..+3, z: +2.6..+5.4 (Elevator on West/left, Evacuation Staircase on East/right)
+    // Stairwell: x: +1.1..+2.9, z: +5.4..+9.4 descending 10 real 3D steps (y: 0 -> -2.0m) to Safe Landing!
+    const ROOM_W = 6.0, ROOM_D = 5.2;
+    const HALF_W = ROOM_W / 2;   // 3.0
+    const HALF_D = ROOM_D / 2;   // 2.6
+    const WALL_H = 3.1;
+    const DOOR_W = 1.12, DOOR_H = 2.22;
+    const HALL_END_Z = HALF_D + 2.8; // 5.4
+    const STAIR_START_Z = HALL_END_Z; // 5.4
+    const STAIR_STEPS = 10;
+    const STEP_DEPTH = 0.34;
+    const STEP_DROP = 0.19;
+    const STAIR_END_Z = STAIR_START_Z + STAIR_STEPS * STEP_DEPTH; // 8.8
+    const LANDING_END_Z = STAIR_END_Z + 1.8; // 10.6
+    const STAIR_MIN_X = 1.1, STAIR_MAX_X = 2.9;
 
     // --- Procedural Web Audio ---
-    let audioCtx = null;
-    let audioEnabled = true;
-    let rumbleOsc = null;
-    let rumbleGain = null;
-
+    let audioCtx = null, audioEnabled = true, rumbleOsc = null, rumbleGain = null;
     function ensureAudio() {
       if (!audioEnabled) return null;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     }
-
     function playBeep(freq = 660, dur = 0.14, type = 'sine', vol = 0.08) {
-      const ctx = ensureAudio();
-      if (!ctx) return;
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
+      const ctx = ensureAudio(); if (!ctx) return;
+      const o = ctx.createOscillator(), g = ctx.createGain();
       o.type = type; o.frequency.value = freq;
       g.gain.setValueAtTime(vol, ctx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
       o.connect(g); g.connect(ctx.destination);
       o.start(); o.stop(ctx.currentTime + dur);
     }
-
     function playSpraySound() {
-      const ctx = ensureAudio();
-      if (!ctx) return;
+      const ctx = ensureAudio(); if (!ctx) return;
       const buf = ctx.createBuffer(1, ctx.sampleRate * 0.65, ctx.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass'; filter.frequency.value = 1750;
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const filt = ctx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 1750;
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.14, ctx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.65);
-      src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+      src.connect(filt); filt.connect(g); g.connect(ctx.destination);
       src.start();
     }
-
     function setRumble(active) {
       if (!audioEnabled || !active) {
         if (rumbleGain && audioCtx) rumbleGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.1);
         return;
       }
-      const ctx = ensureAudio();
-      if (!ctx) return;
+      const ctx = ensureAudio(); if (!ctx) return;
       if (!rumbleOsc) {
-        rumbleOsc = ctx.createOscillator();
-        rumbleOsc.type = 'sawtooth'; rumbleOsc.frequency.value = 44;
-        const filt = ctx.createBiquadFilter();
-        filt.type = 'lowpass'; filt.frequency.value = 92;
+        rumbleOsc = ctx.createOscillator(); rumbleOsc.type = 'sawtooth'; rumbleOsc.frequency.value = 42;
+        const filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 90;
         rumbleGain = ctx.createGain(); rumbleGain.gain.value = 0.0001;
         rumbleOsc.connect(filt); filt.connect(rumbleGain); rumbleGain.connect(ctx.destination);
         rumbleOsc.start();
@@ -436,9 +302,8 @@
     }
 
     // --- Procedural Textures ---
-    function makeWoodTexture(base = '#966b46', grain = '#634124', planks = true) {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 512;
+    function makeWoodTexture(base = '#9a704a', grain = '#634124', planks = true) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
       const g = c.getContext('2d');
       g.fillStyle = base; g.fillRect(0, 0, 512, 512);
       for (let i = 0; i < 180; i++) {
@@ -453,422 +318,442 @@
           g.beginPath(); g.moveTo(x, row * 64); g.lineTo(x, (row + 1) * 64); g.stroke();
         }
       }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       return tex;
     }
-
-    function makeTileTexture() {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
-      const g = c.getContext('2d');
-      g.fillStyle = '#cbd5e1'; g.fillRect(0, 0, 256, 256);
-      g.strokeStyle = '#94a3b8'; g.lineWidth = 3;
+    function makeTileTexture(base = '#cbd5e1', line = '#94a3b8') {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = line; g.lineWidth = 3;
       for (let i = 0; i <= 256; i += 64) {
         g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
         g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
       }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(3, 2);
+      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 2);
       return tex;
     }
-
     function makeRugTexture() {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 512;
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
       const g = c.getContext('2d');
-      g.fillStyle = '#273549'; g.fillRect(0, 0, 512, 512);
-      g.strokeStyle = '#3b4e6b'; g.lineWidth = 14; g.strokeRect(24, 24, 464, 464);
-      g.strokeStyle = '#4f688d'; g.lineWidth = 4; g.strokeRect(48, 48, 416, 416);
+      g.fillStyle = '#243449'; g.fillRect(0, 0, 512, 512);
+      g.strokeStyle = '#3b5270'; g.lineWidth = 14; g.strokeRect(24, 24, 464, 464);
+      g.strokeStyle = '#6482a8'; g.lineWidth = 4; g.strokeRect(48, 48, 416, 416);
       for (let i = 0; i < 2000; i++) {
         g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)';
         g.fillRect(Math.random() * 512, Math.random() * 512, 4, 2);
       }
       return new THREE.CanvasTexture(c);
     }
-
-    function makePlasterTexture(hex = '#e2e8f0') {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
-      const g = c.getContext('2d');
-      g.fillStyle = hex; g.fillRect(0, 0, 256, 256);
+    function makePlasterTexture(hex = '#e5ebf2') {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const g = c.getContext('2d'); g.fillStyle = hex; g.fillRect(0, 0, 256, 256);
       for (let i = 0; i < 1200; i++) {
         g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.035)';
         g.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
       }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       return tex;
     }
-
-    function makeSignTexture(text, bg, fg, fontSize = 36) {
-      const c = document.createElement('canvas');
-      c.width = 320; c.height = 100;
-      const g = c.getContext('2d');
-      g.fillStyle = bg; g.fillRect(0, 0, 320, 100);
-      g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(6, 6, 308, 88);
+    function makeSignTexture(text, bg, fg, fontSize = 30) {
+      const c = document.createElement('canvas'); c.width = 384; c.height = 100;
+      const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, 384, 100);
+      g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(6, 6, 372, 88);
       g.fillStyle = fg; g.font = `bold ${fontSize}px Segoe UI, sans-serif`;
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(text, 160, 52);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 192, 52);
       return new THREE.CanvasTexture(c);
     }
-
-    function makeAfadPosterTexture() {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 340;
-      const g = c.getContext('2d');
-      g.fillStyle = '#0f172a'; g.fillRect(0, 0, 256, 340);
-      g.fillStyle = '#dc2626'; g.fillRect(0, 0, 256, 64);
-      g.fillStyle = '#ffffff'; g.font = 'bold 26px Segoe UI'; g.textAlign = 'center';
-      g.fillText('AFAD ACİL', 128, 42);
-      g.fillStyle = '#38bdf8'; g.font = 'bold 22px Segoe UI';
-      g.fillText('1. ÇÖK', 128, 120);
-      g.fillText('2. KAPAN', 128, 175);
-      g.fillText('3. TUTUN', 128, 230);
-      g.fillStyle = '#94a3b8'; g.font = '15px Segoe UI';
-      g.fillText('Sarsıntı bitince güvenli', 128, 285);
-      g.fillText('koridordan tahliye ol.', 128, 308);
-      return new THREE.CanvasTexture(c);
-    }
-
-    function makeCitySkylineTexture() {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 320;
-      const g = c.getContext('2d');
-      const grad = g.createLinearGradient(0, 0, 0, 320);
-      grad.addColorStop(0, '#0c1e3d');
-      grad.addColorStop(0.65, '#1e3a5f');
-      grad.addColorStop(1, '#334155');
-      g.fillStyle = grad; g.fillRect(0, 0, 512, 320);
-      // Stars
-      g.fillStyle = 'rgba(255,255,255,0.75)';
-      for (let i = 0; i < 45; i++) g.fillRect(Math.random() * 512, Math.random() * 140, 2, 2);
-      // Buildings
-      const bldgs = [[10, 140, 70], [85, 110, 80], [170, 160, 65], [240, 95, 90], [335, 130, 75], [415, 115, 85]];
-      for (const [bx, by, bw] of bldgs) {
-        g.fillStyle = '#0f172a';
-        g.fillRect(bx, by, bw, 320 - by);
-        for (let wy = by + 12; wy < 300; wy += 20) {
-          for (let wx = bx + 10; wx < bx + bw - 14; wx += 18) {
-            if (Math.random() > 0.35) {
-              g.fillStyle = Math.random() > 0.5 ? '#fde047' : '#bae6fd';
-              g.fillRect(wx, wy, 9, 11);
-            }
-          }
+    function makeBuildingFacadeTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 512;
+      const g = c.getContext('2d'); g.fillStyle = '#141e30'; g.fillRect(0, 0, 256, 512);
+      for (let y = 18; y < 490; y += 36) {
+        for (let x = 18; x < 235; x += 36) {
+          const lit = Math.random() > 0.42;
+          g.fillStyle = lit ? (Math.random() > 0.35 ? '#fef08a' : '#bae6fd') : '#0b111e';
+          g.fillRect(x, y, 22, 24);
         }
       }
       return new THREE.CanvasTexture(c);
     }
+    function makeAfadPosterTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 340;
+      const g = c.getContext('2d');
+      g.fillStyle = '#0f172a'; g.fillRect(0, 0, 256, 340);
+      g.fillStyle = '#dc2626'; g.fillRect(0, 0, 256, 64);
+      g.fillStyle = '#ffffff'; g.font = 'bold 26px Segoe UI'; g.textAlign = 'center'; g.fillText('AFAD ACİL', 128, 42);
+      g.fillStyle = '#38bdf8'; g.font = 'bold 22px Segoe UI';
+      g.fillText('1. ÇÖK', 128, 118); g.fillText('2. KAPAN', 128, 168); g.fillText('3. TUTUN', 128, 218);
+      g.fillStyle = '#fbbf24'; g.font = 'bold 16px Segoe UI';
+      g.fillText('ASANSÖR KULLANMA!', 128, 272);
+      g.fillStyle = '#86efac'; g.font = '15px Segoe UI';
+      g.fillText('Merdivenlerden tahliye ol.', 128, 304);
+      return new THREE.CanvasTexture(c);
+    }
 
-    // --- Three.js Renderer & Scene ---
+    // --- Three.js Setup ---
     const canvas = document.getElementById('canvas3d');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x09101d);
+    scene.background = new THREE.Color(0x0b1930);
+    scene.fog = new THREE.FogExp2(0x0b1930, 0.018);
 
-    const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 40);
-    scene.add(new THREE.HemisphereLight(0xf0f7ff, 0x3f3328, 0.7));
+    const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 80);
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x3b3026, 0.72));
 
-    // Main room lights (2 soft ceiling fixtures)
-    const roomLight1 = new THREE.PointLight(0xfff3e0, 2.8, 12, 1.4);
-    roomLight1.position.set(-0.9, WALL_H - 0.25, -0.3);
-    roomLight1.castShadow = true;
-    roomLight1.shadow.mapSize.set(1024, 1024);
+    // Room lighting
+    const roomLight1 = new THREE.PointLight(0xfff2dc, 3.0, 14, 1.35);
+    roomLight1.position.set(-1.3, WALL_H - 0.25, -0.4);
+    roomLight1.castShadow = true; roomLight1.shadow.mapSize.set(1024, 1024);
     scene.add(roomLight1);
 
-    const roomLight2 = new THREE.PointLight(0xeef6ff, 2.2, 12, 1.4);
-    roomLight2.position.set(1.0, WALL_H - 0.25, 0.4);
+    const roomLight2 = new THREE.PointLight(0xeef6ff, 2.4, 14, 1.35);
+    roomLight2.position.set(1.4, WALL_H - 0.25, 0.6);
     scene.add(roomLight2);
 
-    // Corridor safety light (visible when door opens!)
-    const hallLight = new THREE.PointLight(0xdcfce7, 2.6, 10, 1.4);
+    // Warm floor lamp light near sofa
+    const sofaLampLight = new THREE.PointLight(0xffcf87, 1.8, 6, 1.6);
+    sofaLampLight.position.set(-2.4, 1.55, 1.35);
+    scene.add(sofaLampLight);
+
+    // Moonlight streaming through the real open window!
+    const moonLight = new THREE.DirectionalLight(0x93c5fd, 0.85);
+    moonLight.position.set(4, 9, -16);
+    scene.add(moonLight);
+
+    // Hallway & Stairwell lighting
+    const hallLight = new THREE.PointLight(0xe0f2fe, 2.6, 12, 1.4);
     hallLight.position.set(0, WALL_H - 0.3, HALF_D + 1.4);
     scene.add(hallLight);
 
-    const alarmLight = new THREE.PointLight(0xff1e1e, 0, 8);
-    alarmLight.position.set(1.15, 1.75, HALF_D - 0.25);
+    const stairLight = new THREE.PointLight(0xdcfce7, 3.0, 12, 1.3);
+    stairLight.position.set(2.0, 1.2, STAIR_START_Z + 2.2);
+    scene.add(stairLight);
+
+    const alarmLight = new THREE.PointLight(0xff1e1e, 0, 9);
+    alarmLight.position.set(1.15, 1.8, HALF_D - 0.25);
     scene.add(alarmLight);
 
     function addMesh(geo, mat, x, y, z, parent = scene, shadow = true) {
       const m = new THREE.Mesh(geo, mat);
       m.position.set(x, y, z);
-      m.castShadow = shadow;
-      m.receiveShadow = true;
+      m.castShadow = shadow; m.receiveShadow = true;
       parent.add(m);
       return m;
     }
 
-    const floorTex = makeWoodTexture('#9b704a', '#5f3e22', true);
-    floorTex.repeat.set(3, 3);
-    const wallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#e2e8f0'), roughness: 0.85 });
-    const accentWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#cbd5e1'), roughness: 0.85 });
-    const hallWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#d1fae5'), roughness: 0.85 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+    const floorTex = makeWoodTexture('#9d724c', '#603f23', true); floorTex.repeat.set(4, 3.5);
+    const wallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#e6ecf4'), roughness: 0.84 });
+    const accentWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#d1dbe8'), roughness: 0.84 });
+    const hallWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#dbeafe'), roughness: 0.85 });
+    const stairWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#d1fae5'), roughness: 0.85 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+    const concreteMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#94a3b8', '#64748b'), roughness: 0.75 });
 
-    // === MAIN ROOM SHELL ===
-    addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, ROOM_D), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.58 }), 0, -0.04, 0, scene, false);
+    // === 1. REAL 3D OUTDOOR CITYSCAPE OUTSIDE THE NORTH WINDOW (z < -2.6) ===
+    const outdoorGroup = new THREE.Group();
+    scene.add(outdoorGroup);
+    // Distant street ground
+    addMesh(new THREE.PlaneGeometry(80, 50), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.95 }), 0, -4.5, -24, outdoorGroup, false).rotation.x = -Math.PI / 2;
+    // Glowing full moon
+    addMesh(new THREE.SphereGeometry(1.1, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfef9c3 }), 5.5, 9.5, -34, outdoorGroup, false);
+    // Distant 3D illuminated buildings (real parallax when walking left/right!)
+    const buildingSpecs = [
+      [-12, 14, 5, 5, -18], [-6, 18, 4.5, 5, -21], [-0.8, 12, 4.2, 4.5, -16],
+      [4.5, 20, 5.2, 5.5, -22], [10.5, 15, 5, 5, -17], [-9, 10, 4, 4, -12],
+      [7.5, 11, 4, 4, -13]
+    ];
+    for (const [bx, bh, bw, bd, bz] of buildingSpecs) {
+      const bMat = new THREE.MeshStandardMaterial({
+        map: makeBuildingFacadeTexture(), emissive: 0x1e293b, emissiveIntensity: 0.55, roughness: 0.7
+      });
+      addMesh(new THREE.BoxGeometry(bw, bh, bd), bMat, bx, -4.5 + bh / 2, bz, outdoorGroup, false);
+    }
+    // Street lamps outside
+    for (const lx of [-5, 1.5, 7]) {
+      addMesh(new THREE.CylinderGeometry(0.06, 0.08, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0x334155 }), lx, -2.4, -8.5, outdoorGroup, false);
+      addMesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfde047 }), lx, -0.3, -8.5, outdoorGroup, false);
+    }
+    // Starfield points
+    const starGeo = new THREE.BufferGeometry();
+    const starVerts = [];
+    for (let i = 0; i < 160; i++) starVerts.push((Math.random() - 0.5) * 60, 2 + Math.random() * 20, -28 - Math.random() * 20);
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.14 })));
+
+    // === 2. MAIN ROOM SHELL (6.0m x 5.2m x 3.1m) WITH REAL WINDOW OPENING ===
+    addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, ROOM_D), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.55 }), 0, -0.04, 0, scene, false);
     addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, ROOM_D), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.9 }), 0, WALL_H + 0.04, 0, scene, false);
-    // North, East, West walls
-    addMesh(new THREE.BoxGeometry(ROOM_W, WALL_H, 0.1), wallMat, 0, WALL_H / 2, -HALF_D, scene, false);
-    addMesh(new THREE.BoxGeometry(0.1, WALL_H, ROOM_D), accentWallMat, HALF_W, WALL_H / 2, 0, scene, false);
-    addMesh(new THREE.BoxGeometry(0.1, WALL_H, ROOM_D), accentWallMat, -HALF_W, WALL_H / 2, 0, scene, false);
+    // East & West walls
+    addMesh(new THREE.BoxGeometry(0.12, WALL_H, ROOM_D), accentWallMat, HALF_W, WALL_H / 2, 0, scene, false);
+    addMesh(new THREE.BoxGeometry(0.12, WALL_H, ROOM_D), accentWallMat, -HALF_W, WALL_H / 2, 0, scene, false);
 
-    // South wall WITH REAL OPEN DOORWAY (left segment + right segment + transom above door)
-    const sideW = (ROOM_W - DOOR_W) / 2; // 1.68m each side
-    addMesh(new THREE.BoxGeometry(sideW, WALL_H, 0.12), wallMat, -(DOOR_W / 2 + sideW / 2), WALL_H / 2, HALF_D, scene, false);
-    addMesh(new THREE.BoxGeometry(sideW, WALL_H, 0.12), wallMat, (DOOR_W / 2 + sideW / 2), WALL_H / 2, HALF_D, scene, false);
-    const transomH = WALL_H - DOOR_H;
-    addMesh(new THREE.BoxGeometry(DOOR_W, transomH, 0.12), wallMat, 0, DOOR_H + transomH / 2, HALF_D, scene, false);
-    // Door frame trim
-    addMesh(new THREE.BoxGeometry(0.06, DOOR_H, 0.15), trimMat, -DOOR_W / 2, DOOR_H / 2, HALF_D, scene, false);
-    addMesh(new THREE.BoxGeometry(0.06, DOOR_H, 0.15), trimMat, DOOR_W / 2, DOOR_H / 2, HALF_D, scene, false);
-    addMesh(new THREE.BoxGeometry(DOOR_W + 0.12, 0.06, 0.15), trimMat, 0, DOOR_H, HALF_D, scene, false);
-
-    // === EXTERIOR EVACUATION CORRIDOR (behind the Exit Door!) ===
-    const hallCenterZ = HALF_D + HALL_D / 2;
-    addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, HALL_D), new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.45 }), 0, -0.04, hallCenterZ, scene, false);
-    addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, HALL_D), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 }), 0, WALL_H + 0.04, hallCenterZ, scene, false);
-    addMesh(new THREE.BoxGeometry(ROOM_W, WALL_H, 0.1), hallWallMat, 0, WALL_H / 2, HALF_D + HALL_D, scene, false);
-    addMesh(new THREE.BoxGeometry(0.1, WALL_H, HALL_D), hallWallMat, HALF_W, WALL_H / 2, hallCenterZ, scene, false);
-    addMesh(new THREE.BoxGeometry(0.1, WALL_H, HALL_D), hallWallMat, -HALF_W, WALL_H / 2, hallCenterZ, scene, false);
-
-    // Corridor green safety stripe & "TOPLANMA ALANI →" sign on back corridor wall
-    addMesh(new THREE.BoxGeometry(ROOM_W - 0.2, 0.14, 0.02), new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x15803d, emissiveIntensity: 0.4 }), 0, 1.15, HALF_D + HALL_D - 0.06, scene, false);
-    const assemblySign = makeSignTexture('TOPLANMA ALANI →', '#14532d', '#bbf7d0', 26);
-    addMesh(new THREE.BoxGeometry(1.4, 0.42, 0.04), new THREE.MeshStandardMaterial({ map: assemblySign, emissive: 0x16a34a, emissiveIntensity: 0.55 }), 0, 1.85, HALF_D + HALL_D - 0.07, scene, false);
-    // Corridor ceiling light
-    addMesh(new THREE.BoxGeometry(0.8, 0.05, 0.3), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xbbf7d0, emissiveIntensity: 0.9 }), 0, WALL_H - 0.03, hallCenterZ, scene, false);
-    // Green glowing safe zone mat in corridor
-    const safeMat = addMesh(
-      new THREE.PlaneGeometry(1.5, 1.2),
-      new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.28, side: THREE.DoubleSide }),
-      0, 0.015, HALF_D + 1.35, scene, false
+    // North Wall WITH REAL OPEN WINDOW (x: -0.4 to +2.0 => width 2.4m, y: 0.95 to 2.45 => height 1.5m)
+    const WIN_X1 = -0.4, WIN_X2 = 2.0, WIN_Y1 = 0.95, WIN_Y2 = 2.45;
+    const winW = WIN_X2 - WIN_X1, winH = WIN_Y2 - WIN_Y1, winCX = (WIN_X1 + WIN_X2) / 2, winCY = (WIN_Y1 + WIN_Y2) / 2;
+    // Left of window (-3.0 to -0.4)
+    addMesh(new THREE.BoxGeometry(WIN_X1 - (-HALF_W), WALL_H, 0.14), wallMat, (-HALF_W + WIN_X1) / 2, WALL_H / 2, -HALF_D, scene, false);
+    // Right of window (+2.0 to +3.0)
+    addMesh(new THREE.BoxGeometry(HALF_W - WIN_X2, WALL_H, 0.14), wallMat, (WIN_X2 + HALF_W) / 2, WALL_H / 2, -HALF_D, scene, false);
+    // Below window sill (y: 0 to 0.95)
+    addMesh(new THREE.BoxGeometry(winW, WIN_Y1, 0.14), wallMat, winCX, WIN_Y1 / 2, -HALF_D, scene, false);
+    // Above window lintel (y: 2.45 to 3.1)
+    addMesh(new THREE.BoxGeometry(winW, WALL_H - WIN_Y2, 0.14), wallMat, winCX, (WIN_Y2 + WALL_H) / 2, -HALF_D, scene, false);
+    // 3D Window Frame, Sill, Mullions & Real Transparent Glass!
+    addMesh(new THREE.BoxGeometry(winW + 0.14, 0.07, 0.24), trimMat, winCX, WIN_Y1, -HALF_D + 0.04, scene, false); // Sill
+    addMesh(new THREE.BoxGeometry(winW + 0.14, 0.06, 0.18), trimMat, winCX, WIN_Y2, -HALF_D, scene, false);
+    addMesh(new THREE.BoxGeometry(0.06, winH, 0.18), trimMat, WIN_X1, winCY, -HALF_D, scene, false);
+    addMesh(new THREE.BoxGeometry(0.06, winH, 0.18), trimMat, WIN_X2, winCY, -HALF_D, scene, false);
+    addMesh(new THREE.BoxGeometry(0.045, winH, 0.1), trimMat, winCX, winCY, -HALF_D, scene, false); // Center mullion
+    addMesh(
+      new THREE.PlaneGeometry(winW - 0.08, winH - 0.08),
+      new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.14, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide }),
+      winCX, winCY, -HALF_D, scene, false
     );
-    safeMat.rotation.x = -Math.PI / 2;
 
-    // Ceiling LED panels in main room
-    addMesh(new THREE.BoxGeometry(0.65, 0.05, 0.45), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff5dc, emissiveIntensity: 0.95 }), -0.9, WALL_H - 0.03, -0.3, scene, false);
-    addMesh(new THREE.BoxGeometry(0.65, 0.05, 0.45), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf0f9ff, emissiveIntensity: 0.95 }), 1.0, WALL_H - 0.03, 0.4, scene, false);
+    // South Wall WITH REAL OPEN DOORWAY (x: -0.56 to +0.56)
+    const sideW = (ROOM_W - DOOR_W) / 2;
+    addMesh(new THREE.BoxGeometry(sideW, WALL_H, 0.14), wallMat, -(DOOR_W / 2 + sideW / 2), WALL_H / 2, HALF_D, scene, false);
+    addMesh(new THREE.BoxGeometry(sideW, WALL_H, 0.14), wallMat, (DOOR_W / 2 + sideW / 2), WALL_H / 2, HALF_D, scene, false);
+    addMesh(new THREE.BoxGeometry(DOOR_W, WALL_H - DOOR_H, 0.14), wallMat, 0, DOOR_H + (WALL_H - DOOR_H) / 2, HALF_D, scene, false);
+    addMesh(new THREE.BoxGeometry(0.06, DOOR_H, 0.18), trimMat, -DOOR_W / 2, DOOR_H / 2, HALF_D, scene, false);
+    addMesh(new THREE.BoxGeometry(0.06, DOOR_H, 0.18), trimMat, DOOR_W / 2, DOOR_H / 2, HALF_D, scene, false);
+    addMesh(new THREE.BoxGeometry(DOOR_W + 0.12, 0.06, 0.18), trimMat, 0, DOOR_H, HALF_D, scene, false);
 
-    // Woven Area Rug in center of room
-    const rug = addMesh(new THREE.PlaneGeometry(2.1, 1.6), new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.95 }), 0, 0.01, 0.15, scene, false);
+    // Ceiling LED Panels
+    addMesh(new THREE.BoxGeometry(0.8, 0.05, 0.5), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff5dc, emissiveIntensity: 0.95 }), -1.3, WALL_H - 0.03, -0.4, scene, false);
+    addMesh(new THREE.BoxGeometry(0.8, 0.05, 0.5), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf0f9ff, emissiveIntensity: 0.95 }), 1.4, WALL_H - 0.03, 0.6, scene, false);
+
+    // === 3. HALLWAY + ELEVATOR (TRAP) + REAL 3D EVACUATION STAIRCASE ===
+    const hallCenterZ = (HALF_D + HALL_END_Z) / 2;
+    const hallD = HALL_END_Z - HALF_D;
+    addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, hallD), new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.45 }), 0, -0.04, hallCenterZ, scene, false);
+    addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, hallD), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 }), 0, WALL_H + 0.04, hallCenterZ, scene, false);
+    addMesh(new THREE.BoxGeometry(0.12, WALL_H, hallD), hallWallMat, -HALF_W, WALL_H / 2, hallCenterZ, scene, false);
+    addMesh(new THREE.BoxGeometry(0.12, WALL_H, hallD), hallWallMat, HALF_W, WALL_H / 2, hallCenterZ, scene, false);
+    // Back hallway wall ONLY on left side (x: -3.0 to +1.1), leaving x: +1.1..+2.9 OPEN for the Stairwell!
+    const hallBackW = STAIR_MIN_X - (-HALF_W); // 4.1m
+    addMesh(new THREE.BoxGeometry(hallBackW, WALL_H, 0.14), hallWallMat, (-HALF_W + STAIR_MIN_X) / 2, WALL_H / 2, HALL_END_Z, scene, false);
+
+    // Hallway ceiling light & green directional sign pointing to stairs
+    addMesh(new THREE.BoxGeometry(0.9, 0.05, 0.3), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdcfce7, emissiveIntensity: 0.95 }), 0, WALL_H - 0.03, hallCenterZ, scene, false);
+    const stairDirSign = makeSignTexture('TAHLİYE MERDİVENİ →', '#14532d', '#bbf7d0', 26);
+    addMesh(new THREE.BoxGeometry(1.45, 0.36, 0.04), new THREE.MeshStandardMaterial({ map: stairDirSign, emissive: 0x16a34a, emissiveIntensity: 0.55 }), 0.1, 2.25, HALL_END_Z - 0.09, scene, false);
+
+    // ELEVATOR on West/Left side of hallway (AFAD Critical Error Trap if used!)
+    const elevGroup = new THREE.Group();
+    elevGroup.position.set(-1.65, 0, HALL_END_Z - 0.08);
+    scene.add(elevGroup);
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.78, roughness: 0.25 });
+    addMesh(new THREE.BoxGeometry(0.58, 2.15, 0.05), steelMat, -0.3, 1.075, 0, elevGroup, false);
+    addMesh(new THREE.BoxGeometry(0.58, 2.15, 0.05), steelMat, 0.3, 1.075, 0, elevGroup, false);
+    addMesh(new THREE.BoxGeometry(0.03, 2.15, 0.06), new THREE.MeshStandardMaterial({ color: 0x1e293b }), 0, 1.075, 0, elevGroup, false);
+    const noElevSign = makeSignTexture('ASANSÖR — KULLANMA!', '#991b1b', '#fecaca', 24);
+    addMesh(new THREE.BoxGeometry(1.25, 0.32, 0.04), new THREE.MeshStandardMaterial({ map: noElevSign, emissive: 0xdc2626, emissiveIntensity: 0.5 }), 0, 2.4, -0.02, elevGroup, false);
+
+    // REAL 3D DESCENDING EVACUATION STAIRCASE (x: 1.1..2.9, z: 5.4..10.6)
+    const stairW = STAIR_MAX_X - STAIR_MIN_X; // 1.8m
+    const stairCX = (STAIR_MIN_X + STAIR_MAX_X) / 2; // 2.0m
+    const stairTotalLen = LANDING_END_Z - STAIR_START_Z; // 5.2m
+    const bottomY = -STAIR_STEPS * STEP_DROP; // -1.9m
+    // Stairwell enclosing walls & ceiling
+    addMesh(new THREE.BoxGeometry(0.14, WALL_H + 2.4, stairTotalLen), stairWallMat, STAIR_MIN_X - 0.07, 0.6, STAIR_START_Z + stairTotalLen / 2, scene, false);
+    addMesh(new THREE.BoxGeometry(0.14, WALL_H + 2.4, stairTotalLen), stairWallMat, STAIR_MAX_X + 0.07, 0.6, STAIR_START_Z + stairTotalLen / 2, scene, false);
+    addMesh(new THREE.BoxGeometry(stairW + 0.2, WALL_H + 2.4, 0.14), stairWallMat, stairCX, 0.6, LANDING_END_Z, scene, false);
+    addMesh(new THREE.BoxGeometry(stairW + 0.2, 0.1, stairTotalLen), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }), stairCX, WALL_H + 0.04, STAIR_START_Z + stairTotalLen / 2, scene, false);
+
+    // 10 Individual Walkable Concrete Steps with Yellow Non-Slip Edge Stripes!
+    const stripeMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.35 });
+    for (let i = 0; i < STAIR_STEPS; i++) {
+      const sy = -(i + 1) * STEP_DROP;
+      const sz = STAIR_START_Z + i * STEP_DEPTH + STEP_DEPTH / 2;
+      addMesh(new THREE.BoxGeometry(stairW, STEP_DROP + 0.04, STEP_DEPTH + 0.02), concreteMat, stairCX, sy + STEP_DROP / 2 - 0.02, sz, scene, false);
+      addMesh(new THREE.BoxGeometry(stairW - 0.08, 0.015, 0.045), stripeMat, stairCX, sy + STEP_DROP + 0.005, sz - STEP_DEPTH / 2 + 0.03, scene, false);
+    }
+    // Sloped Metallic Handrails on both sides of the staircase
+    const railMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.25 });
+    const stairRun = STAIR_STEPS * STEP_DEPTH;
+    const stairLen = Math.hypot(stairRun, Math.abs(bottomY));
+    const stairPitch = Math.atan2(Math.abs(bottomY), stairRun);
+    for (const rx of [STAIR_MIN_X + 0.08, STAIR_MAX_X - 0.08]) {
+      const rail = addMesh(new THREE.CylinderGeometry(0.025, 0.025, stairLen, 10), railMat, rx, 0.92 + bottomY / 2, STAIR_START_Z + stairRun / 2, scene, false);
+      rail.rotation.x = Math.PI / 2 + stairPitch;
+    }
+
+    // Bottom Safe Assembly Landing (z: 8.8..10.6, y: -1.9m)
+    const landingCenterZ = (STAIR_END_Z + LANDING_END_Z) / 2;
+    addMesh(new THREE.BoxGeometry(stairW, 0.12, LANDING_END_Z - STAIR_END_Z), concreteMat, stairCX, bottomY - 0.06, landingCenterZ, scene, false);
+    const safePad = addMesh(
+      new THREE.PlaneGeometry(1.4, 1.3),
+      new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.35, side: THREE.DoubleSide }),
+      stairCX, bottomY + 0.02, landingCenterZ, scene, false
+    );
+    safePad.rotation.x = -Math.PI / 2;
+    const bottomSign = makeSignTexture('GÜVENLİ ÇIKIŞ / TOPLANMA', '#14532d', '#ffffff', 22);
+    addMesh(new THREE.BoxGeometry(1.5, 0.42, 0.05), new THREE.MeshStandardMaterial({ map: bottomSign, emissive: 0x22c55e, emissiveIntensity: 0.7 }), stairCX, bottomY + 1.65, LANDING_END_Z - 0.09, scene, false);
+    const bottomLight = new THREE.PointLight(0x4ade80, 2.5, 7);
+    bottomLight.position.set(stairCX, bottomY + 2.2, landingCenterZ);
+    scene.add(bottomLight);
+
+    // === 4. ROOM FURNISHINGS (Spacious Layout) ===
+    const rug = addMesh(new THREE.PlaneGeometry(2.8, 2.1), new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.95 }), 0, 0.01, 0.1, scene, false);
     rug.rotation.x = -Math.PI / 2;
 
-    // Framed Window with Night City Skyline View (North Wall — Earthquake Glass Hazard)
-    const windowGroup = new THREE.Group();
-    windowGroup.position.set(0.55, 1.55, -HALF_D + 0.06);
-    scene.add(windowGroup);
-    addMesh(new THREE.BoxGeometry(1.5, 1.15, 0.07), trimMat, 0, 0, 0, windowGroup, false);
-    addMesh(
-      new THREE.PlaneGeometry(1.38, 1.03),
-      new THREE.MeshStandardMaterial({ map: makeCitySkylineTexture(), emissive: 0x1e3a5f, emissiveIntensity: 0.45, roughness: 0.2 }),
-      0, 0, 0.04, windowGroup, false
-    );
-    addMesh(new THREE.BoxGeometry(0.045, 1.06, 0.08), trimMat, 0, 0, 0.01, windowGroup, false);
-    addMesh(new THREE.BoxGeometry(1.4, 0.045, 0.08), trimMat, 0, 0, 0.01, windowGroup, false);
+    // AFAD Poster on West wall
+    addMesh(new THREE.BoxGeometry(0.03, 0.92, 0.68), new THREE.MeshStandardMaterial({ map: makeAfadPosterTexture(), roughness: 0.4 }), -HALF_W + 0.08, 1.65, -0.2, scene, false);
 
-    // AFAD Safety Poster on West Wall
-    addMesh(
-      new THREE.BoxGeometry(0.03, 0.85, 0.64),
-      new THREE.MeshStandardMaterial({ map: makeAfadPosterTexture(), roughness: 0.4 }),
-      -HALF_W + 0.06, 1.55, 0.2, scene, false
-    );
-
-    // === FURNISHINGS ===
-    // 1. Sturdy Desk + Monitor + Chair (NW corner — Earthquake Safe Zone)
-    const deskGroup = new THREE.Group();
-    deskGroup.position.set(-1.35, 0, -1.25);
-    scene.add(deskGroup);
-    const deskWood = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#6b4226', '#4a2c16', false), roughness: 0.52 });
+    // Sturdy Desk + Monitor + Chair (NW corner — Earthquake Safe Zone)
+    const deskGroup = new THREE.Group(); deskGroup.position.set(-1.95, 0, -1.75); scene.add(deskGroup);
+    const deskWood = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#6b4226', '#4a2c16', false), roughness: 0.5 });
     const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.35 });
-    addMesh(new THREE.BoxGeometry(1.25, 0.055, 0.7), deskWood, 0, 0.76, 0, deskGroup);
-    for (const lx of [-0.56, 0.56]) {
-      for (const lz of [-0.29, 0.29]) {
-        addMesh(new THREE.BoxGeometry(0.05, 0.76, 0.05), darkMetal, lx, 0.38, lz, deskGroup);
-      }
-    }
-    const monitorGroup = new THREE.Group();
-    monitorGroup.position.set(-0.08, 0.79, -0.14);
-    deskGroup.add(monitorGroup);
-    addMesh(new THREE.BoxGeometry(0.52, 0.32, 0.03), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 }), 0, 0.22, 0, monitorGroup);
-    addMesh(new THREE.PlaneGeometry(0.48, 0.28), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55 }), 0, 0.22, 0.017, monitorGroup, false);
-    addMesh(new THREE.BoxGeometry(0.045, 0.09, 0.045), darkMetal, 0, 0.045, 0, monitorGroup);
-    addMesh(new THREE.BoxGeometry(0.2, 0.015, 0.14), darkMetal, 0, 0.008, 0, monitorGroup);
+    addMesh(new THREE.BoxGeometry(1.5, 0.06, 0.78), deskWood, 0, 0.76, 0, deskGroup);
+    for (const lx of [-0.68, 0.68]) for (const lz of [-0.33, 0.33]) addMesh(new THREE.BoxGeometry(0.055, 0.76, 0.055), darkMetal, lx, 0.38, lz, deskGroup);
+    const monitorGroup = new THREE.Group(); monitorGroup.position.set(-0.05, 0.79, -0.15); deskGroup.add(monitorGroup);
+    addMesh(new THREE.BoxGeometry(0.58, 0.35, 0.03), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 }), 0, 0.24, 0, monitorGroup);
+    addMesh(new THREE.PlaneGeometry(0.54, 0.31), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55 }), 0, 0.24, 0.018, monitorGroup, false);
+    addMesh(new THREE.BoxGeometry(0.045, 0.1, 0.045), darkMetal, 0, 0.05, 0, monitorGroup);
+    addMesh(new THREE.BoxGeometry(0.22, 0.015, 0.14), darkMetal, 0, 0.008, 0, monitorGroup);
 
-    // 2. Modern Sofa along West Wall
-    const sofaGroup = new THREE.Group();
-    sofaGroup.position.set(-1.68, 0, 0.35);
-    scene.add(sofaGroup);
+    // Modern Sofa + Standing Floor Lamp (West Wall)
+    const sofaGroup = new THREE.Group(); sofaGroup.position.set(-2.4, 0, 0.45); scene.add(sofaGroup);
     const sofaMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
-    addMesh(new THREE.BoxGeometry(0.75, 0.38, 1.55), sofaMat, 0, 0.19, 0, sofaGroup);
-    addMesh(new THREE.BoxGeometry(0.18, 0.5, 1.55), sofaMat, -0.29, 0.58, 0, sofaGroup);
-    addMesh(new THREE.BoxGeometry(0.75, 0.28, 0.16), sofaMat, 0, 0.48, -0.7, sofaGroup);
-    addMesh(new THREE.BoxGeometry(0.75, 0.28, 0.16), sofaMat, 0, 0.48, 0.7, sofaGroup);
+    addMesh(new THREE.BoxGeometry(0.85, 0.4, 1.85), sofaMat, 0, 0.2, 0, sofaGroup);
+    addMesh(new THREE.BoxGeometry(0.2, 0.55, 1.85), sofaMat, -0.33, 0.62, 0, sofaGroup);
+    addMesh(new THREE.BoxGeometry(0.85, 0.3, 0.18), sofaMat, 0, 0.5, -0.84, sofaGroup);
+    addMesh(new THREE.BoxGeometry(0.85, 0.3, 0.18), sofaMat, 0, 0.5, 0.84, sofaGroup);
+    // Floor lamp next to sofa
+    addMesh(new THREE.CylinderGeometry(0.025, 0.025, 1.65, 10), darkMetal, -2.5, 0.825, 1.55);
+    addMesh(new THREE.CylinderGeometry(0.16, 0.22, 0.26, 16), new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0.65 }), -2.5, 1.65, 1.55, scene, false);
 
-    // 3. Tall Bookshelf on East Wall (rattles visibly during earthquake!)
-    const shelfGroup = new THREE.Group();
-    shelfGroup.position.set(HALF_W - 0.25, 0, -0.45);
-    scene.add(shelfGroup);
-    addMesh(new THREE.BoxGeometry(0.36, 1.85, 0.85), deskWood, 0, 0.925, 0, shelfGroup);
+    // Tall Bookshelf (East Wall — rattles during earthquake!)
+    const shelfGroup = new THREE.Group(); shelfGroup.position.set(HALF_W - 0.28, 0, -0.45); scene.add(shelfGroup);
+    addMesh(new THREE.BoxGeometry(0.38, 2.0, 1.05), deskWood, 0, 1.0, 0, shelfGroup);
     const bookColors = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xa855f7];
-    for (let row = 0; row < 3; row++) {
-      for (let b = 0; b < 4; b++) {
-        addMesh(new THREE.BoxGeometry(0.22, 0.24, 0.12), new THREE.MeshStandardMaterial({ color: bookColors[(row + b) % 5] }), -0.05, 0.45 + row * 0.45, -0.24 + b * 0.16, shelfGroup);
-      }
+    for (let r = 0; r < 3; r++) for (let b = 0; b < 5; b++) {
+      addMesh(new THREE.BoxGeometry(0.24, 0.26, 0.13), new THREE.MeshStandardMaterial({ color: bookColors[(r + b) % 5] }), -0.05, 0.5 + r * 0.48, -0.32 + b * 0.16, shelfGroup);
     }
 
-    // 4. Potted Plant in NE corner
-    const plantGroup = new THREE.Group();
-    plantGroup.position.set(1.75, 0, -1.6);
-    scene.add(plantGroup);
-    addMesh(new THREE.CylinderGeometry(0.16, 0.12, 0.32, 16), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 }), 0, 0.16, 0, plantGroup);
-    addMesh(new THREE.DodecahedronGeometry(0.28, 1), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 }), 0, 0.52, 0, plantGroup);
+    // Potted Plant (NE corner)
+    const plantGroup = new THREE.Group(); plantGroup.position.set(2.45, 0, -2.05); scene.add(plantGroup);
+    addMesh(new THREE.CylinderGeometry(0.18, 0.13, 0.36, 16), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 }), 0, 0.18, 0, plantGroup);
+    addMesh(new THREE.DodecahedronGeometry(0.32, 1), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 }), 0, 0.58, 0, plantGroup);
 
-    // === INTERACTABLE SAFETY OBJECTS ===
+    // === 5. SAFETY INTERACTABLES ===
     // Breaker Box (East Wall)
-    const breakerGroup = new THREE.Group();
-    breakerGroup.position.set(HALF_W - 0.08, 1.45, 0.75);
-    scene.add(breakerGroup);
-    addMesh(new THREE.BoxGeometry(0.09, 0.42, 0.32), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5, roughness: 0.35 }), 0, 0, 0, breakerGroup);
+    const breakerGroup = new THREE.Group(); breakerGroup.position.set(HALF_W - 0.09, 1.48, 1.05); scene.add(breakerGroup);
+    addMesh(new THREE.BoxGeometry(0.09, 0.44, 0.34), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5, roughness: 0.35 }), 0, 0, 0, breakerGroup);
     addMesh(new THREE.BoxGeometry(0.02, 0.045, 0.045), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.0 }), -0.05, 0.12, 0.08, breakerGroup, false);
 
     // AFAD Emergency Go-Bag (SW near exit)
-    const kitGroup = new THREE.Group();
-    kitGroup.position.set(-1.15, 0, 1.55);
-    scene.add(kitGroup);
-    addMesh(new THREE.BoxGeometry(0.36, 0.44, 0.22), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65 }), 0, 0.22, 0, kitGroup);
+    const kitGroup = new THREE.Group(); kitGroup.position.set(-1.35, 0, 2.05); scene.add(kitGroup);
+    addMesh(new THREE.BoxGeometry(0.38, 0.46, 0.24), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65 }), 0, 0.23, 0, kitGroup);
     const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.25 });
-    addMesh(new THREE.BoxGeometry(0.15, 0.045, 0.02), whiteMat, 0, 0.25, -0.115, kitGroup, false);
-    addMesh(new THREE.BoxGeometry(0.045, 0.15, 0.02), whiteMat, 0, 0.25, -0.115, kitGroup, false);
+    addMesh(new THREE.BoxGeometry(0.16, 0.045, 0.02), whiteMat, 0, 0.26, -0.125, kitGroup, false);
+    addMesh(new THREE.BoxGeometry(0.045, 0.16, 0.02), whiteMat, 0, 0.26, -0.125, kitGroup, false);
 
     // Fire Alarm Station (South wall right of door)
-    const alarmGroup = new THREE.Group();
-    alarmGroup.position.set(0.95, 1.38, HALF_D - 0.08);
-    scene.add(alarmGroup);
-    addMesh(new THREE.BoxGeometry(0.18, 0.2, 0.07), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 }), 0, 0, 0, alarmGroup);
+    const alarmGroup = new THREE.Group(); alarmGroup.position.set(1.1, 1.42, HALF_D - 0.09); scene.add(alarmGroup);
+    addMesh(new THREE.BoxGeometry(0.18, 0.22, 0.07), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 }), 0, 0, 0, alarmGroup);
     const alarmLed = addMesh(new THREE.SphereGeometry(0.028, 12, 12), new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff0000, emissiveIntensity: 0.4 }), 0, 0.06, -0.04, alarmGroup, false);
 
     // Fire Extinguisher (SE corner)
-    const extGroup = new THREE.Group();
-    extGroup.position.set(1.55, 0, 1.45);
-    scene.add(extGroup);
+    const extGroup = new THREE.Group(); extGroup.position.set(2.1, 0, 1.95); scene.add(extGroup);
     const extRed = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.35, roughness: 0.25 });
     const extBlack = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4 });
-    addMesh(new THREE.CylinderGeometry(0.095, 0.095, 0.52, 20), extRed, 0, 0.26, 0, extGroup);
-    addMesh(new THREE.SphereGeometry(0.095, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), extRed, 0, 0.52, 0, extGroup);
-    addMesh(new THREE.CylinderGeometry(0.024, 0.024, 0.09, 12), extBlack, 0, 0.61, 0, extGroup);
-    addMesh(new THREE.BoxGeometry(0.14, 0.028, 0.032), extBlack, -0.06, 0.63, 0, extGroup);
+    addMesh(new THREE.CylinderGeometry(0.1, 0.1, 0.54, 20), extRed, 0, 0.27, 0, extGroup);
+    addMesh(new THREE.SphereGeometry(0.1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), extRed, 0, 0.54, 0, extGroup);
+    addMesh(new THREE.CylinderGeometry(0.025, 0.025, 0.09, 12), extBlack, 0, 0.63, 0, extGroup);
+    addMesh(new THREE.BoxGeometry(0.15, 0.03, 0.032), extBlack, -0.06, 0.65, 0, extGroup);
 
-    // Exit Door (Swings OUTWARD into the real corridor!)
-    const doorPivot = new THREE.Group();
-    doorPivot.position.set(-DOOR_W / 2, 0, HALF_D);
-    scene.add(doorPivot);
+    // Exit Door (Swings outward into the hallway!)
+    const doorPivot = new THREE.Group(); doorPivot.position.set(-DOOR_W / 2, 0, HALF_D); scene.add(doorPivot);
     const doorMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#6b4226', '#3b2415', false), roughness: 0.5 });
-    addMesh(new THREE.BoxGeometry(DOOR_W, DOOR_H, 0.06), doorMat, DOOR_W / 2, DOOR_H / 2, 0, doorPivot);
-    addMesh(new THREE.BoxGeometry(0.14, 0.032, 0.11), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 }), DOOR_W - 0.14, 1.05, 0, doorPivot);
-    const exitSignTex = makeSignTexture('ÇIKIŞ / EXIT', '#15803d', '#ffffff', 34);
-    addMesh(new THREE.BoxGeometry(0.56, 0.19, 0.04), new THREE.MeshStandardMaterial({ map: exitSignTex, emissive: 0x16a34a, emissiveIntensity: 0.65 }), 0, DOOR_H + 0.26, HALF_D - 0.08, scene, false);
+    addMesh(new THREE.BoxGeometry(DOOR_W, DOOR_H, 0.065), doorMat, DOOR_W / 2, DOOR_H / 2, 0, doorPivot);
+    addMesh(new THREE.BoxGeometry(0.15, 0.034, 0.12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 }), DOOR_W - 0.15, 1.05, 0, doorPivot);
+    const exitSignTex = makeSignTexture('ÇIKIŞ / EXIT', '#15803d', '#ffffff', 32);
+    addMesh(new THREE.BoxGeometry(0.62, 0.2, 0.04), new THREE.MeshStandardMaterial({ map: exitSignTex, emissive: 0x16a34a, emissiveIntensity: 0.65 }), 0, DOOR_H + 0.3, HALF_D - 0.09, scene, false);
 
-    // --- Real-Time Fire & Smoke Particle Systems ---
-    const fireGroup = new THREE.Group();
-    fireGroup.position.set(1.45, 0, -1.25);
-    scene.add(fireGroup);
-    addMesh(new THREE.CylinderGeometry(0.18, 0.14, 0.32, 16), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.7 }), 0, 0.16, 0, fireGroup);
-    const fireLight = new THREE.PointLight(0xff6a00, 4.2, 8);
-    fireLight.position.set(0, 0.65, 0);
-    fireGroup.add(fireLight);
+    // --- Fire & Smoke Particle Systems ---
+    const fireGroup = new THREE.Group(); fireGroup.position.set(1.95, 0, -1.55); scene.add(fireGroup);
+    addMesh(new THREE.CylinderGeometry(0.2, 0.15, 0.34, 16), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.7 }), 0, 0.17, 0, fireGroup);
+    const fireLight = new THREE.PointLight(0xff6a00, 4.5, 9); fireLight.position.set(0, 0.7, 0); fireGroup.add(fireLight);
 
     const flameParticles = [];
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 30; i++) {
       const m = new THREE.Mesh(
         new THREE.DodecahedronGeometry(0.09 + Math.random() * 0.08, 0),
         new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xfef08a : (i % 2 === 0 ? 0xf97316 : 0xef4444), transparent: true, opacity: 0.88 })
       );
-      m.userData = { phase: Math.random() * Math.PI * 2, speed: 1.2 + Math.random() * 1.5, ox: (Math.random() - 0.5) * 0.26, oz: (Math.random() - 0.5) * 0.26 };
-      fireGroup.add(m);
-      flameParticles.push(m);
+      m.userData = { phase: Math.random() * Math.PI * 2, speed: 1.2 + Math.random() * 1.5, ox: (Math.random() - 0.5) * 0.28, oz: (Math.random() - 0.5) * 0.28 };
+      fireGroup.add(m); flameParticles.push(m);
     }
 
-    const smokeGroup = new THREE.Group();
-    scene.add(smokeGroup);
+    const smokeGroup = new THREE.Group(); scene.add(smokeGroup);
     const smokePuffs = [];
-    const smokeMat = new THREE.MeshStandardMaterial({ color: 0x262d3a, transparent: true, opacity: 0.38, roughness: 1.0, depthWrite: false });
-    for (let i = 0; i < 32; i++) {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.38 + Math.random() * 0.28, 10, 10), smokeMat);
-      puff.position.set((Math.random() - 0.5) * 3.4, 2.0 + Math.random() * 0.7, (Math.random() - 0.5) * 3.2);
-      puff.userData = { vx: (Math.random() - 0.5) * 0.18, vz: (Math.random() - 0.5) * 0.18 };
-      smokeGroup.add(puff);
-      smokePuffs.push(puff);
+    const smokeMat = new THREE.MeshStandardMaterial({ color: 0x262d3a, transparent: true, opacity: 0.36, roughness: 1.0, depthWrite: false });
+    for (let i = 0; i < 36; i++) {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.45 + Math.random() * 0.32, 10, 10), smokeMat);
+      puff.position.set((Math.random() - 0.5) * 4.8, 2.2 + Math.random() * 0.7, (Math.random() - 0.5) * 4.2);
+      puff.userData = { vx: (Math.random() - 0.5) * 0.2, vz: (Math.random() - 0.5) * 0.2 };
+      smokeGroup.add(puff); smokePuffs.push(puff);
     }
 
-    // Highlight ring under nearest interactable
     const highlightRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.24, 0.31, 32),
+      new THREE.RingGeometry(0.26, 0.34, 32),
       new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
     );
-    highlightRing.rotation.x = -Math.PI / 2;
-    highlightRing.position.y = 0.025;
-    highlightRing.visible = false;
+    highlightRing.rotation.x = -Math.PI / 2; highlightRing.position.y = 0.025; highlightRing.visible = false;
     scene.add(highlightRing);
 
-    // Solid furniture & wall AABB colliders (minX, maxX, minZ, maxZ)
-    const PLAYER_RADIUS = 0.24;
+    // === 6. SOLID COLLISION SYSTEM (AABB + Stairwell Bounds) ===
+    const PLAYER_RADIUS = 0.26;
     const STATIC_COLLIDERS = [
-      // Sturdy Desk (-1.35, -1.25, 1.25 x 0.70)
-      { id: 'desk', minX: -1.975, maxX: -0.725, minZ: -1.60, maxZ: -0.90 },
-      // Sofa (-1.68, 0.35, 0.75 x 1.55)
-      { id: 'sofa', minX: -2.06, maxX: -1.30, minZ: -0.43, maxZ: 1.13 },
-      // Tall Bookshelf (1.95, -0.45, 0.36 x 0.85)
-      { id: 'shelf', minX: 1.77, maxX: 2.15, minZ: -0.88, maxZ: -0.02 },
-      // Potted Plant (1.75, -1.60)
-      { id: 'plant', minX: 1.53, maxX: 1.97, minZ: -1.82, maxZ: -1.38 },
-      // AFAD Go-Bag (-1.15, 1.55)
-      { id: 'kit', minX: -1.33, maxX: -0.97, minZ: 1.44, maxZ: 1.66 },
-      // Fire Extinguisher (1.55, 1.45)
-      { id: 'ext', minX: 1.43, maxX: 1.67, minZ: 1.33, maxZ: 1.57 },
-      // South Wall left & right of doorway (thickness 0.14m around z = HALF_D)
-      { id: 'wall_s_l', minX: -HALF_W - 0.1, maxX: -DOOR_W / 2, minZ: HALF_D - 0.07, maxZ: HALF_D + 0.07 },
-      { id: 'wall_s_r', minX: DOOR_W / 2, maxX: HALF_W + 0.1, minZ: HALF_D - 0.07, maxZ: HALF_D + 0.07 }
+      { id: 'desk', minX: -2.72, maxX: -1.18, minZ: -2.16, maxZ: -1.34 },
+      { id: 'sofa', minX: -2.84, maxX: -1.96, minZ: -0.49, maxZ: 1.39 },
+      { id: 'lamp', minX: -2.68, maxX: -2.32, minZ: 1.37, maxZ: 1.73 },
+      { id: 'shelf', minX: 2.52, maxX: 2.95, minZ: -0.99, maxZ: 0.09 },
+      { id: 'plant', minX: 2.20, maxX: 2.70, minZ: -2.30, maxZ: -1.80 },
+      { id: 'kit', minX: -1.55, maxX: -1.15, minZ: 1.92, maxZ: 2.18 },
+      { id: 'ext', minX: 1.96, maxX: 2.24, minZ: 1.81, maxZ: 2.09 },
+      // South Wall left & right of doorway
+      { id: 'wall_s_l', minX: -HALF_W - 0.2, maxX: -DOOR_W / 2, minZ: HALF_D - 0.08, maxZ: HALF_D + 0.08 },
+      { id: 'wall_s_r', minX: DOOR_W / 2, maxX: HALF_W + 0.2, minZ: HALF_D - 0.08, maxZ: HALF_D + 0.08 },
+      // Hallway back wall (left of stairwell opening x: -3.0..+1.1)
+      { id: 'hall_back', minX: -HALF_W - 0.2, maxX: STAIR_MIN_X, minZ: HALL_END_Z - 0.08, maxZ: HALL_END_Z + 0.12 },
+      // Stairwell left wall (x = 1.1, z: 5.4..10.6)
+      { id: 'stair_l', minX: STAIR_MIN_X - 0.14, maxX: STAIR_MIN_X, minZ: STAIR_START_Z, maxZ: LANDING_END_Z + 0.2 }
     ];
 
     function resolveCollisions(x, z) {
       let rx = Math.max(-HALF_W + PLAYER_RADIUS, Math.min(HALF_W - PLAYER_RADIUS, x));
-      let rz = Math.max(-HALF_D + PLAYER_RADIUS, Math.min(HALF_D + HALL_D - PLAYER_RADIUS, z));
+      let rz = Math.max(-HALF_D + PLAYER_RADIUS, Math.min(LANDING_END_Z - PLAYER_RADIUS, z));
 
       const boxes = [...STATIC_COLLIDERS];
       if (!state.doorOpened) {
-        boxes.push({ id: 'closed_door', minX: -DOOR_W / 2, maxX: DOOR_W / 2, minZ: HALF_D - 0.07, maxZ: HALF_D + 0.07 });
+        boxes.push({ id: 'closed_door', minX: -DOOR_W / 2, maxX: DOOR_W / 2, minZ: HALF_D - 0.08, maxZ: HALF_D + 0.08 });
       }
       if (state.scenario === 'fire') {
-        boxes.push({ id: 'fire_bin', minX: 1.22, maxX: 1.68, minZ: -1.48, maxZ: -1.02 });
+        boxes.push({ id: 'fire_bin', minX: 1.70, maxX: 2.20, minZ: -1.80, maxZ: -1.30 });
       }
 
-      // 2 passes for clean corner sliding
       for (let pass = 0; pass < 2; pass++) {
         for (const b of boxes) {
           if (b.id === 'kit' && !kitGroup.visible) continue;
           const cx = Math.max(b.minX, Math.min(rx, b.maxX));
           const cz = Math.max(b.minZ, Math.min(rz, b.maxZ));
-          const dx = rx - cx;
-          const dz = rz - cz;
+          const dx = rx - cx, dz = rz - cz;
           const distSq = dx * dx + dz * dz;
           if (distSq < PLAYER_RADIUS * PLAYER_RADIUS) {
             const dist = Math.sqrt(distSq);
             if (dist > 1e-5) {
               const push = PLAYER_RADIUS - dist;
-              rx += (dx / dist) * push;
-              rz += (dz / dist) * push;
+              rx += (dx / dist) * push; rz += (dz / dist) * push;
             } else {
-              // Inside box fallback: push out along shallowest axis
-              const dl = rx - b.minX, dr = b.maxX - rx;
-              const dt = rz - b.minZ, db = b.maxZ - rz;
+              const dl = rx - b.minX, dr = b.maxX - rx, dt = rz - b.minZ, db = b.maxZ - rz;
               const m = Math.min(dl, dr, dt, db);
               if (m === dl) rx = b.minX - PLAYER_RADIUS;
               else if (m === dr) rx = b.maxX + PLAYER_RADIUS;
@@ -878,19 +763,27 @@
           }
         }
         rx = Math.max(-HALF_W + PLAYER_RADIUS, Math.min(HALF_W - PLAYER_RADIUS, rx));
-        rz = Math.max(-HALF_D + PLAYER_RADIUS, Math.min(HALF_D + HALL_D - PLAYER_RADIUS, rz));
+        rz = Math.max(-HALF_D + PLAYER_RADIUS, Math.min(LANDING_END_Z - PLAYER_RADIUS, rz));
       }
       return [rx, rz];
     }
 
+    function getFloorHeightAt(x, z) {
+      if (z <= STAIR_START_Z) return 0;
+      if (z >= STAIR_END_Z) return bottomY;
+      const frac = (z - STAIR_START_Z) / (STAIR_END_Z - STAIR_START_Z);
+      return frac * bottomY;
+    }
+
     const interactables = [
-      { id: 'DROP_COVER_HOLD', name: 'Sağlam Masa (Çök-Kapan-Tutun)', zone: 'desk_safe_zone', pos: new THREE.Vector3(-1.35, 0, -1.25), scenarios: ['earthquake'] },
-      { id: 'CHECK_HAZARDS', name: 'Sigorta Kutusu (Tehlike Kontrol)', zone: 'east_wall', pos: new THREE.Vector3(HALF_W - 0.2, 0, 0.75), scenarios: ['earthquake'] },
-      { id: 'GRAB_EMERGENCY_BAG', name: 'AFAD Afet Çantası', zone: 'door_side', pos: new THREE.Vector3(-1.15, 0, 1.55), scenarios: ['earthquake'] },
-      { id: 'TRIGGER_FIRE_ALARM', name: 'Yangın Alarm Butonu', zone: 'door_side', pos: new THREE.Vector3(0.95, 0, HALF_D - 0.2), scenarios: ['fire'] },
-      { id: 'USE_EXTINGUISHER', name: 'Yangın Söndürücü (PASS)', zone: 'fire_corner', pos: new THREE.Vector3(1.55, 0, 1.45), scenarios: ['fire'] },
-      { id: 'CHECK_DOOR_TEMP', name: 'Çıkış Kapısı Sıcaklık Kontrol', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.2), scenarios: ['fire'] },
-      { id: 'OPEN_EXIT_DOOR', name: 'Çıkış Kapısını Aç (Koridora Çık)', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.2), scenarios: ['earthquake', 'fire'] }
+      { id: 'DROP_COVER_HOLD', name: 'Sağlam Masa (Çök-Kapan-Tutun)', zone: 'desk_safe_zone', pos: new THREE.Vector3(-1.95, 0, -1.75), scenarios: ['earthquake'] },
+      { id: 'CHECK_HAZARDS', name: 'Sigorta Kutusu (Tehlike Kontrol)', zone: 'east_wall', pos: new THREE.Vector3(HALF_W - 0.25, 0, 1.05), scenarios: ['earthquake'] },
+      { id: 'GRAB_EMERGENCY_BAG', name: 'AFAD Afet Çantası', zone: 'door_side', pos: new THREE.Vector3(-1.35, 0, 2.05), scenarios: ['earthquake'] },
+      { id: 'TRIGGER_FIRE_ALARM', name: 'Yangın Alarm Butonu', zone: 'door_side', pos: new THREE.Vector3(1.1, 0, HALF_D - 0.22), scenarios: ['fire'] },
+      { id: 'USE_EXTINGUISHER', name: 'Yangın Söndürücü (PASS)', zone: 'fire_corner', pos: new THREE.Vector3(2.1, 0, 1.95), scenarios: ['fire'] },
+      { id: 'CHECK_DOOR_TEMP', name: 'Çıkış Kapısı Sıcaklık Kontrol', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.22), scenarios: ['fire'] },
+      { id: 'OPEN_EXIT_DOOR', name: 'Çıkış Kapısını Aç (Koridora Çık)', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.22), scenarios: ['earthquake', 'fire'] },
+      { id: 'USE_ELEVATOR', name: 'Asansör Çağır (TEHLİKELİ!)', zone: 'hallway_elevator', pos: new THREE.Vector3(-1.65, 0, HALL_END_Z - 0.25), scenarios: ['earthquake', 'fire'] }
     ];
 
     const EXPECTED_STEPS = {
@@ -900,64 +793,42 @@
         ['SHAKING_STOPPED', 'Sarsıntı Bitimini Bekle'],
         ['CHECK_HAZARDS', 'Sigorta/Tehlike Kontrol'],
         ['GRAB_EMERGENCY_BAG', 'AFAD Çantasını Al'],
-        ['EVACUATE_EXIT', 'Koridora Güvenli Tahliye']
+        ['EVACUATE_EXIT', 'Merdivenden Güvenli Tahliye']
       ],
       fire: [
         ['TRIGGER_FIRE_ALARM', 'Yangın Alarmına Bas'],
         ['CROUCH_BELOW_SMOKE', 'Duman Altında Çömel'],
         ['USE_EXTINGUISHER', 'Yangın Tüpü (PASS)'],
         ['CHECK_DOOR_TEMP', 'Kapı Sıcaklığı Kontrol'],
-        ['EVACUATE_EXIT', 'Koridora Güvenli Tahliye']
+        ['EVACUATE_EXIT', 'Merdivenden Güvenli Tahliye']
       ]
     };
 
     const state = {
-      scenario: 'earthquake',
-      sessionId: '',
-      startMs: 0,
-      shakingActive: true,
-      shakingStoppedLogged: false,
-      windowClearedLogged: false,
-      crouchSmokeLogged: false,
-      alarmTriggered: false,
-      fireExtinguished: false,
-      doorChecked: false,
-      doorOpened: false,
-      doorOpenAngle: 0,
-      completed: false,
-      x: 0.35, z: -0.65, yaw: 0.2, pitch: -0.05,
-      curCamY: 1.65,
-      crouching: false,
-      keys: new Set(),
-      events: [],
-      poseSamples: [],
-      lastPoseAt: 0,
-      nearby: null,
-      ragChunks: []
+      scenario: 'earthquake', sessionId: '', startMs: 0,
+      shakingActive: true, shakingStoppedLogged: false, windowClearedLogged: false,
+      crouchSmokeLogged: false, alarmTriggered: false, fireExtinguished: false,
+      doorChecked: false, doorOpened: false, doorOpenAngle: 0, completed: false,
+      x: 0.45, z: -0.9, yaw: 0.15, pitch: -0.04, curCamY: 1.65,
+      crouching: false, keys: new Set(), events: [], poseSamples: [], lastPoseAt: 0, nearby: null, ragChunks: []
     };
 
     function tSec() { return Number(((performance.now() - state.startMs) / 1000).toFixed(2)); }
 
     function buildSessionPayload() {
       return {
-        schema_version: '1.0.0',
-        session_id: state.sessionId,
-        user_id: 'vscode_demo_user',
-        scenario: state.scenario,
-        control_mode: 'wasd_walk',
+        schema_version: '1.0.0', session_id: state.sessionId, user_id: 'vscode_demo_user',
+        scenario: state.scenario, control_mode: 'wasd_walk',
         room_size_m: { width: ROOM_W, depth: ROOM_D, height: WALL_H },
         started_at_utc: new Date(Date.now() - (performance.now() - state.startMs)).toISOString(),
-        duration_sec: tSec(),
-        events: state.events,
-        pose_samples: state.poseSamples
+        duration_sec: tSec(), events: state.events, pose_samples: state.poseSamples
       };
     }
 
     async function refreshScore() {
       try {
         const res = await fetch('/api/score', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(buildSessionPayload())
         });
         const report = await res.json();
@@ -974,7 +845,7 @@
       if (!isError && state.events.some(e => e.action_id === actionId && !e.is_error)) return;
       const ev = { t_sec: tSec(), action_id: actionId, zone, is_error: isError, target_object: target, details };
       state.events.push(ev);
-      if (actionId !== 'SIM_START') playBeep(isError ? 210 : 780, isError ? 0.25 : 0.12, isError ? 'sawtooth' : 'triangle', 0.08);
+      if (actionId !== 'SIM_START') playBeep(isError ? 190 : 780, isError ? 0.3 : 0.12, isError ? 'sawtooth' : 'triangle', 0.08);
       const log = document.getElementById('eventLog');
       const div = document.createElement('div');
       div.className = 'ev-item' + (isError ? ' err' : '');
@@ -984,8 +855,7 @@
     }
 
     function renderChecklist(doneSet) {
-      const ul = document.getElementById('checklist');
-      ul.innerHTML = '';
+      const ul = document.getElementById('checklist'); ul.innerHTML = '';
       for (const [id, label] of EXPECTED_STEPS[state.scenario]) {
         const li = document.createElement('li');
         const done = doneSet.has(id);
@@ -996,43 +866,26 @@
     }
 
     function renderRag() {
-      const boxEl = document.getElementById('ragBox');
-      boxEl.innerHTML = '';
-      state.ragChunks
-        .filter(c => c.scenario === state.scenario)
-        .forEach(c => {
-          const d = document.createElement('div');
-          d.className = 'rag-item';
-          d.innerHTML = `<strong>${c.section}</strong>${c.text}`;
-          boxEl.appendChild(d);
-        });
+      const boxEl = document.getElementById('ragBox'); boxEl.innerHTML = '';
+      state.ragChunks.filter(c => c.scenario === state.scenario).forEach(c => {
+        const d = document.createElement('div'); d.className = 'rag-item';
+        d.innerHTML = `<strong>${c.section}</strong>${c.text}`;
+        boxEl.appendChild(d);
+      });
     }
 
     function startScenario(sc) {
-      state.scenario = sc;
-      state.sessionId = `${sc}_${Date.now()}`;
-      state.startMs = performance.now();
-      state.shakingActive = sc === 'earthquake';
-      state.shakingStoppedLogged = false;
-      state.windowClearedLogged = false;
-      state.crouchSmokeLogged = false;
-      state.alarmTriggered = false;
-      state.fireExtinguished = false;
-      state.doorChecked = false;
-      state.doorOpened = false;
-      state.doorOpenAngle = 0;
-      doorPivot.rotation.y = 0;
-      state.completed = false;
-      state.x = 0.35; state.z = -0.65; state.yaw = 0.2; state.pitch = -0.05;
-      state.crouching = false;
-      state.events = [];
-      state.poseSamples = [];
-      state.lastPoseAt = 0;
+      state.scenario = sc; state.sessionId = `${sc}_${Date.now()}`; state.startMs = performance.now();
+      state.shakingActive = sc === 'earthquake'; state.shakingStoppedLogged = false;
+      state.windowClearedLogged = false; state.crouchSmokeLogged = false;
+      state.alarmTriggered = false; state.fireExtinguished = false;
+      state.doorChecked = false; state.doorOpened = false; state.doorOpenAngle = 0;
+      doorPivot.rotation.y = 0; state.completed = false;
+      state.x = 0.45; state.z = -0.9; state.yaw = 0.15; state.pitch = -0.04; state.curCamY = 1.65;
+      state.crouching = false; state.events = []; state.poseSamples = []; state.lastPoseAt = 0;
 
-      fireGroup.visible = sc === 'fire';
-      smokeGroup.visible = sc === 'fire';
-      kitGroup.visible = true;
-      alarmLight.intensity = 0;
+      fireGroup.visible = sc === 'fire'; smokeGroup.visible = sc === 'fire';
+      kitGroup.visible = true; alarmLight.intensity = 0;
 
       document.getElementById('btnEq').classList.toggle('active', sc === 'earthquake');
       document.getElementById('btnFire').classList.toggle('active', sc === 'fire');
@@ -1046,16 +899,17 @@
     function interactNearby() {
       if (!state.nearby || state.completed) return;
       const item = state.nearby;
+      if (item.id === 'USE_ELEVATOR') {
+        recordEvent('USE_ELEVATOR', item.zone, true, 'Elevator', 'KRİTİK HATA (-25): Afette asansör kullanılmaz! Tahliye merdivenini kullanın.');
+        return;
+      }
       if (item.id === 'TRIGGER_FIRE_ALARM') {
-        state.alarmTriggered = true;
-        playBeep(960, 0.25, 'square', 0.08);
+        state.alarmTriggered = true; playBeep(960, 0.25, 'square', 0.08);
         recordEvent('TRIGGER_FIRE_ALARM', item.zone, false, item.name, 'Yangın alarmı aktive edildi ve 112 bildirildi');
         return;
       }
       if (item.id === 'USE_EXTINGUISHER') {
-        state.fireExtinguished = true;
-        playSpraySound();
-        fireGroup.visible = false;
+        state.fireExtinguished = true; playSpraySound(); fireGroup.visible = false;
         recordEvent('USE_EXTINGUISHER', item.zone, false, item.name, 'PASS yöntemiyle başlangıç yangını söndürüldü');
         return;
       }
@@ -1065,13 +919,11 @@
         return;
       }
       if (item.id === 'OPEN_EXIT_DOOR') {
-        const premature = state.scenario === 'earthquake' && state.shakingActive;
-        if (premature) {
-          recordEvent('EVACUATE_EXIT', item.zone, true, item.name, 'KRİTİK HATA: Sarsıntı bitmeden çıkış kapısı açıldı!');
+        if (state.scenario === 'earthquake' && state.shakingActive) {
+          recordEvent('EVACUATE_EXIT', item.zone, true, item.name, 'KRİTİK HATA (-25): Sarsıntı bitmeden çıkış kapısı açıldı!');
           return;
         }
-        state.doorOpened = true;
-        state.doorOpenAngle = -1.45; // Swings smoothly outward into the corridor!
+        state.doorOpened = true; state.doorOpenAngle = -1.48;
         playBeep(620, 0.18, 'sine', 0.08);
         return;
       }
@@ -1080,7 +932,6 @@
       recordEvent(item.id, item.zone, false, item.name, `${item.name} tamamlandı`);
     }
 
-    // Inputs
     canvas.addEventListener('click', () => { ensureAudio(); canvas.requestPointerLock?.(); });
     document.addEventListener('mousemove', e => {
       if (document.pointerLockElement === canvas) {
@@ -1089,8 +940,7 @@
       }
     });
     window.addEventListener('keydown', e => {
-      const k = e.key.toLowerCase();
-      state.keys.add(k);
+      const k = e.key.toLowerCase(); state.keys.add(k);
       if (k === 'c') state.crouching = !state.crouching;
       if (k === '1') startScenario('earthquake');
       if (k === '2') startScenario('fire');
@@ -1109,8 +959,7 @@
     };
     document.getElementById('btnExport').onclick = async () => {
       const res = await fetch('/api/export', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(buildSessionPayload())
       });
       const out = await res.json();
@@ -1119,70 +968,60 @@
 
     async function loadBackendData() {
       const [mRes, rRes] = await Promise.all([fetch('/api/mastery'), fetch('/api/rag')]);
-      const mData = await mRes.json();
-      const rData = await rRes.json();
+      const mData = await mRes.json(), rData = await rRes.json();
       state.ragChunks = rData.chunks || [];
-
       if (mData.test_metrics) {
         document.getElementById('bktAuc').textContent = `AUC: ${mData.test_metrics.roc_auc}`;
-        const bars = document.getElementById('masteryBars');
-        bars.innerHTML = '';
+        const bars = document.getElementById('masteryBars'); bars.innerHTML = '';
         for (const [skill, val] of Object.entries(mData.test_avg_final_mastery_by_skill || {})) {
           const pct = Math.round(val * 100);
-          bars.innerHTML += `
-            <div class="bar-row">
-              <div class="bar-head"><span>${skill}</span><span>${pct}%</span></div>
-              <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-            </div>`;
+          bars.innerHTML += `<div class="bar-row"><div class="bar-head"><span>${skill}</span><span>${pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
         }
       }
       renderRag();
     }
 
-    // Minimap (Main Room + Exterior Corridor)
+    // Minimap (Main Room + Hallway + Elevator + Descending Stairs)
     const mm = document.getElementById('minimap').getContext('2d');
     function drawMinimap() {
-      mm.clearRect(0, 0, 144, 176);
-      const mx = v => 72 + (v / HALF_W) * 56;
-      const mz = v => 14 + ((v + HALF_D) / (ROOM_D + HALL_D)) * 148;
+      mm.clearRect(0, 0, 158, 190);
+      const totalZ = LANDING_END_Z - (-HALF_D);
+      const mx = v => 79 + (v / HALF_W) * 62;
+      const mz = v => 10 + ((v + HALF_D) / totalZ) * 170;
 
-      // Main Room box
+      // Main Room
       mm.strokeStyle = '#38bdf8'; mm.lineWidth = 1.5;
-      mm.strokeRect(mx(-HALF_W), mz(-HALF_D), 112, mz(HALF_D) - mz(-HALF_D));
-      // Corridor box
-      mm.strokeStyle = '#22c55e'; mm.fillStyle = 'rgba(34,197,94,0.12)';
-      mm.fillRect(mx(-HALF_W), mz(HALF_D), 112, mz(HALF_D + HALL_D) - mz(HALF_D));
-      mm.strokeRect(mx(-HALF_W), mz(HALF_D), 112, mz(HALF_D + HALL_D) - mz(HALF_D));
-
-      // Doorway gap
+      mm.strokeRect(mx(-HALF_W), mz(-HALF_D), 124, mz(HALF_D) - mz(-HALF_D));
+      // Hallway
+      mm.strokeStyle = '#94a3b8'; mm.fillStyle = 'rgba(148,163,184,0.12)';
+      mm.fillRect(mx(-HALF_W), mz(HALF_D), 124, mz(HALL_END_Z) - mz(HALF_D));
+      mm.strokeRect(mx(-HALF_W), mz(HALF_D), 124, mz(HALL_END_Z) - mz(HALF_D));
+      // Stairwell + Landing (Green)
+      mm.strokeStyle = '#22c55e'; mm.fillStyle = 'rgba(34,197,94,0.18)';
+      mm.fillRect(mx(STAIR_MIN_X), mz(STAIR_START_Z), mx(STAIR_MAX_X) - mx(STAIR_MIN_X), mz(LANDING_END_Z) - mz(STAIR_START_Z));
+      mm.strokeRect(mx(STAIR_MIN_X), mz(STAIR_START_Z), mx(STAIR_MAX_X) - mx(STAIR_MIN_X), mz(LANDING_END_Z) - mz(STAIR_START_Z));
+      // Elevator marker (Red)
+      mm.fillStyle = '#ef4444'; mm.fillRect(mx(-2.2), mz(HALL_END_Z) - 4, 22, 4);
+      // Window & Doorway
+      mm.fillStyle = '#60a5fa'; mm.fillRect(mx(WIN_X1), mz(-HALF_D) - 2, mx(WIN_X2) - mx(WIN_X1), 4);
       mm.fillStyle = state.doorOpened ? '#22c55e' : '#f59e0b';
       mm.fillRect(mx(-DOOR_W / 2), mz(HALF_D) - 2, mx(DOOR_W / 2) - mx(-DOOR_W / 2), 4);
-
-      // Desk, Window, Fire
-      mm.fillStyle = '#92400e'; mm.fillRect(mx(-1.35) - 14, mz(-1.25) - 9, 28, 18);
-      mm.fillStyle = '#60a5fa'; mm.fillRect(mx(0.55) - 16, mz(-HALF_D) - 2, 32, 4);
+      // Desk & Fire
+      mm.fillStyle = '#92400e'; mm.fillRect(mx(-2.7), mz(-2.14), 30, 14);
       if (state.scenario === 'fire' && !state.fireExtinguished) {
-        mm.fillStyle = '#f97316';
-        mm.beginPath(); mm.arc(mx(1.45), mz(-1.25), 6, 0, Math.PI * 2); mm.fill();
+        mm.fillStyle = '#f97316'; mm.beginPath(); mm.arc(mx(1.95), mz(-1.55), 5.5, 0, Math.PI * 2); mm.fill();
       }
       const px = mx(state.x), pz = mz(state.z);
-      mm.fillStyle = '#38bdf8';
-      mm.beginPath(); mm.arc(px, pz, 4.5, 0, Math.PI * 2); mm.fill();
-      mm.strokeStyle = '#fff';
-      mm.beginPath(); mm.moveTo(px, pz);
-      mm.lineTo(px - Math.sin(state.yaw) * 13, pz - Math.cos(state.yaw) * 13);
-      mm.stroke();
+      mm.fillStyle = '#38bdf8'; mm.beginPath(); mm.arc(px, pz, 4.2, 0, Math.PI * 2); mm.fill();
+      mm.strokeStyle = '#fff'; mm.beginPath(); mm.moveTo(px, pz);
+      mm.lineTo(px - Math.sin(state.yaw) * 12, pz - Math.cos(state.yaw) * 12); mm.stroke();
     }
 
     function resize() {
-      const w = canvas.parentElement.clientWidth;
-      const h = canvas.parentElement.clientHeight;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     }
-    window.addEventListener('resize', resize);
-    resize();
+    window.addEventListener('resize', resize); resize();
 
     let prevTime = performance.now();
     function animate(now) {
@@ -1199,23 +1038,21 @@
       if (state.keys.has('d')) right += 1;
       if (state.keys.has('a')) right -= 1;
 
-      const speed = state.crouching ? 1.15 : 2.35;
+      const speed = state.crouching ? 1.2 : 2.55;
       let speedMps = 0;
       if (fwd !== 0 || right !== 0) {
-        const len = Math.hypot(fwd, right);
-        fwd /= len; right /= len;
+        const len = Math.hypot(fwd, right); fwd /= len; right /= len;
         const nx = state.x + (-Math.sin(state.yaw) * fwd + Math.cos(state.yaw) * right) * speed * dt;
         const nz = state.z + (-Math.cos(state.yaw) * fwd - Math.sin(state.yaw) * right) * speed * dt;
         const [rx, rz] = resolveCollisions(nx, nz);
         speedMps = Math.hypot(rx - state.x, rz - state.z) / Math.max(dt, 1e-4);
-        state.x = rx;
-        state.z = rz;
+        state.x = rx; state.z = rz;
       }
 
-      // Detect physically walking out into the evacuation corridor!
-      if (state.doorOpened && !state.completed && state.z > HALF_D + 0.65) {
+      // Complete evacuation when walking DOWN the stairs onto the green safe landing!
+      if (state.doorOpened && !state.completed && state.z > STAIR_END_Z - 0.1) {
         state.completed = true;
-        recordEvent('EVACUATE_EXIT', 'evacuation_corridor', false, 'ExitCorridor', 'Kapıdan geçilerek tahliye koridoruna güvenle ulaşıldı!');
+        recordEvent('EVACUATE_EXIT', 'evacuation_stairs_bottom', false, 'SafeLanding', 'Tahliye merdivenlerinden inilerek güvenli çıkışa ulaşıldı!');
       }
 
       const elapsed = tSec();
@@ -1226,144 +1063,123 @@
         smokeVig.style.opacity = '0';
         if (state.shakingActive && elapsed < 12) {
           setRumble(true);
-          banner.style.display = 'block';
-          banner.className = 'status-banner';
+          banner.style.display = 'block'; banner.className = 'status-banner';
           banner.textContent = `DEPREM SARSINTISI (${(12 - elapsed).toFixed(0)}s) — PENCEREDEN UZAKLAŞ & MASAYA ÇÖMEL!`;
           monitorGroup.rotation.z = Math.sin(now * 0.045) * 0.08;
           shelfGroup.rotation.z = Math.sin(now * 0.038) * 0.035;
           roomLight1.intensity = 2.6 + (Math.random() > 0.9 ? -1.4 : 0);
 
-          const dWin = Math.hypot(state.x - windowGroup.position.x, state.z - windowGroup.position.z);
-          if (!state.windowClearedLogged && dWin > 1.75) {
+          const dWin = Math.hypot(state.x - winCX, state.z - (-HALF_D));
+          if (!state.windowClearedLogged && dWin > 2.2) {
             state.windowClearedLogged = true;
             recordEvent('MOVE_AWAY_FROM_WINDOW', 'safe_inner', false, 'Window', 'Pencere cam riskinden uzaklaşıldı');
           }
           const dDesk = Math.hypot(state.x - deskGroup.position.x, state.z - deskGroup.position.z);
-          if (state.crouching && dDesk < 1.3) {
+          if (state.crouching && dDesk < 1.5) {
             recordEvent('DROP_COVER_HOLD', 'desk_safe_zone', false, 'SturdyDesk', 'Sağlam masa yanında Çök-Kapan-Tutun yapıldı');
           }
         } else if (state.shakingActive) {
-          state.shakingActive = false;
-          state.shakingStoppedLogged = true;
-          setRumble(false);
-          monitorGroup.rotation.z = 0;
-          shelfGroup.rotation.z = 0;
-          roomLight1.intensity = 2.8;
-          recordEvent('SHAKING_STOPPED', 'room', false, 'Room', 'Sarsıntı durdu; kontrol sonrası koridora tahliye edilebilir');
-          banner.style.display = 'block';
-          banner.className = 'status-banner safe';
-          banner.textContent = 'SARSINTI DURDU — SİGORTA/ÇANTA KONTROLÜ YAP & KAPIYI AÇIP KORİDORA ÇIK!';
+          state.shakingActive = false; state.shakingStoppedLogged = true;
+          setRumble(false); monitorGroup.rotation.z = 0; shelfGroup.rotation.z = 0; roomLight1.intensity = 3.0;
+          recordEvent('SHAKING_STOPPED', 'room', false, 'Room', 'Sarsıntı durdu; kontrol sonrası merdivenlerden tahliye olun');
+          banner.style.display = 'block'; banner.className = 'status-banner safe';
+          banner.textContent = 'SARSINTI DURDU — SİGORTA/ÇANTA KONTROLÜ YAP & MERDİVENLERDEN TAHLİYE OL!';
         } else if (state.completed) {
-          banner.style.display = 'block';
-          banner.className = 'status-banner safe';
-          banner.textContent = 'TAHLİYE TAMAMLANDI — GÜVENLİ KORİDORDASINIZ!';
+          banner.style.display = 'block'; banner.className = 'status-banner safe';
+          banner.textContent = 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!';
+        } else if (state.doorOpened) {
+          banner.style.display = 'block'; banner.className = 'status-banner safe';
+          banner.textContent = 'ASANSÖR KULLANMA! SAĞDAKİ TAHLİYE MERDİVENİNDEN AŞAĞI İNİN →';
         }
       } else {
-        setRumble(false);
-        roomLight1.intensity = 2.2;
+        setRumble(false); roomLight1.intensity = 2.2;
         banner.style.display = 'block';
         if (state.completed) {
           banner.className = 'status-banner safe';
-          banner.textContent = 'TAHLİYE TAMAMLANDI — GÜVENLİ KORİDORDASINIZ!';
+          banner.textContent = 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!';
         } else if (state.doorOpened) {
           banner.className = 'status-banner safe';
-          banner.textContent = 'KAPI AÇILDI — YEŞİL TAHLİYE KORİDORUNA YÜRÜYÜN!';
+          banner.textContent = 'ASANSÖR KULLANMA! SAĞDAKİ TAHLİYE MERDİVENİNDEN AŞAĞI İNİN →';
         } else if (state.fireExtinguished) {
           banner.className = 'status-banner safe';
-          banner.textContent = 'YANGIN KONTROL ALTINDA — KAPIYI KONTROL EDİP KORİDORA ÇIKIN';
+          banner.textContent = 'YANGIN KONTROL ALTINDA — KAPIYI KONTROL EDİP MERDİVENLERE YÖNELİN';
         } else {
           banner.className = 'status-banner';
           banner.textContent = 'YANGIN ALARMI — ALARMA BAS, DUMAN ALTINDA ÇÖMEL, PASS UYGULA!';
         }
 
         const inMainRoom = state.z < HALF_D;
-        smokeVig.style.opacity = (inMainRoom && !state.crouching && !state.completed) ? '0.58' : '0.08';
+        smokeVig.style.opacity = (inMainRoom && !state.crouching && !state.completed) ? '0.58' : '0.06';
 
         if (state.crouching && !state.crouchSmokeLogged) {
           state.crouchSmokeLogged = true;
           recordEvent('CROUCH_BELOW_SMOKE', 'center', false, 'Room', 'Duman tabakasının altında çömelerek hareket edildi');
         }
-
         if (!state.fireExtinguished) {
-          fireLight.intensity = 3.4 + Math.sin(now * 0.025) * 1.2;
+          fireLight.intensity = 3.8 + Math.sin(now * 0.025) * 1.3;
           for (const p of flameParticles) {
             const cyc = ((now * 0.001 * p.userData.speed + p.userData.phase) % 1);
-            p.position.set(p.userData.ox * (1 - cyc * 0.5), 0.24 + cyc * 0.72, p.userData.oz * (1 - cyc * 0.5));
-            const s = (1 - cyc) * 1.15 + 0.15;
-            p.scale.set(s, s * 1.45, s);
+            p.position.set(p.userData.ox * (1 - cyc * 0.5), 0.24 + cyc * 0.78, p.userData.oz * (1 - cyc * 0.5));
+            const s = (1 - cyc) * 1.2 + 0.15; p.scale.set(s, s * 1.45, s);
           }
         }
         for (const puff of smokePuffs) {
-          puff.position.x += puff.userData.vx * dt;
-          puff.position.z += puff.userData.vz * dt;
-          if (Math.abs(puff.position.x) > 1.7) puff.userData.vx *= -1;
-          if (Math.abs(puff.position.z) > 1.6) puff.userData.vz *= -1;
+          puff.position.x += puff.userData.vx * dt; puff.position.z += puff.userData.vz * dt;
+          if (Math.abs(puff.position.x) > 2.5) puff.userData.vx *= -1;
+          if (Math.abs(puff.position.z) > 2.2) puff.userData.vz *= -1;
         }
         if (state.alarmTriggered) {
           const pulse = Math.sin(now * 0.015) > 0 ? 2.8 : 0.1;
-          alarmLight.intensity = pulse;
-          alarmLed.material.emissiveIntensity = pulse;
+          alarmLight.intensity = pulse; alarmLed.material.emissiveIntensity = pulse;
         }
       }
 
-      // Smooth door opening animation (swings outward into corridor)
       doorPivot.rotation.y += (state.doorOpenAngle - doorPivot.rotation.y) * Math.min(1, dt * 4.5);
 
-      // Smooth crouch height + earthquake camera shake
-      const targetY = state.crouching ? 0.9 : 1.65;
-      state.curCamY += (targetY - state.curCamY) * Math.min(1, dt * 10);
+      // Smooth crouch + real 3D descending staircase floor height!
+      const floorY = getFloorHeightAt(state.x, state.z);
+      const targetCamY = floorY + (state.crouching ? 0.92 : 1.66);
+      state.curCamY += (targetCamY - state.curCamY) * Math.min(1, dt * 10);
       const shakeX = state.shakingActive ? (Math.random() - 0.5) * 0.055 : 0;
       const shakeY = state.shakingActive ? (Math.random() - 0.5) * 0.055 : 0;
       camera.position.set(state.x + shakeX, state.curCamY + shakeY, state.z);
-      camera.rotation.order = 'YXZ';
-      camera.rotation.y = state.yaw;
-      camera.rotation.x = state.pitch;
+      camera.rotation.order = 'YXZ'; camera.rotation.y = state.yaw; camera.rotation.x = state.pitch;
 
       // Nearest interactable
-      state.nearby = null;
-      let best = 1.45;
+      state.nearby = null; let best = 1.55;
       for (const item of interactables) {
         if (!item.scenarios.includes(state.scenario)) continue;
         if (item.id === 'CHECK_DOOR_TEMP' && state.doorChecked) continue;
         if (item.id === 'OPEN_EXIT_DOOR' && (state.doorOpened || (state.scenario === 'fire' && !state.doorChecked))) continue;
+        if (item.id === 'GRAB_EMERGENCY_BAG' && !kitGroup.visible) continue;
         const d = Math.hypot(state.x - item.pos.x, state.z - item.pos.z);
         if (d < best) { best = d; state.nearby = item; }
       }
-      const promptEl = document.getElementById('interactPrompt');
-      const chEl = document.getElementById('crosshair');
+      const promptEl = document.getElementById('interactPrompt'), chEl = document.getElementById('crosshair');
       if (state.nearby && !state.completed) {
         promptEl.style.display = 'block';
         promptEl.textContent = `[E] Etkileşim: ${state.nearby.name}`;
         chEl.classList.add('target');
         highlightRing.visible = true;
         highlightRing.position.set(state.nearby.pos.x, 0.025, state.nearby.pos.z);
-        const s = 1 + Math.sin(now * 0.008) * 0.12;
-        highlightRing.scale.set(s, s, 1);
+        const s = 1 + Math.sin(now * 0.008) * 0.12; highlightRing.scale.set(s, s, 1);
       } else {
-        promptEl.style.display = 'none';
-        chEl.classList.remove('target');
-        highlightRing.visible = false;
+        promptEl.style.display = 'none'; chEl.classList.remove('target'); highlightRing.visible = false;
       }
 
-      // 5 Hz Pose sampling
       if (!state.completed && elapsed - state.lastPoseAt >= 0.2) {
         state.lastPoseAt = elapsed;
-        const hAnchor = state.scenario === 'fire' ? fireGroup.position : windowGroup.position;
+        const hAnchor = state.scenario === 'fire' ? fireGroup.position : new THREE.Vector3(winCX, 1.5, -HALF_D);
         state.poseSamples.push({
-          t_sec: elapsed,
-          x: Number(state.x.toFixed(3)),
-          y: Number(state.curCamY.toFixed(2)),
-          z: Number(state.z.toFixed(3)),
-          yaw_deg: Number(((state.yaw * 180) / Math.PI).toFixed(1)),
-          pitch_deg: Number(((state.pitch * 180) / Math.PI).toFixed(1)),
-          is_crouching: state.crouching,
-          speed_mps: speedMps,
+          t_sec: elapsed, x: Number(state.x.toFixed(3)), y: Number(state.curCamY.toFixed(2)), z: Number(state.z.toFixed(3)),
+          yaw_deg: Number(((state.yaw * 180) / Math.PI).toFixed(1)), pitch_deg: Number(((state.pitch * 180) / Math.PI).toFixed(1)),
+          is_crouching: state.crouching, speed_mps: Number(speedMps.toFixed(2)),
           hazard_distance_m: Number(Math.hypot(state.x - hAnchor.x, state.z - hAnchor.z).toFixed(2))
         });
         document.getElementById('sampleCount').textContent = `${state.poseSamples.length} pose`;
       }
 
-      const zoneLabel = state.z > HALF_D ? 'TAHLİYE KORİDORU' : 'ANA ODA';
+      const zoneLabel = state.z >= STAIR_START_Z ? 'TAHLİYE MERDİVENİ' : (state.z > HALF_D ? 'KORİDOR' : 'ANA ODA');
       document.getElementById('hudMeta').textContent =
         `Senaryo: ${state.scenario.toUpperCase()} | Konum: ${zoneLabel} | Süre: ${elapsed.toFixed(1)}s | Duruş: ${state.crouching ? 'ÇÖMELİK' : 'AYAKTA'}`;
 
