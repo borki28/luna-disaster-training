@@ -1,0 +1,17 @@
+# AFAD & Yangin Yonetmeligi - Yangin Mudehale ve Tahliye Rehberi (Ornek)
+
+## 1. Yangin Fark Edildiginde Ilk Adimlar
+- Yangin fark edildiginde ilk olarak yangin ihbar butonuna basarak alarmi calistirin ve 112'yi arayin.
+- Duman yukari dogru yukselir; zehirli gazlardan korunmak icin egilerek veya surunerek ilerleyin.
+- Mumkunse agiz ve burnunuzu nemli bir bezle kapatin.
+
+## 2. Kucuk Capli Yangina Ilk Mudehale (PASS Yontemi)
+- Yalnizca baslangic asamasindaki kucuk yanginlarda yangin sondurme tupu kullanin.
+- PASS adimlari: Pimi cek (Pull), hortumu alevin tabanina yonelt (Aim), tetige bas (Squeeze), saga sola supur (Sweep).
+- Yangin buyuyorsa veya cikis yolunuz kapanma riskindeyse mudehaleyi birakip derhal tahliye olun.
+
+## 3. Kapi Kontrolu ve Guvenli Tahliye
+- Kapali bir kapiyi acmadan once elinizin tersiyle kapi yuzeyinin sicakligini kontrol edin.
+- Kapi sicaksa acmayin; duman girisini onlemek icin kapi altini bezle kapatin ve yardim bekleyin.
+- Tahliye sirasinda asansor kullanmayin; merdivenlerden cikarak toplanma alanina ulasin.
+- Kaynak Referans: AFAD Brosurler ve Binalarin Yangindan Korunmasi Hakkinda Yonetmelik.

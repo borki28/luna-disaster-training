@@ -1,0 +1,55 @@
+{
+  "project": "LUNA VR Disaster Training",
+  "version": "1.0.0",
+  "official_rag_sources": [
+    {
+      "id": "afad_deprem_rehberi",
+      "title": "AFAD Afet Farkındalık & Deprem Anı Davranış Rehberi",
+      "scenario": "earthquake",
+      "official_portal": "https://www.afad.gov.tr/egitim-dokumanlari",
+      "local_sample_pdf": "data/afad-pdfs/AFAD_Deprem_Egitim_Rehberi_Sample.pdf",
+      "target_components": ["Debrief Agent", "Agentic AI (Grounded Validation)", "Scoring Engine"]
+    },
+    {
+      "id": "afad_yangin_rehberi",
+      "title": "AFAD & Binaların Yangından Korunması — Yangın Müdahale ve Tahliye Rehberi",
+      "scenario": "fire",
+      "official_portal": "https://www.afad.gov.tr/brosurler",
+      "local_sample_pdf": "data/afad-pdfs/AFAD_Yangin_Egitim_Rehberi_Sample.pdf",
+      "target_components": ["Debrief Agent", "Agentic AI (Grounded Validation)", "Scoring Engine"]
+    }
+  ],
+  "external_datasets": [
+    {
+      "name": "EdNet-KT1",
+      "platform": "Kaggle",
+      "url": "https://www.kaggle.com/datasets/terenceshin/ednet-kt1",
+      "components": ["Mastery Tracker", "Calibration Service", "Weakness Predictor"],
+      "local_mock_equivalent": "data/samples/mock_kt_interactions.csv"
+    },
+    {
+      "name": "ASSISTments 2012-2013",
+      "platform": "Kaggle",
+      "url": "https://www.kaggle.com/datasets/new-world/assistments-data-set-2012-2013",
+      "components": ["Mastery Tracker", "Calibration Service"]
+    },
+    {
+      "name": "VREED (VR Eye-Tracking + ECG/GSR)",
+      "platform": "Kaggle",
+      "url": "https://www.kaggle.com/datasets/1662971",
+      "components": ["Feature Extraction", "Persona Encoder"]
+    },
+    {
+      "name": "OULAD (Open University Learning Analytics)",
+      "platform": "Kaggle",
+      "url": "https://www.kaggle.com/datasets/sikukira/open-university-learning-analytics-dataset",
+      "components": ["Persona Encoder", "Weakness Predictor"]
+    },
+    {
+      "name": "google/fleurs (tr_tr) & BuzzASR/turkish",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/datasets/google/fleurs",
+      "components": ["Voice Gateway"]
+    }
+  ]
+}

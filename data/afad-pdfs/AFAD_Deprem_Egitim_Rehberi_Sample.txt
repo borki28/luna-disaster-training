@@ -1,0 +1,18 @@
+# AFAD Protokolu - Deprem Oncesi, Ani ve Sonrasi Egitim Rehberi (Ornek)
+
+## 1. Deprem Aninda Guvenli Davranis (COK - KAPAN - TUTUN)
+- Sarsinti basladiginda panik yapmayin ve merdivenlere veya cikis kapisina kosmayin.
+- Pencere, cam, aynalar ve devrilebilecek yuksek dolaplardan hemen uzaklasin.
+- Saglam bir masanin veya yasam ucgeni olusturabilecek dayanikli bir esyanin yanina cokun.
+- Basinizi ve ensenizi kollarinizla koruyun, sarsinti bitene kadar saglam nesneye tutunun.
+
+## 2. Sarsinti Durduktan Sonra Kontrol ve Tahliye
+- Sarsinti tamamen durmadan odadan cikmaya calismak ciddi yaralanma riski olusturur.
+- Cikmadan once elektrik sigortasi, dogalgaz ve su vanalarinda tehlike olup olmadigini kontrol edin.
+- Cikis yakinindaki acil durum ve afet cantasini (su, fener, ilk yardim, duduk) yaniniza alin.
+- Asansoru kesinlikle kullanmayin; merdivenlerden sakin sekilde toplanma alanina tahliye olun.
+
+## 3. Degerlendirme Rubrigi Referans Kurallari
+- Kritik Hata: Sarsinti devam ederken cikis kapisina kosmak (-25 puan).
+- Zorunlu Adimlar: Pencereden uzaklasma, Cok-Kapan-Tutun, sarsinti bitimini bekleme, tehlike kontrolu, guvenli tahliye.
+- Kaynak Referans: T.C. Icisleri Bakanligi AFAD Afet Farkindalik Egitim Dokumanlari (afad.gov.tr/egitim-dokumanlari).
