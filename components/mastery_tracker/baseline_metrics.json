@@ -1,0 +1,21 @@
+{
+  "model": "BKT-Baseline (Component 4: Mastery Tracker)",
+  "dataset": "data\\samples\\mock_kt_interactions.csv",
+  "train_users": 48,
+  "test_users": 12,
+  "test_metrics": {
+    "num_interactions": 360,
+    "roc_auc": 0.7191,
+    "accuracy": 0.6944,
+    "brier_score": 0.1919,
+    "rmse": 0.4381
+  },
+  "test_avg_final_mastery_by_skill": {
+    "eq_drop_cover_hold": 0.8664,
+    "eq_hazard_check": 0.896,
+    "eq_safe_evacuation": 0.9284,
+    "fire_alarm_alert": 0.9137,
+    "fire_pass_extinguisher": 0.8248,
+    "fire_smoke_evacuation": 0.8703
+  }
+}

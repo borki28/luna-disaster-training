@@ -1,0 +1,124 @@
+"""LUNA Component 2: Scoring Engine (Directed Action Graph + Rule/Penalty Model).
+
+Implements DAG-based action evaluation (Strada & Bottino 2021) combined with
+dual-layer error & time penalties (Sparvoli & Quagliarini 2026) for Earthquake
+and Fire telemetry sessions exported by Unity.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import json
+from pathlib import Path
+from typing import Dict, List, Set
+
+
+@dataclass(frozen=True)
+class ActionNode:
+    action_id: str
+    weight: float
+    prerequisites: tuple[str, ...] = ()
+    target_max_sec: float | None = None
+
+
+SCENARIO_DAGS: Dict[str, List[ActionNode]] = {
+    "earthquake": [
+        ActionNode("MOVE_AWAY_FROM_WINDOW", weight=15.0, target_max_sec=8.0),
+        ActionNode("DROP_COVER_HOLD", weight=30.0, target_max_sec=10.0),
+        ActionNode("SHAKING_STOPPED", weight=10.0, prerequisites=("DROP_COVER_HOLD",)),
+        ActionNode("CHECK_HAZARDS", weight=15.0, prerequisites=("SHAKING_STOPPED",)),
+        ActionNode("GRAB_EMERGENCY_BAG", weight=10.0, prerequisites=("SHAKING_STOPPED",)),
+        ActionNode("EVACUATE_EXIT", weight=20.0, prerequisites=("SHAKING_STOPPED",), target_max_sec=60.0),
+    ],
+    "fire": [
+        ActionNode("TRIGGER_FIRE_ALARM", weight=20.0, target_max_sec=10.0),
+        ActionNode("CROUCH_BELOW_SMOKE", weight=20.0, target_max_sec=15.0),
+        ActionNode("USE_EXTINGUISHER", weight=20.0, prerequisites=("TRIGGER_FIRE_ALARM",)),
+        ActionNode("CHECK_DOOR_TEMP", weight=15.0),
+        ActionNode("EVACUATE_EXIT", weight=25.0, prerequisites=("CHECK_DOOR_TEMP",), target_max_sec=50.0),
+    ],
+}
+
+
+def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) -> dict:
+    scenario = session["scenario"]
+    if scenario not in SCENARIO_DAGS:
+        raise ValueError(f"Unsupported scenario: {scenario}")
+
+    dag = SCENARIO_DAGS[scenario]
+    events = sorted(session.get("events", []), key=lambda e: float(e["t_sec"]))
+
+    first_seen_time: Dict[str, float] = {}
+    error_events: List[dict] = []
+    for ev in events:
+        aid = ev["action_id"]
+        if ev.get("is_error", False):
+            error_events.append(ev)
+        elif aid not in first_seen_time:
+            first_seen_time[aid] = float(ev["t_sec"])
+
+    completed: Set[str] = set()
+    missing_steps: List[str] = []
+    order_violations: List[str] = []
+    time_penalties: List[str] = []
+
+    raw_score = 0.0
+    penalty_total = 0.0
+
+    for node in dag:
+        if node.action_id not in first_seen_time:
+            missing_steps.append(node.action_id)
+            continue
+
+        t_act = first_seen_time[node.action_id]
+        prereq_ok = all(
+            (p in first_seen_time and first_seen_time[p] <= t_act)
+            for p in node.prerequisites
+        )
+
+        if prereq_ok:
+            raw_score += node.weight
+        else:
+            raw_score += node.weight * 0.5
+            order_violations.append(
+                f"{node.action_id} performed before prerequisites {list(node.prerequisites)}"
+            )
+
+        if node.target_max_sec is not None and t_act > node.target_max_sec:
+            overtime_pen = min(5.0, round((t_act - node.target_max_sec) * 0.5, 2))
+            penalty_total += overtime_pen
+            time_penalties.append(
+                f"{node.action_id} delayed ({t_act:.1f}s > {node.target_max_sec:.1f}s, -{overtime_pen})"
+            )
+        completed.add(node.action_id)
+
+    # Critical safety error penalty (-25 per error event)
+    error_penalty = len(error_events) * 25.0
+    penalty_total += error_penalty
+
+    final_score = round(max(0.0, min(100.0, raw_score - penalty_total)), 2)
+
+    # Optional RAG grounding reference for Debrief Agent
+    rag_references: List[dict] = []
+    if rag_chunks_path and rag_chunks_path.exists():
+        for line in rag_chunks_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            chunk = json.loads(line)
+            if chunk.get("scenario") == scenario:
+                rag_references.append({"chunk_id": chunk["chunk_id"], "section": chunk["section"]})
+
+    return {
+        "session_id": session.get("session_id"),
+        "user_id": session.get("user_id"),
+        "scenario": scenario,
+        "final_score": final_score,
+        "raw_dag_score": round(raw_score, 2),
+        "total_penalty": round(penalty_total, 2),
+        "completed_actions": sorted(completed),
+        "missing_actions": missing_steps,
+        "order_violations": order_violations,
+        "time_penalties": time_penalties,
+        "critical_errors": [e.get("details", e["action_id"]) for e in error_events],
+        "rag_grounding_refs": rag_references,
+    }
