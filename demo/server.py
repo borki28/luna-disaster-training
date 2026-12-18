@@ -89,7 +89,7 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
         self._send_json({"error": "Not found"}, status=404)
 
 
-def run(port: int = 8765) -> None:
+def run(port: int = 8787) -> None:
     server = ThreadingHTTPServer(("127.0.0.1", port), LunaDemoHandler)
     print(f"[LUNA Demo] Running at http://127.0.0.1:{port}  (Ctrl+C to stop)")
     try:
@@ -101,5 +101,5 @@ def run(port: int = 8765) -> None:
 
 
 if __name__ == "__main__":
-    p = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+    p = int(sys.argv[1]) if len(sys.argv) > 1 else 8787
     run(p)
