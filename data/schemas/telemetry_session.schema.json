@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luna-project.local/schemas/telemetry_session.schema.json",
+  "title": "LUNA VR/Walk-Mode Telemetry Session",
+  "description": "Shared telemetry & action event log contract between Unity 5m2 room simulation and Python Scoring Engine / Feature Extraction / Hint Agent.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "session_id",
+    "user_id",
+    "scenario",
+    "room_size_m",
+    "started_at_utc",
+    "duration_sec",
+    "events",
+    "pose_samples"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "session_id": { "type": "string" },
+    "user_id": { "type": "string" },
+    "scenario": {
+      "type": "string",
+      "enum": ["earthquake", "fire"]
+    },
+    "control_mode": {
+      "type": "string",
+      "enum": ["wasd_walk", "vr_xr"],
+      "default": "wasd_walk"
+    },
+    "room_size_m": {
+      "type": "object",
+      "required": ["width", "depth", "height"],
+      "properties": {
+        "width": { "type": "number" },
+        "depth": { "type": "number" },
+        "height": { "type": "number" }
+      }
+    },
+    "started_at_utc": { "type": "string", "format": "date-time" },
+    "duration_sec": { "type": "number", "minimum": 0 },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["t_sec", "action_id", "zone", "is_error"],
+        "properties": {
+          "t_sec": { "type": "number", "minimum": 0 },
+          "action_id": { "type": "string" },
+          "zone": { "type": "string" },
+          "is_error": { "type": "boolean" },
+          "target_object": { "type": "string" },
+          "details": { "type": "string" }
+        }
+      }
+    },
+    "pose_samples": {
+      "type": "array",
+      "description": "Periodic (e.g. 5 Hz) player position, look direction, and crouch state for Feature Extraction & Hint Agent.",
+      "items": {
+        "type": "object",
+        "required": ["t_sec", "x", "y", "z", "yaw_deg", "pitch_deg", "is_crouching", "speed_mps"],
+        "properties": {
+          "t_sec": { "type": "number", "minimum": 0 },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "z": { "type": "number" },
+          "yaw_deg": { "type": "number" },
+          "pitch_deg": { "type": "number" },
+          "is_crouching": { "type": "boolean" },
+          "speed_mps": { "type": "number", "minimum": 0 },
+          "hazard_distance_m": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

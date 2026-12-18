@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "fire_sample_001",
+  "user_id": "student_demo_01",
+  "scenario": "fire",
+  "control_mode": "wasd_walk",
+  "room_size_m": { "width": 2.24, "depth": 2.24, "height": 2.6 },
+  "started_at_utc": "2026-12-18T10:35:00Z",
+  "duration_sec": 29.2,
+  "events": [
+    { "t_sec": 0.0, "action_id": "SIM_START", "zone": "center", "is_error": false, "target_object": "Room", "details": "Small electrical/trash fire ignited in corner" },
+    { "t_sec": 3.5, "action_id": "TRIGGER_FIRE_ALARM", "zone": "door_side", "is_error": false, "target_object": "FireAlarmButton", "details": "Pressed wall fire alarm" },
+    { "t_sec": 7.2, "action_id": "CROUCH_BELOW_SMOKE", "zone": "center", "is_error": false, "target_object": "Room", "details": "Lowered posture to avoid rising smoke layer" },
+    { "t_sec": 12.8, "action_id": "USE_EXTINGUISHER", "zone": "fire_corner", "is_error": false, "target_object": "FireExtinguisher", "details": "Applied PASS method on small fire source" },
+    { "t_sec": 21.4, "action_id": "CHECK_DOOR_TEMP", "zone": "exit_door", "is_error": false, "target_object": "ExitDoor", "details": "Checked door before opening" },
+    { "t_sec": 29.2, "action_id": "EVACUATE_EXIT", "zone": "exit_door", "is_error": false, "target_object": "ExitDoor", "details": "Evacuated room safely" }
+  ],
+  "pose_samples": [
+    { "t_sec": 0.0, "x": 0.0, "y": 1.65, "z": 0.0, "yaw_deg": 0.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 0.0, "hazard_distance_m": 1.2 },
+    { "t_sec": 3.5, "x": 0.65, "y": 1.65, "z": -0.7, "yaw_deg": 140.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 1.0, "hazard_distance_m": 1.6 },
+    { "t_sec": 8.0, "x": 0.1, "y": 0.9, "z": -0.1, "yaw_deg": 45.0, "pitch_deg": -8.0, "is_crouching": true, "speed_mps": 0.6, "hazard_distance_m": 1.1 },
+    { "t_sec": 13.0, "x": 0.5, "y": 0.9, "z": 0.4, "yaw_deg": 40.0, "pitch_deg": -15.0, "is_crouching": true, "speed_mps": 0.2, "hazard_distance_m": 0.9 },
+    { "t_sec": 29.2, "x": 0.0, "y": 0.9, "z": -1.05, "yaw_deg": 180.0, "pitch_deg": 0.0, "is_crouching": true, "speed_mps": 1.1, "hazard_distance_m": 1.9 }
+  ]
+}
