@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LUNA — 5 m² Afet Simülasyonu & Canlı AI Dashboard</title>
+  <title>LUNA — 3D Afet Simülasyonu & Canlı AI Dashboard</title>
   <style>
     :root {
       color-scheme: dark;
@@ -29,7 +29,6 @@
       grid-template-columns: 1fr 415px;
     }
 
-    /* Left 3D Viewport */
     .viewport-wrap {
       position: relative;
       background: #04070e;
@@ -42,12 +41,11 @@
       cursor: crosshair;
     }
 
-    /* Smoke / Hazard screen vignette */
     #smokeVignette {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 60%, transparent 30%, rgba(15, 18, 24, 0.88) 100%);
+      background: radial-gradient(circle at 50% 60%, transparent 28%, rgba(12, 15, 22, 0.88) 100%);
       opacity: 0;
       transition: opacity 0.4s ease;
     }
@@ -187,8 +185,8 @@
       font-size: 11px;
     }
     #minimap {
-      width: 136px;
-      height: 136px;
+      width: 144px;
+      height: 176px;
       background: rgba(9, 14, 24, 0.9);
       border: 1px solid rgba(56,189,248,0.35);
       border-radius: 12px;
@@ -301,7 +299,7 @@
 
     <div class="hud-top">
       <div class="hud-pill">
-        <h1>LUNA — 5 m² Afet Simülasyonu (Web 3D)</h1>
+        <h1>LUNA — 3D Afet Eğitim Odası & Tahliye Koridoru</h1>
         <div id="hudMeta">Senaryo: DEPREM | Süre: 0.0s | Duruş: AYAKTA</div>
         <div class="scenario-btns">
           <button id="btnEq" class="active">[1] Deprem</button>
@@ -316,9 +314,9 @@
     <div class="controls-bar">
       <div class="keys-hint">
         Odaya tıkla (Fare bakış) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Yürü ·
-        <kbd>←</kbd><kbd>→</kbd> Dön · <kbd>C</kbd> Çömel · <kbd>E</kbd> Etkileşim · <kbd>Esc</kbd> İmleç
+        <kbd>←</kbd><kbd>→</kbd> Dön · <kbd>C</kbd> Çömel · <kbd>E</kbd> Etkileşim (Kapıyı aç & koridora çık!) · <kbd>Esc</kbd> İmleç
       </div>
-      <canvas id="minimap" width="136" height="136"></canvas>
+      <canvas id="minimap" width="144" height="176"></canvas>
     </div>
   </div>
 
@@ -366,11 +364,17 @@
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
 
-    const ROOM = 2.24;
-    const HALF = ROOM / 2;
-    const WALL_H = 2.6;
+    // Spacious Room (4.4m x 4.0m x 2.9m) + Exterior Evacuation Corridor (z: +2.0 to +4.8)
+    const ROOM_W = 4.4;
+    const ROOM_D = 4.0;
+    const HALF_W = ROOM_W / 2;   // 2.2
+    const HALF_D = ROOM_D / 2;   // 2.0
+    const WALL_H = 2.9;
+    const DOOR_W = 1.04;
+    const DOOR_H = 2.18;
+    const HALL_D = 2.8;          // Corridor extends from z = +2.0 to z = +4.8
 
-    // --- Procedural Web Audio Synthesizer ---
+    // --- Procedural Web Audio ---
     let audioCtx = null;
     let audioEnabled = true;
     let rumbleOsc = null;
@@ -388,8 +392,7 @@
       if (!ctx) return;
       const o = ctx.createOscillator();
       const g = ctx.createGain();
-      o.type = type;
-      o.frequency.value = freq;
+      o.type = type; o.frequency.value = freq;
       g.gain.setValueAtTime(vol, ctx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
       o.connect(g); g.connect(ctx.destination);
@@ -399,16 +402,16 @@
     function playSpraySound() {
       const ctx = ensureAudio();
       if (!ctx) return;
-      const buf = ctx.createBuffer(1, ctx.sampleRate * 0.6, ctx.sampleRate);
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 0.65, ctx.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
       const src = ctx.createBufferSource();
       src.buffer = buf;
       const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass'; filter.frequency.value = 1800;
+      filter.type = 'bandpass'; filter.frequency.value = 1750;
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.14, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.65);
       src.connect(filter); filter.connect(g); g.connect(ctx.destination);
       src.start();
     }
@@ -422,37 +425,31 @@
       if (!ctx) return;
       if (!rumbleOsc) {
         rumbleOsc = ctx.createOscillator();
-        rumbleOsc.type = 'sawtooth';
-        rumbleOsc.frequency.value = 46;
+        rumbleOsc.type = 'sawtooth'; rumbleOsc.frequency.value = 44;
         const filt = ctx.createBiquadFilter();
-        filt.type = 'lowpass'; filt.frequency.value = 95;
-        rumbleGain = ctx.createGain();
-        rumbleGain.gain.value = 0.0001;
+        filt.type = 'lowpass'; filt.frequency.value = 92;
+        rumbleGain = ctx.createGain(); rumbleGain.gain.value = 0.0001;
         rumbleOsc.connect(filt); filt.connect(rumbleGain); rumbleGain.connect(ctx.destination);
         rumbleOsc.start();
       }
-      rumbleGain.gain.setTargetAtTime(0.1, ctx.currentTime, 0.15);
+      rumbleGain.gain.setTargetAtTime(0.09, ctx.currentTime, 0.15);
     }
 
-    // --- Procedural Canvas Textures ---
-    function makeWoodTexture(base = '#7c5638', grain = '#5e3d24', planks = true) {
+    // --- Procedural Textures ---
+    function makeWoodTexture(base = '#966b46', grain = '#634124', planks = true) {
       const c = document.createElement('canvas');
       c.width = 512; c.height = 512;
       const g = c.getContext('2d');
-      g.fillStyle = base;
-      g.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 160; i++) {
-        g.fillStyle = i % 2 ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.04)';
+      g.fillStyle = base; g.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 180; i++) {
+        g.fillStyle = i % 2 ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.045)';
         g.fillRect(0, Math.random() * 512, 512, 2 + Math.random() * 4);
       }
       if (planks) {
-        g.strokeStyle = grain;
-        g.lineWidth = 3;
-        for (let y = 0; y <= 512; y += 64) {
-          g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke();
-        }
+        g.strokeStyle = grain; g.lineWidth = 3;
+        for (let y = 0; y <= 512; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
         for (let row = 0; row < 8; row++) {
-          const x = ((row * 173) % 400) + 56;
+          const x = ((row * 173) % 390) + 60;
           g.beginPath(); g.moveTo(x, row * 64); g.lineTo(x, (row + 1) * 64); g.stroke();
         }
       }
@@ -461,14 +458,43 @@
       return tex;
     }
 
-    function makePlasterTexture(hex = '#d7dde6') {
+    function makeTileTexture() {
       const c = document.createElement('canvas');
       c.width = 256; c.height = 256;
       const g = c.getContext('2d');
-      g.fillStyle = hex;
-      g.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 1400; i++) {
-        g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)';
+      g.fillStyle = '#cbd5e1'; g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = '#94a3b8'; g.lineWidth = 3;
+      for (let i = 0; i <= 256; i += 64) {
+        g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
+        g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 2);
+      return tex;
+    }
+
+    function makeRugTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = '#273549'; g.fillRect(0, 0, 512, 512);
+      g.strokeStyle = '#3b4e6b'; g.lineWidth = 14; g.strokeRect(24, 24, 464, 464);
+      g.strokeStyle = '#4f688d'; g.lineWidth = 4; g.strokeRect(48, 48, 416, 416);
+      for (let i = 0; i < 2000; i++) {
+        g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)';
+        g.fillRect(Math.random() * 512, Math.random() * 512, 4, 2);
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makePlasterTexture(hex = '#e2e8f0') {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = hex; g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1200; i++) {
+        g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.035)';
         g.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
       }
       const tex = new THREE.CanvasTexture(c);
@@ -476,15 +502,62 @@
       return tex;
     }
 
-    function makeSignTexture(text, bg, fg) {
+    function makeSignTexture(text, bg, fg, fontSize = 36) {
       const c = document.createElement('canvas');
-      c.width = 256; c.height = 96;
+      c.width = 320; c.height = 100;
       const g = c.getContext('2d');
-      g.fillStyle = bg; g.fillRect(0, 0, 256, 96);
-      g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(6, 6, 244, 84);
-      g.fillStyle = fg; g.font = 'bold 42px Segoe UI, sans-serif';
+      g.fillStyle = bg; g.fillRect(0, 0, 320, 100);
+      g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(6, 6, 308, 88);
+      g.fillStyle = fg; g.font = `bold ${fontSize}px Segoe UI, sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(text, 128, 50);
+      g.fillText(text, 160, 52);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeAfadPosterTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 340;
+      const g = c.getContext('2d');
+      g.fillStyle = '#0f172a'; g.fillRect(0, 0, 256, 340);
+      g.fillStyle = '#dc2626'; g.fillRect(0, 0, 256, 64);
+      g.fillStyle = '#ffffff'; g.font = 'bold 26px Segoe UI'; g.textAlign = 'center';
+      g.fillText('AFAD ACİL', 128, 42);
+      g.fillStyle = '#38bdf8'; g.font = 'bold 22px Segoe UI';
+      g.fillText('1. ÇÖK', 128, 120);
+      g.fillText('2. KAPAN', 128, 175);
+      g.fillText('3. TUTUN', 128, 230);
+      g.fillStyle = '#94a3b8'; g.font = '15px Segoe UI';
+      g.fillText('Sarsıntı bitince güvenli', 128, 285);
+      g.fillText('koridordan tahliye ol.', 128, 308);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeCitySkylineTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 320;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 0, 320);
+      grad.addColorStop(0, '#0c1e3d');
+      grad.addColorStop(0.65, '#1e3a5f');
+      grad.addColorStop(1, '#334155');
+      g.fillStyle = grad; g.fillRect(0, 0, 512, 320);
+      // Stars
+      g.fillStyle = 'rgba(255,255,255,0.75)';
+      for (let i = 0; i < 45; i++) g.fillRect(Math.random() * 512, Math.random() * 140, 2, 2);
+      // Buildings
+      const bldgs = [[10, 140, 70], [85, 110, 80], [170, 160, 65], [240, 95, 90], [335, 130, 75], [415, 115, 85]];
+      for (const [bx, by, bw] of bldgs) {
+        g.fillStyle = '#0f172a';
+        g.fillRect(bx, by, bw, 320 - by);
+        for (let wy = by + 12; wy < 300; wy += 20) {
+          for (let wx = bx + 10; wx < bx + bw - 14; wx += 18) {
+            if (Math.random() > 0.35) {
+              g.fillStyle = Math.random() > 0.5 ? '#fde047' : '#bae6fd';
+              g.fillRect(wx, wy, 9, 11);
+            }
+          }
+        }
+      }
       return new THREE.CanvasTexture(c);
     }
 
@@ -498,19 +571,29 @@
     renderer.toneMappingExposure = 1.15;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1220);
+    scene.background = new THREE.Color(0x09101d);
 
-    const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 30);
-    scene.add(new THREE.HemisphereLight(0xeef6ff, 0x3b3026, 0.65));
+    const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 40);
+    scene.add(new THREE.HemisphereLight(0xf0f7ff, 0x3f3328, 0.7));
 
-    const roomLight = new THREE.PointLight(0xfff1dc, 2.8, 9, 1.5);
-    roomLight.position.set(0, 2.35, 0);
-    roomLight.castShadow = true;
-    roomLight.shadow.mapSize.set(1024, 1024);
-    scene.add(roomLight);
+    // Main room lights (2 soft ceiling fixtures)
+    const roomLight1 = new THREE.PointLight(0xfff3e0, 2.8, 12, 1.4);
+    roomLight1.position.set(-0.9, WALL_H - 0.25, -0.3);
+    roomLight1.castShadow = true;
+    roomLight1.shadow.mapSize.set(1024, 1024);
+    scene.add(roomLight1);
 
-    const alarmLight = new THREE.PointLight(0xff1e1e, 0, 6);
-    alarmLight.position.set(0.65, 1.65, HALF - 0.25);
+    const roomLight2 = new THREE.PointLight(0xeef6ff, 2.2, 12, 1.4);
+    roomLight2.position.set(1.0, WALL_H - 0.25, 0.4);
+    scene.add(roomLight2);
+
+    // Corridor safety light (visible when door opens!)
+    const hallLight = new THREE.PointLight(0xdcfce7, 2.6, 10, 1.4);
+    hallLight.position.set(0, WALL_H - 0.3, HALF_D + 1.4);
+    scene.add(hallLight);
+
+    const alarmLight = new THREE.PointLight(0xff1e1e, 0, 8);
+    alarmLight.position.set(1.15, 1.75, HALF_D - 0.25);
     scene.add(alarmLight);
 
     function addMesh(geo, mat, x, y, z, parent = scene, shadow = true) {
@@ -522,140 +605,193 @@
       return m;
     }
 
-    const floorTex = makeWoodTexture('#8a6240', '#543720', true);
-    floorTex.repeat.set(2, 2);
-    const wallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#dce3ec'), roughness: 0.85 });
-    const accentWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#cdd7e5'), roughness: 0.85 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 });
+    const floorTex = makeWoodTexture('#9b704a', '#5f3e22', true);
+    floorTex.repeat.set(3, 3);
+    const wallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#e2e8f0'), roughness: 0.85 });
+    const accentWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#cbd5e1'), roughness: 0.85 });
+    const hallWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#d1fae5'), roughness: 0.85 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
 
-    // Room Shell (5 m2: 2.24 x 2.24 x 2.6m)
-    addMesh(new THREE.BoxGeometry(ROOM, 0.08, ROOM), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.6 }), 0, -0.04, 0, scene, false);
-    addMesh(new THREE.BoxGeometry(ROOM, 0.08, ROOM), new THREE.MeshStandardMaterial({ color: 0xeef2f7, roughness: 0.9 }), 0, WALL_H + 0.04, 0, scene, false);
-    addMesh(new THREE.BoxGeometry(ROOM, WALL_H, 0.08), wallMat, 0, WALL_H / 2, -HALF, scene, false);
-    addMesh(new THREE.BoxGeometry(ROOM, WALL_H, 0.08), wallMat, 0, WALL_H / 2, HALF, scene, false);
-    addMesh(new THREE.BoxGeometry(0.08, WALL_H, ROOM), accentWallMat, HALF, WALL_H / 2, 0, scene, false);
-    addMesh(new THREE.BoxGeometry(0.08, WALL_H, ROOM), accentWallMat, -HALF, WALL_H / 2, 0, scene, false);
+    // === MAIN ROOM SHELL ===
+    addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, ROOM_D), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.58 }), 0, -0.04, 0, scene, false);
+    addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, ROOM_D), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.9 }), 0, WALL_H + 0.04, 0, scene, false);
+    // North, East, West walls
+    addMesh(new THREE.BoxGeometry(ROOM_W, WALL_H, 0.1), wallMat, 0, WALL_H / 2, -HALF_D, scene, false);
+    addMesh(new THREE.BoxGeometry(0.1, WALL_H, ROOM_D), accentWallMat, HALF_W, WALL_H / 2, 0, scene, false);
+    addMesh(new THREE.BoxGeometry(0.1, WALL_H, ROOM_D), accentWallMat, -HALF_W, WALL_H / 2, 0, scene, false);
 
-    // Baseboards (süpürgelik)
-    addMesh(new THREE.BoxGeometry(ROOM, 0.1, 0.03), trimMat, 0, 0.05, -HALF + 0.05, scene, false);
-    addMesh(new THREE.BoxGeometry(ROOM, 0.1, 0.03), trimMat, 0, 0.05, HALF - 0.05, scene, false);
-    addMesh(new THREE.BoxGeometry(0.03, 0.1, ROOM), trimMat, HALF - 0.05, 0.05, 0, scene, false);
-    addMesh(new THREE.BoxGeometry(0.03, 0.1, ROOM), trimMat, -HALF + 0.05, 0.05, 0, scene, false);
+    // South wall WITH REAL OPEN DOORWAY (left segment + right segment + transom above door)
+    const sideW = (ROOM_W - DOOR_W) / 2; // 1.68m each side
+    addMesh(new THREE.BoxGeometry(sideW, WALL_H, 0.12), wallMat, -(DOOR_W / 2 + sideW / 2), WALL_H / 2, HALF_D, scene, false);
+    addMesh(new THREE.BoxGeometry(sideW, WALL_H, 0.12), wallMat, (DOOR_W / 2 + sideW / 2), WALL_H / 2, HALF_D, scene, false);
+    const transomH = WALL_H - DOOR_H;
+    addMesh(new THREE.BoxGeometry(DOOR_W, transomH, 0.12), wallMat, 0, DOOR_H + transomH / 2, HALF_D, scene, false);
+    // Door frame trim
+    addMesh(new THREE.BoxGeometry(0.06, DOOR_H, 0.15), trimMat, -DOOR_W / 2, DOOR_H / 2, HALF_D, scene, false);
+    addMesh(new THREE.BoxGeometry(0.06, DOOR_H, 0.15), trimMat, DOOR_W / 2, DOOR_H / 2, HALF_D, scene, false);
+    addMesh(new THREE.BoxGeometry(DOOR_W + 0.12, 0.06, 0.15), trimMat, 0, DOOR_H, HALF_D, scene, false);
 
-    // Ceiling LED panel fixture
-    const lampFixture = addMesh(
-      new THREE.BoxGeometry(0.45, 0.05, 0.45),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d6, emissiveIntensity: 0.9 }),
-      0, WALL_H - 0.03, 0, scene, false
+    // === EXTERIOR EVACUATION CORRIDOR (behind the Exit Door!) ===
+    const hallCenterZ = HALF_D + HALL_D / 2;
+    addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, HALL_D), new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.45 }), 0, -0.04, hallCenterZ, scene, false);
+    addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, HALL_D), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 }), 0, WALL_H + 0.04, hallCenterZ, scene, false);
+    addMesh(new THREE.BoxGeometry(ROOM_W, WALL_H, 0.1), hallWallMat, 0, WALL_H / 2, HALF_D + HALL_D, scene, false);
+    addMesh(new THREE.BoxGeometry(0.1, WALL_H, HALL_D), hallWallMat, HALF_W, WALL_H / 2, hallCenterZ, scene, false);
+    addMesh(new THREE.BoxGeometry(0.1, WALL_H, HALL_D), hallWallMat, -HALF_W, WALL_H / 2, hallCenterZ, scene, false);
+
+    // Corridor green safety stripe & "TOPLANMA ALANI →" sign on back corridor wall
+    addMesh(new THREE.BoxGeometry(ROOM_W - 0.2, 0.14, 0.02), new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x15803d, emissiveIntensity: 0.4 }), 0, 1.15, HALF_D + HALL_D - 0.06, scene, false);
+    const assemblySign = makeSignTexture('TOPLANMA ALANI →', '#14532d', '#bbf7d0', 26);
+    addMesh(new THREE.BoxGeometry(1.4, 0.42, 0.04), new THREE.MeshStandardMaterial({ map: assemblySign, emissive: 0x16a34a, emissiveIntensity: 0.55 }), 0, 1.85, HALF_D + HALL_D - 0.07, scene, false);
+    // Corridor ceiling light
+    addMesh(new THREE.BoxGeometry(0.8, 0.05, 0.3), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xbbf7d0, emissiveIntensity: 0.9 }), 0, WALL_H - 0.03, hallCenterZ, scene, false);
+    // Green glowing safe zone mat in corridor
+    const safeMat = addMesh(
+      new THREE.PlaneGeometry(1.5, 1.2),
+      new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.28, side: THREE.DoubleSide }),
+      0, 0.015, HALF_D + 1.35, scene, false
     );
+    safeMat.rotation.x = -Math.PI / 2;
 
-    // Framed Window (North wall — Earthquake Glass Hazard)
+    // Ceiling LED panels in main room
+    addMesh(new THREE.BoxGeometry(0.65, 0.05, 0.45), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff5dc, emissiveIntensity: 0.95 }), -0.9, WALL_H - 0.03, -0.3, scene, false);
+    addMesh(new THREE.BoxGeometry(0.65, 0.05, 0.45), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf0f9ff, emissiveIntensity: 0.95 }), 1.0, WALL_H - 0.03, 0.4, scene, false);
+
+    // Woven Area Rug in center of room
+    const rug = addMesh(new THREE.PlaneGeometry(2.1, 1.6), new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.95 }), 0, 0.01, 0.15, scene, false);
+    rug.rotation.x = -Math.PI / 2;
+
+    // Framed Window with Night City Skyline View (North Wall — Earthquake Glass Hazard)
     const windowGroup = new THREE.Group();
-    windowGroup.position.set(0.38, 1.45, -HALF + 0.05);
+    windowGroup.position.set(0.55, 1.55, -HALF_D + 0.06);
     scene.add(windowGroup);
-    addMesh(new THREE.BoxGeometry(0.96, 0.96, 0.06), trimMat, 0, 0, 0, windowGroup, false);
+    addMesh(new THREE.BoxGeometry(1.5, 1.15, 0.07), trimMat, 0, 0, 0, windowGroup, false);
     addMesh(
-      new THREE.PlaneGeometry(0.86, 0.86),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e, emissiveIntensity: 0.55, roughness: 0.15, metalness: 0.2 }),
-      0, 0, 0.035, windowGroup, false
+      new THREE.PlaneGeometry(1.38, 1.03),
+      new THREE.MeshStandardMaterial({ map: makeCitySkylineTexture(), emissive: 0x1e3a5f, emissiveIntensity: 0.45, roughness: 0.2 }),
+      0, 0, 0.04, windowGroup, false
     );
-    addMesh(new THREE.BoxGeometry(0.04, 0.88, 0.07), trimMat, 0, 0, 0.01, windowGroup, false);
-    addMesh(new THREE.BoxGeometry(0.88, 0.04, 0.07), trimMat, 0, 0, 0.01, windowGroup, false);
+    addMesh(new THREE.BoxGeometry(0.045, 1.06, 0.08), trimMat, 0, 0, 0.01, windowGroup, false);
+    addMesh(new THREE.BoxGeometry(1.4, 0.045, 0.08), trimMat, 0, 0, 0.01, windowGroup, false);
 
-    // Detailed Sturdy Desk (4 legs + wood top + laptop/monitor + lamp)
+    // AFAD Safety Poster on West Wall
+    addMesh(
+      new THREE.BoxGeometry(0.03, 0.85, 0.64),
+      new THREE.MeshStandardMaterial({ map: makeAfadPosterTexture(), roughness: 0.4 }),
+      -HALF_W + 0.06, 1.55, 0.2, scene, false
+    );
+
+    // === FURNISHINGS ===
+    // 1. Sturdy Desk + Monitor + Chair (NW corner — Earthquake Safe Zone)
     const deskGroup = new THREE.Group();
-    deskGroup.position.set(-0.68, 0, -0.56);
+    deskGroup.position.set(-1.35, 0, -1.25);
     scene.add(deskGroup);
-    const deskWood = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#6b4226', '#4a2c16', false), roughness: 0.55 });
-    const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.4 });
-    addMesh(new THREE.BoxGeometry(0.82, 0.05, 0.56), deskWood, 0, 0.74, 0, deskGroup);
-    for (const lx of [-0.36, 0.36]) {
-      for (const lz of [-0.23, 0.23]) {
-        addMesh(new THREE.BoxGeometry(0.045, 0.74, 0.045), legMat, lx, 0.37, lz, deskGroup);
+    const deskWood = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#6b4226', '#4a2c16', false), roughness: 0.52 });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.35 });
+    addMesh(new THREE.BoxGeometry(1.25, 0.055, 0.7), deskWood, 0, 0.76, 0, deskGroup);
+    for (const lx of [-0.56, 0.56]) {
+      for (const lz of [-0.29, 0.29]) {
+        addMesh(new THREE.BoxGeometry(0.05, 0.76, 0.05), darkMetal, lx, 0.38, lz, deskGroup);
       }
     }
-    // Monitor on desk (rattles during earthquake)
     const monitorGroup = new THREE.Group();
-    monitorGroup.position.set(-0.08, 0.765, -0.1);
+    monitorGroup.position.set(-0.08, 0.79, -0.14);
     deskGroup.add(monitorGroup);
-    addMesh(new THREE.BoxGeometry(0.38, 0.24, 0.025), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 }), 0, 0.18, 0, monitorGroup);
-    addMesh(new THREE.PlaneGeometry(0.35, 0.21), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.5 }), 0, 0.18, 0.014, monitorGroup, false);
-    addMesh(new THREE.BoxGeometry(0.04, 0.08, 0.04), legMat, 0, 0.04, 0, monitorGroup);
-    addMesh(new THREE.BoxGeometry(0.16, 0.015, 0.12), legMat, 0, 0.008, 0, monitorGroup);
+    addMesh(new THREE.BoxGeometry(0.52, 0.32, 0.03), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 }), 0, 0.22, 0, monitorGroup);
+    addMesh(new THREE.PlaneGeometry(0.48, 0.28), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55 }), 0, 0.22, 0.017, monitorGroup, false);
+    addMesh(new THREE.BoxGeometry(0.045, 0.09, 0.045), darkMetal, 0, 0.045, 0, monitorGroup);
+    addMesh(new THREE.BoxGeometry(0.2, 0.015, 0.14), darkMetal, 0, 0.008, 0, monitorGroup);
 
-    // Electrical Breaker Box (East wall)
+    // 2. Modern Sofa along West Wall
+    const sofaGroup = new THREE.Group();
+    sofaGroup.position.set(-1.68, 0, 0.35);
+    scene.add(sofaGroup);
+    const sofaMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+    addMesh(new THREE.BoxGeometry(0.75, 0.38, 1.55), sofaMat, 0, 0.19, 0, sofaGroup);
+    addMesh(new THREE.BoxGeometry(0.18, 0.5, 1.55), sofaMat, -0.29, 0.58, 0, sofaGroup);
+    addMesh(new THREE.BoxGeometry(0.75, 0.28, 0.16), sofaMat, 0, 0.48, -0.7, sofaGroup);
+    addMesh(new THREE.BoxGeometry(0.75, 0.28, 0.16), sofaMat, 0, 0.48, 0.7, sofaGroup);
+
+    // 3. Tall Bookshelf on East Wall (rattles visibly during earthquake!)
+    const shelfGroup = new THREE.Group();
+    shelfGroup.position.set(HALF_W - 0.25, 0, -0.45);
+    scene.add(shelfGroup);
+    addMesh(new THREE.BoxGeometry(0.36, 1.85, 0.85), deskWood, 0, 0.925, 0, shelfGroup);
+    const bookColors = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xa855f7];
+    for (let row = 0; row < 3; row++) {
+      for (let b = 0; b < 4; b++) {
+        addMesh(new THREE.BoxGeometry(0.22, 0.24, 0.12), new THREE.MeshStandardMaterial({ color: bookColors[(row + b) % 5] }), -0.05, 0.45 + row * 0.45, -0.24 + b * 0.16, shelfGroup);
+      }
+    }
+
+    // 4. Potted Plant in NE corner
+    const plantGroup = new THREE.Group();
+    plantGroup.position.set(1.75, 0, -1.6);
+    scene.add(plantGroup);
+    addMesh(new THREE.CylinderGeometry(0.16, 0.12, 0.32, 16), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 }), 0, 0.16, 0, plantGroup);
+    addMesh(new THREE.DodecahedronGeometry(0.28, 1), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 }), 0, 0.52, 0, plantGroup);
+
+    // === INTERACTABLE SAFETY OBJECTS ===
+    // Breaker Box (East Wall)
     const breakerGroup = new THREE.Group();
-    breakerGroup.position.set(HALF - 0.06, 1.38, 0.32);
+    breakerGroup.position.set(HALF_W - 0.08, 1.45, 0.75);
     scene.add(breakerGroup);
-    addMesh(new THREE.BoxGeometry(0.08, 0.38, 0.28), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.45, roughness: 0.35 }), 0, 0, 0, breakerGroup);
-    addMesh(new THREE.BoxGeometry(0.02, 0.04, 0.04), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.9 }), -0.045, 0.11, 0.07, breakerGroup, false);
+    addMesh(new THREE.BoxGeometry(0.09, 0.42, 0.32), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5, roughness: 0.35 }), 0, 0, 0, breakerGroup);
+    addMesh(new THREE.BoxGeometry(0.02, 0.045, 0.045), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.0 }), -0.05, 0.12, 0.08, breakerGroup, false);
 
-    // AFAD Emergency Go-Bag (Red backpack with white cross)
+    // AFAD Emergency Go-Bag (SW near exit)
     const kitGroup = new THREE.Group();
-    kitGroup.position.set(-0.76, 0, 0.78);
+    kitGroup.position.set(-1.15, 0, 1.55);
     scene.add(kitGroup);
-    const redBag = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65 });
-    const whiteCross = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.2 });
-    addMesh(new THREE.BoxGeometry(0.32, 0.4, 0.2), redBag, 0, 0.2, 0, kitGroup);
-    addMesh(new THREE.BoxGeometry(0.14, 0.045, 0.02), whiteCross, 0, 0.23, -0.105, kitGroup, false);
-    addMesh(new THREE.BoxGeometry(0.045, 0.14, 0.02), whiteCross, 0, 0.23, -0.105, kitGroup, false);
+    addMesh(new THREE.BoxGeometry(0.36, 0.44, 0.22), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65 }), 0, 0.22, 0, kitGroup);
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.25 });
+    addMesh(new THREE.BoxGeometry(0.15, 0.045, 0.02), whiteMat, 0, 0.25, -0.115, kitGroup, false);
+    addMesh(new THREE.BoxGeometry(0.045, 0.15, 0.02), whiteMat, 0, 0.25, -0.115, kitGroup, false);
 
-    // Fire Alarm Station (South wall)
+    // Fire Alarm Station (South wall right of door)
     const alarmGroup = new THREE.Group();
-    alarmGroup.position.set(0.66, 1.32, HALF - 0.06);
+    alarmGroup.position.set(0.95, 1.38, HALF_D - 0.08);
     scene.add(alarmGroup);
-    addMesh(new THREE.BoxGeometry(0.16, 0.18, 0.06), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 }), 0, 0, 0, alarmGroup);
-    const alarmLed = addMesh(new THREE.SphereGeometry(0.024, 12, 12), new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff0000, emissiveIntensity: 0.4 }), 0, 0.05, -0.035, alarmGroup, false);
+    addMesh(new THREE.BoxGeometry(0.18, 0.2, 0.07), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 }), 0, 0, 0, alarmGroup);
+    const alarmLed = addMesh(new THREE.SphereGeometry(0.028, 12, 12), new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff0000, emissiveIntensity: 0.4 }), 0, 0.06, -0.04, alarmGroup, false);
 
-    // Detailed Fire Extinguisher (Cylinder + Valve + Nozzle)
+    // Fire Extinguisher (SE corner)
     const extGroup = new THREE.Group();
-    extGroup.position.set(0.84, 0, 0.74);
+    extGroup.position.set(1.55, 0, 1.45);
     scene.add(extGroup);
     const extRed = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.35, roughness: 0.25 });
     const extBlack = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4 });
-    addMesh(new THREE.CylinderGeometry(0.085, 0.085, 0.48, 20), extRed, 0, 0.24, 0, extGroup);
-    addMesh(new THREE.SphereGeometry(0.085, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), extRed, 0, 0.48, 0, extGroup);
-    addMesh(new THREE.CylinderGeometry(0.022, 0.022, 0.08, 12), extBlack, 0, 0.56, 0, extGroup);
-    addMesh(new THREE.BoxGeometry(0.12, 0.025, 0.03), extBlack, -0.05, 0.58, 0, extGroup);
+    addMesh(new THREE.CylinderGeometry(0.095, 0.095, 0.52, 20), extRed, 0, 0.26, 0, extGroup);
+    addMesh(new THREE.SphereGeometry(0.095, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), extRed, 0, 0.52, 0, extGroup);
+    addMesh(new THREE.CylinderGeometry(0.024, 0.024, 0.09, 12), extBlack, 0, 0.61, 0, extGroup);
+    addMesh(new THREE.BoxGeometry(0.14, 0.028, 0.032), extBlack, -0.06, 0.63, 0, extGroup);
 
-    // Exit Door with Pivot (opens smoothly on evacuation!) + Glowing EXIT Sign
+    // Exit Door (Swings OUTWARD into the real corridor!)
     const doorPivot = new THREE.Group();
-    doorPivot.position.set(-0.42, 0, HALF - 0.06);
+    doorPivot.position.set(-DOOR_W / 2, 0, HALF_D);
     scene.add(doorPivot);
-    const doorMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#5e3b24', '#3b2415', false), roughness: 0.55 });
-    addMesh(new THREE.BoxGeometry(0.84, 2.08, 0.06), doorMat, 0.42, 1.04, 0, doorPivot);
-    addMesh(new THREE.BoxGeometry(0.12, 0.03, 0.09), new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.85, roughness: 0.2 }), 0.72, 1.0, -0.03, doorPivot);
-    // Illuminated EXIT sign above door
-    const exitSignTex = makeSignTexture('ÇIKIŞ / EXIT', '#15803d', '#ffffff');
-    addMesh(
-      new THREE.BoxGeometry(0.46, 0.16, 0.04),
-      new THREE.MeshStandardMaterial({ map: exitSignTex, emissive: 0x16a34a, emissiveIntensity: 0.6 }),
-      0, 2.26, HALF - 0.07, scene, false
-    );
+    const doorMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#6b4226', '#3b2415', false), roughness: 0.5 });
+    addMesh(new THREE.BoxGeometry(DOOR_W, DOOR_H, 0.06), doorMat, DOOR_W / 2, DOOR_H / 2, 0, doorPivot);
+    addMesh(new THREE.BoxGeometry(0.14, 0.032, 0.11), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 }), DOOR_W - 0.14, 1.05, 0, doorPivot);
+    const exitSignTex = makeSignTexture('ÇIKIŞ / EXIT', '#15803d', '#ffffff', 34);
+    addMesh(new THREE.BoxGeometry(0.56, 0.19, 0.04), new THREE.MeshStandardMaterial({ map: exitSignTex, emissive: 0x16a34a, emissiveIntensity: 0.65 }), 0, DOOR_H + 0.26, HALF_D - 0.08, scene, false);
 
     // --- Real-Time Fire & Smoke Particle Systems ---
     const fireGroup = new THREE.Group();
-    fireGroup.position.set(0.75, 0, -0.75);
+    fireGroup.position.set(1.45, 0, -1.25);
     scene.add(fireGroup);
-
-    // Burning wastebasket base
-    addMesh(new THREE.CylinderGeometry(0.16, 0.12, 0.28, 16), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.7 }), 0, 0.14, 0, fireGroup);
-    const fireLight = new THREE.PointLight(0xff6a00, 3.6, 6);
-    fireLight.position.set(0, 0.55, 0);
+    addMesh(new THREE.CylinderGeometry(0.18, 0.14, 0.32, 16), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.7 }), 0, 0.16, 0, fireGroup);
+    const fireLight = new THREE.PointLight(0xff6a00, 4.2, 8);
+    fireLight.position.set(0, 0.65, 0);
     fireGroup.add(fireLight);
 
     const flameParticles = [];
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 28; i++) {
       const m = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.08 + Math.random() * 0.07, 0),
-        new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xfef08a : (i % 2 === 0 ? 0xf97316 : 0xef4444), transparent: true, opacity: 0.85 })
+        new THREE.DodecahedronGeometry(0.09 + Math.random() * 0.08, 0),
+        new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xfef08a : (i % 2 === 0 ? 0xf97316 : 0xef4444), transparent: true, opacity: 0.88 })
       );
-      m.userData = {
-        phase: Math.random() * Math.PI * 2,
-        speed: 1.2 + Math.random() * 1.4,
-        ox: (Math.random() - 0.5) * 0.22,
-        oz: (Math.random() - 0.5) * 0.22
-      };
+      m.userData = { phase: Math.random() * Math.PI * 2, speed: 1.2 + Math.random() * 1.5, ox: (Math.random() - 0.5) * 0.26, oz: (Math.random() - 0.5) * 0.26 };
       fireGroup.add(m);
       flameParticles.push(m);
     }
@@ -663,33 +799,33 @@
     const smokeGroup = new THREE.Group();
     scene.add(smokeGroup);
     const smokePuffs = [];
-    const smokeMat = new THREE.MeshStandardMaterial({ color: 0x262d3a, transparent: true, opacity: 0.42, roughness: 1.0, depthWrite: false });
-    for (let i = 0; i < 26; i++) {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.28 + Math.random() * 0.22, 10, 10), smokeMat);
-      puff.position.set((Math.random() - 0.5) * 1.7, 1.75 + Math.random() * 0.65, (Math.random() - 0.5) * 1.7);
-      puff.userData = { vx: (Math.random() - 0.5) * 0.14, vz: (Math.random() - 0.5) * 0.14, baseY: puff.position.y };
+    const smokeMat = new THREE.MeshStandardMaterial({ color: 0x262d3a, transparent: true, opacity: 0.38, roughness: 1.0, depthWrite: false });
+    for (let i = 0; i < 32; i++) {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.38 + Math.random() * 0.28, 10, 10), smokeMat);
+      puff.position.set((Math.random() - 0.5) * 3.4, 2.0 + Math.random() * 0.7, (Math.random() - 0.5) * 3.2);
+      puff.userData = { vx: (Math.random() - 0.5) * 0.18, vz: (Math.random() - 0.5) * 0.18 };
       smokeGroup.add(puff);
       smokePuffs.push(puff);
     }
 
     // Highlight ring under nearest interactable
     const highlightRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.18, 0.24, 28),
+      new THREE.RingGeometry(0.24, 0.31, 32),
       new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
     );
     highlightRing.rotation.x = -Math.PI / 2;
-    highlightRing.position.y = 0.02;
+    highlightRing.position.y = 0.025;
     highlightRing.visible = false;
     scene.add(highlightRing);
 
     const interactables = [
-      { id: 'DROP_COVER_HOLD', name: 'Sağlam Masa (Çök-Kapan-Tutun)', zone: 'desk_safe_zone', pos: new THREE.Vector3(-0.68, 0, -0.56), scenarios: ['earthquake'] },
-      { id: 'CHECK_HAZARDS', name: 'Sigorta Kutusu (Tehlike Kontrol)', zone: 'east_wall', pos: new THREE.Vector3(HALF - 0.15, 0, 0.32), scenarios: ['earthquake'] },
-      { id: 'GRAB_EMERGENCY_BAG', name: 'AFAD Afet Çantası', zone: 'door_side', pos: new THREE.Vector3(-0.76, 0, 0.78), scenarios: ['earthquake'] },
-      { id: 'TRIGGER_FIRE_ALARM', name: 'Yangın Alarm Butonu', zone: 'door_side', pos: new THREE.Vector3(0.66, 0, HALF - 0.15), scenarios: ['fire'] },
-      { id: 'USE_EXTINGUISHER', name: 'Yangın Söndürücü (PASS)', zone: 'fire_corner', pos: new THREE.Vector3(0.84, 0, 0.74), scenarios: ['fire'] },
-      { id: 'CHECK_DOOR_TEMP', name: 'Çıkış Kapısı Sıcaklık Kontrol', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF - 0.15), scenarios: ['fire'] },
-      { id: 'EVACUATE_EXIT', name: 'Çıkış Kapısı (Güvenli Tahliye)', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF - 0.15), scenarios: ['earthquake', 'fire'] }
+      { id: 'DROP_COVER_HOLD', name: 'Sağlam Masa (Çök-Kapan-Tutun)', zone: 'desk_safe_zone', pos: new THREE.Vector3(-1.35, 0, -1.25), scenarios: ['earthquake'] },
+      { id: 'CHECK_HAZARDS', name: 'Sigorta Kutusu (Tehlike Kontrol)', zone: 'east_wall', pos: new THREE.Vector3(HALF_W - 0.2, 0, 0.75), scenarios: ['earthquake'] },
+      { id: 'GRAB_EMERGENCY_BAG', name: 'AFAD Afet Çantası', zone: 'door_side', pos: new THREE.Vector3(-1.15, 0, 1.55), scenarios: ['earthquake'] },
+      { id: 'TRIGGER_FIRE_ALARM', name: 'Yangın Alarm Butonu', zone: 'door_side', pos: new THREE.Vector3(0.95, 0, HALF_D - 0.2), scenarios: ['fire'] },
+      { id: 'USE_EXTINGUISHER', name: 'Yangın Söndürücü (PASS)', zone: 'fire_corner', pos: new THREE.Vector3(1.55, 0, 1.45), scenarios: ['fire'] },
+      { id: 'CHECK_DOOR_TEMP', name: 'Çıkış Kapısı Sıcaklık Kontrol', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.2), scenarios: ['fire'] },
+      { id: 'OPEN_EXIT_DOOR', name: 'Çıkış Kapısını Aç (Koridora Çık)', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.2), scenarios: ['earthquake', 'fire'] }
     ];
 
     const EXPECTED_STEPS = {
@@ -699,14 +835,14 @@
         ['SHAKING_STOPPED', 'Sarsıntı Bitimini Bekle'],
         ['CHECK_HAZARDS', 'Sigorta/Tehlike Kontrol'],
         ['GRAB_EMERGENCY_BAG', 'AFAD Çantasını Al'],
-        ['EVACUATE_EXIT', 'Güvenli Tahliye']
+        ['EVACUATE_EXIT', 'Koridora Güvenli Tahliye']
       ],
       fire: [
         ['TRIGGER_FIRE_ALARM', 'Yangın Alarmına Bas'],
         ['CROUCH_BELOW_SMOKE', 'Duman Altında Çömel'],
         ['USE_EXTINGUISHER', 'Yangın Tüpü (PASS)'],
         ['CHECK_DOOR_TEMP', 'Kapı Sıcaklığı Kontrol'],
-        ['EVACUATE_EXIT', 'Güvenli Tahliye']
+        ['EVACUATE_EXIT', 'Koridora Güvenli Tahliye']
       ]
     };
 
@@ -721,10 +857,11 @@
       alarmTriggered: false,
       fireExtinguished: false,
       doorChecked: false,
+      doorOpened: false,
       doorOpenAngle: 0,
       completed: false,
-      x: 0.2, z: -0.3, yaw: 0.15, pitch: -0.06,
-      curCamY: 1.6,
+      x: 0.35, z: -0.65, yaw: 0.2, pitch: -0.05,
+      curCamY: 1.65,
       crouching: false,
       keys: new Set(),
       events: [],
@@ -743,7 +880,7 @@
         user_id: 'vscode_demo_user',
         scenario: state.scenario,
         control_mode: 'wasd_walk',
-        room_size_m: { width: 2.24, depth: 2.24, height: 2.6 },
+        room_size_m: { width: ROOM_W, depth: ROOM_D, height: WALL_H },
         started_at_utc: new Date(Date.now() - (performance.now() - state.startMs)).toISOString(),
         duration_sec: tSec(),
         events: state.events,
@@ -817,10 +954,11 @@
       state.alarmTriggered = false;
       state.fireExtinguished = false;
       state.doorChecked = false;
+      state.doorOpened = false;
       state.doorOpenAngle = 0;
       doorPivot.rotation.y = 0;
       state.completed = false;
-      state.x = 0.2; state.z = -0.3; state.yaw = 0.15; state.pitch = -0.06;
+      state.x = 0.35; state.z = -0.65; state.yaw = 0.2; state.pitch = -0.05;
       state.crouching = false;
       state.events = [];
       state.poseSamples = [];
@@ -857,22 +995,18 @@
       }
       if (item.id === 'CHECK_DOOR_TEMP') {
         state.doorChecked = true;
-        recordEvent('CHECK_DOOR_TEMP', item.zone, false, item.name, 'Kapı yüzeyi sıcaklığı kontrol edildi');
+        recordEvent('CHECK_DOOR_TEMP', item.zone, false, item.name, 'Kapı yüzeyi sıcaklığı kontrol edildi — güvenli');
         return;
       }
-      if (item.id === 'EVACUATE_EXIT') {
+      if (item.id === 'OPEN_EXIT_DOOR') {
         const premature = state.scenario === 'earthquake' && state.shakingActive;
-        recordEvent(
-          'EVACUATE_EXIT',
-          item.zone,
-          premature,
-          item.name,
-          premature ? 'KRİTİK HATA: Sarsıntı bitmeden çıkışa yönelindi!' : 'Kapı açıldı, güvenli tahliye tamamlandı'
-        );
-        if (!premature) {
-          state.completed = true;
-          state.doorOpenAngle = 1.25;
+        if (premature) {
+          recordEvent('EVACUATE_EXIT', item.zone, true, item.name, 'KRİTİK HATA: Sarsıntı bitmeden çıkış kapısı açıldı!');
+          return;
         }
+        state.doorOpened = true;
+        state.doorOpenAngle = -1.45; // Swings smoothly outward into the corridor!
+        playBeep(620, 0.18, 'sine', 0.08);
         return;
       }
       if (item.id === 'DROP_COVER_HOLD') state.crouching = true;
@@ -883,8 +1017,8 @@
     canvas.addEventListener('click', () => { ensureAudio(); canvas.requestPointerLock?.(); });
     document.addEventListener('mousemove', e => {
       if (document.pointerLockElement === canvas) {
-        state.yaw -= e.movementX * 0.0028;
-        state.pitch = Math.max(-1.1, Math.min(1.1, state.pitch - e.movementY * 0.0028));
+        state.yaw -= e.movementX * 0.0026;
+        state.pitch = Math.max(-1.1, Math.min(1.1, state.pitch - e.movementY * 0.0026));
       }
     });
     window.addEventListener('keydown', e => {
@@ -938,22 +1072,31 @@
       renderRag();
     }
 
-    // Minimap
+    // Minimap (Main Room + Exterior Corridor)
     const mm = document.getElementById('minimap').getContext('2d');
     function drawMinimap() {
-      mm.clearRect(0, 0, 136, 136);
-      mm.strokeStyle = '#38bdf8'; mm.lineWidth = 1.5;
-      mm.strokeRect(12, 12, 112, 112);
-      const mx = v => 68 + (v / HALF) * 52;
-      const mz = v => 68 + (v / HALF) * 52;
+      mm.clearRect(0, 0, 144, 176);
+      const mx = v => 72 + (v / HALF_W) * 56;
+      const mz = v => 14 + ((v + HALF_D) / (ROOM_D + HALL_D)) * 148;
 
-      // Desk, Window, Exit Door
-      mm.fillStyle = '#92400e'; mm.fillRect(mx(-0.68) - 11, mz(-0.56) - 8, 22, 16);
-      mm.fillStyle = '#60a5fa'; mm.fillRect(mx(0.38) - 12, 10, 24, 4);
-      mm.fillStyle = '#22c55e'; mm.fillRect(mx(0) - 11, 121, 22, 5);
+      // Main Room box
+      mm.strokeStyle = '#38bdf8'; mm.lineWidth = 1.5;
+      mm.strokeRect(mx(-HALF_W), mz(-HALF_D), 112, mz(HALF_D) - mz(-HALF_D));
+      // Corridor box
+      mm.strokeStyle = '#22c55e'; mm.fillStyle = 'rgba(34,197,94,0.12)';
+      mm.fillRect(mx(-HALF_W), mz(HALF_D), 112, mz(HALF_D + HALL_D) - mz(HALF_D));
+      mm.strokeRect(mx(-HALF_W), mz(HALF_D), 112, mz(HALF_D + HALL_D) - mz(HALF_D));
+
+      // Doorway gap
+      mm.fillStyle = state.doorOpened ? '#22c55e' : '#f59e0b';
+      mm.fillRect(mx(-DOOR_W / 2), mz(HALF_D) - 2, mx(DOOR_W / 2) - mx(-DOOR_W / 2), 4);
+
+      // Desk, Window, Fire
+      mm.fillStyle = '#92400e'; mm.fillRect(mx(-1.35) - 14, mz(-1.25) - 9, 28, 18);
+      mm.fillStyle = '#60a5fa'; mm.fillRect(mx(0.55) - 16, mz(-HALF_D) - 2, 32, 4);
       if (state.scenario === 'fire' && !state.fireExtinguished) {
         mm.fillStyle = '#f97316';
-        mm.beginPath(); mm.arc(mx(0.75), mz(-0.75), 7, 0, Math.PI * 2); mm.fill();
+        mm.beginPath(); mm.arc(mx(1.45), mz(-1.25), 6, 0, Math.PI * 2); mm.fill();
       }
       const px = mx(state.x), pz = mz(state.z);
       mm.fillStyle = '#38bdf8';
@@ -989,24 +1132,38 @@
       if (state.keys.has('d')) right += 1;
       if (state.keys.has('a')) right -= 1;
 
-      const speed = state.crouching ? 0.9 : 1.75;
+      const speed = state.crouching ? 1.15 : 2.35;
       let speedMps = 0;
       if (fwd !== 0 || right !== 0) {
         const len = Math.hypot(fwd, right);
         fwd /= len; right /= len;
-        const dx = (-Math.sin(state.yaw) * fwd + Math.cos(state.yaw) * right) * speed * dt;
-        const dz = (-Math.cos(state.yaw) * fwd - Math.sin(state.yaw) * right) * speed * dt;
-        const bound = HALF - 0.22;
-        state.x = Math.max(-bound, Math.min(bound, state.x + dx));
-        state.z = Math.max(-bound, Math.min(bound, state.z + dz));
+        const nx = state.x + (-Math.sin(state.yaw) * fwd + Math.cos(state.yaw) * right) * speed * dt;
+        const nz = state.z + (-Math.cos(state.yaw) * fwd - Math.sin(state.yaw) * right) * speed * dt;
+
+        const pad = 0.28;
+        const clampedX = Math.max(-HALF_W + pad, Math.min(HALF_W - pad, nx));
+        // Allow walking THROUGH the doorway into the corridor once the door is opened!
+        const inDoorwayX = Math.abs(clampedX) < (DOOR_W / 2 - 0.14);
+        const maxZ = (state.doorOpened && (inDoorwayX || state.z > HALF_D))
+          ? (HALF_D + HALL_D - pad)
+          : (HALF_D - pad);
+        const clampedZ = Math.max(-HALF_D + pad, Math.min(maxZ, nz));
+
+        state.x = clampedX;
+        state.z = clampedZ;
         speedMps = speed;
+      }
+
+      // Detect physically walking out into the evacuation corridor!
+      if (state.doorOpened && !state.completed && state.z > HALF_D + 0.65) {
+        state.completed = true;
+        recordEvent('EVACUATE_EXIT', 'evacuation_corridor', false, 'ExitCorridor', 'Kapıdan geçilerek tahliye koridoruna güvenle ulaşıldı!');
       }
 
       const elapsed = tSec();
       const banner = document.getElementById('statusBanner');
       const smokeVig = document.getElementById('smokeVignette');
 
-      // Scenario animations & logic
       if (state.scenario === 'earthquake') {
         smokeVig.style.opacity = '0';
         if (state.shakingActive && elapsed < 12) {
@@ -1015,15 +1172,16 @@
           banner.className = 'status-banner';
           banner.textContent = `DEPREM SARSINTISI (${(12 - elapsed).toFixed(0)}s) — PENCEREDEN UZAKLAŞ & MASAYA ÇÖMEL!`;
           monitorGroup.rotation.z = Math.sin(now * 0.045) * 0.08;
-          roomLight.intensity = 2.4 + (Math.random() > 0.9 ? -1.4 : 0);
+          shelfGroup.rotation.z = Math.sin(now * 0.038) * 0.035;
+          roomLight1.intensity = 2.6 + (Math.random() > 0.9 ? -1.4 : 0);
 
           const dWin = Math.hypot(state.x - windowGroup.position.x, state.z - windowGroup.position.z);
-          if (!state.windowClearedLogged && dWin > 1.15) {
+          if (!state.windowClearedLogged && dWin > 1.75) {
             state.windowClearedLogged = true;
             recordEvent('MOVE_AWAY_FROM_WINDOW', 'safe_inner', false, 'Window', 'Pencere cam riskinden uzaklaşıldı');
           }
           const dDesk = Math.hypot(state.x - deskGroup.position.x, state.z - deskGroup.position.z);
-          if (state.crouching && dDesk < 0.95) {
+          if (state.crouching && dDesk < 1.3) {
             recordEvent('DROP_COVER_HOLD', 'desk_safe_zone', false, 'SturdyDesk', 'Sağlam masa yanında Çök-Kapan-Tutun yapıldı');
           }
         } else if (state.shakingActive) {
@@ -1031,58 +1189,70 @@
           state.shakingStoppedLogged = true;
           setRumble(false);
           monitorGroup.rotation.z = 0;
-          roomLight.intensity = 2.8;
-          recordEvent('SHAKING_STOPPED', 'room', false, 'Room', 'Sarsıntı durdu; kontrol sonrası tahliye edilebilir');
+          shelfGroup.rotation.z = 0;
+          roomLight1.intensity = 2.8;
+          recordEvent('SHAKING_STOPPED', 'room', false, 'Room', 'Sarsıntı durdu; kontrol sonrası koridora tahliye edilebilir');
           banner.style.display = 'block';
           banner.className = 'status-banner safe';
-          banner.textContent = 'SARSINTI DURDU — SİGORTA/ÇANTA KONTROLÜ & GÜVENLİ TAHLİYE!';
+          banner.textContent = 'SARSINTI DURDU — SİGORTA/ÇANTA KONTROLÜ YAP & KAPIYI AÇIP KORİDORA ÇIK!';
+        } else if (state.completed) {
+          banner.style.display = 'block';
+          banner.className = 'status-banner safe';
+          banner.textContent = 'TAHLİYE TAMAMLANDI — GÜVENLİ KORİDORDASINIZ!';
         }
       } else {
         setRumble(false);
-        roomLight.intensity = 2.1;
+        roomLight1.intensity = 2.2;
         banner.style.display = 'block';
-        banner.className = state.fireExtinguished ? 'status-banner safe' : 'status-banner';
-        banner.textContent = state.fireExtinguished
-          ? 'YANGIN KONTROL ALTINDA — KAPIYI KONTROL EDİP TAHLİYE OLUN'
-          : 'YANGIN ALARMI — ALARMA BAS, DUMAN ALTINDA ÇÖMEL, PASS UYGULA!';
+        if (state.completed) {
+          banner.className = 'status-banner safe';
+          banner.textContent = 'TAHLİYE TAMAMLANDI — GÜVENLİ KORİDORDASINIZ!';
+        } else if (state.doorOpened) {
+          banner.className = 'status-banner safe';
+          banner.textContent = 'KAPI AÇILDI — YEŞİL TAHLİYE KORİDORUNA YÜRÜYÜN!';
+        } else if (state.fireExtinguished) {
+          banner.className = 'status-banner safe';
+          banner.textContent = 'YANGIN KONTROL ALTINDA — KAPIYI KONTROL EDİP KORİDORA ÇIKIN';
+        } else {
+          banner.className = 'status-banner';
+          banner.textContent = 'YANGIN ALARMI — ALARMA BAS, DUMAN ALTINDA ÇÖMEL, PASS UYGULA!';
+        }
 
-        smokeVig.style.opacity = (!state.crouching && !state.completed) ? '0.62' : '0.12';
+        const inMainRoom = state.z < HALF_D;
+        smokeVig.style.opacity = (inMainRoom && !state.crouching && !state.completed) ? '0.58' : '0.08';
 
         if (state.crouching && !state.crouchSmokeLogged) {
           state.crouchSmokeLogged = true;
           recordEvent('CROUCH_BELOW_SMOKE', 'center', false, 'Room', 'Duman tabakasının altında çömelerek hareket edildi');
         }
 
-        // Animate flames
         if (!state.fireExtinguished) {
-          fireLight.intensity = 3.0 + Math.sin(now * 0.025) * 1.1;
+          fireLight.intensity = 3.4 + Math.sin(now * 0.025) * 1.2;
           for (const p of flameParticles) {
             const cyc = ((now * 0.001 * p.userData.speed + p.userData.phase) % 1);
-            p.position.set(p.userData.ox * (1 - cyc * 0.5), 0.22 + cyc * 0.65, p.userData.oz * (1 - cyc * 0.5));
-            const s = (1 - cyc) * 1.1 + 0.15;
-            p.scale.set(s, s * 1.4, s);
+            p.position.set(p.userData.ox * (1 - cyc * 0.5), 0.24 + cyc * 0.72, p.userData.oz * (1 - cyc * 0.5));
+            const s = (1 - cyc) * 1.15 + 0.15;
+            p.scale.set(s, s * 1.45, s);
           }
         }
-        // Drift smoke puffs
         for (const puff of smokePuffs) {
           puff.position.x += puff.userData.vx * dt;
           puff.position.z += puff.userData.vz * dt;
-          if (Math.abs(puff.position.x) > 0.9) puff.userData.vx *= -1;
-          if (Math.abs(puff.position.z) > 0.9) puff.userData.vz *= -1;
+          if (Math.abs(puff.position.x) > 1.7) puff.userData.vx *= -1;
+          if (Math.abs(puff.position.z) > 1.6) puff.userData.vz *= -1;
         }
-        // Flashing alarm light
         if (state.alarmTriggered) {
-          const pulse = Math.sin(now * 0.015) > 0 ? 2.5 : 0.1;
+          const pulse = Math.sin(now * 0.015) > 0 ? 2.8 : 0.1;
           alarmLight.intensity = pulse;
           alarmLed.material.emissiveIntensity = pulse;
         }
       }
 
-      // Smooth door opening animation
-      doorPivot.rotation.y += (state.doorOpenAngle - doorPivot.rotation.y) * Math.min(1, dt * 4);
+      // Smooth door opening animation (swings outward into corridor)
+      doorPivot.rotation.y += (state.doorOpenAngle - doorPivot.rotation.y) * Math.min(1, dt * 4.5);
 
-      // Smooth crouch camera height + tremor shake
-      const targetY = state.crouching ? 0.85 : 1.6;
+      // Smooth crouch height + earthquake camera shake
+      const targetY = state.crouching ? 0.9 : 1.65;
       state.curCamY += (targetY - state.curCamY) * Math.min(1, dt * 10);
       const shakeX = state.shakingActive ? (Math.random() - 0.5) * 0.055 : 0;
       const shakeY = state.shakingActive ? (Math.random() - 0.5) * 0.055 : 0;
@@ -1091,13 +1261,13 @@
       camera.rotation.y = state.yaw;
       camera.rotation.x = state.pitch;
 
-      // Nearest interactable + glowing ring
+      // Nearest interactable
       state.nearby = null;
-      let best = 1.25;
+      let best = 1.45;
       for (const item of interactables) {
         if (!item.scenarios.includes(state.scenario)) continue;
         if (item.id === 'CHECK_DOOR_TEMP' && state.doorChecked) continue;
-        if (item.id === 'EVACUATE_EXIT' && state.scenario === 'fire' && !state.doorChecked) continue;
+        if (item.id === 'OPEN_EXIT_DOOR' && (state.doorOpened || (state.scenario === 'fire' && !state.doorChecked))) continue;
         const d = Math.hypot(state.x - item.pos.x, state.z - item.pos.z);
         if (d < best) { best = d; state.nearby = item; }
       }
@@ -1135,8 +1305,9 @@
         document.getElementById('sampleCount').textContent = `${state.poseSamples.length} pose`;
       }
 
+      const zoneLabel = state.z > HALF_D ? 'TAHLİYE KORİDORU' : 'ANA ODA';
       document.getElementById('hudMeta').textContent =
-        `Senaryo: ${state.scenario.toUpperCase()} | Süre: ${elapsed.toFixed(1)}s | Duruş: ${state.crouching ? 'ÇÖMELİK' : 'AYAKTA'}`;
+        `Senaryo: ${state.scenario.toUpperCase()} | Konum: ${zoneLabel} | Süre: ${elapsed.toFixed(1)}s | Duruş: ${state.crouching ? 'ÇÖMELİK' : 'AYAKTA'}`;
 
       drawMinimap();
       renderer.render(scene, camera);
