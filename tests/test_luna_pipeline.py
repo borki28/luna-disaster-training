@@ -5,7 +5,6 @@ import json
 import sys
 import unittest
 from pathlib import Path
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "components" / "mastery_tracker"))
 sys.path.insert(0, str(REPO_ROOT / "components" / "scoring_engine"))
@@ -13,7 +12,7 @@ sys.path.insert(0, str(REPO_ROOT / "components" / "scoring_engine"))
 from bkt_model import BKTMasteryTracker, BKTParams
 from session_tracker import SessionMasteryTracker
 from dag_scorer import score_telemetry_session  # noqa: E402
-
+from run_session_assessment import assess_sessions
 
 class TestLunaPipeline(unittest.TestCase):
     def test_artifacts_and_afad_pdfs_exist(self) -> None:
@@ -207,5 +206,38 @@ class TestLunaPipeline(unittest.TestCase):
         other_user = tracker.get_mastery("user_2")
 
         self.assertEqual(other_user["session_count"], 0)
+    def test_end_to_end_assessment(self):
+        sessions = []
+
+        for scenario in ("earthquake", "fire"):
+            path = (
+                REPO_ROOT / "data" / "samples"
+                / f"{scenario}_session_sample.json"
+            )
+
+            sessions.append(
+                json.loads(path.read_text(encoding="utf-8"))
+            )
+
+        result = assess_sessions(
+            [sessions[1], sessions[0], sessions[0]]
+        )
+
+        self.assertEqual(len(result["sessions"]), 2)
+
+        for report in result["sessions"]:
+            self.assertEqual(report["final_score"], 100.0)
+
+        mastery = result["personal_mastery"][0]
+
+        self.assertEqual(mastery["session_count"], 2)
+        self.assertEqual(len(mastery["mastery_by_skill"]), 6)
+
+        self.assertTrue(
+            all(
+                count == 1
+                for count in mastery["observations_by_skill"].values()
+            )
+        )
 if __name__ == "__main__":
     unittest.main()
