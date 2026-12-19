@@ -9,7 +9,8 @@ and connects it directly to the real Python components:
 """
 
 from __future__ import annotations
-
+from functools import lru_cache
+from urllib.parse import urlparse, parse_qs
 import json
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -23,8 +24,46 @@ METRICS_JSON = REPO_ROOT / "components" / "mastery_tracker" / "baseline_metrics.
 
 sys.path.insert(0, str(REPO_ROOT / "components" / "scoring_engine"))
 from dag_scorer import score_telemetry_session  # noqa: E402
+sys.path.insert(
+    0, str(REPO_ROOT / "components" / "mastery_tracker")
+)
+
+from session_tracker import (
+    SessionMasteryTracker,
+    fit_demo_model
+)
+@lru_cache(maxsize=1)
+def get_demo_model():
+    return fit_demo_model()
 
 
+def get_saved_mastery(user_id):
+    tracker = SessionMasteryTracker(get_demo_model())
+    skipped_files = []
+
+    for path in sorted(EXPORTS_DIR.glob("*.json")):
+        try:
+            session = json.loads(
+                path.read_text(encoding="utf-8")
+            )
+
+            if session.get("user_id") != user_id:
+                continue
+
+            report = score_telemetry_session(session)
+
+            tracker.record_session(
+                report,
+                session["started_at_utc"]
+            )
+
+        except (ValueError, KeyError, TypeError, OSError):
+            skipped_files.append(path.name)
+
+    result = tracker.get_mastery(user_id)
+    result["skipped_files"] = skipped_files
+
+    return result
 class LunaDemoHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(DEMO_DIR), **kwargs)
@@ -38,11 +77,26 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self) -> None:
-        if self.path == "/api/mastery":
-            if METRICS_JSON.exists():
-                self._send_json(json.loads(METRICS_JSON.read_text(encoding="utf-8")))
-            else:
-                self._send_json({"error": "baseline_metrics.json not found"}, status=404)
+        parsed = urlparse(self.path)
+
+        if parsed.path == "/api/mastery":
+            user_id = parse_qs(parsed.query).get(
+                "user_id", ["vscode_demo_user"]
+            )[0]
+
+            payload = (
+                json.loads(
+                    METRICS_JSON.read_text(encoding="utf-8")
+                )
+                if METRICS_JSON.exists()
+                else {}
+            )
+
+            payload["personal_mastery"] = get_saved_mastery(
+                user_id
+            )
+
+            self._send_json(payload)
             return
 
         if self.path == "/api/rag":
