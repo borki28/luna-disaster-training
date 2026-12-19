@@ -55,7 +55,17 @@ def compute_roc_auc(y_true: np.ndarray, y_score: np.ndarray) -> float:
         return 0.5
     order = np.argsort(y_score)
     ranks = np.empty_like(order, dtype=float)
-    ranks[order] = np.arange(1, len(y_score) + 1, dtype=float)
+    sorted_scores = y_score[order]
+
+    i = 0
+    while i < len(order):
+        j = i + 1
+
+        while j < len(order) and sorted_scores[j] == sorted_scores[i]:
+            j += 1
+
+        ranks[order[i:j]] = (i + 1 + j) / 2.0
+        i = j
     sum_pos_ranks = float(np.sum(ranks[pos]))
     return (sum_pos_ranks - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg)
 
@@ -75,8 +85,8 @@ class BKTMasteryTracker:
 
         grid_init = (0.15, 0.30, 0.50, 0.65)
         grid_learn = (0.10, 0.25, 0.35, 0.45)
-        grid_slip = (0.08, 0.14, 0.22)
-        grid_guess = (0.15, 0.22, 0.30)
+        grid_slip = (0.08, 0.14, 0.20)
+        grid_guess = (0.15, 0.22, 0.25)
 
         for skill, user_seqs in grouped.items():
             seqs = list(user_seqs.values())

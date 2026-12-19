@@ -1,5 +1,5 @@
 """End-to-end verification tests for LUNA data pipeline and initial models."""
-
+import numpy as np
 import csv
 import json
 import sys
@@ -9,7 +9,11 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "components" / "mastery_tracker"))
 sys.path.insert(0, str(REPO_ROOT / "components" / "scoring_engine"))
 
-from bkt_model import BKTMasteryTracker, BKTParams
+from bkt_model import (
+    BKTMasteryTracker,
+    BKTParams,
+    compute_roc_auc
+)
 from session_tracker import SessionMasteryTracker
 from dag_scorer import score_telemetry_session  # noqa: E402
 from run_session_assessment import assess_sessions
@@ -40,7 +44,12 @@ class TestLunaPipeline(unittest.TestCase):
         metrics, avg_mastery = tracker.evaluate(test_rows)
         self.assertGreater(metrics["roc_auc"], 0.65)
         self.assertEqual(len(avg_mastery), 6)
-
+        self.assertTrue(
+            all(
+                p.p_guess <= 0.25 and p.p_slip <= 0.20
+                for p in tracker.skill_params.values()
+            )
+        )
     def test_scoring_engine_earthquake_and_fire(self) -> None:
         rag_path = REPO_ROOT / "data" / "processed" / "afad_rag_chunks.jsonl"
         for fname in ("earthquake_session_sample.json", "fire_session_sample.json"):
@@ -238,6 +247,14 @@ class TestLunaPipeline(unittest.TestCase):
                 count == 1
                 for count in mastery["observations_by_skill"].values()
             )
+        )
+    def test_roc_auc_with_tied_predictions(self):
+        y_true = np.array([0, 1, 0, 1])
+        y_score = np.array([0.5, 0.5, 0.5, 0.5])
+
+        self.assertAlmostEqual(
+            compute_roc_auc(y_true, y_score),
+            0.5
         )
 if __name__ == "__main__":
     unittest.main()
