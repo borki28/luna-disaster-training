@@ -39,7 +39,10 @@ SCENARIO_DAGS: Dict[str, List[ActionNode]] = {
     ],
 }
 
-
+CRITICAL_ERROR_LIMITS = {
+    "earthquake": 2,
+    "fire": 2,
+}
 def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) -> dict:
     scenario = session["scenario"]
     if scenario not in SCENARIO_DAGS:
@@ -131,7 +134,11 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
 
     error_penalty = len(independent_error_events) * 25.0
     penalty_total += error_penalty
+    critical_error_limit = CRITICAL_ERROR_LIMITS[scenario]
 
+    critical_gate_passed = (
+        len(independent_error_events) < critical_error_limit
+    )
     final_score = round(max(0.0, min(100.0, raw_score - penalty_total)), 2)
 
     # Optional RAG grounding reference for Debrief Agent
@@ -158,5 +165,7 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
         "critical_errors": [e.get("details", e["action_id"]) for e in error_events],
         "penalized_error_count": len(independent_error_events),
         "suppressed_repeat_count": len(error_events) - len(independent_error_events),
+        "critical_error_limit": critical_error_limit,
+        "critical_error_gate_passed": critical_gate_passed,
         "rag_grounding_refs": rag_references,
     }

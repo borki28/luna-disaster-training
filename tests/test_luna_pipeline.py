@@ -100,5 +100,28 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertEqual(report["penalized_error_count"], 2)
         self.assertEqual(report["suppressed_repeat_count"], 2)
         self.assertEqual(report["total_penalty"], 50.0)
+    def test_critical_error_gate(self):
+        for scenario in ("earthquake", "fire"):
+            for count, expected in [(0, True), (1, True), (2, False)]:
+                with self.subTest(scenario=scenario, count=count):
+                    session = {
+                        "scenario": scenario,
+                        "events": [
+                            {
+                                "t_sec": float(i * 2),
+                                "action_id": "EVACUATE_EXIT",
+                                "zone": "exit_door",
+                                "is_error": True
+                            }
+                            for i in range(count)
+                        ]
+                    }
+
+                    report = score_telemetry_session(session)
+
+                    self.assertEqual(
+                        report["critical_error_gate_passed"],
+                        expected
+                    )
 if __name__ == "__main__":
     unittest.main()
