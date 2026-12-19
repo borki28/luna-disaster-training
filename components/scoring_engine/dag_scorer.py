@@ -43,6 +43,69 @@ CRITICAL_ERROR_LIMITS = {
     "earthquake": 2,
     "fire": 2,
 }
+SKILL_ACTIONS = {
+    "earthquake": {
+        "eq_drop_cover_hold": ("DROP_COVER_HOLD",),
+        "eq_hazard_check": ("CHECK_HAZARDS",),
+        "eq_safe_evacuation": ("EVACUATE_EXIT",),
+    },
+    "fire": {
+        "fire_alarm_alert": ("TRIGGER_FIRE_ALARM",),
+        "fire_pass_extinguisher": ("USE_EXTINGUISHER",),
+        "fire_smoke_evacuation": (
+            "CROUCH_BELOW_SMOKE",
+            "EVACUATE_EXIT"
+        ),
+    },
+}
+
+
+def build_skill_observations(
+    scenario, first_seen_time, error_events
+):
+    outcomes = {}
+    error_actions = {
+        ev["action_id"] for ev in error_events
+    }
+
+    for node in SCENARIO_DAGS[scenario]:
+        aid = node.action_id
+
+        if aid == "SHAKING_STOPPED":
+            continue
+
+        if aid in error_actions:
+            outcomes[aid] = False
+
+        elif aid in first_seen_time:
+            outcomes[aid] = all(
+                p in first_seen_time
+                and first_seen_time[p] <= first_seen_time[aid]
+                for p in node.prerequisites
+            )
+
+        else:
+            outcomes[aid] = None
+
+    observations = []
+
+    for skill, actions in SKILL_ACTIONS[scenario].items():
+        values = [outcomes.get(a) for a in actions]
+
+        if False in values:
+            correct = 0
+        elif all(v is True for v in values):
+            correct = 1
+        else:
+            continue
+
+        observations.append({
+            "skill_id": skill,
+            "correct": correct,
+            "source_actions": list(actions)
+        })
+
+    return observations
 def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) -> dict:
     scenario = session["scenario"]
     if scenario not in SCENARIO_DAGS:
@@ -167,5 +230,8 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
         "suppressed_repeat_count": len(error_events) - len(independent_error_events),
         "critical_error_limit": critical_error_limit,
         "critical_error_gate_passed": critical_gate_passed,
+                "skill_observations": build_skill_observations(
+            scenario, first_seen_time, error_events
+        ),
         "rag_grounding_refs": rag_references,
     }

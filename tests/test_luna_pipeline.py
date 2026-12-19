@@ -123,5 +123,34 @@ class TestLunaPipeline(unittest.TestCase):
                         report["critical_error_gate_passed"],
                         expected
                     )
+    def test_skill_observations(self):
+        for scenario in ("earthquake", "fire"):
+            with self.subTest(scenario=scenario):
+                path = (
+                    REPO_ROOT / "data" / "samples"
+                    / f"{scenario}_session_sample.json"
+                )
+
+                session = json.loads(
+                    path.read_text(encoding="utf-8")
+                )
+
+                report = score_telemetry_session(session)
+                observations = report["skill_observations"]
+
+                self.assertEqual(len(observations), 3)
+
+                self.assertTrue(
+                    all(o["correct"] == 1 for o in observations)
+                )
+
+        empty_report = score_telemetry_session({
+            "scenario": "earthquake",
+            "events": []
+        })
+
+        self.assertEqual(
+            empty_report["skill_observations"], []
+        )
 if __name__ == "__main__":
     unittest.main()
