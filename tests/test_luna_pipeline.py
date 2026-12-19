@@ -64,6 +64,21 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertEqual(report["final_score"], 0.0)
         self.assertEqual(len(report["critical_errors"]), 1)
 
+    def test_system_event_does_not_award_points(self):
+        session = {
+            "scenario": "earthquake",
+            "events": [
+                {
+                    "t_sec": 12.0,
+                    "action_id": "SHAKING_STOPPED",
+                    "is_error": False
+                }
+            ]
+        }
 
+        report = score_telemetry_session(session)
+
+        self.assertEqual(report["final_score"], 0.0)
+        self.assertEqual(report["order_violations"], [])
 if __name__ == "__main__":
     unittest.main()

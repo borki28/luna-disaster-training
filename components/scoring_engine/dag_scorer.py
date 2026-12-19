@@ -66,6 +66,11 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
     penalty_total = 0.0
 
     for node in dag:
+        if node.action_id == "SHAKING_STOPPED":
+            if node.action_id in first_seen_time:
+                completed.add(node.action_id)
+            continue
+
         if node.action_id not in first_seen_time:
             missing_steps.append(node.action_id)
             continue
@@ -91,7 +96,15 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
                 f"{node.action_id} delayed ({t_act:.1f}s > {node.target_max_sec:.1f}s, -{overtime_pen})"
             )
         completed.add(node.action_id)
+    max_user_score = sum(
+        node.weight for node in dag
+        if node.action_id != "SHAKING_STOPPED"
+    )
 
+    raw_score = (
+        raw_score * 100.0 / max_user_score
+        if max_user_score else 0.0
+    )
     # Critical safety error penalty (-25 per error event)
     error_penalty = len(error_events) * 25.0
     penalty_total += error_penalty
