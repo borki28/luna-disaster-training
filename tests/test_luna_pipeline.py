@@ -10,7 +10,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "components" / "mastery_tracker"))
 sys.path.insert(0, str(REPO_ROOT / "components" / "scoring_engine"))
 
-from bkt_model import BKTMasteryTracker  # noqa: E402
+from bkt_model import BKTMasteryTracker, BKTParams
+from session_tracker import SessionMasteryTracker
 from dag_scorer import score_telemetry_session  # noqa: E402
 
 
@@ -152,5 +153,59 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertEqual(
             empty_report["skill_observations"], []
         )
+    def test_personal_mastery_updates(self):
+        model = BKTMasteryTracker()
+
+        model.skill_params["eq_safe_evacuation"] = BKTParams()
+
+        tracker = SessionMasteryTracker(model)
+
+        first = {
+            "user_id": "user_1",
+            "session_id": "session_1",
+            "skill_observations": [
+                {
+                    "skill_id": "eq_safe_evacuation",
+                    "correct": 0
+                }
+            ]
+        }
+
+        result_1 = tracker.record_session(
+            first, "2026-12-19T12:00:00Z"
+        )
+
+        duplicate = tracker.record_session(
+            first, "2026-12-19T12:00:00Z"
+        )
+
+        self.assertEqual(result_1, duplicate)
+        self.assertEqual(duplicate["session_count"], 1)
+
+        second = {
+            "user_id": "user_1",
+            "session_id": "session_2",
+            "skill_observations": [
+                {
+                    "skill_id": "eq_safe_evacuation",
+                    "correct": 1
+                }
+            ]
+        }
+
+        result_2 = tracker.record_session(
+            second, "2026-12-19T12:05:00Z"
+        )
+
+        self.assertEqual(result_2["session_count"], 2)
+
+        self.assertGreater(
+            result_2["mastery_by_skill"]["eq_safe_evacuation"],
+            result_1["mastery_by_skill"]["eq_safe_evacuation"]
+        )
+
+        other_user = tracker.get_mastery("user_2")
+
+        self.assertEqual(other_user["session_count"], 0)
 if __name__ == "__main__":
     unittest.main()
