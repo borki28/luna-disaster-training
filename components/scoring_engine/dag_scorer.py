@@ -105,8 +105,31 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
         raw_score * 100.0 / max_user_score
         if max_user_score else 0.0
     )
-    # Critical safety error penalty (-25 per error event)
-    error_penalty = len(error_events) * 25.0
+    # Group likely repeated critical-error input events.
+    independent_error_events = []
+    previous_error = None
+
+    for ev in events:
+        if not ev.get("is_error", False):
+            previous_error = None
+            continue
+
+        signature = tuple(
+            ev.get(key) for key in
+            ("action_id", "zone", "target_object", "details")
+        )
+        event_time = float(ev["t_sec"])
+
+        if (
+            previous_error is None
+            or signature != previous_error[0]
+            or event_time - previous_error[1] > 0.75
+        ):
+            independent_error_events.append(ev)
+
+        previous_error = (signature, event_time)
+
+    error_penalty = len(independent_error_events) * 25.0
     penalty_total += error_penalty
 
     final_score = round(max(0.0, min(100.0, raw_score - penalty_total)), 2)
@@ -133,5 +156,7 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
         "order_violations": order_violations,
         "time_penalties": time_penalties,
         "critical_errors": [e.get("details", e["action_id"]) for e in error_events],
+        "penalized_error_count": len(independent_error_events),
+        "suppressed_repeat_count": len(error_events) - len(independent_error_events),
         "rag_grounding_refs": rag_references,
     }

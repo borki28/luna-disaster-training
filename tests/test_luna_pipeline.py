@@ -80,5 +80,25 @@ class TestLunaPipeline(unittest.TestCase):
 
         self.assertEqual(report["final_score"], 0.0)
         self.assertEqual(report["order_violations"], [])
+    def test_repeated_critical_errors_are_grouped(self):
+        session = {
+            "scenario": "earthquake",
+            "events": [
+                {
+                    "t_sec": t,
+                    "action_id": "EVACUATE_EXIT",
+                    "zone": "exit_door",
+                    "is_error": True
+                }
+                for t in (1.0, 1.2, 1.5, 3.0)
+            ]
+        }
+
+        report = score_telemetry_session(session)
+
+        self.assertEqual(len(report["critical_errors"]), 4)
+        self.assertEqual(report["penalized_error_count"], 2)
+        self.assertEqual(report["suppressed_repeat_count"], 2)
+        self.assertEqual(report["total_penalty"], 50.0)
 if __name__ == "__main__":
     unittest.main()
