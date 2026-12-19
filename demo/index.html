@@ -207,6 +207,10 @@
           <div id="saveNote"></div>
         </div>
       </div>
+      <div class="bar-head" style="margin: 8px 0;">
+    <span>Kritik Hata Barajı</span>
+    <span id="criticalGate" class="badge">--</span>
+</div>
       <ul id="checklist" class="checklist"></ul>
     </div>
 
@@ -835,6 +839,20 @@
         const report = await res.json();
         document.getElementById('scoreVal').textContent = report.final_score;
         document.getElementById('penaltyVal').textContent = report.total_penalty;
+                const gate = document.getElementById('criticalGate');
+        const count = report.penalized_error_count;
+        const limit = report.critical_error_limit;
+
+        gate.textContent =
+          `${count}/${limit} - ${
+            report.critical_error_gate_passed
+              ? 'Baraj altında'
+              : 'Baraj tetiklendi'
+          }`;
+
+        gate.className = report.critical_error_gate_passed
+          ? 'badge ok'
+          : 'badge err';
         renderChecklist(new Set(report.completed_actions || []));
       } catch (e) {
         document.getElementById('apiStatus').textContent = 'API Hatası';
