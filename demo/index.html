@@ -130,7 +130,8 @@
     .score-num {
       font-size: 38px; font-weight: 800;
       background: linear-gradient(90deg, #38bdf8, #4ade80);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+       -webkit-text-fill-color: transparent;
     }
     .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; background: #1e293b; color: var(--muted); }
     .badge.ok { background: rgba(34,197,94,0.18); color: #4ade80; }
@@ -206,6 +207,10 @@
           <div id="saveNote"></div>
         </div>
       </div>
+      <div class="bar-head" style="margin: 8px 0;">
+    <span>Kritik Hata Barajı</span>
+    <span id="criticalGate" class="badge">--</span>
+</div>
       <ul id="checklist" class="checklist"></ul>
     </div>
 
@@ -834,6 +839,20 @@
         const report = await res.json();
         document.getElementById('scoreVal').textContent = report.final_score;
         document.getElementById('penaltyVal').textContent = report.total_penalty;
+                const gate = document.getElementById('criticalGate');
+        const count = report.penalized_error_count;
+        const limit = report.critical_error_limit;
+
+        gate.textContent =
+          `${count}/${limit} - ${
+            report.critical_error_gate_passed
+              ? 'Baraj altında'
+              : 'Baraj tetiklendi'
+          }`;
+
+        gate.className = report.critical_error_gate_passed
+          ? 'badge ok'
+          : 'badge err';
         renderChecklist(new Set(report.completed_actions || []));
       } catch (e) {
         document.getElementById('apiStatus').textContent = 'API Hatası';
@@ -964,20 +983,57 @@
       });
       const out = await res.json();
       document.getElementById('saveNote').textContent = `Kaydedildi: ${out.saved_to}`;
+            await loadBackendData();
     };
 
     async function loadBackendData() {
-      const [mRes, rRes] = await Promise.all([fetch('/api/mastery'), fetch('/api/rag')]);
-      const mData = await mRes.json(), rData = await rRes.json();
+      const [mRes, rRes] = await Promise.all([
+        fetch('/api/mastery'),
+        fetch('/api/rag')
+      ]);
+
+      const mData = await mRes.json();
+      const rData = await rRes.json();
+
       state.ragChunks = rData.chunks || [];
-      if (mData.test_metrics) {
-        document.getElementById('bktAuc').textContent = `AUC: ${mData.test_metrics.roc_auc}`;
-        const bars = document.getElementById('masteryBars'); bars.innerHTML = '';
-        for (const [skill, val] of Object.entries(mData.test_avg_final_mastery_by_skill || {})) {
+
+      const personal = mData.personal_mastery;
+      const bars = document.getElementById('masteryBars');
+
+      document.getElementById('bktAuc').textContent =
+        `Mock AUC: ${mData.test_metrics?.roc_auc ?? '--'}`;
+
+      if (personal) {
+        bars.innerHTML = `
+          <div class="bar-head">
+            <span>Kişisel BKT Tahmini</span>
+            <span>${personal.session_count} oturum</span>
+          </div>
+        `;
+
+        for (const [skill, val] of Object.entries(
+          personal.mastery_by_skill || {}
+        )) {
           const pct = Math.round(val * 100);
-          bars.innerHTML += `<div class="bar-row"><div class="bar-head"><span>${skill}</span><span>${pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+          const count =
+            personal.observations_by_skill?.[skill] || 0;
+
+          bars.innerHTML += `
+            <div class="bar-row">
+              <div class="bar-head">
+                <span>${skill} (${count})</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill"
+                     style="width:${pct}%">
+                </div>
+              </div>
+            </div>
+          `;
         }
       }
+
       renderRag();
     }
 
