@@ -238,17 +238,21 @@ export function createRealismEffects({
     flashlightCone.visible = Boolean(on);
   }
 
-  function update({ dt, now, elapsed, state, active, speedMps, shakeEnabled, inVR }) {
+  function update({ dt, now, elapsed, state, active, speedMps, variation }) {
+    const pWaveSec = variation?.pWaveSec ?? 2.2;
+    const crackAt = variation?.crackAt ?? 5.0;
+    const blackoutAt = variation?.blackoutAt ?? null;
+
     if (state.scenario === 'earthquake') {
       elevSmokeGroup.visible = false;
 
       // Structural creak during S-wave
-      if (active && elapsed >= 2.2) {
+      if (active && elapsed >= pWaveSec) {
         playCreak(0.6);
       }
 
-      // Window fracture & broken glass at S-wave peak (~5.0s)
-      if (!cracked && elapsed >= 5.0) {
+      // Window fracture & broken glass at S-wave peak
+      if (!cracked && crackAt !== null && elapsed >= crackAt) {
         cracked = true;
         windowCrack.visible = true;
         glassGroup.visible = true;
@@ -260,8 +264,8 @@ export function createRealismEffects({
         wallCrackMat.opacity = Math.min(0.52, wallCrackMat.opacity + dt * 0.7);
       }
 
-      // Realistic electrical power outage at S-wave peak (~5.6s) -> emergency flashlight turns on
-      if (!blackoutTriggered && elapsed >= 5.6 && active) {
+      // Realistic electrical power outage (when variation includes blackout)
+      if (!blackoutTriggered && blackoutAt !== null && elapsed >= blackoutAt && active) {
         blackoutTriggered = true;
         state.blackoutActive = true;
         roomLight1.intensity = 0.18;
@@ -276,7 +280,17 @@ export function createRealismEffects({
         playGlassCrunch();
       }
     } else {
-      // Fire scenario: elevator stack-effect smoke & upright smoke cough cue
+      // Fire scenario: optional blackout + elevator stack-effect smoke + upright smoke cough cue
+      if (!blackoutTriggered && blackoutAt !== null && elapsed >= blackoutAt && !state.completed) {
+        blackoutTriggered = true;
+        state.blackoutActive = true;
+        roomLight1.intensity = 0.15;
+        roomLight2.intensity = 0.08;
+        sofaLampLight.intensity = 0.0;
+        setFlashlight(true);
+        if (onBlackout) onBlackout();
+      }
+
       elevSmokeGroup.visible = true;
       for (const sp of elevWisps) {
         const u = (now * 0.00038 + sp.userData.offset) % 1;

@@ -56,7 +56,11 @@
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
     }
     .hud-pill h1 { font-size: 15px; color: var(--accent); margin-bottom: 3px; }
-    .scenario-btns { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .scenario-btns { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; align-items: center; }
+    #variationSelect {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
     button {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
       border-radius: 7px; padding: 6px 11px; font-size: 12px; font-weight: 600;
@@ -246,7 +250,11 @@
         <div class="scenario-btns">
           <button id="btnEq" class="active">[1] Deprem</button>
           <button id="btnFire">[2] Yangın</button>
+          <select id="variationSelect" aria-label="Senaryo varyasyonu">
+            <option value="random">🎲 Rastgele Varyasyon</option>
+          </select>
           <button id="btnCrouch">[C] Çömel</button>
+          <button id="btnCrawl">[X] Sürün</button>
           <button id="btnFlashlight">[F] Fener</button>
           <button id="btnAudio">Ses: Açık</button>
           <button id="btnVoice">[V] Sesli Asistan</button>
@@ -262,8 +270,8 @@
 
     <div class="controls-bar">
       <div class="keys-hint">
-        Tıkla (Fare bakış) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Yürü ·
-        <kbd>←</kbd><kbd>→</kbd> Dön · <kbd>C</kbd> Çömel · <kbd>E</kbd> Etkileşim (Kapıyı aç → Merdivenden in!) · <kbd>Esc</kbd> İmleç
+        Tıkla (Fare bakış) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Yürü · <kbd>Shift</kbd> Koş ·
+        <kbd>C</kbd> Çömel · <kbd>X</kbd> Sürün · <kbd>F</kbd> Fener · <kbd>E</kbd> Etkileşim · <kbd>Esc</kbd> İmleç
       </div>
       <canvas id="minimap" width="158" height="190"></canvas>
     </div>
@@ -394,6 +402,7 @@
     import { createPhysicsWorld } from './physics.js';
     import { createVoiceAssistant } from './voice.js';
     import { createRealismEffects } from './realism.js';
+    import { SCENARIO_VARIATIONS, pickVariation } from './scenarios.js';
 
     const layout = await (await fetch('./apartment.json')).json();
     const {width: ROOM_W, depth: ROOM_D, height: WALL_H} = layout.room;
@@ -473,9 +482,10 @@
       }
     }
     let lastFootstepAt = 0;
-    function playFootstep(onStairs = false, crouching = false) {
+    function playFootstep(onStairs = false, posture = 'stand', sprinting = false) {
       const now = performance.now();
-      if (now - lastFootstepAt < (crouching ? 480 : 340)) return;
+      const cadence = sprinting ? 235 : (posture === 'crawl' ? 560 : (posture === 'crouch' ? 460 : 340));
+      if (now - lastFootstepAt < cadence) return;
       lastFootstepAt = now;
       const ctx = ensureAudio(); if (!ctx) return;
       const dur = 0.065;
@@ -484,9 +494,10 @@
       for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.015));
       const src = ctx.createBufferSource(); src.buffer = buf;
       const filt = ctx.createBiquadFilter(); filt.type = 'lowpass';
-      filt.frequency.value = onStairs ? 460 : 280;
+      filt.frequency.value = onStairs ? 460 : (posture === 'crawl' ? 190 : 280);
       const g = ctx.createGain();
-      g.gain.setValueAtTime(crouching ? 0.025 : 0.045, ctx.currentTime);
+      const vol = sprinting ? 0.065 : (posture === 'crawl' ? 0.018 : (posture === 'crouch' ? 0.026 : 0.044));
+      g.gain.setValueAtTime(vol, ctx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + dur);
       src.connect(filt); filt.connect(g); g.connect(ctx.destination);
       src.start();
@@ -1141,10 +1152,31 @@
       shakingActive: true, shakingStoppedLogged: false, windowClearedLogged: false,
       crouchSmokeLogged: false, alarmTriggered: false, fireExtinguished: false,
       doorChecked: false, doorOpened: false, doorOpenAngle: 0, completed: false,
-      blackoutActive: false, walkPhase: 0,
+      blackoutActive: false, walkPhase: 0, posture: 'stand', sprinting: false, stamina: 1.0,
       x: 0.45, z: -0.9, yaw: 0.15, pitch: -0.04, curCamY: 1.65,
       crouching: false, keys: new Set(), events: [], poseSamples: [], lastPoseAt: 0, nearby: null
     };
+    const variationSelect = document.getElementById('variationSelect');
+    let activeVariation = null;
+
+    function syncVariationMenu(sc, selectedValue = 'random') {
+      variationSelect.innerHTML = '<option value="random">🎲 Rastgele Varyasyon</option>';
+      for (const v of SCENARIO_VARIATIONS[sc] || []) {
+        const opt = document.createElement('option');
+        opt.value = v.id;
+        opt.textContent = v.label;
+        variationSelect.appendChild(opt);
+      }
+      variationSelect.value = selectedValue;
+    }
+
+    function setPosture(next) {
+      state.posture = next;
+      state.crouching = next !== 'stand';
+      if (state.crouching) state.sprinting = false;
+      document.getElementById('btnCrouch')?.classList.toggle('active', next === 'crouch');
+      document.getElementById('btnCrawl')?.classList.toggle('active', next === 'crawl');
+    }
 
     const summary = document.getElementById('summary');
     const hint = document.getElementById('hint');
@@ -1261,17 +1293,30 @@
       }
     }
 
-    function startScenario(sc) {
+    function startScenario(sc, requestedVariationId = null) {
       pausedAt = null;
+      const prevScenario = state.scenario;
+      const keepSelection = requestedVariationId ?? (prevScenario === sc ? variationSelect.value : 'random');
+      syncVariationMenu(sc, keepSelection);
+      activeVariation = pickVariation(sc, keepSelection);
+      if (sc === 'earthquake' && activeVariation.shakingSeconds) {
+        layout.shakingSeconds = activeVariation.shakingSeconds;
+      }
+      physics.configure(activeVariation);
+
       state.startedAt = new Date().toISOString();
       state.keys.clear();
       state.nearby = null;
       fireLight.intensity = 0;
       state.blackoutActive = false;
       state.walkPhase = 0;
+      state.sprinting = false;
+      state.stamina = 1.0;
+      setPosture('stand');
       setFlashlight(false);
-      roomLight1.intensity = 3.0;
-      roomLight2.intensity = 2.1;
+      const lightMul = activeVariation.ambientLight ?? 1.0;
+      roomLight1.intensity = 3.0 * lightMul;
+      roomLight2.intensity = 2.1 * lightMul;
       sofaLampLight.intensity = 2.4;
       scene.fog.density = 0.018;
       physics.reset();
@@ -1289,13 +1334,13 @@
       state.alarmTriggered = false; state.fireExtinguished = false;
       state.doorChecked = false; state.doorOpened = false; state.doorOpenAngle = 0;
       doorPivot.rotation.y = 0; state.completed = false;
-      const spawn = layout.spawn[sc];
+      const spawn = activeVariation.spawn || layout.spawn[sc];
       state.x = spawn.x;
       state.z = spawn.z;
       state.yaw = spawn.yaw;
       state.controlMode = renderer.xr.isPresenting ? 'vr_xr' : 'wasd_walk';
       state.pitch = -0.22; state.curCamY = 1.65;
-      state.crouching = false; state.events = []; state.poseSamples = []; state.lastPoseAt = 0;
+      state.events = []; state.poseSamples = []; state.lastPoseAt = 0;
 
       fireGroup.visible = sc === 'fire'; smokeGroup.visible = sc === 'fire';
       kitGroup.visible = true; alarmLight.intensity = 0;
@@ -1305,7 +1350,7 @@
       document.getElementById('eventLog').innerHTML = '';
       document.getElementById('saveNote').textContent = '';
 
-      recordEvent('SIM_START', 'center', false, 'Room', sc === 'fire' ? 'Yangın senaryosu başladı' : 'Deprem senaryosu başladı');
+      recordEvent('SIM_START', 'center', false, 'Room', `${sc === 'fire' ? 'Yangın' : 'Deprem'} · ${activeVariation.label}`);
       renderRag();
     }
 
@@ -1559,7 +1604,7 @@
         playBeep(620, 0.18, 'sine', 0.08);
         return;
       }
-      if (item.id === 'DROP_COVER_HOLD') state.crouching = true;
+      if (item.id === 'DROP_COVER_HOLD') setPosture(state.posture === 'crawl' ? 'crawl' : 'crouch');
       if (item.id === 'GRAB_EMERGENCY_BAG') kitGroup.visible = false;
       recordEvent(item.id, item.zone, false, item.name, `${item.name} tamamlandı`);
     }
@@ -1624,8 +1669,14 @@
       }
     };
 
+    variationSelect.onchange = () => {
+      ensureAudio();
+      startScenario(state.scenario, variationSelect.value);
+      variationSelect.blur();
+    };
+
     window.addEventListener('keydown', e => {
-      if (summary.open || e.target === player || e.target === voice.inputEl || e.target === labDifficulty || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (summary.open || e.target === player || e.target === voice.inputEl || e.target === labDifficulty || e.target === variationSelect || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (state.completed && !['1', '2', 'r', 'v', 'f'].includes(k)) return;
       state.keys.add(k);
@@ -1633,7 +1684,8 @@
       if (k === 'v') voice.toggleListening();
       if (k === 'f') setFlashlight(!flashlightOn);
       if (k === 'r') showReport();
-      if (k === 'c') state.crouching = !state.crouching;
+      if (k === 'c') setPosture(state.posture === 'crouch' ? 'stand' : 'crouch');
+      if (k === 'x' || k === 'z') setPosture(state.posture === 'crawl' ? 'stand' : 'crawl');
       if (k === '1') startScenario('earthquake');
       if (k === '2') startScenario('fire');
       if (k === 'e') interactNearby();
@@ -1643,7 +1695,8 @@
 
     document.getElementById('btnEq').onclick = () => { ensureAudio(); startScenario('earthquake'); };
     document.getElementById('btnFire').onclick = () => { ensureAudio(); startScenario('fire'); };
-    document.getElementById('btnCrouch').onclick = () => { state.crouching = !state.crouching; };
+    document.getElementById('btnCrouch').onclick = () => { setPosture(state.posture === 'crouch' ? 'stand' : 'crouch'); };
+    document.getElementById('btnCrawl').onclick = () => { setPosture(state.posture === 'crawl' ? 'stand' : 'crawl'); };
     document.getElementById('btnFlashlight').onclick = () => { ensureAudio(); setFlashlight(!flashlightOn); };
     document.getElementById('btnAudio').onclick = (e) => {
       audioEnabled = !audioEnabled;
@@ -1784,8 +1837,8 @@
       }),
       onAction: action => {
         if (action === 'hint') requestHint();
-        else if (action === 'crouch') state.crouching = true;
-        else if (action === 'stand') state.crouching = false;
+        else if (action === 'crouch') setPosture('crouch');
+        else if (action === 'stand') setPosture('stand');
         else if (action === 'scenario:fire') startScenario('fire');
         else if (action === 'scenario:earthquake') startScenario('earthquake');
         else if (action === 'report') showReport();
@@ -1823,18 +1876,39 @@
         fwd = input.forward;
         right = input.right;
       }
-      const speed = state.crouching ? 1.2 : (inVR ? 1.65 : 2.55);
+      const moving = fwd !== 0 || right !== 0;
+      const wantsSprint = !inVR && state.posture === 'stand' && state.keys.has('shift') && moving;
+      if (wantsSprint && state.stamina > 0.08) {
+        state.sprinting = true;
+        state.stamina = Math.max(0, state.stamina - dt * 0.24);
+      } else {
+        state.sprinting = false;
+        state.stamina = Math.min(1, state.stamina + dt * 0.18);
+      }
+      let speed = state.posture === 'crawl' ? 0.72 : (state.posture === 'crouch' ? 1.35 : (inVR ? 1.65 : (state.sprinting ? 4.15 : 2.55)));
+      // Running during strong S-wave tremor reduces stability/speed realistically
+      if (state.sprinting && state.scenario === 'earthquake' && state.shakingActive && tSec() >= (activeVariation?.pWaveSec ?? 2.2)) {
+        speed = 2.65;
+      }
       let speedMps = 0;
-      if (fwd !== 0 || right !== 0) {
+      if (moving) {
         const len = Math.max(1, Math.hypot(fwd, right)); fwd /= len; right /= len;
         const nx = state.x + (-Math.sin(state.yaw) * fwd + Math.cos(state.yaw) * right) * speed * dt;
         const nz = state.z + (-Math.cos(state.yaw) * fwd - Math.sin(state.yaw) * right) * speed * dt;
         const [rx, rz] = resolveCollisions(nx, nz);
         speedMps = Math.hypot(rx - state.x, rz - state.z) / Math.max(dt, 1e-4);
         state.x = rx; state.z = rz;
-        if (speedMps > 0.35) {
-          state.walkPhase += dt * (state.crouching ? 6.5 : 9.5);
-          playFootstep(state.z >= STAIR_START_Z, state.crouching);
+        if (speedMps > 0.3) {
+          const bobRate = state.sprinting ? 13.5 : (state.posture === 'crawl' ? 5.0 : (state.posture === 'crouch' ? 6.8 : 9.5));
+          state.walkPhase += dt * bobRate;
+          playFootstep(state.z >= STAIR_START_Z, state.posture, state.sprinting);
+        }
+      }
+      if (!inVR) {
+        const targetFov = state.sprinting ? 82 : 76;
+        if (Math.abs(camera.fov - targetFov) > 0.05) {
+          camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
+          camera.updateProjectionMatrix();
         }
       }
 
@@ -1880,12 +1954,13 @@
       }
 
       // Real-life disaster realism & sensory engine (window cracks, blackout, stack smoke, creaks)
-      realism.update({ dt, now, elapsed, state, active, speedMps, shakeEnabled, inVR });
+      realism.update({ dt, now, elapsed, state, active, speedMps, variation: activeVariation });
 
-      // Dynamic stratified smoke visibility in Fire scenario (clearer when crouching!)
+      // Dynamic stratified smoke visibility in Fire scenario (clearer when crouching, clearest when crawling!)
       if (state.scenario === 'fire') {
-        const standingInSmoke = state.z < HALF_D && !state.crouching && !state.fireExtinguished;
-        const targetFog = standingInSmoke ? 0.095 : 0.020;
+        const inRoomSmoke = state.z < HALF_D && !state.fireExtinguished;
+        const standingFog = activeVariation?.smokeFogStanding ?? 0.095;
+        const targetFog = !inRoomSmoke ? 0.018 : (state.posture === 'crawl' ? 0.013 : (state.posture === 'crouch' ? 0.024 : standingFog));
         scene.fog.density += (targetFog - scene.fog.density) * Math.min(1, dt * 3.0);
       } else {
         scene.fog.density += (0.018 - scene.fog.density) * Math.min(1, dt * 3.0);
@@ -1899,7 +1974,7 @@
         if (state.shakingActive && elapsed < layout.shakingSeconds) {
           setRumble(true);
           banner.style.display = 'block'; banner.className = 'status-banner';
-          const waveLabel = elapsed < 2.2 ? 'İLK SARSINTI (P-DALGASI)' : 'ŞİDDETLİ DEPREM (S-DALGASI)';
+          const waveLabel = elapsed < (activeVariation?.pWaveSec ?? 2.2) ? 'İLK SARSINTI (P-DALGASI)' : 'ŞİDDETLİ DEPREM (S-DALGASI)';
           setBanner(banner, `${waveLabel} (${(layout.shakingSeconds - elapsed).toFixed(0)}s) — PENCEREDEN UZAKLAŞ & MASAYA ÇÖMEL!`);
           if (!state.blackoutActive) {
             const flicker = (shakeEnabled && !inVR && Math.sin(now * 0.037) * Math.sin(now * 0.091) > 0.78) ? 0.55 : 1.0;
@@ -1925,9 +2000,16 @@
         } else if (state.completed) {
           banner.style.display = 'block'; banner.className = 'status-banner safe';
           setBanner(banner, 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!');
+        } else if (activeVariation?.aftershockAt && elapsed >= activeVariation.aftershockAt && elapsed <= activeVariation.aftershockAt + 3.6) {
+          setRumble(true);
+          banner.style.display = 'block'; banner.className = 'status-banner';
+          setBanner(banner, 'ARTÇI SARSINTI! SABİT KAL, ÇÖMEL & EŞYALARA DİKKAT ET!');
         } else if (state.doorOpened) {
+          setRumble(false);
           banner.style.display = 'block'; banner.className = 'status-banner safe';
           setBanner(banner, 'ASANSÖR KULLANMA! SAĞDAKİ TAHLİYE MERDİVENİNDEN AŞAĞI İNİN →');
+        } else {
+          setRumble(false);
         }
       } else {
         setRumble(false); roomLight1.intensity = 2.2;
@@ -1954,7 +2036,7 @@
           recordEvent('CROUCH_BELOW_SMOKE', 'center', false, 'Room', 'Duman tabakasının altında çömelerek hareket edildi');
         }
         if (!state.fireExtinguished) {
-          const growth = 1.0 + Math.min(0.45, elapsed * 0.018);
+          const growth = 1.0 + Math.min(0.55, elapsed * (activeVariation?.fireGrowthRate ?? 0.018));
           fireLight.intensity = (3.8 + Math.sin(now * 0.025) * 1.3) * growth;
           for (let i = 0; i < plume.length; i++) {
             const rise = (now * 0.00052 + i / plume.length) % 1;
@@ -1981,14 +2063,16 @@
 
       doorPivot.rotation.y += (state.doorOpenAngle - doorPivot.rotation.y) * Math.min(1, dt * 4.5);
 
-      // Smooth crouch + real 3D descending staircase floor height!
+      // Smooth posture (stand / crouch / crawl) + real 3D descending staircase floor height!
       const floorY = getFloorHeightAt(state.x, state.z);
-      const targetCamY = floorY + (state.crouching ? 0.92 : 1.66);
+      const eyeH = state.posture === 'crawl' ? 0.48 : (state.posture === 'crouch' ? 0.94 : 1.66);
+      const targetCamY = floorY + eyeH;
       state.curCamY += (targetCamY - state.curCamY) * Math.min(1, dt * 10);
       const amplitude = state.shakingActive && shakeEnabled ? 0.009 * Math.min(1, Math.max(0, layout.shakingSeconds - elapsed)) : 0;
       const shakeX = amplitude * Math.sin(now * 0.023);
       const shakeY = amplitude * Math.sin(now * 0.031);
-      const headBob = (!inVR && shakeEnabled && speedMps > 0.35) ? Math.sin(state.walkPhase) * 0.018 : 0;
+      const bobAmp = state.sprinting ? 0.032 : (state.posture === 'crawl' ? 0.012 : 0.018);
+      const headBob = (!inVR && shakeEnabled && speedMps > 0.3) ? Math.sin(state.walkPhase) * bobAmp : 0;
       if (!inVR) {
         camera.position.set(state.x + shakeX, state.curCamY + shakeY + headBob, state.z);
         camera.rotation.order = 'YXZ'; camera.rotation.y = state.yaw; camera.rotation.x = state.pitch;
@@ -2037,8 +2121,10 @@
         updateHint(elapsed);
         const zoneLabel = state.z >= STAIR_START_Z ? 'TAHLİYE MERDİVENİ' : (state.z > HALF_D ? 'KORİDOR' : 'ANA ODA');
         const scenarioName = state.scenario === 'fire' ? 'YANGIN' : 'DEPREM';
+        const postureLabel = state.posture === 'crawl' ? 'SÜRÜNÜYOR' : (state.posture === 'crouch' ? 'ÇÖMELİK' : (state.sprinting ? 'KOŞUYOR' : 'AYAKTA'));
+        const varLabel = activeVariation ? ` · ${activeVariation.label}` : '';
         document.getElementById('hudMeta').textContent =
-          `${scenarioName} · ${zoneLabel} · ${elapsed.toFixed(1)} sn · ${state.crouching ? 'ÇÖMELİK' : 'AYAKTA'}`;
+          `${scenarioName}${varLabel} · ${zoneLabel} · ${elapsed.toFixed(1)} sn · ${postureLabel}`;
 
         drawMinimap();
       }
