@@ -33,6 +33,9 @@ sys.path.insert(
 
 sys.path.insert(0, str(REPO_ROOT))
 from components.session_analysis import learning_plan, summarize
+from components.voice_gateway.asr import detect_asr_backends, load_fleurs_tr_summary
+from components.voice_gateway.assistant import handle_voice_query
+from components.voice_gateway.vad import VoiceActivityDetector
 from data.scripts.rag_search import search_afad_rules
 from session_tracker import (
     SessionMasteryTracker,
@@ -166,6 +169,16 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
             self._send_json({"status": "ok", "service": "luna-demo-server"})
             return
 
+        if parsed.path == "/api/voice/status":
+            self._send_json({
+                "status": "ok",
+                "component": "S12 Voice Gateway",
+                "backends": detect_asr_backends(),
+                "fleurs_tr": load_fleurs_tr_summary(),
+                "rag_ready": RAG_CHUNKS.exists(),
+            })
+            return
+
         super().do_GET()
 
     def do_POST(self) -> None:
@@ -205,6 +218,28 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
             out_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
             report = score_telemetry_session(data, rag_chunks_path=RAG_CHUNKS)
             self._send_json({"saved_to": str(out_path.relative_to(REPO_ROOT)), "score_report": report})
+            return
+
+        if self.path == "/api/voice/query":
+            transcript = str(data.get("transcript", ""))
+            state = data.get("state") if isinstance(data.get("state"), dict) else {}
+            reply = handle_voice_query(transcript, state=state, chunks_path=RAG_CHUNKS)
+            self._send_json(reply)
+            return
+
+        if self.path == "/api/voice/vad":
+            samples = data.get("samples", [])
+            if not isinstance(samples, list):
+                self._send_json({"error": "samples must be a list of floats"}, status=400)
+                return
+            vad = VoiceActivityDetector()
+            res = vad.analyze_frame(samples)
+            self._send_json({
+                "is_speech": res.is_speech,
+                "energy_rms": res.energy_rms,
+                "zcr": res.zcr,
+                "speech_prob": res.speech_prob,
+            })
             return
 
         self._send_json({"error": "Not found"}, status=404)

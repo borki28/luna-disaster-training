@@ -177,6 +177,17 @@
     #player { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px; }
     #profileStats { color: var(--muted); font-size: 12px; margin: 10px 0; }
     #coach { border-color: #25678b; background: #112c42; }
+    #voiceCard { border-color: #1e4b6e; background: #102438; }
+    .voice-row { display: flex; gap: 6px; margin-top: 8px; }
+    .voice-row input {
+      flex: 1; min-width: 0; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; font-size: 12.5px;
+    }
+    .voice-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .voice-chip { font-size: 11px; padding: 4px 8px; background: rgba(14,165,233,0.12); border-color: rgba(56,189,248,0.3); }
+    #voiceTranscript { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 6px; min-height: 16px; }
+    #voiceReply { font-size: 13px; line-height: 1.5; color: #dff3ff; margin-top: 5px; }
+    #voiceCitation { font-size: 11px; color: #fde68a; margin-top: 5px; }
     .card { flex-shrink: 0; }
     #summary { margin: auto; width: min(560px, 95vw); max-height: 90vh; padding: 24px; border-radius: 16px; border: 1px solid #35506b; background: var(--panel); color: var(--text); }
     #summary::backdrop { background: #030912bf; }
@@ -215,6 +226,7 @@
           <button id="btnFire">[2] Yangın</button>
           <button id="btnCrouch">[C] Çömel</button>
           <button id="btnAudio">Ses: Açık</button>
+          <button id="btnVoice">[V] Sesli Asistan</button>
           <button id="btnMotion">Sarsıntı</button>
           <button id="btnQuality">Grafik</button>
           <button id="btnExport">JSON Kaydet</button>
@@ -237,6 +249,28 @@
     <section class="card" id="coach">
       <div class="card-title">Sıradaki adım <button id="btnHint">[H] İpucu</button></div>
       <p id="hint" aria-live="polite"></p>
+    </section>
+    <section class="card" id="voiceCard">
+      <div class="card-title">
+        <span>Sesli Asistan · S12</span>
+        <span id="voiceStatus" class="badge">Bağlanıyor…</span>
+      </div>
+      <div class="scenario-btns" style="margin-top:0">
+        <button id="voiceMicBtn">[V] Konuş (TR)</button>
+        <button id="voiceCoachToggle">Sesli Koç: Açık</button>
+      </div>
+      <p id="voiceTranscript"></p>
+      <p id="voiceReply" aria-live="polite">Mikrofona basıp Türkçe soru sorabilir veya komut verebilirsin.</p>
+      <p id="voiceCitation" hidden></p>
+      <div class="voice-row">
+        <input id="voiceInput" type="text" placeholder="Örn: Asansör kullanabilir miyim?" aria-label="Sesli asistana sor" />
+        <button id="voiceSendBtn">Sor</button>
+      </div>
+      <div class="voice-chips">
+        <button class="voice-chip" data-q="Şimdi ne yapmalıyım?">Ne yapmalıyım?</button>
+        <button class="voice-chip" data-q="Asansöre binebilir miyim?">Asansör?</button>
+        <button class="voice-chip" data-q="Yangın tüpü PASS yöntemi nedir?">PASS nedir?</button>
+      </div>
     </section>
     <div class="card">
       <div class="card-title">
@@ -315,6 +349,7 @@
     import { furnish } from './living.js';
     import { createVR } from './vr.js';
     import { createPhysicsWorld } from './physics.js';
+    import { createVoiceAssistant } from './voice.js';
 
     const layout = await (await fetch('./apartment.json')).json();
     const {width: ROOM_W, depth: ROOM_D, height: WALL_H} = layout.room;
@@ -1098,6 +1133,9 @@
       div.textContent = `${ev.t_sec.toFixed(1)} sn · ${details}`;
       div.title = actionId;
       log.prepend(div);
+      if (isError) voice?.announce(details.replace(/^KRİTİK HATA \(-25\):\s*/i, 'Dikkat! '), { urgent: true });
+      else if (actionId === 'SHAKING_STOPPED') voice?.announce('Sarsıntı durdu. Sigorta kontrolünü yapıp çantanı al ve merdivenlerden tahliye ol.');
+      else if (actionId === 'EVACUATE_EXIT') voice?.announce('Tebrikler! Tahliye merdivenlerinden güvenli çıkışa ulaştın.');
       refreshScore();
     }
 
@@ -1377,11 +1415,12 @@
       }
     });
     window.addEventListener('keydown', e => {
-      if (summary.open || e.target === player || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (summary.open || e.target === player || e.target === voice.inputEl || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.toLowerCase();
-      if (state.completed && !['1', '2', 'r'].includes(k)) return;
+      if (state.completed && !['1', '2', 'r', 'v'].includes(k)) return;
       state.keys.add(k);
       if (k === 'h') requestHint();
+      if (k === 'v') voice.toggleListening();
       if (k === 'r') showReport();
       if (k === 'c') state.crouching = !state.crouching;
       if (k === '1') startScenario('earthquake');
@@ -1398,7 +1437,7 @@
       audioEnabled = !audioEnabled;
       e.target.textContent = audioEnabled ? 'Ses: Açık' : 'Ses: Kapalı';
       e.target.classList.toggle('muted', !audioEnabled);
-      if (!audioEnabled) setRumble(false);
+      if (!audioEnabled) { setRumble(false); voice.stopSpeaking(); }
     };
     document.getElementById('btnExport').onclick = async () => {
       const session = buildSessionPayload();
@@ -1521,6 +1560,26 @@
     function setBanner(element, message) {
       if (element.textContent !== message) element.textContent = message;
     }
+
+    const voice = createVoiceAssistant({
+      getState: () => ({
+        scenario: state.scenario,
+        completed_actions: state.events.filter(e => !e.is_error).map(e => e.action_id),
+        shaking_active: state.shakingActive,
+        door_opened: state.doorOpened,
+        crouching: state.crouching,
+        completed: state.completed,
+      }),
+      onAction: action => {
+        if (action === 'hint') requestHint();
+        else if (action === 'crouch') state.crouching = true;
+        else if (action === 'stand') state.crouching = false;
+        else if (action === 'scenario:fire') startScenario('fire');
+        else if (action === 'scenario:earthquake') startScenario('earthquake');
+        else if (action === 'report') showReport();
+      },
+      isAudioEnabled: () => audioEnabled,
+    });
 
     const vr = createVR({renderer, scene, camera, state, startScenario, interact:interactNearby, resize});
     function animate(now, frame) {

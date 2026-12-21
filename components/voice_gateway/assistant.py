@@ -1,0 +1,246 @@
+"""AFAD-grounded Turkish Voice Training Assistant & Intent Router (S12 Voice Gateway)."""
+
+from __future__ import annotations
+
+import re
+import time
+from pathlib import Path
+from typing import Optional
+
+from components.voice_gateway.asr import normalize_turkish_speech
+from data.scripts.rag_search import CHUNKS_PATH, search_afad_rules
+
+STEP_SPEECH = {
+    "MOVE_AWAY_FROM_WINDOW": "Önce pencere camından uzaklaş ve odanın içindeki sağlam ahşap masaya doğru ilerle.",
+    "DROP_COVER_HOLD": "Sağlam masanın yanına yaklaş, E tuşuyla veya çömelerek Çök, Kapan, Tutun pozisyonu al.",
+    "SHAKING_STOPPED": "Sarsıntı sürüyor. Güvenli pozisyonda kal ve sarsıntının tamamen durmasını bekle.",
+    "CHECK_HAZARDS": "Sarsıntı durdu. Kitaplığın yanındaki elektrik sigorta kutusuna yaklaşıp E tuşuyla kontrol et.",
+    "GRAB_EMERGENCY_BAG": "Kapı yanındaki kırmızı AFAD afet çantasını E tuşuyla al.",
+    "TRIGGER_FIRE_ALARM": "Önce kapının sağındaki kırmızı yangın alarm butonuna yaklaşıp E tuşuyla alarmı çal.",
+    "CROUCH_BELOW_SMOKE": "Duman yukarıda birikir. C tuşuyla çömelerek duman tabakasının altında ilerle.",
+    "USE_EXTINGUISHER": "Yangın söndürme tüpüne yaklaş ve E tuşuyla PASS yöntemini uygula: pimi çek, alevin tabanına yönelt ve süpür.",
+    "CHECK_DOOR_TEMP": "Çıkış kapısına yaklaşıp E tuşuyla kapı yüzeyinin sıcaklığını kontrol et.",
+    "EVACUATE_EXIT": "Çıkış kapısını aç, asansörü kesinlikle kullanma ve sağdaki tahliye merdivenlerinden yeşil toplanma alanına in.",
+}
+
+SCENARIO_ORDER = {
+    "earthquake": [
+        "MOVE_AWAY_FROM_WINDOW",
+        "DROP_COVER_HOLD",
+        "SHAKING_STOPPED",
+        "CHECK_HAZARDS",
+        "GRAB_EMERGENCY_BAG",
+        "EVACUATE_EXIT",
+    ],
+    "fire": [
+        "TRIGGER_FIRE_ALARM",
+        "CROUCH_BELOW_SMOKE",
+        "USE_EXTINGUISHER",
+        "CHECK_DOOR_TEMP",
+        "EVACUATE_EXIT",
+    ],
+}
+
+SAFETY_RULES = [
+    (
+        ("asansör", "asansor", "asansöre", "asansore"),
+        "Afet sırasında asansör kesinlikle kullanılmaz. Elektrik kesilebilir veya kabin sıkışabilir; her zaman tahliye merdivenlerini kullan.",
+        None,
+        "tahliye sırasında asansör kullanılmamalı merdiven",
+    ),
+    (
+        ("pencere", "cam", "balkon", "atla"),
+        "Pencere kenarlarından, camlardan ve balkonlardan uzak dur. Sarsıntı sırasında balkona çıkma ve kesinlikle atlama; sağlam bir eşyanın yanında Çök, Kapan, Tutun uygula.",
+        "earthquake",
+        "deprem anında pencere cam balkon uzak dur çök kapan tutun",
+    ),
+    (
+        ("pass", "tüp", "tup", "söndürücü", "sondurucu", "söndür", "sondur"),
+        "Başlangıç yangınında PASS yöntemini uygula: Pimi çek, hortumu alevin tabanına yönelt, tetiği sık ve sağa sola süpürerek söndür.",
+        "fire",
+        "yangın söndürme tüpü PASS yöntemi pimi çek alev tabanı",
+    ),
+    (
+        ("duman", "nefes", "zehirlen"),
+        "Yangında sıcak duman tavana yükselir. Zemin seviyesinde temiz hava kalır; hemen çömelerek veya sürünerek dumanın altından çıkışa ilerle.",
+        "fire",
+        "yangın duman altında çömelerek hareket tahliye",
+    ),
+    (
+        ("çanta", "canta", "72 saat", "ilk yardım", "malzeme"),
+        "AFAD afet çantasında su, bozulmayan gıda, ilk yardım malzemeleri, el feneri, pil, düdük ve önemli belgelerin kopyaları bulunmalıdır.",
+        "earthquake",
+        "afet ve acil durum çantası ilk 72 saat su fener düdük",
+    ),
+]
+
+
+def _extract_clean_snippet(text: str, max_chars: int = 240) -> str:
+    clean = re.sub(r"\s+", " ", text).strip()
+    if len(clean) <= max_chars:
+        return clean
+    sentences = re.split(r"(?<=[.!?])\s+", clean)
+    out = ""
+    for sent in sentences:
+        if len(out) + len(sent) + 1 <= max_chars:
+            out = f"{out} {sent}".strip()
+        else:
+            break
+    if out:
+        return out
+    return clean[: max_chars - 1].rsplit(" ", 1)[0] + "."
+
+
+def _next_step_for_state(state: dict) -> Optional[str]:
+    scenario = state.get("scenario", "earthquake")
+    done = set(state.get("completed_actions", []))
+    shaking_active = bool(state.get("shaking_active", scenario == "earthquake"))
+    for step_id in SCENARIO_ORDER.get(scenario, []):
+        if step_id in done:
+            continue
+        if scenario == "earthquake" and not shaking_active and step_id in ("MOVE_AWAY_FROM_WINDOW", "DROP_COVER_HOLD"):
+            continue
+        return step_id
+    return None
+
+
+def _rag_citations(query: str, scenario: Optional[str], chunks_path: Path = CHUNKS_PATH) -> list[dict]:
+    if not chunks_path.exists():
+        return []
+    hits = search_afad_rules(query, top_k=6, scenario=scenario, backend="lexical", chunks_path=chunks_path)
+    official = [h for h in hits if "_Sample" not in h.get("source_pdf", "")]
+    chosen = official[:2] if official else hits[:2]
+    return [
+        {
+            "source_pdf": h["source_pdf"],
+            "page_start": h["page_start"],
+            "section": h["section"],
+            "snippet": _extract_clean_snippet(h["text"], max_chars=210),
+        }
+        for h in chosen
+    ]
+
+
+def handle_voice_query(
+    transcript: str,
+    state: Optional[dict] = None,
+    chunks_path: Path = CHUNKS_PATH,
+) -> dict:
+    """Process a Turkish spoken transcript and return TTS speech, action, and AFAD citations."""
+    t0 = time.perf_counter()
+    state = state or {}
+    scenario = state.get("scenario", "earthquake")
+    norm = normalize_turkish_speech(transcript)
+
+    if not norm:
+        return {
+            "intent": "empty",
+            "speech_text": "Seni duyamadım. Tekrar konuşabilir veya ipucu isteyebilirsin.",
+            "client_action": None,
+            "citations": [],
+            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+
+    # 1. Stop speaking command
+    if any(k in norm for k in ("sus", "sessiz", "konusma", "konuşma", "durdur")):
+        return {
+            "intent": "command_stop_speech",
+            "speech_text": "",
+            "client_action": "stop_speech",
+            "citations": [],
+            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+
+    # 2. Scenario switch commands
+    if ("yangın" in norm or "yangin" in norm) and any(k in norm for k in ("başlat", "baslat", "geç", "gec", "aç", "ac", "senaryo")):
+        return {
+            "intent": "command_scenario_fire",
+            "speech_text": "Yangın senaryosu başlatılıyor. Önce yangın alarmına bas, sonra duman altında çömel.",
+            "client_action": "scenario:fire",
+            "citations": [],
+            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+    if "deprem" in norm and any(k in norm for k in ("başlat", "baslat", "geç", "gec", "aç", "ac", "senaryo")):
+        return {
+            "intent": "command_scenario_earthquake",
+            "speech_text": "Deprem senaryosu başlatılıyor. Pencereden uzaklaş ve sağlam masanın yanında Çök, Kapan, Tutun uygula.",
+            "client_action": "scenario:earthquake",
+            "citations": [],
+            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+
+    # 3. Posture & report commands
+    if any(k in norm for k in ("çömel", "comel", "eğil", "egil")):
+        return {
+            "intent": "command_crouch",
+            "speech_text": "Çömelme pozisyonuna geçildi.",
+            "client_action": "crouch",
+            "citations": [],
+            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+    if any(k in norm for k in ("ayağa kalk", "ayaga kalk", "kalk")):
+        return {
+            "intent": "command_stand",
+            "speech_text": "Ayağa kalkıldı.",
+            "client_action": "stand",
+            "citations": [],
+            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+    if any(k in norm for k in ("rapor", "puanım", "puanim", "sonuç", "sonuc")):
+        return {
+            "intent": "command_report",
+            "speech_text": "Oturum raporunu açıyorum.",
+            "client_action": "report",
+            "citations": [],
+            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+
+    # 4. Contextual next-step / hint request
+    if any(k in norm for k in ("ne yapmalıyım", "ne yapmaliyim", "ne yapayım", "ne yapayim", "ipucu", "yardım", "yardim", "sıradaki", "siradaki")):
+        if state.get("completed"):
+            speech = "Tahliyeyi tamamladın. Raporu açarak performans özetini inceleyebilirsin."
+        elif state.get("door_opened"):
+            speech = "Çıkış kapısı açık. Asansörü kullanmadan sağdaki tahliye merdivenlerinden yeşil alana in."
+        else:
+            step = _next_step_for_state(state)
+            speech = STEP_SPEECH.get(step, "Güvenli tahliye adımlarını takip et.")
+        citations = _rag_citations(speech, scenario=scenario, chunks_path=chunks_path)
+        return {
+            "intent": "contextual_hint",
+            "speech_text": speech,
+            "client_action": "hint",
+            "citations": citations,
+            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+
+    # 5. Critical AFAD safety guardrails + RAG grounding
+    for keywords, direct_answer, rule_scenario, rag_query in SAFETY_RULES:
+        if any(k in norm for k in keywords):
+            citations = _rag_citations(rag_query, scenario=rule_scenario, chunks_path=chunks_path)
+            return {
+                "intent": "afad_safety_qa",
+                "speech_text": direct_answer,
+                "client_action": None,
+                "citations": citations,
+                "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+            }
+
+    # 6. General AFAD RAG Q&A fallback
+    citations = _rag_citations(transcript, scenario=scenario if scenario in ("earthquake", "fire") else None, chunks_path=chunks_path)
+    if not citations:
+        citations = _rag_citations(transcript, scenario=None, chunks_path=chunks_path)
+
+    if citations:
+        top = citations[0]
+        speech = f"AFAD rehberine göre: {top['snippet']}"
+    else:
+        step = _next_step_for_state(state)
+        speech = STEP_SPEECH.get(step, "Şu anki senaryoda sakin kal ve güvenli tahliye adımlarını izle.")
+
+    return {
+        "intent": "afad_rag_qa",
+        "speech_text": speech,
+        "client_action": None,
+        "citations": citations,
+        "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+    }

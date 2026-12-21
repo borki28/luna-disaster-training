@@ -320,5 +320,60 @@ class TestLunaPipeline(unittest.TestCase):
             compute_roc_auc(y_true, y_score),
             0.5
         )
+
+    def test_voice_gateway_vad_and_turn_taking(self):
+        from components.voice_gateway.vad import TurnTakingTracker, VoiceActivityDetector
+
+        vad = VoiceActivityDetector()
+        silence = np.zeros(480, dtype=np.float32)
+        self.assertFalse(vad.analyze_frame(silence).is_speech)
+
+        # Synthetic 300 Hz voice-band frame at 16 kHz (480 samples = 30 ms)
+        t = np.arange(480, dtype=np.float32) / 16000.0
+        voiced = 0.25 * np.sin(2.0 * np.pi * 300.0 * t)
+        res = vad.analyze_frame(voiced)
+        self.assertTrue(res.is_speech)
+        self.assertGreater(res.speech_prob, 0.5)
+
+        tracker = TurnTakingTracker(min_speech_ms=60, end_silence_ms=90)
+        tracker.update(True, frame_ms=30, assistant_speaking=True)
+        ev = tracker.update(True, frame_ms=30, assistant_speaking=True)
+        self.assertTrue(ev["speaking"])
+        self.assertTrue(ev["barge_in"])
+        for _ in range(2):
+            self.assertFalse(tracker.update(False, frame_ms=30)["turn_complete"])
+        self.assertTrue(tracker.update(False, frame_ms=30)["turn_complete"])
+
+    def test_voice_gateway_turkish_asr_metrics_and_fleurs(self):
+        from components.voice_gateway.asr import compute_cer, compute_wer, load_fleurs_tr_summary, normalize_turkish_speech
+
+        self.assertEqual(normalize_turkish_speech("İSTANBUL IŞIK!"), "istanbul ışık")
+        self.assertEqual(compute_wer("Çök kapan tutun.", "çök kapan tutun"), 0.0)
+        self.assertGreater(compute_wer("çök kapan tutun", "çök bekle tutun"), 0.0)
+        self.assertEqual(compute_cer("afad", "afad"), 0.0)
+
+        summary = load_fleurs_tr_summary()
+        self.assertTrue(summary["available"])
+        self.assertGreaterEqual(summary["utterances"], 500)
+
+    def test_voice_gateway_afad_assistant_and_commands(self):
+        from components.voice_gateway.assistant import handle_voice_query
+
+        cmd = handle_voice_query("Yangın senaryosunu başlat", state={"scenario": "earthquake"})
+        self.assertEqual(cmd["client_action"], "scenario:fire")
+
+        crouch = handle_voice_query("Hemen çömel", state={"scenario": "fire"})
+        self.assertEqual(crouch["client_action"], "crouch")
+
+        hint = handle_voice_query(
+            "Şimdi ne yapmalıyım?",
+            state={"scenario": "earthquake", "completed_actions": ["MOVE_AWAY_FROM_WINDOW"], "shaking_active": True},
+        )
+        self.assertEqual(hint["client_action"], "hint")
+        self.assertIn("Çök", hint["speech_text"])
+
+        elev = handle_voice_query("Depremde asansöre binebilir miyim?", state={"scenario": "earthquake"})
+        self.assertIn("asansör", elev["speech_text"].lower())
+        self.assertGreater(len(elev["citations"]), 0)
 if __name__ == "__main__":
     unittest.main()
