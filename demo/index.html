@@ -190,15 +190,6 @@
     #voiceCitation { font-size: 11px; color: #fde68a; margin-top: 5px; }
     #labDifficulty { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 12px; }
     #labOutput { font-size: 12px; line-height: 1.5; color: #cbd5e1; margin-top: 8px; }
-    #realCaseSelect {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 7px; padding: 6px 8px; font-size: 12px; margin-bottom: 8px;
-    }
-    #realCaseInfo { font-size: 12px; line-height: 1.5; color: #dbeafe; }
-    #realCaseInfo blockquote {
-      margin: 6px 0; padding: 6px 9px; border-left: 3px solid var(--warn);
-      background: rgba(8,13,23,0.55); font-style: italic; color: #fde68a; border-radius: 5px;
-    }
     .real-parallel-box {
       margin-top: 8px; padding: 10px 12px; border-radius: 8px;
       background: rgba(245,158,11,0.1); border-left: 3px solid var(--warn); font-size: 13px;
@@ -306,16 +297,6 @@
         <button class="voice-chip" data-q="6 Şubat depreminde gerçek vaka örneği ver">6 Şubat Vakası</button>
       </div>
     </section>
-    <section class="card" id="realCaseCard">
-      <div class="card-title">
-        <span>Gerçek Afet Vakaları</span>
-        <span id="realCaseBadge" class="badge ok">18 Doğrulanmış</span>
-      </div>
-      <select id="realCaseSelect" aria-label="Gerçek afet vakası seç">
-        <option value="">Standart Mod (Vaka Seçilmedi)</option>
-      </select>
-      <div id="realCaseInfo">Gerçek hayatta yaşanmış 18 deprem ve yangın tanıklığından birini seçerek elektrik kesintisi, yoğun duman ve vaka brifingiyle oynayabilirsin.</div>
-    </section>
     <div class="card">
       <div class="card-title">
         <span>Senaryo puanı</span>
@@ -412,6 +393,7 @@
     import { createVR } from './vr.js';
     import { createPhysicsWorld } from './physics.js';
     import { createVoiceAssistant } from './voice.js';
+    import { createRealismEffects } from './realism.js';
 
     const layout = await (await fetch('./apartment.json')).json();
     const {width: ROOM_W, depth: ROOM_D, height: WALL_H} = layout.room;
@@ -682,9 +664,11 @@
     camera.add(flashlight);
     camera.add(flashlight.target);
     let flashlightOn = false;
+    let realism = null;
     function setFlashlight(on) {
       flashlightOn = Boolean(on);
       flashlight.intensity = flashlightOn ? 5.5 : 0;
+      realism?.setConeVisible(flashlightOn);
       const btn = document.getElementById('btnFlashlight');
       if (btn) {
         btn.classList.toggle('active', flashlightOn);
@@ -1161,8 +1145,6 @@
       x: 0.45, z: -0.9, yaw: 0.15, pitch: -0.04, curCamY: 1.65,
       crouching: false, keys: new Set(), events: [], poseSamples: [], lastPoseAt: 0, nearby: null
     };
-    let activeRealCase = null;
-    let realCasesList = [];
 
     const summary = document.getElementById('summary');
     const hint = document.getElementById('hint');
@@ -1293,6 +1275,7 @@
       sofaLampLight.intensity = 2.4;
       scene.fog.density = 0.018;
       physics.reset();
+      realism?.reset();
       sprayTimer = 0;
       for (const sp of sprayParticles) sp.visible = false;
       for (const mote of indoorDust) mote.visible = false;
@@ -1641,56 +1624,8 @@
       }
     };
 
-    const realCaseSelect = document.getElementById('realCaseSelect');
-    const realCaseInfo = document.getElementById('realCaseInfo');
-    async function loadRealCases() {
-      try {
-        const res = await fetch('/api/real-scenarios');
-        if (!res.ok) return;
-        const data = await res.json();
-        realCasesList = data.scenarios || [];
-        document.getElementById('realCaseBadge').textContent = `${realCasesList.length} Doğrulanmış`;
-        realCaseSelect.innerHTML = '<option value="">Standart Mod (Vaka Seçilmedi)</option>';
-        for (const sc of realCasesList) {
-          const opt = document.createElement('option');
-          opt.value = sc.scenario_id;
-          const tag = sc.scenario === 'fire' ? '[Yangın]' : '[Deprem]';
-          opt.textContent = `${tag} ${sc.event_date.slice(0, 4)} · ${sc.narrator.split('(')[0].trim()} — ${sc.title.slice(0, 42)}…`;
-          realCaseSelect.appendChild(opt);
-        }
-      } catch { /* ignore */ }
-    }
-    realCaseSelect.onchange = () => {
-      const id = realCaseSelect.value;
-      activeRealCase = realCasesList.find(s => s.scenario_id === id) || null;
-      if (!activeRealCase) {
-        realCaseInfo.textContent = 'Standart mod aktif. Gerçek bir afet tanıklığı seçerek atmosferi ve brifingi özelleştirebilirsin.';
-        realCaseSelect.blur();
-        return;
-      }
-      const envTags = [];
-      if (activeRealCase.blackout_risk) envTags.push('Elektrik kesintisi + El feneri [F]');
-      if (activeRealCase.dense_smoke) envTags.push('Yoğun duman görüş düşüşü');
-      realCaseInfo.innerHTML = '';
-      const head = document.createElement('strong');
-      head.textContent = `${activeRealCase.event_name} (${activeRealCase.event_date}) · ${activeRealCase.narrator}`;
-      const loc = document.createElement('div');
-      loc.style.color = 'var(--muted)';
-      loc.style.margin = '2px 0 4px';
-      loc.textContent = activeRealCase.location + (envTags.length ? ' · ' + envTags.join(' + ') : '');
-      const bq = document.createElement('blockquote');
-      bq.textContent = `“${activeRealCase.quote.slice(0, 185)}${activeRealCase.quote.length > 185 ? '…' : ''}”`;
-      const lesson = document.createElement('div');
-      lesson.textContent = activeRealCase.lessons?.[0] ? `Ders: ${activeRealCase.lessons[0]}` : '';
-      realCaseInfo.append(head, loc, bq, lesson);
-      startScenario(activeRealCase.scenario);
-      voice?.announce(`Gerçek vaka yüklendi: ${activeRealCase.event_name}. ${activeRealCase.lessons?.[0] || ''}`);
-      realCaseSelect.blur();
-    };
-    loadRealCases();
-
     window.addEventListener('keydown', e => {
-      if (summary.open || e.target === player || e.target === voice.inputEl || e.target === labDifficulty || e.target === realCaseSelect || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (summary.open || e.target === player || e.target === voice.inputEl || e.target === labDifficulty || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (state.completed && !['1', '2', 'r', 'v', 'f'].includes(k)) return;
       state.keys.add(k);
@@ -1858,6 +1793,15 @@
       isAudioEnabled: () => audioEnabled,
     });
 
+    realism = createRealismEffects({
+      scene, camera, layout, hallEndZ: HALL_END_Z, ensureAudio,
+      roomLight1, roomLight2, sofaLampLight, setFlashlight,
+      onBlackout: () => {
+        playBeep(140, 0.22, 'sawtooth', 0.07);
+        voice?.announce('Elektrikler kesildi! Acil el feneri açıldı, masanın yanında kal ve sarsıntı bitince yeşil çıkışa yönel.');
+      },
+    });
+
     const vr = createVR({renderer, scene, camera, state, startScenario, interact:interactNearby, resize});
     function animate(now, frame) {
       if (pausedAt !== null) return;
@@ -1935,21 +1879,13 @@
         }
       }
 
-      // Real-life night/blackout power outage trigger (e.g., 6 Şubat / Kartalkaya / Aladağ cases)
-      if (activeRealCase?.blackout_risk && !state.blackoutActive && elapsed >= 3.2) {
-        state.blackoutActive = true;
-        roomLight1.intensity = 0.14;
-        roomLight2.intensity = 0.08;
-        sofaLampLight.intensity = 0.0;
-        setFlashlight(true);
-        playBeep(140, 0.22, 'sawtooth', 0.07);
-        voice?.announce('Elektrikler kesildi! Acil el feneri açıldı, yeşil çıkış işaretini takip et.');
-      }
+      // Real-life disaster realism & sensory engine (window cracks, blackout, stack smoke, creaks)
+      realism.update({ dt, now, elapsed, state, active, speedMps, shakeEnabled, inVR });
 
-      // Dynamic dense smoke visibility in Fire scenario
+      // Dynamic stratified smoke visibility in Fire scenario (clearer when crouching!)
       if (state.scenario === 'fire') {
         const standingInSmoke = state.z < HALF_D && !state.crouching && !state.fireExtinguished;
-        const targetFog = standingInSmoke ? (activeRealCase?.dense_smoke ? 0.12 : 0.065) : 0.022;
+        const targetFog = standingInSmoke ? 0.095 : 0.020;
         scene.fog.density += (targetFog - scene.fog.density) * Math.min(1, dt * 3.0);
       } else {
         scene.fog.density += (0.018 - scene.fog.density) * Math.min(1, dt * 3.0);
@@ -1963,7 +1899,8 @@
         if (state.shakingActive && elapsed < layout.shakingSeconds) {
           setRumble(true);
           banner.style.display = 'block'; banner.className = 'status-banner';
-          setBanner(banner, `DEPREM SARSINTISI (${(layout.shakingSeconds - elapsed).toFixed(0)}s) — PENCEREDEN UZAKLAŞ & MASAYA ÇÖMEL!`);
+          const waveLabel = elapsed < 2.2 ? 'İLK SARSINTI (P-DALGASI)' : 'ŞİDDETLİ DEPREM (S-DALGASI)';
+          setBanner(banner, `${waveLabel} (${(layout.shakingSeconds - elapsed).toFixed(0)}s) — PENCEREDEN UZAKLAŞ & MASAYA ÇÖMEL!`);
           if (!state.blackoutActive) {
             const flicker = (shakeEnabled && !inVR && Math.sin(now * 0.037) * Math.sin(now * 0.091) > 0.78) ? 0.55 : 1.0;
             roomLight1.intensity = (2.65 + (shakeEnabled ? Math.sin(now * 0.009) * 0.14 : 0)) * flicker;
@@ -2017,17 +1954,18 @@
           recordEvent('CROUCH_BELOW_SMOKE', 'center', false, 'Room', 'Duman tabakasının altında çömelerek hareket edildi');
         }
         if (!state.fireExtinguished) {
-          fireLight.intensity = 3.8 + Math.sin(now * 0.025) * 1.3;
+          const growth = 1.0 + Math.min(0.45, elapsed * 0.018);
+          fireLight.intensity = (3.8 + Math.sin(now * 0.025) * 1.3) * growth;
           for (let i = 0; i < plume.length; i++) {
             const rise = (now * 0.00052 + i / plume.length) % 1;
             const drift = now * 0.002 + rise * 6;
             plume[i].position.set(Math.sin(drift) * rise * 0.25, 0.86 + rise * 1.96, rise * 0.24);
-            plume[i].scale.setScalar(0.25 + rise * 1.25);
+            plume[i].scale.setScalar((0.25 + rise * 1.25) * growth);
           }
           for (const p of flameParticles) {
             const cyc = ((now * 0.001 * p.userData.speed + p.userData.phase) % 1);
-            p.position.set(p.userData.ox * (1 - cyc * 0.5), 0.24 + cyc * 0.78, p.userData.oz * (1 - cyc * 0.5));
-            const s = (1 - cyc) * 1.2 + 0.15; p.scale.set(s * 0.25, s * 0.60, 1);
+            p.position.set(p.userData.ox * (1 - cyc * 0.5) * growth, 0.24 + cyc * 0.78 * growth, p.userData.oz * (1 - cyc * 0.5) * growth);
+            const s = ((1 - cyc) * 1.2 + 0.15) * growth; p.scale.set(s * 0.25, s * 0.60, 1);
           }
         }
         for (const puff of smokePuffs) {

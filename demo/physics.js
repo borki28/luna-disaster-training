@@ -15,29 +15,37 @@ export function createPhysicsWorld({ scene, layout, onImpact }) {
   const tmpQuat = new THREE.Quaternion();
   const tmpScale = new THREE.Vector3();
 
-  // Seismic horizontal ground acceleration (m/s^2) with P-wave onset + S-wave peak + decay
+  // Authentic 2-phase seismic ground acceleration (m/s^2):
+  // Phase 1 (0–2.2s): high-frequency low-amplitude P-wave onset
+  // Phase 2 (2.2s–end): sudden high-energy lateral S-wave shear + secondary pulse
   function seismicAcceleration(time, active) {
     if (!active || time <= 0 || time >= layout.shakingSeconds) {
-      return { ax: 0, az: 0, envelope: 0 };
+      return { ax: 0, az: 0, envelope: 0, phase: 'rest' };
     }
     const remaining = layout.shakingSeconds - time;
-    const attack = Math.min(1, time / 1.4);
     const decay = Math.min(1, remaining / 1.8);
-    // Secondary aftershock pulse around 60% of duration
-    const pulse = 0.72 + 0.38 * Math.sin(Math.PI * Math.min(1, time / layout.shakingSeconds))
-      + 0.18 * Math.exp(-Math.pow((time - layout.shakingSeconds * 0.62) / 1.3, 2));
-    const envelope = Math.max(0, attack * decay * pulse);
+    if (time < 2.2) {
+      const pEnv = Math.min(1, time / 0.7) * 0.24;
+      const ax = pEnv * (2.6 * Math.sin(time * 24.0) + 1.4 * Math.cos(time * 31.5));
+      const az = pEnv * (2.2 * Math.cos(time * 22.5) + 1.1 * Math.sin(time * 29.0));
+      return { ax, az, envelope: pEnv, phase: 'p_wave' };
+    }
+    const sTime = time - 2.2;
+    const sAttack = Math.min(1, sTime / 0.85);
+    const pulse = 0.78 + 0.36 * Math.sin(Math.PI * Math.min(1, sTime / Math.max(1, layout.shakingSeconds - 2.2)))
+      + 0.2 * Math.exp(-Math.pow((time - layout.shakingSeconds * 0.64) / 1.2, 2));
+    const envelope = Math.max(0, sAttack * decay * pulse);
     const ax = envelope * (
-      3.4 * Math.sin(time * 13.2) +
-      1.9 * Math.sin(time * 21.7 + 0.8) +
-      0.95 * Math.cos(time * 7.4)
+      3.5 * Math.sin(time * 13.2) +
+      2.0 * Math.sin(time * 21.7 + 0.8) +
+      1.0 * Math.cos(time * 7.4)
     );
     const az = envelope * (
-      2.6 * Math.cos(time * 11.4 + 0.5) +
-      1.5 * Math.sin(time * 18.9 + 1.7) +
-      0.8 * Math.sin(time * 6.1)
+      2.7 * Math.cos(time * 11.4 + 0.5) +
+      1.6 * Math.sin(time * 18.9 + 1.7) +
+      0.85 * Math.sin(time * 6.1)
     );
-    return { ax, az, envelope };
+    return { ax, az, envelope, phase: 's_wave' };
   }
 
   /**
