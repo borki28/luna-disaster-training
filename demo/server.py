@@ -23,6 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEMO_DIR = Path(__file__).resolve().parent
 EXPORTS_DIR = DEMO_DIR / "exports"
 RAG_CHUNKS = REPO_ROOT / "data" / "processed" / "afad_rag_chunks.jsonl"
+REAL_SCENARIOS_JSON = REPO_ROOT / "data" / "scenarios" / "real_life_scenarios.json"
 METRICS_JSON = REPO_ROOT / "components" / "mastery_tracker" / "baseline_metrics.json"
 
 sys.path.insert(0, str(REPO_ROOT / "components" / "scoring_engine"))
@@ -183,6 +184,38 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
                 "fleurs_tr": load_fleurs_tr_summary(),
                 "rag_ready": RAG_CHUNKS.exists(),
             })
+            return
+
+        if parsed.path == "/api/real-scenarios":
+            scenario = parse_qs(parsed.query).get("scenario", [None])[0]
+            if not REAL_SCENARIOS_JSON.exists():
+                self._send_json({"scenarios": []})
+                return
+            payload = json.loads(REAL_SCENARIOS_JSON.read_text(encoding="utf-8"))
+            items = payload.get("scenarios", [])
+            if scenario in ("earthquake", "fire"):
+                items = [s for s in items if s.get("scenario") == scenario]
+            compact = [
+                {
+                    "scenario_id": s["scenario_id"],
+                    "scenario": s["scenario"],
+                    "title": s["title"],
+                    "event_name": s["event_name"],
+                    "event_date": s["event_date"],
+                    "location": s["location"],
+                    "setting": s.get("setting", ""),
+                    "narrator": s["narrator"],
+                    "summary": s["survivor_testimony_summary"],
+                    "quote": s["verified_quotes"][0] if s.get("verified_quotes") else "",
+                    "lessons": s.get("training_lessons_tr", []),
+                    "publisher": s.get("source", {}).get("publisher", ""),
+                    "source_url": s.get("source", {}).get("url", ""),
+                    "blackout_risk": any(k in (s.get("setting", "") + " " + s["title"]).lower() for k in ("gece", "karanlık", "elektrik")),
+                    "dense_smoke": any(k in (s.get("setting", "") + " " + s["title"]).lower() for k in ("duman", "otel", "otopark", "yurt")),
+                }
+                for s in items
+            ]
+            self._send_json({"scenarios": compact, "total": len(compact)})
             return
 
         if parsed.path == "/api/analytics/institutional":

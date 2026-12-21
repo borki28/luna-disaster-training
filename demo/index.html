@@ -190,6 +190,19 @@
     #voiceCitation { font-size: 11px; color: #fde68a; margin-top: 5px; }
     #labDifficulty { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 12px; }
     #labOutput { font-size: 12px; line-height: 1.5; color: #cbd5e1; margin-top: 8px; }
+    #realCaseSelect {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 6px 8px; font-size: 12px; margin-bottom: 8px;
+    }
+    #realCaseInfo { font-size: 12px; line-height: 1.5; color: #dbeafe; }
+    #realCaseInfo blockquote {
+      margin: 6px 0; padding: 6px 9px; border-left: 3px solid var(--warn);
+      background: rgba(8,13,23,0.55); font-style: italic; color: #fde68a; border-radius: 5px;
+    }
+    .real-parallel-box {
+      margin-top: 8px; padding: 10px 12px; border-radius: 8px;
+      background: rgba(245,158,11,0.1); border-left: 3px solid var(--warn); font-size: 13px;
+    }
     .card { flex-shrink: 0; }
     #summary { margin: auto; width: min(560px, 95vw); max-height: 90vh; padding: 24px; border-radius: 16px; border: 1px solid #35506b; background: var(--panel); color: var(--text); }
     #summary::backdrop { background: #030912bf; }
@@ -243,6 +256,7 @@
           <button id="btnEq" class="active">[1] Deprem</button>
           <button id="btnFire">[2] Yangın</button>
           <button id="btnCrouch">[C] Çömel</button>
+          <button id="btnFlashlight">[F] Fener</button>
           <button id="btnAudio">Ses: Açık</button>
           <button id="btnVoice">[V] Sesli Asistan</button>
           <button id="btnMotion">Sarsıntı</button>
@@ -289,7 +303,18 @@
         <button class="voice-chip" data-q="Şimdi ne yapmalıyım?">Ne yapmalıyım?</button>
         <button class="voice-chip" data-q="Asansöre binebilir miyim?">Asansör?</button>
         <button class="voice-chip" data-q="Yangın tüpü PASS yöntemi nedir?">PASS nedir?</button>
+        <button class="voice-chip" data-q="6 Şubat depreminde gerçek vaka örneği ver">6 Şubat Vakası</button>
       </div>
+    </section>
+    <section class="card" id="realCaseCard">
+      <div class="card-title">
+        <span>Gerçek Afet Vakaları</span>
+        <span id="realCaseBadge" class="badge ok">18 Doğrulanmış</span>
+      </div>
+      <select id="realCaseSelect" aria-label="Gerçek afet vakası seç">
+        <option value="">Standart Mod (Vaka Seçilmedi)</option>
+      </select>
+      <div id="realCaseInfo">Gerçek hayatta yaşanmış 18 deprem ve yangın tanıklığından birini seçerek elektrik kesintisi, yoğun duman ve vaka brifingiyle oynayabilirsin.</div>
     </section>
     <div class="card">
       <div class="card-title">
@@ -465,6 +490,25 @@
         src.start();
       }
     }
+    let lastFootstepAt = 0;
+    function playFootstep(onStairs = false, crouching = false) {
+      const now = performance.now();
+      if (now - lastFootstepAt < (crouching ? 480 : 340)) return;
+      lastFootstepAt = now;
+      const ctx = ensureAudio(); if (!ctx) return;
+      const dur = 0.065;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.015));
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const filt = ctx.createBiquadFilter(); filt.type = 'lowpass';
+      filt.frequency.value = onStairs ? 460 : 280;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(crouching ? 0.025 : 0.045, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + dur);
+      src.connect(filt); filt.connect(g); g.connect(ctx.destination);
+      src.start();
+    }
     let rumbling = false;
     function setRumble(active) {
       if (rumbling === (active && audioEnabled)) return;
@@ -630,6 +674,23 @@
     const alarmLight = new THREE.PointLight(0xff1e1e, 0, 9);
     alarmLight.position.set(1.15, 1.8, HALF_D - 0.25);
     scene.add(alarmLight);
+
+    // Player emergency flashlight (SpotLight attached to camera for blackout / night cases)
+    const flashlight = new THREE.SpotLight(0xfff4d6, 0, 14, Math.PI / 5.2, 0.45, 1.2);
+    flashlight.position.set(0, -0.06, 0);
+    flashlight.target.position.set(0, -0.15, -3);
+    camera.add(flashlight);
+    camera.add(flashlight.target);
+    let flashlightOn = false;
+    function setFlashlight(on) {
+      flashlightOn = Boolean(on);
+      flashlight.intensity = flashlightOn ? 5.5 : 0;
+      const btn = document.getElementById('btnFlashlight');
+      if (btn) {
+        btn.classList.toggle('active', flashlightOn);
+        btn.textContent = flashlightOn ? '[F] Fener: Açık' : '[F] Fener';
+      }
+    }
 
     function addMesh(geo, mat, x, y, z, parent = scene, shadow = true) {
       const m = new THREE.Mesh(geo, mat);
@@ -1096,9 +1157,12 @@
       shakingActive: true, shakingStoppedLogged: false, windowClearedLogged: false,
       crouchSmokeLogged: false, alarmTriggered: false, fireExtinguished: false,
       doorChecked: false, doorOpened: false, doorOpenAngle: 0, completed: false,
+      blackoutActive: false, walkPhase: 0,
       x: 0.45, z: -0.9, yaw: 0.15, pitch: -0.04, curCamY: 1.65,
       crouching: false, keys: new Set(), events: [], poseSamples: [], lastPoseAt: 0, nearby: null
     };
+    let activeRealCase = null;
+    let realCasesList = [];
 
     const summary = document.getElementById('summary');
     const hint = document.getElementById('hint');
@@ -1221,6 +1285,13 @@
       state.keys.clear();
       state.nearby = null;
       fireLight.intensity = 0;
+      state.blackoutActive = false;
+      state.walkPhase = 0;
+      setFlashlight(false);
+      roomLight1.intensity = 3.0;
+      roomLight2.intensity = 2.1;
+      sofaLampLight.intensity = 2.4;
+      scene.fog.density = 0.018;
       physics.reset();
       sprayTimer = 0;
       for (const sp of sprayParticles) sp.visible = false;
@@ -1378,6 +1449,23 @@
           rBox.textContent = debrief.reflective_question;
           body.append(rHead, rBox);
           lastDebriefSpeech += ' ' + debrief.reflective_question;
+        }
+
+        if (debrief.real_life_parallel) {
+          const rp = debrief.real_life_parallel;
+          const pHead = document.createElement('h3');
+          pHead.textContent = 'Gerçek Hayattan Karşılık (Doğrulanmış Vaka)';
+          const pBox = document.createElement('div');
+          pBox.className = 'real-parallel-box';
+          const strong = document.createElement('strong');
+          strong.textContent = `${rp.event_name} (${rp.event_date}) · ${rp.narrator}`;
+          const ex = document.createElement('p');
+          ex.textContent = rp.excerpt;
+          const src = document.createElement('div');
+          src.className = 'debrief-cite';
+          src.textContent = `Kaynak: ${rp.publisher || 'Doğrulanmış Tanıklık'}${rp.location ? ' · ' + rp.location : ''}`;
+          pBox.append(strong, ex, src);
+          body.append(pHead, pBox);
         }
       }
 
@@ -1553,13 +1641,62 @@
       }
     };
 
+    const realCaseSelect = document.getElementById('realCaseSelect');
+    const realCaseInfo = document.getElementById('realCaseInfo');
+    async function loadRealCases() {
+      try {
+        const res = await fetch('/api/real-scenarios');
+        if (!res.ok) return;
+        const data = await res.json();
+        realCasesList = data.scenarios || [];
+        document.getElementById('realCaseBadge').textContent = `${realCasesList.length} Doğrulanmış`;
+        realCaseSelect.innerHTML = '<option value="">Standart Mod (Vaka Seçilmedi)</option>';
+        for (const sc of realCasesList) {
+          const opt = document.createElement('option');
+          opt.value = sc.scenario_id;
+          const tag = sc.scenario === 'fire' ? '[Yangın]' : '[Deprem]';
+          opt.textContent = `${tag} ${sc.event_date.slice(0, 4)} · ${sc.narrator.split('(')[0].trim()} — ${sc.title.slice(0, 42)}…`;
+          realCaseSelect.appendChild(opt);
+        }
+      } catch { /* ignore */ }
+    }
+    realCaseSelect.onchange = () => {
+      const id = realCaseSelect.value;
+      activeRealCase = realCasesList.find(s => s.scenario_id === id) || null;
+      if (!activeRealCase) {
+        realCaseInfo.textContent = 'Standart mod aktif. Gerçek bir afet tanıklığı seçerek atmosferi ve brifingi özelleştirebilirsin.';
+        realCaseSelect.blur();
+        return;
+      }
+      const envTags = [];
+      if (activeRealCase.blackout_risk) envTags.push('Elektrik kesintisi + El feneri [F]');
+      if (activeRealCase.dense_smoke) envTags.push('Yoğun duman görüş düşüşü');
+      realCaseInfo.innerHTML = '';
+      const head = document.createElement('strong');
+      head.textContent = `${activeRealCase.event_name} (${activeRealCase.event_date}) · ${activeRealCase.narrator}`;
+      const loc = document.createElement('div');
+      loc.style.color = 'var(--muted)';
+      loc.style.margin = '2px 0 4px';
+      loc.textContent = activeRealCase.location + (envTags.length ? ' · ' + envTags.join(' + ') : '');
+      const bq = document.createElement('blockquote');
+      bq.textContent = `“${activeRealCase.quote.slice(0, 185)}${activeRealCase.quote.length > 185 ? '…' : ''}”`;
+      const lesson = document.createElement('div');
+      lesson.textContent = activeRealCase.lessons?.[0] ? `Ders: ${activeRealCase.lessons[0]}` : '';
+      realCaseInfo.append(head, loc, bq, lesson);
+      startScenario(activeRealCase.scenario);
+      voice?.announce(`Gerçek vaka yüklendi: ${activeRealCase.event_name}. ${activeRealCase.lessons?.[0] || ''}`);
+      realCaseSelect.blur();
+    };
+    loadRealCases();
+
     window.addEventListener('keydown', e => {
-      if (summary.open || e.target === player || e.target === voice.inputEl || e.target === labDifficulty || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (summary.open || e.target === player || e.target === voice.inputEl || e.target === labDifficulty || e.target === realCaseSelect || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.toLowerCase();
-      if (state.completed && !['1', '2', 'r', 'v'].includes(k)) return;
+      if (state.completed && !['1', '2', 'r', 'v', 'f'].includes(k)) return;
       state.keys.add(k);
       if (k === 'h') requestHint();
       if (k === 'v') voice.toggleListening();
+      if (k === 'f') setFlashlight(!flashlightOn);
       if (k === 'r') showReport();
       if (k === 'c') state.crouching = !state.crouching;
       if (k === '1') startScenario('earthquake');
@@ -1572,6 +1709,7 @@
     document.getElementById('btnEq').onclick = () => { ensureAudio(); startScenario('earthquake'); };
     document.getElementById('btnFire').onclick = () => { ensureAudio(); startScenario('fire'); };
     document.getElementById('btnCrouch').onclick = () => { state.crouching = !state.crouching; };
+    document.getElementById('btnFlashlight').onclick = () => { ensureAudio(); setFlashlight(!flashlightOn); };
     document.getElementById('btnAudio').onclick = (e) => {
       audioEnabled = !audioEnabled;
       e.target.textContent = audioEnabled ? 'Ses: Açık' : 'Ses: Kapalı';
@@ -1750,6 +1888,10 @@
         const [rx, rz] = resolveCollisions(nx, nz);
         speedMps = Math.hypot(rx - state.x, rz - state.z) / Math.max(dt, 1e-4);
         state.x = rx; state.z = rz;
+        if (speedMps > 0.35) {
+          state.walkPhase += dt * (state.crouching ? 6.5 : 9.5);
+          playFootstep(state.z >= STAIR_START_Z, state.crouching);
+        }
       }
 
       // Complete evacuation when walking DOWN the stairs onto the green safe landing!
@@ -1793,6 +1935,26 @@
         }
       }
 
+      // Real-life night/blackout power outage trigger (e.g., 6 Şubat / Kartalkaya / Aladağ cases)
+      if (activeRealCase?.blackout_risk && !state.blackoutActive && elapsed >= 3.2) {
+        state.blackoutActive = true;
+        roomLight1.intensity = 0.14;
+        roomLight2.intensity = 0.08;
+        sofaLampLight.intensity = 0.0;
+        setFlashlight(true);
+        playBeep(140, 0.22, 'sawtooth', 0.07);
+        voice?.announce('Elektrikler kesildi! Acil el feneri açıldı, yeşil çıkış işaretini takip et.');
+      }
+
+      // Dynamic dense smoke visibility in Fire scenario
+      if (state.scenario === 'fire') {
+        const standingInSmoke = state.z < HALF_D && !state.crouching && !state.fireExtinguished;
+        const targetFog = standingInSmoke ? (activeRealCase?.dense_smoke ? 0.12 : 0.065) : 0.022;
+        scene.fog.density += (targetFog - scene.fog.density) * Math.min(1, dt * 3.0);
+      } else {
+        scene.fog.density += (0.018 - scene.fog.density) * Math.min(1, dt * 3.0);
+      }
+
       const banner = document.getElementById('statusBanner');
       const smokeVig = document.getElementById('smokeVignette');
 
@@ -1802,9 +1964,11 @@
           setRumble(true);
           banner.style.display = 'block'; banner.className = 'status-banner';
           setBanner(banner, `DEPREM SARSINTISI (${(layout.shakingSeconds - elapsed).toFixed(0)}s) — PENCEREDEN UZAKLAŞ & MASAYA ÇÖMEL!`);
-          const flicker = (shakeEnabled && !inVR && Math.sin(now * 0.037) * Math.sin(now * 0.091) > 0.78) ? 0.55 : 1.0;
-          roomLight1.intensity = (2.65 + (shakeEnabled ? Math.sin(now * 0.009) * 0.14 : 0)) * flicker;
-          roomLight2.intensity = 2.1 * (0.85 + 0.15 * flicker);
+          if (!state.blackoutActive) {
+            const flicker = (shakeEnabled && !inVR && Math.sin(now * 0.037) * Math.sin(now * 0.091) > 0.78) ? 0.55 : 1.0;
+            roomLight1.intensity = (2.65 + (shakeEnabled ? Math.sin(now * 0.009) * 0.14 : 0)) * flicker;
+            roomLight2.intensity = 2.1 * (0.85 + 0.15 * flicker);
+          }
 
           const dWin = Math.hypot(state.x - THREE.MathUtils.clamp(state.x, WIN_X1, WIN_X2), state.z + HALF_D);
           if (!state.windowClearedLogged && dWin > 2.2) {
@@ -1886,8 +2050,9 @@
       const amplitude = state.shakingActive && shakeEnabled ? 0.009 * Math.min(1, Math.max(0, layout.shakingSeconds - elapsed)) : 0;
       const shakeX = amplitude * Math.sin(now * 0.023);
       const shakeY = amplitude * Math.sin(now * 0.031);
+      const headBob = (!inVR && shakeEnabled && speedMps > 0.35) ? Math.sin(state.walkPhase) * 0.018 : 0;
       if (!inVR) {
-        camera.position.set(state.x + shakeX, state.curCamY + shakeY, state.z);
+        camera.position.set(state.x + shakeX, state.curCamY + shakeY + headBob, state.z);
         camera.rotation.order = 'YXZ'; camera.rotation.y = state.yaw; camera.rotation.x = state.pitch;
       }
 

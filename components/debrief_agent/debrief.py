@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Optional
 
 from components.guardian.validator import validate_debrief
-from data.scripts.rag_search import CHUNKS_PATH, search_afad_rules
+from data.scripts.rag_search import CHUNKS_PATH, SCENARIO_CHUNKS_PATH, search_afad_rules, search_real_scenarios
 
 ACTION_META = {
     "MOVE_AWAY_FROM_WINDOW": {
@@ -262,6 +262,28 @@ def generate_debrief(
     elif metrics and metrics.get("first_action_sec") is not None:
         next_focus_text = f"İlk tepki süren {metrics['first_action_sec']} sn ölçüldü; bir sonraki turda tepki hızını koru."
 
+    # Real-life survivor parallel from Demir's verified 18-case corpus (real_scenarios RAG)
+    real_life_parallel = None
+    if SCENARIO_CHUNKS_PATH.exists():
+        parallel_query = (
+            coaching_items[0]["title"] + " " + coaching_items[0]["advice"]
+            if coaching_items
+            else f"{scenario_tr} çök kapan tutun güvenli tahliye"
+        )
+        real_hits = search_real_scenarios(parallel_query, top_k=1, scenario=scenario, backend="lexical")
+        if real_hits:
+            rh = real_hits[0]
+            real_life_parallel = {
+                "scenario_id": rh.get("scenario_id"),
+                "event_name": rh.get("event_name", ""),
+                "event_date": rh.get("event_date", ""),
+                "location": rh.get("location", ""),
+                "narrator": rh.get("narrator", ""),
+                "publisher": rh.get("source_publisher", ""),
+                "source_url": rh.get("source_url", ""),
+                "excerpt": _clean_excerpt(rh.get("text", ""), max_chars=240),
+            }
+
     raw_debrief = {
         "component": "S11 Debrief Agent (ReVeRse + AFAD RAG)",
         "generation_mode": generation_mode,
@@ -269,6 +291,7 @@ def generate_debrief(
         "coaching_items": coaching_items,
         "reflective_question": reflective_question,
         "next_focus_text": next_focus_text,
+        "real_life_parallel": real_life_parallel,
         "citations": extra_citations,
     }
 

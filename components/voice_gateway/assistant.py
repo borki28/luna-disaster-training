@@ -9,7 +9,7 @@ from typing import Optional
 
 from components.guardian.validator import validate_text
 from components.voice_gateway.asr import normalize_turkish_speech
-from data.scripts.rag_search import CHUNKS_PATH, search_afad_rules
+from data.scripts.rag_search import CHUNKS_PATH, SCENARIO_CHUNKS_PATH, search_afad_rules, search_real_scenarios
 
 STEP_SPEECH = {
     "MOVE_AWAY_FROM_WINDOW": "Önce pencere camından uzaklaş ve odanın içindeki sağlam ahşap masaya doğru ilerle.",
@@ -227,6 +227,26 @@ def handle_voice_query(
             "citations": citations,
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
         }
+
+    # 4B. Real-life survivor case queries (Demir's 18 verified real-life scenarios)
+    if SCENARIO_CHUNKS_PATH.exists() and any(
+        k in norm for k in ("gerçek vaka", "gercek vaka", "gerçek olay", "gercek olay", "6 şubat", "6 subat", "kartalkaya", "gayrettepe", "gölcük", "golcuk", "örnek olay", "ornek olay", "kurtulan")
+    ):
+        real_hits = search_real_scenarios(transcript, top_k=2, scenario=None, backend="lexical")
+        if real_hits:
+            top = real_hits[0]
+            narrator = top.get("narrator", "Görgü tanığı")
+            event_name = top.get("event_name", "Gerçek afet vakası")
+            snippet = _extract_clean_snippet(top.get("text", ""), max_chars=210)
+            speech = f"Gerçek vaka örneği — {event_name}, {narrator}: {snippet}"
+            cites = [{
+                "chunk_id": top["chunk_id"],
+                "source_pdf": f"{event_name} ({top.get('source_publisher', 'Doğrulanmış Kaynak')})",
+                "page_start": 1,
+                "section": narrator,
+                "snippet": snippet,
+            }]
+            return _guarded_response("real_life_case_qa", speech, None, cites, t0)
 
     # 5. Critical AFAD safety guardrails + RAG grounding
     for keywords, direct_answer, rule_scenario, rag_query in SAFETY_RULES:
