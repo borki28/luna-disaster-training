@@ -39,7 +39,73 @@ SCENARIO_DAGS: Dict[str, List[ActionNode]] = {
     ],
 }
 
+CRITICAL_ERROR_LIMITS = {
+    "earthquake": 2,
+    "fire": 2,
+}
+SKILL_ACTIONS = {
+    "earthquake": {
+        "eq_drop_cover_hold": ("DROP_COVER_HOLD",),
+        "eq_hazard_check": ("CHECK_HAZARDS",),
+        "eq_safe_evacuation": ("EVACUATE_EXIT",),
+    },
+    "fire": {
+        "fire_alarm_alert": ("TRIGGER_FIRE_ALARM",),
+        "fire_pass_extinguisher": ("USE_EXTINGUISHER",),
+        "fire_smoke_evacuation": (
+            "CROUCH_BELOW_SMOKE",
+            "EVACUATE_EXIT"
+        ),
+    },
+}
 
+
+def build_skill_observations(
+    scenario, first_seen_time, error_events
+):
+    outcomes = {}
+    error_actions = {
+        ev["action_id"] for ev in error_events
+    }
+
+    for node in SCENARIO_DAGS[scenario]:
+        aid = node.action_id
+
+        if aid == "SHAKING_STOPPED":
+            continue
+
+        if aid in error_actions:
+            outcomes[aid] = False
+
+        elif aid in first_seen_time:
+            outcomes[aid] = all(
+                p in first_seen_time
+                and first_seen_time[p] <= first_seen_time[aid]
+                for p in node.prerequisites
+            )
+
+        else:
+            outcomes[aid] = None
+
+    observations = []
+
+    for skill, actions in SKILL_ACTIONS[scenario].items():
+        values = [outcomes.get(a) for a in actions]
+
+        if False in values:
+            correct = 0
+        elif all(v is True for v in values):
+            correct = 1
+        else:
+            continue
+
+        observations.append({
+            "skill_id": skill,
+            "correct": correct,
+            "source_actions": list(actions)
+        })
+
+    return observations
 def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) -> dict:
     scenario = session["scenario"]
     if scenario not in SCENARIO_DAGS:
@@ -66,6 +132,11 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
     penalty_total = 0.0
 
     for node in dag:
+        if node.action_id == "SHAKING_STOPPED":
+            if node.action_id in first_seen_time:
+                completed.add(node.action_id)
+            continue
+
         if node.action_id not in first_seen_time:
             missing_steps.append(node.action_id)
             continue
@@ -91,11 +162,46 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
                 f"{node.action_id} delayed ({t_act:.1f}s > {node.target_max_sec:.1f}s, -{overtime_pen})"
             )
         completed.add(node.action_id)
+    max_user_score = sum(
+        node.weight for node in dag
+        if node.action_id != "SHAKING_STOPPED"
+    )
 
-    # Critical safety error penalty (-25 per error event)
-    error_penalty = len(error_events) * 25.0
+    raw_score = (
+        raw_score * 100.0 / max_user_score
+        if max_user_score else 0.0
+    )
+    # Group likely repeated critical-error input events.
+    independent_error_events = []
+    previous_error = None
+
+    for ev in events:
+        if not ev.get("is_error", False):
+            previous_error = None
+            continue
+
+        signature = tuple(
+            ev.get(key) for key in
+            ("action_id", "zone", "target_object", "details")
+        )
+        event_time = float(ev["t_sec"])
+
+        if (
+            previous_error is None
+            or signature != previous_error[0]
+            or event_time - previous_error[1] > 0.75
+        ):
+            independent_error_events.append(ev)
+
+        previous_error = (signature, event_time)
+
+    error_penalty = len(independent_error_events) * 25.0
     penalty_total += error_penalty
+    critical_error_limit = CRITICAL_ERROR_LIMITS[scenario]
 
+    critical_gate_passed = (
+        len(independent_error_events) < critical_error_limit
+    )
     final_score = round(max(0.0, min(100.0, raw_score - penalty_total)), 2)
 
     # Optional RAG grounding reference for Debrief Agent
@@ -120,5 +226,12 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
         "order_violations": order_violations,
         "time_penalties": time_penalties,
         "critical_errors": [e.get("details", e["action_id"]) for e in error_events],
+        "penalized_error_count": len(independent_error_events),
+        "suppressed_repeat_count": len(error_events) - len(independent_error_events),
+        "critical_error_limit": critical_error_limit,
+        "critical_error_gate_passed": critical_gate_passed,
+                "skill_observations": build_skill_observations(
+            scenario, first_seen_time, error_events
+        ),
         "rag_grounding_refs": rag_references,
     }
