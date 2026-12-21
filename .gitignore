@@ -66,3 +66,5 @@ Thumbs.db
 .idea/
 *.log
 .env
+/.local/
+/demo/exports/
