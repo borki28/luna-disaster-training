@@ -19,6 +19,8 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from components.guardian.validator import validate_text
+from components.hint_policy.adaptive_copilot import compile_hint_policy, evaluate_runtime_hint
+from components.persona_encoder.gmm_persona import encode_behavioral_persona
 
 
 @dataclass
@@ -34,6 +36,9 @@ class DirectorDecision:
     coach_message: Optional[str]
     reason_tr: str
     xai_factors: list[str] = field(default_factory=list)
+    persona: dict = field(default_factory=dict)
+    hint_policy: dict = field(default_factory=dict)
+    runtime_hint: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return {
@@ -48,6 +53,9 @@ class DirectorDecision:
             "coach_message": self.coach_message,
             "reason_tr": self.reason_tr,
             "xai_factors": self.xai_factors,
+            "persona": self.persona,
+            "hint_policy": self.hint_policy,
+            "runtime_hint": self.runtime_hint,
         }
 
 
@@ -291,6 +299,46 @@ class AIDisasterDirector:
             guard = validate_text(coach_message)
             coach_message = guard.sanitized_text
 
+        # --- 3. S6 Soft-GMM Persona Encoder + S9/S10 AdaptiveCoPilot Hint Ladder (L0..L3) ---
+        speeds = [float(p.get("speed_mps", 0.0)) for p in recent_poses]
+        mean_speed = (sum(speeds) / len(speeds)) if speeds else 0.0
+        error_count = int(payload.get("error_count", 0))
+        persona = encode_behavioral_persona(
+            mean_speed_mps=mean_speed,
+            hesitation_sec=hesitation_sec,
+            panic_index=panic_index,
+            hazard_exposure=exposure,
+            error_count=error_count,
+        )
+        hint_policy = compile_hint_policy(
+            mean_mastery=mean_mastery,
+            persona_posteriors=persona["posteriors"],
+            difficulty=str(payload.get("difficulty", "standard")),
+            exam_mode=bool(payload.get("exam_mode", False)),
+        )
+        if scenario == "fire" and hot_door_detected:
+            next_step_id = "SEAL_DOOR_GAP" if not door_sealed else "SIGNAL_AT_WINDOW"
+        elif scenario == "earthquake":
+            eq_order = (
+                ["MOVE_AWAY_FROM_WINDOW", "DROP_COVER_HOLD"]
+                if shaking_active
+                else ["CHECK_HAZARDS", "GRAB_EMERGENCY_BAG", "EVACUATE_EXIT"]
+            )
+            next_step_id = next((s for s in eq_order if s not in completed), "EVACUATE_EXIT")
+        else:
+            fire_order = ["TRIGGER_FIRE_ALARM", "CROUCH_BELOW_SMOKE", "USE_EXTINGUISHER", "CHECK_DOOR_TEMP", "EVACUATE_EXIT"]
+            next_step_id = next((s for s in fire_order if s not in completed), "EVACUATE_EXIT")
+
+        seconds_since_hint = float(payload.get("seconds_since_last_hint", 99.0))
+        runtime_hint = evaluate_runtime_hint(
+            policy=hint_policy,
+            next_step_id=next_step_id,
+            hesitation_sec=hesitation_sec,
+            hazard_exposure=exposure,
+            seconds_since_last_hint=seconds_since_hint,
+            safety_override_message=coach_message if inject_event == "COACH_CALM_INTERVENTION" else None,
+        )
+
         return DirectorDecision(
             cognitive_state=cog_state,
             cognitive_label_tr=cog_label,
@@ -303,6 +351,9 @@ class AIDisasterDirector:
             coach_message=coach_message,
             reason_tr=reason_tr,
             xai_factors=xai_factors or ["Normal seyir"],
+            persona=persona,
+            hint_policy=hint_policy,
+            runtime_hint=runtime_hint,
         )
 
 

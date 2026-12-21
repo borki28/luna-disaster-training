@@ -304,6 +304,10 @@
         <span id="dirPressure">Gerçekçilik: 50%</span>
         <span id="dirHesit">Tereddüt: 0.0 sn</span>
       </div>
+      <div class="director-metrics" style="margin-top:2px;color:#a5f3fc">
+        <span id="dirPersona">S6 Persona: Analiz…</span>
+        <span id="dirHintLadder">S9/S10: L0</span>
+      </div>
       <p id="directorReason">Canlı davranış telemetrisi ve BKT ustalığı izleniyor…</p>
       <div class="real-case-row">
         <select id="realCaseSelect" aria-label="18 Gerçek Afet Vakası">
@@ -1144,6 +1148,23 @@
     highlightRing.rotation.x = -Math.PI / 2; highlightRing.position.y = 0.025; highlightRing.visible = false;
     scene.add(highlightRing);
 
+    // S10 Runtime Hint Agent — L1 Spatial Glow Beacon Ring (subtle non-intrusive guidance)
+    const spatialBeaconRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.36, 0.48, 36),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+    );
+    spatialBeaconRing.rotation.x = -Math.PI / 2; spatialBeaconRing.position.y = 0.03; spatialBeaconRing.visible = false;
+    scene.add(spatialBeaconRing);
+    const BEACON_POSITIONS = {
+      desk: locationOf('desk'),
+      breaker: new THREE.Vector3(HALF_W - 0.35, 0, 1.05),
+      kit: locationOf('kit'),
+      alarm: new THREE.Vector3(1.1, 0, HALF_D - 0.3),
+      ext: locationOf('ext'),
+      door: new THREE.Vector3(0, 0, HALF_D - 0.32),
+      window: new THREE.Vector3(layout.window.center, 0, -HALF_D + 0.55),
+    };
+
     // === 6. SOLID COLLISION SYSTEM (AABB + Stairwell Bounds) ===
     const PLAYER_RADIUS = 0.26;
     const STATIC_COLLIDERS = [
@@ -1392,6 +1413,8 @@
     let directorCognitiveState = 'CALM_PROGRESSING';
     let directorSmokeBoost = 0;
     let directorGrowthBoost = 0;
+    let lastDirectorHintAt = -20;
+    let activeBeaconTarget = null;
 
     function startScenario(sc, requestedVariationId = null, customVariation = null, realCase = null) {
       pausedAt = null;
@@ -1407,6 +1430,9 @@
       directorCognitiveState = 'CALM_PROGRESSING';
       directorSmokeBoost = 0;
       directorGrowthBoost = 0;
+      lastDirectorHintAt = -20;
+      activeBeaconTarget = null;
+      spatialBeaconRing.visible = false;
       const briefEl = document.getElementById('realCaseBrief');
       if (briefEl) {
         if (realCase) {
@@ -2122,6 +2148,8 @@
             hot_door_detected: state.hotDoorDetected,
             door_sealed: state.doorSealed,
             posture: state.posture,
+            error_count: state.events.filter(e => e.is_error).length,
+            seconds_since_last_hint: elapsed - lastDirectorHintAt,
             completed_actions: state.events.filter(e => !e.is_error).map(e => e.action_id),
             fired_injects: [...directorInjects],
             recent_poses: state.poseSamples.slice(-18),
@@ -2147,11 +2175,32 @@
         const pEl = document.getElementById('dirPanic');
         const prEl = document.getElementById('dirPressure');
         const hEl = document.getElementById('dirHesit');
+        const perEl = document.getElementById('dirPersona');
+        const hlEl = document.getElementById('dirHintLadder');
         const rEl = document.getElementById('directorReason');
         if (pEl) pEl.textContent = `Panik: ${Math.round((dec.panic_index || 0) * 100)}%`;
         if (prEl) prEl.textContent = `Gerçekçilik: ${Math.round((dec.difficulty_pressure || 0.5) * 100)}%`;
         if (hEl) hEl.textContent = `Tereddüt: ${(dec.hesitation_sec || 0).toFixed(1)} sn`;
+        if (perEl && dec.persona?.dominant_label_tr) {
+          const domProb = Math.round((dec.persona.posteriors?.[dec.persona.dominant_persona] || 0) * 100);
+          perEl.textContent = `S6: ${dec.persona.dominant_label_tr} (${domProb}%)`;
+        }
+        if (hlEl && dec.runtime_hint) {
+          const dtH = dec.hint_policy?.first_hint_delay_sec ?? 7.0;
+          hlEl.textContent = `S9/S10: L${dec.runtime_hint.level} (Δt=${dtH}s)`;
+        }
         if (rEl && dec.reason_tr) rEl.textContent = dec.reason_tr;
+
+        // S10 Runtime Hint Ladder execution (L1 spatial glow, L2 concise guidance, L3 safety override)
+        if (dec.runtime_hint && dec.runtime_hint.level >= 1 && dec.runtime_hint.target_object) {
+          activeBeaconTarget = dec.runtime_hint.target_object;
+        } else {
+          activeBeaconTarget = null;
+        }
+        if (dec.runtime_hint && dec.runtime_hint.level === 2 && dec.runtime_hint.prompt_tr && !dec.inject_event) {
+          lastDirectorHintAt = elapsed;
+          voice?.announce(dec.runtime_hint.prompt_tr);
+        }
 
         const tag = dec.inject_payload?.tag || dec.inject_event;
         if (dec.inject_event && tag && !directorInjects.has(tag)) {
@@ -2460,6 +2509,16 @@
       } else {
         promptEl.style.display = 'none'; chEl.classList.remove('target'); highlightRing.visible = false;
         if (promptEl.textContent) promptEl.textContent = '';
+      }
+
+      if (activeBeaconTarget && BEACON_POSITIONS[activeBeaconTarget] && !state.completed) {
+        const bp = BEACON_POSITIONS[activeBeaconTarget];
+        spatialBeaconRing.visible = true;
+        spatialBeaconRing.position.set(bp.x, 0.03, bp.z);
+        const bs = 1.0 + Math.sin(now * 0.006) * 0.16;
+        spatialBeaconRing.scale.set(bs, bs, 1);
+      } else {
+        spatialBeaconRing.visible = false;
       }
 
       if (inVR) vr.place(floorY, hint.textContent);

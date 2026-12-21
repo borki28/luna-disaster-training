@@ -740,6 +740,65 @@ class TestLunaPipeline(unittest.TestCase):
         kartalkaya = compile_real_case_scenario("fire_real_04_alper_erken_nama")
         self.assertTrue(kartalkaya["variation_3d"]["crisisTwists"]["hotDoor"])
 
+    def test_s6_gmm_persona_encoder_and_s9_s10_adaptive_copilot(self) -> None:
+        from components.ai_director.director import evaluate_director_tick
+        from components.hint_policy.adaptive_copilot import compile_hint_policy, evaluate_runtime_hint
+        from components.persona_encoder.gmm_persona import encode_behavioral_persona
+
+        # S6 Soft-GMM distinguishes hasty vs hesitant vs thorough operators
+        hesitant = encode_behavioral_persona(mean_speed_mps=0.2, hesitation_sec=5.5, panic_index=0.25, hazard_exposure=0.3)
+        self.assertEqual(hesitant["dominant_persona"], "hesitant")
+        self.assertAlmostEqual(sum(hesitant["posteriors"].values()), 1.0, places=2)
+
+        hasty = encode_behavioral_persona(mean_speed_mps=3.2, hesitation_sec=0.3, panic_index=0.35, hazard_exposure=0.45)
+        self.assertEqual(hasty["dominant_persona"], "hasty")
+
+        thorough = encode_behavioral_persona(mean_speed_mps=1.6, hesitation_sec=0.6, panic_index=0.1, hazard_exposure=0.05)
+        self.assertEqual(thorough["dominant_persona"], "thorough")
+
+        # S9 First-Hint Delay Equation: hasty gets longer delay than hesitant
+        pol_hasty = compile_hint_policy(mean_mastery=0.6, persona_posteriors=hasty["posteriors"])
+        pol_hesit = compile_hint_policy(mean_mastery=0.6, persona_posteriors=hesitant["posteriors"])
+        self.assertGreater(pol_hasty["first_hint_delay_sec"], pol_hesit["first_hint_delay_sec"])
+
+        # S9 Assistance Fading for high-mastery learner
+        pol_master = compile_hint_policy(mean_mastery=0.92, persona_posteriors=thorough["posteriors"])
+        self.assertTrue(pol_master["fading_active"])
+        self.assertEqual(pol_master["max_unsolicited_level"], 1)
+
+        # S10 Graduated Ladder L0 -> L1 -> L2 -> L3 + Cooldown
+        l0_cool = evaluate_runtime_hint(policy=pol_hesit, next_step_id="DROP_COVER_HOLD", hesitation_sec=6.0, hazard_exposure=0.2, seconds_since_last_hint=5.0)
+        self.assertEqual(l0_cool["level"], 0)
+        self.assertTrue(l0_cool["cooldown_blocked"])
+
+        l1 = evaluate_runtime_hint(policy=pol_hesit, next_step_id="DROP_COVER_HOLD", hesitation_sec=pol_hesit["first_hint_delay_sec"] * 0.7, hazard_exposure=0.2, seconds_since_last_hint=20.0)
+        self.assertEqual(l1["level"], 1)
+        self.assertEqual(l1["target_object"], "desk")
+
+        l2 = evaluate_runtime_hint(policy=pol_hesit, next_step_id="DROP_COVER_HOLD", hesitation_sec=pol_hesit["first_hint_delay_sec"] + 1.0, hazard_exposure=0.2, seconds_since_last_hint=20.0)
+        self.assertEqual(l2["level"], 2)
+
+        l3 = evaluate_runtime_hint(policy=pol_master, next_step_id="DROP_COVER_HOLD", hesitation_sec=0.5, hazard_exposure=0.85, seconds_since_last_hint=2.0)
+        self.assertEqual(l3["level"], 3)  # Hard safety override bypasses cooldown & fading!
+
+        # End-to-end AI Director includes persona + hint_policy + runtime_hint
+        tick = evaluate_director_tick({
+            "scenario": "earthquake",
+            "elapsed_sec": 6.0,
+            "shaking_active": True,
+            "posture": "stand",
+            "dist_window": 3.0,
+            "completed_actions": [],
+            "fired_injects": [],
+            "recent_poses": [
+                {"t_sec": 1.0, "yaw_deg": 0, "speed_mps": 0.0, "is_crouching": False},
+                {"t_sec": 6.0, "yaw_deg": 5, "speed_mps": 0.0, "is_crouching": False},
+            ],
+        })
+        self.assertIn("persona", tick)
+        self.assertIn("hint_policy", tick)
+        self.assertIn("runtime_hint", tick)
+
 
 if __name__ == "__main__":
     unittest.main()
