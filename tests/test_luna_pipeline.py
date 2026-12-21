@@ -453,5 +453,23 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertEqual(boot["total_sessions"], 16)
         self.assertGreater(boot["total_skill_observations"], 20)
         self.assertIn("roc_auc", boot["bkt_bootstrap_metrics"])
+
+    def test_training_orchestrator_s19_and_institutional_analytics_s20(self):
+        import tempfile
+        from components.analytics.institutional import build_institutional_analytics, export_students_csv
+        from components.analytics.orchestrator import list_training_runs, run_training_pipeline
+
+        with tempfile.TemporaryDirectory() as tmp:
+            runs_path = Path(tmp) / "model_runs.json"
+            run = run_training_pipeline(include_external=True, students_per_persona=2, runs_file=runs_path)
+            self.assertEqual(len(run["benchmarks"]), 4)
+            self.assertTrue(all("roc_auc" in b["metrics"] for b in run["benchmarks"]))
+            self.assertEqual(len(list_training_runs(runs_path)), 1)
+
+        analytics = build_institutional_analytics()
+        self.assertEqual(analytics["component"], "S20 Institutional Analytics")
+        self.assertEqual(len(analytics["skill_breakdown"]), 6)
+        csv_text = export_students_csv()
+        self.assertIn("user_id,session_count,avg_score,critical_errors,scenarios_covered,risk_level", csv_text)
 if __name__ == "__main__":
     unittest.main()

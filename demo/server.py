@@ -32,6 +32,8 @@ sys.path.insert(
 )
 
 sys.path.insert(0, str(REPO_ROOT))
+from components.analytics.institutional import build_institutional_analytics, export_students_csv
+from components.analytics.orchestrator import run_training_pipeline
 from components.debrief_agent.debrief import generate_debrief
 from components.scenario_lab.bootstrap import run_synthetic_bootstrap
 from components.scenario_lab.compiler import compile_scenario
@@ -183,6 +185,20 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
             })
             return
 
+        if parsed.path == "/api/analytics/institutional":
+            self._send_json(build_institutional_analytics())
+            return
+
+        if parsed.path == "/api/analytics/export.csv":
+            csv_text = export_students_csv().encode("utf-8-sig")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Disposition", 'attachment; filename="luna_institutional_analytics.csv"')
+            self.send_header("Content-Length", str(len(csv_text)))
+            self.end_headers()
+            self.wfile.write(csv_text)
+            return
+
         super().do_GET()
 
     def do_POST(self) -> None:
@@ -271,6 +287,16 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
                 students = int(data.get("students_per_persona", 4))
                 result = run_synthetic_bootstrap(students_per_persona=students, difficulty=difficulty)
                 self._send_json(result)
+            except (KeyError, TypeError, ValueError) as exc:
+                self._send_json({"error": str(exc)}, status=400)
+            return
+
+        if self.path == "/api/training/run":
+            try:
+                include_ext = bool(data.get("include_external", True))
+                students = int(data.get("students_per_persona", 3))
+                run_res = run_training_pipeline(include_external=include_ext, students_per_persona=students)
+                self._send_json(run_res)
             except (KeyError, TypeError, ValueError) as exc:
                 self._send_json({"error": str(exc)}, status=400)
             return

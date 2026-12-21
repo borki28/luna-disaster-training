@@ -1,0 +1,195 @@
+"""LUNA S20: Institutional Analytics — cohort KPIs, skill heatmaps, risk classification & CSV export."""
+
+from __future__ import annotations
+
+from collections import Counter
+from contextlib import closing
+import csv
+import io
+import json
+from pathlib import Path
+import sqlite3
+from statistics import mean
+import sys
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DB_PATH = REPO_ROOT / ".local" / "training.sqlite"
+EXPORTS_DIR = REPO_ROOT / "demo" / "exports"
+
+if str(REPO_ROOT / "components" / "scoring_engine") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "components" / "scoring_engine"))
+from dag_scorer import score_telemetry_session  # noqa: E402
+from components.session_analysis import summarize  # noqa: E402
+from components.analytics.orchestrator import list_training_runs  # noqa: E402
+
+
+SKILL_LABELS_TR = {
+    "eq_drop_cover_hold": "Deprem · Çök-Kapan-Tutun",
+    "eq_hazard_check": "Deprem · Sigorta/Tehlike Kontrolü",
+    "eq_safe_evacuation": "Deprem · Güvenli Tahliye",
+    "fire_alarm_alert": "Yangın · Alarm & 112",
+    "fire_pass_extinguisher": "Yangın · PASS Söndürücü",
+    "fire_smoke_evacuation": "Yangın · Duman Altı Tahliye",
+}
+
+
+def _load_all_sessions(db_path: Path = DB_PATH, exports_dir: Path = EXPORTS_DIR) -> list[dict]:
+    by_key: dict[tuple[str, str], dict] = {}
+
+    if db_path.exists():
+        try:
+            with closing(sqlite3.connect(db_path)) as db:
+                rows = db.execute("SELECT player, id, payload FROM sessions").fetchall()
+                for player, sid, raw in rows:
+                    session = json.loads(raw)
+                    if isinstance(session, dict):
+                        by_key[(str(player), str(sid))] = session
+        except (sqlite3.Error, ValueError):
+            pass
+
+    if exports_dir.exists():
+        for path in sorted(exports_dir.glob("*.json")):
+            try:
+                session = json.loads(path.read_text(encoding="utf-8"))
+                if isinstance(session, dict) and session.get("user_id") and session.get("session_id"):
+                    by_key.setdefault((str(session["user_id"]), str(session["session_id"])), session)
+            except (ValueError, OSError):
+                continue
+
+    return list(by_key.values())
+
+
+def build_institutional_analytics(
+    db_path: Path = DB_PATH,
+    exports_dir: Path = EXPORTS_DIR,
+) -> dict:
+    """Aggregate all stored LUNA training sessions into S20 Institutional Analytics KPIs."""
+    sessions = _load_all_sessions(db_path=db_path, exports_dir=exports_dir)
+
+    all_scores: list[float] = []
+    scenario_scores: dict[str, list[float]] = {"earthquake": [], "fire": []}
+    reactions: list[float] = []
+    gate_passes = 0
+
+    skill_correct: Counter[str] = Counter()
+    skill_total: Counter[str] = Counter()
+    missing_counter: Counter[str] = Counter()
+    critical_counter: Counter[str] = Counter()
+
+    per_student: dict[str, dict] = {}
+
+    for session in sessions:
+        try:
+            report = score_telemetry_session(session)
+            metrics = summarize(session)
+        except (KeyError, TypeError, ValueError):
+            continue
+
+        uid = str(report.get("user_id") or session.get("user_id") or "unknown")
+        sc = report["scenario"]
+        score = float(report["final_score"])
+        gate_ok = bool(report["critical_error_gate_passed"])
+
+        all_scores.append(score)
+        if sc in scenario_scores:
+            scenario_scores[sc].append(score)
+        if gate_ok:
+            gate_passes += 1
+        if metrics.get("first_action_sec") is not None:
+            reactions.append(float(metrics["first_action_sec"]))
+
+        for obs in report.get("skill_observations", []):
+            sk = obs["skill_id"]
+            skill_total[sk] += 1
+            if obs["correct"] == 1:
+                skill_correct[sk] += 1
+
+        for act in report.get("missing_actions", []):
+            missing_counter[act] += 1
+        for err in report.get("critical_errors", []):
+            critical_counter[err] += 1
+
+        st = per_student.setdefault(uid, {
+            "user_id": uid,
+            "sessions": 0,
+            "scores": [],
+            "critical_errors": 0,
+            "gate_failures": 0,
+            "scenarios": set(),
+        })
+        st["sessions"] += 1
+        st["scores"].append(score)
+        st["critical_errors"] += int(report.get("penalized_error_count", 0))
+        if not gate_ok:
+            st["gate_failures"] += 1
+        st["scenarios"].add(sc)
+
+    student_rows = []
+    for st in per_student.values():
+        avg_s = round(mean(st["scores"]), 1)
+        if st["gate_failures"] > 0 or avg_s < 60:
+            risk = "Yüksek Risk"
+        elif avg_s < 82 or st["critical_errors"] > 0:
+            risk = "Orta Risk"
+        else:
+            risk = "Düşük Risk"
+        student_rows.append({
+            "user_id": st["user_id"],
+            "session_count": st["sessions"],
+            "avg_score": avg_s,
+            "critical_errors": st["critical_errors"],
+            "scenarios_covered": sorted(st["scenarios"]),
+            "risk_level": risk,
+        })
+    student_rows.sort(key=lambda r: (r["avg_score"], -r["critical_errors"]))
+
+    skill_breakdown = []
+    for sk, label in SKILL_LABELS_TR.items():
+        tot = skill_total.get(sk, 0)
+        rate = round(skill_correct.get(sk, 0) / tot, 4) if tot else None
+        skill_breakdown.append({
+            "skill_id": sk,
+            "label": label,
+            "observations": tot,
+            "pass_rate": rate,
+        })
+
+    observed_skills = [s for s in skill_breakdown if s["pass_rate"] is not None]
+    weakest_skill = min(observed_skills, key=lambda s: s["pass_rate"]) if observed_skills else None
+
+    total_sessions = len(all_scores)
+    return {
+        "component": "S20 Institutional Analytics",
+        "kpis": {
+            "total_students": len(student_rows),
+            "total_sessions": total_sessions,
+            "mean_score": round(mean(all_scores), 1) if all_scores else 0.0,
+            "earthquake_mean_score": round(mean(scenario_scores["earthquake"]), 1) if scenario_scores["earthquake"] else None,
+            "fire_mean_score": round(mean(scenario_scores["fire"]), 1) if scenario_scores["fire"] else None,
+            "critical_gate_pass_rate": round(gate_passes / total_sessions, 4) if total_sessions else 1.0,
+            "mean_first_action_sec": round(mean(reactions), 1) if reactions else None,
+        },
+        "weakest_skill": weakest_skill,
+        "skill_breakdown": skill_breakdown,
+        "top_missing_actions": [{"action_id": k, "count": v} for k, v in missing_counter.most_common(5)],
+        "top_critical_errors": [{"detail": k, "count": v} for k, v in critical_counter.most_common(5)],
+        "students": student_rows,
+        "recent_training_runs": list_training_runs()[:5],
+    }
+
+
+def export_students_csv(db_path: Path = DB_PATH, exports_dir: Path = EXPORTS_DIR) -> str:
+    """Render institutional per-student analytics as UTF-8 CSV for educators."""
+    analytics = build_institutional_analytics(db_path=db_path, exports_dir=exports_dir)
+    buf = io.StringIO()
+    writer = csv.DictWriter(
+        buf,
+        fieldnames=["user_id", "session_count", "avg_score", "critical_errors", "scenarios_covered", "risk_level"],
+    )
+    writer.writeheader()
+    for row in analytics["students"]:
+        writer.writerow({
+            **row,
+            "scenarios_covered": "|".join(row["scenarios_covered"]),
+        })
+    return buf.getvalue()

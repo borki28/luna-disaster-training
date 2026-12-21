@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUNA · Kurumsal & Eğitmen Paneli (S19–S20)</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d17;
+      --panel: #0f1726;
+      --card: #162135;
+      --border: #243452;
+      --text: #eaf1fb;
+      --muted: #94a8c8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    header h1 { font-size: 22px; color: var(--accent); letter-spacing: 0.5px; }
+    header p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, a.btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: all 0.15s ease;
+    }
+    button:hover, a.btn:hover { background: #223250; border-color: var(--accent); }
+    button.primary { background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: #03111c; border-color: #7dd3fc; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+    .kpi-val { font-size: 28px; font-weight: 800; margin-top: 6px; color: #f8fafc; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h2 { font-size: 15px; color: var(--accent); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .bar-row { margin-bottom: 10px; font-size: 13px; }
+    .bar-head { display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--muted); }
+    .bar-track { height: 8px; background: #080d17; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #22c55e); border-radius: 99px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.6px; }
+    .badge { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
+    .badge.ok { background: rgba(34,197,94,0.18); color: #4ade80; }
+    .badge.warn { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .badge.err { background: rgba(239,68,68,0.18); color: #f87171; }
+    .alert { padding: 10px 12px; border-radius: 8px; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fde68a; font-size: 13px; margin-bottom: 12px; }
+    #trainStatus { font-size: 12.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>LUNA · Kurumsal & Eğitmen Analitik Paneli (S19–S20)</h1>
+        <p>Gerçek oyuncu oturumları, beceri ustalık dağılımı, risk sınıflandırması ve çoklu veri seti BKT eğitim orkestrasyonu</p>
+      </div>
+      <div class="actions">
+        <button id="btnRunTrain" class="primary">Model Eğitimini Başlat (S19)</button>
+        <a class="btn" href="/api/analytics/export.csv" download="luna_institutional_analytics.csv">CSV İndir</a>
+        <a class="btn" href="./index.html">← 3B Simülasyona Dön</a>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Beceri Bazlı Kurumsal Ustalık (S20)</h2>
+        <div id="weakestAlert" class="alert" hidden></div>
+        <div id="skillBars"></div>
+      </div>
+
+      <div class="card">
+        <h2>Öğrenci Risk & Performans Tablosu</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Öğrenci</th>
+              <th>Oturum</th>
+              <th>Ort. Puan</th>
+              <th>Kritik Hata</th>
+              <th>Risk</th>
+            </tr>
+          </thead>
+          <tbody id="studentBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>S19 Model Eğitim Orkestratörü · Çoklu Veri Seti Karşılaştırması</span>
+        <span id="trainStatus">Hazır</span>
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Veri Seti</th>
+            <th>Eğitim / Test Kullanıcı</th>
+            <th>Beceri</th>
+            <th>ROC-AUC</th>
+            <th>Doğruluk</th>
+            <th>Brier</th>
+            <th>RMSE</th>
+          </tr>
+        </thead>
+        <tbody id="trainBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    function renderKPIs(kpis) {
+      const grid = document.getElementById('kpiGrid');
+      const passPct = Math.round((kpis.critical_gate_pass_rate ?? 1) * 100);
+      const eq = kpis.earthquake_mean_score !== null ? kpis.earthquake_mean_score : '--';
+      const fi = kpis.fire_mean_score !== null ? kpis.fire_mean_score : '--';
+      const react = kpis.mean_first_action_sec !== null ? `${kpis.mean_first_action_sec} sn` : '--';
+      const items = [
+        ['Toplam Öğrenci', kpis.total_students, 'SQLite + JSON kayıtları'],
+        ['Tamamlanan Oturum', kpis.total_sessions, `Deprem: ${eq} · Yangın: ${fi}`],
+        ['Genel Ortalama Puan', `${kpis.mean_score}`, '100 üzerinden DAG puanı'],
+        ['Kritik Baraj Geçişi', `%${passPct}`, 'Kritik hata limiti altında'],
+        ['Ort. İlk Tepki Süresi', react, 'Başlangıçtan ilk eyleme'],
+      ];
+      grid.innerHTML = items.map(([label, val, sub]) => `
+        <div class="kpi">
+          <div class="kpi-label">${label}</div>
+          <div class="kpi-val">${val}</div>
+          <div class="kpi-sub">${sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderSkills(skills, weakest) {
+      const alertBox = document.getElementById('weakestAlert');
+      if (weakest) {
+        alertBox.hidden = false;
+        alertBox.textContent = `Kurumsal Odak Uyarısı: En düşük başarı oranı "${weakest.label}" becerisinde (%${Math.round(weakest.pass_rate * 100)}).`;
+      } else {
+        alertBox.hidden = true;
+      }
+      const box = document.getElementById('skillBars');
+      box.innerHTML = skills.map(s => {
+        const pct = s.pass_rate === null ? 0 : Math.round(s.pass_rate * 100);
+        const labelVal = s.pass_rate === null ? 'Henüz gözlem yok' : `%${pct} (${s.observations} gözlem)`;
+        return `
+          <div class="bar-row">
+            <div class="bar-head"><span>${s.label}</span><span>${labelVal}</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStudents(students) {
+      const body = document.getElementById('studentBody');
+      if (!students.length) {
+        body.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Henüz kaydedilmiş öğrenci oturumu yok.</td></tr>';
+        return;
+      }
+      body.innerHTML = students.map(st => {
+        const cls = st.risk_level === 'Yüksek Risk' ? 'err' : (st.risk_level === 'Orta Risk' ? 'warn' : 'ok');
+        return `
+          <tr>
+            <td><strong>${st.user_id}</strong></td>
+            <td>${st.session_count}</td>
+            <td>${st.avg_score}</td>
+            <td>${st.critical_errors}</td>
+            <td><span class="badge ${cls}">${st.risk_level}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTrainingRuns(runs) {
+      const body = document.getElementById('trainBody');
+      const status = document.getElementById('trainStatus');
+      if (!runs || !runs.length) {
+        status.textContent = 'Henüz eğitim çalıştırılmadı';
+        body.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">Çoklu veri seti BKT karşılaştırması için yukarıdaki "Model Eğitimini Başlat (S19)" butonuna tıkla.</td></tr>';
+        return;
+      }
+      const latest = runs[0];
+      status.textContent = `Son koşu: ${latest.run_id} (${latest.total_duration_ms} ms)`;
+      body.innerHTML = (latest.benchmarks || []).map(b => {
+        const m = b.metrics || {};
+        return `
+          <tr>
+            <td><strong>${b.dataset}</strong></td>
+            <td>${b.train_users} / ${b.test_users}</td>
+            <td>${b.num_skills}</td>
+            <td><span class="badge ok">${m.roc_auc ?? '--'}</span></td>
+            <td>${m.accuracy !== undefined ? Math.round(m.accuracy * 100) + '%' : '--'}</td>
+            <td>${m.brier_score ?? '--'}</td>
+            <td>${m.rmse ?? '--'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadDashboard() {
+      const res = await fetch('/api/analytics/institutional');
+      const data = await res.json();
+      renderKPIs(data.kpis);
+      renderSkills(data.skill_breakdown, data.weakest_skill);
+      renderStudents(data.students);
+      renderTrainingRuns(data.recent_training_runs);
+    }
+
+    document.getElementById('btnRunTrain').onclick = async () => {
+      const btn = document.getElementById('btnRunTrain');
+      const status = document.getElementById('trainStatus');
+      btn.disabled = true;
+      status.textContent = 'S19 BKT modeli 4 veri seti üzerinde eğitiliyor…';
+      try {
+        const res = await fetch('/api/training/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ include_external: true, students_per_persona: 3 })
+        });
+        const run = await res.json();
+        renderTrainingRuns([run]);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    loadDashboard();
+  </script>
+</body>
+</html>
