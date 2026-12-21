@@ -568,6 +568,127 @@ class TestLunaPipeline(unittest.TestCase):
         source_types = {item["source_type"] for item in combined}
         self.assertEqual(source_types, {"afad_rule", "real_survivor_scenario"})
 
+    def test_ai_director_adaptive_coaching_and_realism_injects(self) -> None:
+        from components.ai_director.director import evaluate_director_tick
+
+        # 1) High-risk window exposure during shaking -> calm coaching intervention
+        risk_dec = evaluate_director_tick({
+            "scenario": "earthquake",
+            "elapsed_sec": 4.5,
+            "shaking_active": True,
+            "posture": "stand",
+            "dist_window": 0.9,
+            "dist_desk": 3.5,
+            "completed_actions": [],
+            "fired_injects": [],
+            "recent_poses": [
+                {"t_sec": 3.0, "yaw_deg": 0, "speed_mps": 0.0, "is_crouching": False},
+                {"t_sec": 4.5, "yaw_deg": 10, "speed_mps": 0.0, "is_crouching": False},
+            ],
+        })
+        self.assertEqual(risk_dec["cognitive_state"], "HIGH_RISK_EXPOSURE")
+        self.assertEqual(risk_dec["inject_event"], "COACH_CALM_INTERVENTION")
+        self.assertIn("masa", risk_dec["coach_message"].lower())
+
+        # 2) Capable/mastering player after shaking stops -> realistic unexpected aftershock inject
+        aftershock_dec = evaluate_director_tick({
+            "scenario": "earthquake",
+            "elapsed_sec": 16.5,
+            "shaking_active": False,
+            "door_opened": False,
+            "posture": "stand",
+            "dist_window": 4.2,
+            "dist_desk": 2.4,
+            "completed_actions": ["MOVE_AWAY_FROM_WINDOW", "DROP_COVER_HOLD", "SHAKING_STOPPED", "CHECK_HAZARDS"],
+            "fired_injects": ["INJECT_BLACKOUT"],
+            "mastery_by_skill": {"eq_drop_cover_hold": 0.88, "eq_hazard_check": 0.85, "eq_safe_evacuation": 0.82},
+            "recent_poses": [
+                {"t_sec": 15.0, "yaw_deg": 10, "speed_mps": 1.6, "is_crouching": False},
+                {"t_sec": 16.5, "yaw_deg": 15, "speed_mps": 1.5, "is_crouching": False},
+            ],
+        })
+        self.assertEqual(aftershock_dec["inject_event"], "INJECT_AFTERSHOCK")
+        self.assertGreater(aftershock_dec["inject_payload"]["duration_sec"], 2.0)
+
+        # 3) Fire dense smoke escalation
+        fire_dec = evaluate_director_tick({
+            "scenario": "fire",
+            "elapsed_sec": 8.5,
+            "fire_extinguished": False,
+            "posture": "crouch",
+            "dist_fire": 2.8,
+            "completed_actions": ["TRIGGER_FIRE_ALARM", "CROUCH_BELOW_SMOKE"],
+            "fired_injects": [],
+            "real_case": {"dense_smoke": True},
+            "recent_poses": [
+                {"t_sec": 7.0, "yaw_deg": 20, "speed_mps": 1.1, "is_crouching": True},
+                {"t_sec": 8.5, "yaw_deg": 25, "speed_mps": 1.2, "is_crouching": True},
+            ],
+        })
+        self.assertEqual(fire_dec["inject_event"], "INJECT_SMOKE_SURGE")
+
+    def test_real_life_case_3d_compiler_and_bkt_recommender(self) -> None:
+        from components.scenario_lab.compiler import compile_real_case_scenario, recommend_real_case_for_mastery
+        from components.scenario_lab.critic import evaluate_scenario
+
+        spec = compile_real_case_scenario("eq_real_01_rumeysa_yalcinkaya")
+        self.assertEqual(spec["scenario"], "earthquake")
+        self.assertIn("variation_3d", spec)
+        self.assertEqual(spec["variation_3d"]["theme"], "night_storm")
+        self.assertEqual(spec["real_case"]["narrator"], "Rümeysa Yalçınkaya (27)")
+
+        critic = evaluate_scenario(spec)
+        self.assertTrue(critic["approved"])
+
+        rec = recommend_real_case_for_mastery(
+            {"eq_drop_cover_hold": 0.92, "fire_smoke_evacuation": 0.28, "fire_pass_extinguisher": 0.75}
+        )
+        self.assertEqual(rec["recommended_for_skill"], "fire_smoke_evacuation")
+        self.assertEqual(rec["scenario"], "fire")
+        self.assertIn("variation_3d", rec)
+
+    def test_behavioral_profile_and_context_aware_voice_coach(self) -> None:
+        from components.debrief_agent.debrief import generate_debrief
+        from components.session_analysis import summarize
+        from components.voice_gateway.assistant import handle_voice_query
+
+        session = {
+            "duration_sec": 18.0,
+            "events": [
+                {"t_sec": 0.0, "action_id": "SIM_START", "is_error": False},
+                {"t_sec": 6.5, "action_id": "DROP_COVER_HOLD", "is_error": False},
+            ],
+            "pose_samples": [
+                {"t_sec": 0.0, "x": 0.0, "z": -2.5, "yaw_deg": 0.0, "speed_mps": 0.0, "is_crouching": False, "hazard_distance_m": 1.5},
+                {"t_sec": 3.0, "x": 0.1, "z": -2.4, "yaw_deg": 45.0, "speed_mps": 0.1, "is_crouching": False, "hazard_distance_m": 1.6},
+                {"t_sec": 6.0, "x": -1.0, "z": -2.2, "yaw_deg": -35.0, "speed_mps": 1.2, "is_crouching": False, "hazard_distance_m": 1.8},
+            ],
+        }
+        metrics = summarize(session)
+        self.assertIn("panic_jitter_index", metrics)
+        self.assertIn("behavioral_profile_tr", metrics)
+        self.assertGreaterEqual(metrics["hazard_exposure_sec"], 5.0)
+
+        debrief = generate_debrief(
+            {"scenario": "earthquake", "final_score": 78.0, "completed_actions": ["DROP_COVER_HOLD"], "missing_actions": ["EVACUATE_EXIT"]},
+            metrics=metrics,
+            use_llm=False,
+        )
+        self.assertIsNotNone(debrief["behavioral_profile"])
+        self.assertIn("Davranışsal profil", debrief["behavioral_profile"]["summary_tr"])
+
+        v_blackout = handle_voice_query(
+            "Şimdi ne yapmalıyım?",
+            state={"scenario": "earthquake", "shaking_active": False, "blackout_active": True, "flashlight_on": False},
+        )
+        self.assertIn("fener", v_blackout["speech_text"].lower())
+
+        v_aftershock = handle_voice_query(
+            "Şimdi ne yapmalıyım?",
+            state={"scenario": "earthquake", "shaking_active": False, "aftershock_active": True},
+        )
+        self.assertIn("artçı", v_aftershock["speech_text"].lower())
+
 
 if __name__ == "__main__":
     unittest.main()

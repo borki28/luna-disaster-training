@@ -238,6 +238,17 @@ export function createRealismEffects({
     flashlightCone.visible = Boolean(on);
   }
 
+  function triggerBlackout(state) {
+    if (blackoutTriggered) return;
+    blackoutTriggered = true;
+    state.blackoutActive = true;
+    roomLight1.intensity = 0.16;
+    roomLight2.intensity = 0.08;
+    sofaLampLight.intensity = 0.0;
+    setFlashlight(true);
+    if (onBlackout) onBlackout();
+  }
+
   function update({ dt, now, elapsed, state, active, speedMps, variation }) {
     const pWaveSec = variation?.pWaveSec ?? 2.2;
     const crackAt = variation?.crackAt ?? 5.0;
@@ -309,5 +320,5 @@ export function createRealismEffects({
     }
   }
 
-  return { reset, update, setConeVisible };
+  return { reset, update, setConeVisible, triggerBlackout };
 }

@@ -33,11 +33,16 @@ sys.path.insert(
 )
 
 sys.path.insert(0, str(REPO_ROOT))
+from components.ai_director.director import evaluate_director_tick
 from components.analytics.institutional import build_institutional_analytics, export_students_csv
 from components.analytics.orchestrator import run_training_pipeline
 from components.debrief_agent.debrief import generate_debrief
 from components.scenario_lab.bootstrap import run_synthetic_bootstrap
-from components.scenario_lab.compiler import compile_scenario
+from components.scenario_lab.compiler import (
+    compile_real_case_scenario,
+    compile_scenario,
+    recommend_real_case_for_mastery,
+)
 from components.scenario_lab.critic import evaluate_scenario
 from components.session_analysis import learning_plan, summarize
 from components.voice_gateway.asr import detect_asr_backends, load_fleurs_tr_summary
@@ -252,6 +257,8 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
         if self.path in ("/api/live", "/api/summary", "/api/complete", "/api/debrief"):
             try:
                 report = score_telemetry_session(data)
+                if isinstance(data.get("real_case"), dict):
+                    report["real_case"] = data["real_case"]
                 if self.path != "/api/live":
                     report["metrics"] = summarize(data)
                 if self.path == "/api/complete":
@@ -306,6 +313,29 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
                 "zcr": res.zcr,
                 "speech_prob": res.speech_prob,
             })
+            return
+
+        if self.path == "/api/director/tick":
+            try:
+                decision = evaluate_director_tick(data)
+                self._send_json(decision)
+            except (KeyError, TypeError, ValueError) as exc:
+                self._send_json({"error": str(exc)}, status=400)
+            return
+
+        if self.path == "/api/scenario/compile-real":
+            try:
+                sid = str(data.get("scenario_id", "auto"))
+                if sid == "auto":
+                    user_id = str(data.get("user_id", "vscode_demo_user"))
+                    mastery = get_saved_mastery(user_id).get("mastery_by_skill", {})
+                    spec = recommend_real_case_for_mastery(mastery, scenario=data.get("scenario"))
+                else:
+                    spec = compile_real_case_scenario(sid)
+                critic = evaluate_scenario(spec, chunks_path=RAG_CHUNKS)
+                self._send_json({"spec": spec, "critic": critic})
+            except (KeyError, TypeError, ValueError) as exc:
+                self._send_json({"error": str(exc)}, status=400)
             return
 
         if self.path == "/api/scenario/compile":

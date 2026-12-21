@@ -181,6 +181,18 @@
     #player { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px; }
     #profileStats { color: var(--muted); font-size: 12px; margin: 10px 0; }
     #coach { border-color: #25678b; background: #112c42; }
+    #directorCard { border-color: #3b4f8c; background: #121c36; }
+    .director-metrics { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin: 6px 0; }
+    #directorReason { font-size: 12px; line-height: 1.45; color: #dbeafe; margin-bottom: 8px; }
+    .real-case-row { display: flex; gap: 6px; margin-top: 6px; }
+    #realCaseSelect {
+      flex: 1; min-width: 0; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px; font-size: 11.5px;
+    }
+    #realCaseBrief {
+      margin-top: 7px; padding: 7px 9px; border-radius: 7px; font-size: 11.5px; line-height: 1.45;
+      background: rgba(245,158,11,0.12); border-left: 3px solid var(--warn); color: #fef3c7;
+    }
     #voiceCard { border-color: #1e4b6e; background: #102438; }
     .voice-row { display: flex; gap: 6px; margin-top: 8px; }
     .voice-row input {
@@ -281,6 +293,28 @@
     <section class="card" id="coach">
       <div class="card-title">Sıradaki adım <button id="btnHint">[H] İpucu</button></div>
       <p id="hint" aria-live="polite"></p>
+    </section>
+    <section class="card" id="directorCard">
+      <div class="card-title">
+        <span>AI Yönetmen · Adaptif Motor</span>
+        <span id="directorStateBadge" class="badge ok">Sakin & İlerliyor</span>
+      </div>
+      <div class="director-metrics">
+        <span id="dirPanic">Panik: 0%</span>
+        <span id="dirPressure">Gerçekçilik: 50%</span>
+        <span id="dirHesit">Tereddüt: 0.0 sn</span>
+      </div>
+      <p id="directorReason">Canlı davranış telemetrisi ve BKT ustalığı izleniyor…</p>
+      <div class="real-case-row">
+        <select id="realCaseSelect" aria-label="18 Gerçek Afet Vakası">
+          <option value="">18 Gerçek Vakadan Seç…</option>
+        </select>
+        <button id="btnPlayRealCase">Başlat</button>
+      </div>
+      <div class="scenario-btns" style="margin-top:6px">
+        <button id="btnAiRecommendCase" class="active">AI Önersin (BKT)</button>
+      </div>
+      <div id="realCaseBrief" hidden></div>
     </section>
     <section class="card" id="voiceCard">
       <div class="card-title">
@@ -1236,7 +1270,8 @@
         scenario: state.scenario, control_mode: state.controlMode,
         room_size_m: { width: ROOM_W, depth: ROOM_D, height: WALL_H },
         started_at_utc: state.startedAt,
-        duration_sec: tSec(), events: state.events, pose_samples: state.poseSamples
+        duration_sec: tSec(), events: state.events, pose_samples: state.poseSamples,
+        real_case: state.realCase || null,
       };
     }
 
@@ -1334,12 +1369,39 @@
       }
     }
 
-    function startScenario(sc, requestedVariationId = null) {
+    let cachedMasteryBySkill = {};
+    let directorLastTick = 0;
+    let directorBusy = false;
+    let directorInjects = new Set();
+    let directorAftershockUntil = 0;
+    let directorCognitiveState = 'CALM_PROGRESSING';
+    let directorSmokeBoost = 0;
+    let directorGrowthBoost = 0;
+
+    function startScenario(sc, requestedVariationId = null, customVariation = null, realCase = null) {
       pausedAt = null;
       const prevScenario = state.scenario;
       const keepSelection = requestedVariationId ?? (prevScenario === sc ? variationSelect.value : 'random');
-      syncVariationMenu(sc, keepSelection);
-      activeVariation = pickVariation(sc, keepSelection);
+      syncVariationMenu(sc, customVariation ? 'random' : keepSelection);
+      activeVariation = customVariation || pickVariation(sc, keepSelection);
+      state.realCase = realCase || null;
+      directorLastTick = 0;
+      directorBusy = false;
+      directorInjects = new Set();
+      directorAftershockUntil = 0;
+      directorCognitiveState = 'CALM_PROGRESSING';
+      directorSmokeBoost = 0;
+      directorGrowthBoost = 0;
+      const briefEl = document.getElementById('realCaseBrief');
+      if (briefEl) {
+        if (realCase) {
+          briefEl.hidden = false;
+          briefEl.textContent = `Gerçek Vaka: ${realCase.event_name} (${realCase.event_date}) · ${realCase.narrator} — ${realCase.lessons?.[0] || realCase.title}`;
+        } else {
+          briefEl.hidden = true;
+          briefEl.textContent = '';
+        }
+      }
       if (sc === 'earthquake' && activeVariation.shakingSeconds) {
         layout.shakingSeconds = activeVariation.shakingSeconds;
       }
@@ -1497,6 +1559,10 @@
 
         section('Kişiselleştirilmiş AFAD değerlendirmesi (S11)', debrief.summary_text);
         lastDebriefSpeech = debrief.summary_text;
+
+        if (debrief.behavioral_profile) {
+          section('Davranışsal & bilişsel analiz (AI Yönetmen)', debrief.behavioral_profile.summary_tr);
+        }
 
         for (const item of debrief.coaching_items || []) {
           const card = document.createElement('div');
@@ -1789,6 +1855,7 @@
         `Mock AUC: ${mData.test_metrics?.roc_auc ?? '--'}`;
 
       if (personal) {
+        cachedMasteryBySkill = personal.mastery_by_skill || {};
         if (personal.plan) displayPlan(personal.plan);
         bars.innerHTML = `
           <div class="bar-head">
@@ -1884,6 +1951,10 @@
         door_opened: state.doorOpened,
         crouching: state.crouching,
         completed: state.completed,
+        blackout_active: state.blackoutActive,
+        flashlight_on: flashlightOn,
+        aftershock_active: tSec() < directorAftershockUntil,
+        cognitive_state: directorCognitiveState,
       }),
       onAction: action => {
         if (action === 'hint') requestHint();
@@ -1905,6 +1976,135 @@
       },
     });
 
+    async function loadRealCasesMenu() {
+      const sel = document.getElementById('realCaseSelect');
+      if (!sel) return;
+      try {
+        const res = await fetch('/api/real-scenarios');
+        if (!res.ok) return;
+        const { scenarios } = await res.json();
+        sel.innerHTML = '<option value="">18 Gerçek Vakadan Seç…</option>';
+        for (const item of scenarios || []) {
+          const opt = document.createElement('option');
+          opt.value = item.scenario_id;
+          const tag = item.scenario === 'fire' ? '🔥' : '🌍';
+          opt.textContent = `${tag} ${item.event_name.slice(0, 26)} · ${item.narrator}`;
+          sel.appendChild(opt);
+        }
+      } catch {}
+    }
+
+    async function launchRealCase(scenarioId) {
+      const reasonEl = document.getElementById('directorReason');
+      if (reasonEl) reasonEl.textContent = 'Gerçek vaka 3B senaryoya derleniyor ve S17 Critic ile denetleniyor…';
+      try {
+        const res = await fetch('/api/scenario/compile-real', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ scenario_id: scenarioId, user_id: player.value }),
+        });
+        if (!res.ok) throw new Error();
+        const { spec, critic } = await res.json();
+        const sel = document.getElementById('realCaseSelect');
+        if (sel && spec.scenario_id) sel.value = spec.scenario_id;
+        startScenario(spec.scenario, 'random', spec.variation_3d, spec.real_case);
+        if (reasonEl) {
+          const recNote = spec.recommended_for_skill ? ` · BKT Hedef: ${spec.recommended_for_skill}` : '';
+          reasonEl.textContent = `✓ S17 Onay (${critic.quality_score}/100)${recNote} · ${spec.real_case.title}`;
+        }
+        voice?.announce(`Gerçek vaka başlatıldı: ${spec.real_case.event_name}. ${spec.real_case.lessons?.[0] || ''}`);
+      } catch {
+        if (reasonEl) reasonEl.textContent = 'Gerçek vaka derlenemedi.';
+      }
+    }
+
+    document.getElementById('btnPlayRealCase')?.addEventListener('click', () => {
+      const sid = document.getElementById('realCaseSelect')?.value;
+      if (sid) launchRealCase(sid);
+    });
+    document.getElementById('btnAiRecommendCase')?.addEventListener('click', () => launchRealCase('auto'));
+
+    async function pollAIDirector(elapsed) {
+      if (directorBusy || state.completed || pausedAt !== null || elapsed < 2.2) return;
+      directorBusy = true;
+      try {
+        const dWin = Math.hypot(state.x - THREE.MathUtils.clamp(state.x, WIN_X1, WIN_X2), state.z + HALF_D);
+        const dDesk = Math.hypot(state.x - deskGroup.position.x, state.z - deskGroup.position.z);
+        const dElev = Math.hypot(state.x - (-1.65), state.z - (HALL_END_Z - 0.25));
+        const dFire = Math.hypot(state.x - fireGroup.position.x, state.z - fireGroup.position.z);
+        const res = await fetch('/api/director/tick', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            scenario: state.scenario,
+            elapsed_sec: elapsed,
+            shaking_active: state.shakingActive,
+            blackout_active: state.blackoutActive,
+            fire_extinguished: state.fireExtinguished,
+            door_opened: state.doorOpened,
+            posture: state.posture,
+            completed_actions: state.events.filter(e => !e.is_error).map(e => e.action_id),
+            fired_injects: [...directorInjects],
+            recent_poses: state.poseSamples.slice(-18),
+            mastery_by_skill: cachedMasteryBySkill,
+            real_case: state.realCase || null,
+            x: state.x, z: state.z,
+            dist_window: dWin, dist_desk: dDesk, dist_elevator: dElev, dist_fire: dFire,
+          }),
+        });
+        if (!res.ok) return;
+        const dec = await res.json();
+        directorCognitiveState = dec.cognitive_state;
+
+        const badge = document.getElementById('directorStateBadge');
+        if (badge) {
+          badge.textContent = dec.cognitive_label_tr;
+          badge.className = 'badge ' + (
+            dec.cognitive_state === 'HIGH_RISK_EXPOSURE' || dec.cognitive_state === 'PANIC_ERRATIC'
+              ? 'err'
+              : (dec.cognitive_state === 'HESITATING_FREEZE' ? '' : 'ok')
+          );
+        }
+        const pEl = document.getElementById('dirPanic');
+        const prEl = document.getElementById('dirPressure');
+        const hEl = document.getElementById('dirHesit');
+        const rEl = document.getElementById('directorReason');
+        if (pEl) pEl.textContent = `Panik: ${Math.round((dec.panic_index || 0) * 100)}%`;
+        if (prEl) prEl.textContent = `Gerçekçilik: ${Math.round((dec.difficulty_pressure || 0.5) * 100)}%`;
+        if (hEl) hEl.textContent = `Tereddüt: ${(dec.hesitation_sec || 0).toFixed(1)} sn`;
+        if (rEl && dec.reason_tr) rEl.textContent = dec.reason_tr;
+
+        const tag = dec.inject_payload?.tag || dec.inject_event;
+        if (dec.inject_event && tag && !directorInjects.has(tag)) {
+          directorInjects.add(tag);
+          const log = document.getElementById('eventLog');
+          const div = document.createElement('div');
+          div.className = 'ev-item';
+          div.style.borderLeftColor = '#f59e0b';
+          div.textContent = `${elapsed.toFixed(1)} sn · [AI] ${dec.reason_tr}`;
+          log?.prepend(div);
+
+          if (dec.inject_event === 'INJECT_BLACKOUT') {
+            realism?.triggerBlackout(state);
+          } else if (dec.inject_event === 'INJECT_AFTERSHOCK') {
+            directorAftershockUntil = elapsed + (dec.inject_payload?.duration_sec || 3.8);
+            playBeep(110, 0.3, 'sawtooth', 0.08);
+          } else if (dec.inject_event === 'INJECT_SMOKE_SURGE') {
+            directorSmokeBoost += dec.inject_payload?.fog_boost || 0.04;
+            directorGrowthBoost += dec.inject_payload?.growth_boost || 0.015;
+          }
+          if (dec.coach_message) {
+            voice?.announce(dec.coach_message, { urgent: dec.inject_payload?.urgency === 'high' });
+          }
+        }
+      } catch {
+        // Non-blocking live telemetry tick
+      } finally {
+        directorBusy = false;
+      }
+    }
+
+    loadRealCasesMenu();
     const vr = createVR({renderer, scene, camera, state, startScenario, interact:interactNearby, resize});
     function animate(now, frame) {
       if (pausedAt !== null) return;
@@ -1970,9 +2170,14 @@
       }
 
       const elapsed = tSec();
-      const active = state.shakingActive && elapsed < layout.shakingSeconds;
+      const dynamicAftershock = elapsed < directorAftershockUntil;
+      const active = (state.shakingActive && elapsed < layout.shakingSeconds) || dynamicAftershock;
       updateStreet(elapsed, active);
       physics.step(dt, elapsed, active);
+      if (elapsed - directorLastTick >= 1.8) {
+        directorLastTick = elapsed;
+        pollAIDirector(elapsed);
+      }
 
       // Update indoor seismic dust motes
       const showDust = state.scenario === 'earthquake' && elapsed > 0.6 && elapsed < layout.shakingSeconds + 4.5;
@@ -2009,7 +2214,7 @@
       // Dynamic stratified smoke visibility in Fire scenario (clearer when crouching, clearest when crawling!)
       if (state.scenario === 'fire') {
         const inRoomSmoke = state.z < HALF_D && !state.fireExtinguished;
-        const standingFog = activeVariation?.smokeFogStanding ?? 0.095;
+        const standingFog = (activeVariation?.smokeFogStanding ?? 0.095) + directorSmokeBoost;
         const targetFog = !inRoomSmoke ? 0.018 : (state.posture === 'crawl' ? 0.013 : (state.posture === 'crouch' ? 0.024 : standingFog));
         scene.fog.density += (targetFog - scene.fog.density) * Math.min(1, dt * 3.0);
       } else {
@@ -2050,7 +2255,7 @@
         } else if (state.completed) {
           banner.style.display = 'block'; banner.className = 'status-banner safe';
           setBanner(banner, 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!');
-        } else if (activeVariation?.aftershockAt && elapsed >= activeVariation.aftershockAt && elapsed <= activeVariation.aftershockAt + 3.6) {
+        } else if (dynamicAftershock || (activeVariation?.aftershockAt && elapsed >= activeVariation.aftershockAt && elapsed <= activeVariation.aftershockAt + 3.6)) {
           setRumble(true);
           banner.style.display = 'block'; banner.className = 'status-banner';
           setBanner(banner, 'ARTÇI SARSINTI! SABİT KAL, ÇÖMEL & EŞYALARA DİKKAT ET!');
@@ -2086,7 +2291,7 @@
           recordEvent('CROUCH_BELOW_SMOKE', 'center', false, 'Room', 'Duman tabakasının altında çömelerek hareket edildi');
         }
         if (!state.fireExtinguished) {
-          const growth = 1.0 + Math.min(0.55, elapsed * (activeVariation?.fireGrowthRate ?? 0.018));
+          const growth = 1.0 + Math.min(0.65, elapsed * ((activeVariation?.fireGrowthRate ?? 0.018) + directorGrowthBoost));
           fireLight.intensity = (3.8 + Math.sin(now * 0.025) * 1.3) * growth;
           for (let i = 0; i < plume.length; i++) {
             const rise = (now * 0.00052 + i / plume.length) % 1;

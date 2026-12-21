@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import json
+import os
 import re
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Optional
 
@@ -73,7 +77,45 @@ SAFETY_RULES = [
         "earthquake",
         "afet ve acil durum çantası ilk 72 saat su fener düdük",
     ),
+    (
+        ("elektrik", "karanlık", "karanlik", "fener", "ışık", "isik"),
+        "Elektrik kesildiğinde panik yapma; F tuşuyla el fenerini aç, açık alev/çakmak kesinlikle kullanma ve yeşil çıkış tabelasına yönel.",
+        None,
+        "deprem elektrik kesintisi el feneri açık alev kullanma",
+    ),
+    (
+        ("artçı", "artci", "tekrar sarsıntı", "tekrar sallan"),
+        "Artçı sarsıntı başladığında hemen olduğun yerde çömelip başını ve boynunu koru; hasarlı duvarlardan ve düşebilecek eşyalardan uzak dur.",
+        "earthquake",
+        "artçı sarsıntı deprem sonrası korunma çök kapan tutun",
+    ),
 ]
+
+
+def _optional_gemini_voice_reply(transcript: str, state: dict, citations: list[dict]) -> Optional[str]:
+    """Synthesize a concise, AFAD-grounded Turkish voice answer via Gemini when GEMINI_API_KEY is set."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key or not citations:
+        return None
+    model = os.environ.get("LUNA_VOICE_MODEL", "gemini-2.5-flash")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    prompt = (
+        "Sen LUNA afet eğitim simülasyonunun AFAD kaynaklı canlı sesli koçusun. "
+        "Yalnızca verilen AFAD alıntılarına ve oyuncunun anlık durumuna dayanarak en fazla 2 kısa, net Türkçe cümleyle yanıt ver. "
+        "Asla asansör, balkon, atlama veya güvensiz eylem önerme.\n"
+        f"Soru: {transcript}\n"
+        f"Durum: {json.dumps(state, ensure_ascii=False)}\n"
+        f"AFAD Kaynakları: {json.dumps([c['snippet'] for c in citations[:2]], ensure_ascii=False)}"
+    )
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=3.5) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        text = payload["candidates"][0]["content"]["parts"][0]["text"].strip()
+        return re.sub(r"\s+", " ", text) if text else None
+    except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError):
+        return None
 
 
 def _extract_clean_snippet(text: str, max_chars: int = 240) -> str:
@@ -214,11 +256,15 @@ def handle_voice_query(
     if any(k in norm for k in ("ne yapmalıyım", "ne yapmaliyim", "ne yapayım", "ne yapayim", "ipucu", "yardım", "yardim", "sıradaki", "siradaki")):
         if state.get("completed"):
             speech = "Tahliyeyi tamamladın. Raporu açarak performans özetini inceleyebilirsin."
+        elif state.get("aftershock_active"):
+            speech = "Artçı sarsıntı sürüyor! Hemen C tuşuyla çömel, başını koru ve sarsıntı bitene kadar sabit kal."
         elif state.get("door_opened"):
             speech = "Çıkış kapısı açık. Asansörü kullanmadan sağdaki tahliye merdivenlerinden yeşil alana in."
         else:
             step = _next_step_for_state(state)
             speech = STEP_SPEECH.get(step, "Güvenli tahliye adımlarını takip et.")
+            if state.get("blackout_active") and not state.get("flashlight_on"):
+                speech = f"Elektrik kesik — önce F ile el fenerini aç. {speech}"
         citations = _rag_citations(speech, scenario=scenario, chunks_path=chunks_path)
         return {
             "intent": "contextual_hint",
@@ -260,8 +306,8 @@ def handle_voice_query(
         citations = _rag_citations(transcript, scenario=None, chunks_path=chunks_path)
 
     if citations:
-        top = citations[0]
-        speech = f"AFAD rehberine göre: {top['snippet']}"
+        llm_speech = _optional_gemini_voice_reply(transcript, state, citations)
+        speech = llm_speech or f"AFAD rehberine göre: {citations[0]['snippet']}"
     else:
         step = _next_step_for_state(state)
         speech = STEP_SPEECH.get(step, "Şu anki senaryoda sakin kal ve güvenli tahliye adımlarını izle.")

@@ -262,9 +262,42 @@ def generate_debrief(
     elif metrics and metrics.get("first_action_sec") is not None:
         next_focus_text = f"İlk tepki süren {metrics['first_action_sec']} sn ölçüldü; bir sonraki turda tepki hızını koru."
 
+    # Behavioral psychology summary derived from live pose telemetry
+    behavioral_profile = None
+    if metrics:
+        panic_idx = float(metrics.get("panic_jitter_index", 0.0) or 0.0)
+        hesit = metrics.get("hesitation_sec")
+        exposure = float(metrics.get("hazard_exposure_sec", 0.0) or 0.0)
+        label_tr = metrics.get("behavioral_profile_tr") or "Soğukkanlı & Kontrollü Tepki"
+        stability_pct = int(round((1.0 - min(1.0, panic_idx)) * 100))
+        behavioral_profile = {
+            "label_tr": label_tr,
+            "stability_pct": stability_pct,
+            "hesitation_sec": hesit,
+            "hazard_exposure_sec": exposure,
+            "summary_tr": (
+                f"Davranışsal profil: {label_tr}. "
+                f"Stres altında yön/hareket istikrarı %{stability_pct}, "
+                f"korumasız tehlike maruziyeti {exposure:.1f} sn"
+                + (f", ilk tepki gecikmesi {hesit:.1f} sn." if hesit is not None else ".")
+            ),
+        }
+
     # Real-life survivor parallel from Demir's verified 18-case corpus (real_scenarios RAG)
     real_life_parallel = None
-    if SCENARIO_CHUNKS_PATH.exists():
+    played_case = score_report.get("real_case") if isinstance(score_report.get("real_case"), dict) else None
+    if played_case:
+        real_life_parallel = {
+            "scenario_id": played_case.get("scenario_id"),
+            "event_name": played_case.get("event_name", ""),
+            "event_date": played_case.get("event_date", ""),
+            "location": played_case.get("location", ""),
+            "narrator": played_case.get("narrator", ""),
+            "publisher": played_case.get("publisher", ""),
+            "source_url": played_case.get("source_url", ""),
+            "excerpt": _clean_excerpt(played_case.get("summary", "") or played_case.get("quote", ""), max_chars=240),
+        }
+    elif SCENARIO_CHUNKS_PATH.exists():
         parallel_query = (
             coaching_items[0]["title"] + " " + coaching_items[0]["advice"]
             if coaching_items
@@ -288,6 +321,7 @@ def generate_debrief(
         "component": "S11 Debrief Agent (ReVeRse + AFAD RAG)",
         "generation_mode": generation_mode,
         "summary_text": summary_text,
+        "behavioral_profile": behavioral_profile,
         "coaching_items": coaching_items,
         "reflective_question": reflective_question,
         "next_focus_text": next_focus_text,
