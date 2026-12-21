@@ -271,7 +271,13 @@ def chunk_document(
     return chunks
 
 
-def build_vector_indexes(chunks: List[dict]) -> None:
+def build_vector_indexes(
+    chunks: List[dict],
+    faiss_path: Path = FAISS_PATH,
+    chroma_dir: Path = CHROMA_DIR,
+    collection_name: str = CHROMA_COLLECTION,
+    extra_metadata_keys: Tuple[str, ...] = (),
+) -> None:
     """Embed all chunks and persist both FAISS and ChromaDB vector indexes."""
     import chromadb
     import faiss
@@ -285,19 +291,37 @@ def build_vector_indexes(chunks: List[dict]) -> None:
     embeddings = embed_passages(passages, batch_size=32)
 
     # 1. Persist FAISS IndexFlatIP (cosine similarity via L2-normalized vectors)
+    faiss_path.parent.mkdir(parents=True, exist_ok=True)
     index = faiss.IndexFlatIP(embeddings.shape[1])
     index.add(embeddings)
-    faiss.write_index(index, str(FAISS_PATH))
+    faiss.write_index(index, str(faiss_path))
 
     # 2. Persist ChromaDB collection
-    if CHROMA_DIR.exists():
-        shutil.rmtree(CHROMA_DIR)
-    CHROMA_DIR.mkdir(parents=True, exist_ok=True)
-    client = chromadb.PersistentClient(path=str(CHROMA_DIR))
+    if chroma_dir.exists():
+        shutil.rmtree(chroma_dir)
+    chroma_dir.mkdir(parents=True, exist_ok=True)
+    client = chromadb.PersistentClient(path=str(chroma_dir))
     collection = client.get_or_create_collection(
-        name=CHROMA_COLLECTION,
+        name=collection_name,
         metadata={"hnsw:space": "cosine"},
     )
+
+    def _chunk_meta(c: dict) -> dict:
+        meta = {
+            "doc_id": str(c["doc_id"]),
+            "source_pdf": str(c.get("source_pdf", "")),
+            "scenario": str(c["scenario"]),
+            "topic": str(c["topic"]),
+            "section": str(c["section"]),
+            "page_start": int(c.get("page_start", 1)),
+            "page_end": int(c.get("page_end", 1)),
+            "is_official_afad": bool(c.get("is_official_afad", False)),
+        }
+        for key in extra_metadata_keys:
+            val = c.get(key)
+            if isinstance(val, (str, int, float, bool)):
+                meta[key] = val
+        return meta
 
     batch_size = 200
     for start in range(0, len(chunks), batch_size):
@@ -307,19 +331,7 @@ def build_vector_indexes(chunks: List[dict]) -> None:
             ids=[c["chunk_id"] for c in batch],
             embeddings=emb_batch,
             documents=[c["text"] for c in batch],
-            metadatas=[
-                {
-                    "doc_id": str(c["doc_id"]),
-                    "source_pdf": str(c["source_pdf"]),
-                    "scenario": str(c["scenario"]),
-                    "topic": str(c["topic"]),
-                    "section": str(c["section"]),
-                    "page_start": int(c["page_start"]),
-                    "page_end": int(c["page_end"]),
-                    "is_official_afad": bool(c["is_official_afad"]),
-                }
-                for c in batch
-            ],
+            metadatas=[_chunk_meta(c) for c in batch],
         )
 
 

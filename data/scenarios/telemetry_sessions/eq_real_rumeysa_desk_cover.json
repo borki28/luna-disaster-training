@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "eq_real_rumeysa_desk_cover",
+  "user_id": "real_case_reconstruction",
+  "scenario": "earthquake",
+  "control_mode": "wasd_walk",
+  "room_size_m": { "width": 4.2, "depth": 3.8, "height": 2.8 },
+  "started_at_utc": "2023-02-06T01:17:35Z",
+  "duration_sec": 10.0,
+  "events": [
+    {
+      "t_sec": 0.0,
+      "action_id": "SIM_START",
+      "zone": "center",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "6 Subat Kahramanmaras M7.7 depremi basladi (Rumeysa Yalcinkaya vakasi rekonstrüksiyonu)"
+    },
+    {
+      "t_sec": 2.4,
+      "action_id": "MOVE_AWAY_FROM_WINDOW",
+      "zone": "safe_inner",
+      "is_error": false,
+      "target_object": "Window",
+      "details": "Pencereden ve dis duvardan ic bolgeye gecildi"
+    },
+    {
+      "t_sec": 4.2,
+      "action_id": "DROP_COVER_HOLD",
+      "zone": "desk_safe_zone",
+      "is_error": false,
+      "target_object": "SturdyDesk",
+      "details": "Cep telefonu alinip hemen saglam masanin altina Cok-Kapan-Tutun pozisyonu alindi"
+    },
+    {
+      "t_sec": 10.0,
+      "action_id": "SHAKING_STOPPED",
+      "zone": "desk_safe_zone",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "10. saniyede yapisal cokme gerceklesti; masa altinda yasam boslugu korundu"
+    }
+  ],
+  "pose_samples": [
+    { "t_sec": 0.0, "x": 0.8, "y": 1.65, "z": -0.6, "yaw_deg": 180.0, "pitch_deg": -5.0, "is_crouching": false, "speed_mps": 0.0, "hazard_distance_m": 0.8 },
+    { "t_sec": 2.5, "x": -0.6, "y": 1.65, "z": -0.8, "yaw_deg": -120.0, "pitch_deg": -10.0, "is_crouching": false, "speed_mps": 1.4, "hazard_distance_m": 1.6 },
+    { "t_sec": 4.2, "x": -1.4, "y": 0.82, "z": -1.2, "yaw_deg": -90.0, "pitch_deg": -25.0, "is_crouching": true, "speed_mps": 0.2, "hazard_distance_m": 2.1 },
+    { "t_sec": 10.0, "x": -1.4, "y": 0.78, "z": -1.2, "yaw_deg": -90.0, "pitch_deg": -30.0, "is_crouching": true, "speed_mps": 0.0, "hazard_distance_m": 2.1 }
+  ]
+}
