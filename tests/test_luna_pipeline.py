@@ -18,7 +18,11 @@ from session_tracker import SessionMasteryTracker
 from dag_scorer import score_telemetry_session  # noqa: E402
 
 sys.path.insert(0, str(REPO_ROOT))
-from data.scripts.rag_search import search_afad_rules  # noqa: E402
+from data.scripts.rag_search import (  # noqa: E402
+    search_afad_rules,
+    search_combined_knowledge,
+    search_real_scenarios,
+)
 
 from run_session_assessment import assess_sessions
 
@@ -471,5 +475,99 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertEqual(len(analytics["skill_breakdown"]), 6)
         csv_text = export_students_csv()
         self.assertIn("user_id,session_count,avg_score,critical_errors,scenarios_covered,risk_level", csv_text)
+
+    def test_real_life_scenarios_dataset_and_provenance(self) -> None:
+        scenarios_path = REPO_ROOT / "data" / "scenarios" / "real_life_scenarios.json"
+        self.assertTrue(scenarios_path.exists())
+        dataset = json.loads(scenarios_path.read_text(encoding="utf-8"))
+        items = dataset.get("scenarios", [])
+        self.assertEqual(len(items), 18)
+
+        eq_items = [s for s in items if s["scenario"] == "earthquake"]
+        fire_items = [s for s in items if s["scenario"] == "fire"]
+        self.assertEqual(len(eq_items), 9)
+        self.assertEqual(len(fire_items), 9)
+
+        for item in items:
+            self.assertTrue(item["narrator"])
+            self.assertTrue(item["event_name"])
+            self.assertTrue(item["event_date"])
+            self.assertTrue(item["location"])
+            self.assertTrue(item["survivor_testimony_summary"])
+            self.assertGreaterEqual(len(item["verified_quotes"]), 1)
+            self.assertGreaterEqual(len(item["human_behavior_timeline"]), 1)
+            self.assertGreaterEqual(len(item["afad_rules_alignment"]), 1)
+            self.assertGreaterEqual(len(item["training_lessons_tr"]), 1)
+            url = item["source"]["url"]
+            self.assertTrue(url.startswith("https://"))
+            self.assertNotIn("vertexaisearch.cloud.google.com", url)
+            ref = item.get("telemetry_session_ref")
+            if ref:
+                self.assertTrue((REPO_ROOT / ref).exists(), f"Missing telemetry ref: {ref}")
+
+    def test_real_life_telemetry_sessions_schema_and_scoring(self) -> None:
+        import jsonschema
+
+        schema = json.loads(
+            (REPO_ROOT / "data" / "schemas" / "telemetry_session.schema.json").read_text(encoding="utf-8")
+        )
+        session_files = sorted((REPO_ROOT / "data" / "scenarios" / "telemetry_sessions").glob("*.json"))
+        self.assertEqual(len(session_files), 8)
+
+        sessions = []
+        reports_by_id = {}
+        for path in session_files:
+            session = json.loads(path.read_text(encoding="utf-8"))
+            jsonschema.validate(instance=session, schema=schema)
+            report = score_telemetry_session(
+                session,
+                rag_chunks_path=REPO_ROOT / "data" / "processed" / "real_scenarios_rag_chunks.jsonl",
+            )
+            self.assertGreater(len(report["rag_grounding_refs"]), 0)
+            sessions.append(session)
+            reports_by_id[session["session_id"]] = report
+
+        self.assertEqual(len(reports_by_id["eq_real_mete_deniz_premature_exit"]["critical_errors"]), 1)
+        self.assertLess(reports_by_id["eq_real_mete_deniz_premature_exit"]["final_score"], 50.0)
+        self.assertEqual(reports_by_id["eq_real_kazuko_office_evac"]["final_score"], 100.0)
+        self.assertGreater(reports_by_id["fire_real_orhan_empty_extinguisher"]["final_score"], 80.0)
+
+        assessed = assess_sessions(sessions)
+        self.assertEqual(len(assessed["sessions"]), 8)
+        self.assertEqual(assessed["personal_mastery"][0]["session_count"], 8)
+
+    def test_real_scenarios_rag_indexes_and_search(self) -> None:
+        import chromadb
+        import faiss
+
+        chunks_path = REPO_ROOT / "data" / "processed" / "real_scenarios_rag_chunks.jsonl"
+        chunks = [json.loads(ln) for ln in chunks_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        self.assertEqual(len(chunks), 36)
+        self.assertEqual({c["scenario"] for c in chunks}, {"earthquake", "fire"})
+
+        faiss_index = faiss.read_index(str(REPO_ROOT / "data" / "processed" / "real_scenarios_faiss.index"))
+        self.assertEqual(faiss_index.ntotal, len(chunks))
+
+        chroma_client = chromadb.PersistentClient(
+            path=str(REPO_ROOT / "data" / "processed" / "real_scenarios_chroma")
+        )
+        col = chroma_client.get_collection("real_disaster_scenarios")
+        self.assertEqual(col.count(), len(chunks))
+
+        queries = [
+            ("Deprem anında dışarı kaçmaya çalışan kişinin başına ne geldi?", "earthquake"),
+            ("Kapı sıcaksa ve merdiven dumanlıysa ıslak havlu ile ne yapıldı?", "fire"),
+        ]
+        for query, scenario in queries:
+            for backend in ("hybrid", "faiss", "chroma", "lexical"):
+                hits = search_real_scenarios(query, top_k=3, scenario=scenario, backend=backend)
+                self.assertEqual(len(hits), 3, f"Expected top-3 for backend={backend}, query={query}")
+                self.assertTrue(all(h["text"] and h.get("narrator") and h.get("source_url") for h in hits))
+
+        combined = search_combined_knowledge("Depremde masanın altına girme ve AFAD kuralları", top_k=6, scenario="earthquake")
+        source_types = {item["source_type"] for item in combined}
+        self.assertEqual(source_types, {"afad_rule", "real_survivor_scenario"})
+
+
 if __name__ == "__main__":
     unittest.main()

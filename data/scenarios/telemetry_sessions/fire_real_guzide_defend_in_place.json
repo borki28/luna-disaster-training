@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "fire_real_guzide_defend_in_place",
+  "user_id": "real_case_reconstruction",
+  "scenario": "fire",
+  "control_mode": "wasd_walk",
+  "room_size_m": { "width": 5.0, "depth": 4.2, "height": 2.8 },
+  "started_at_utc": "2025-05-10T14:20:00Z",
+  "duration_sec": 32.0,
+  "events": [
+    {
+      "t_sec": 0.0,
+      "action_id": "SIM_START",
+      "zone": "living_room",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "Burdur 3. kat apartman yangini (Guzide Donmez vakasi rekonstrüksiyonu)"
+    },
+    {
+      "t_sec": 6.5,
+      "action_id": "TRIGGER_FIRE_ALARM",
+      "zone": "balcony",
+      "is_error": false,
+      "target_object": "Phone112",
+      "details": "Komsularin 'Yangin var' uyarisiyla durum anlasildi ve 112 acil cagri bildirildi"
+    },
+    {
+      "t_sec": 12.0,
+      "action_id": "CHECK_DOOR_TEMP",
+      "zone": "exit_door",
+      "is_error": false,
+      "target_object": "ExitDoor",
+      "details": "Dis kapi aralandiginda merdiven boslugunun tamamen siyah dumanla dolu oldugu gorulup kapi geri kapatildi"
+    },
+    {
+      "t_sec": 19.5,
+      "action_id": "CROUCH_BELOW_SMOKE",
+      "zone": "exit_door",
+      "is_error": false,
+      "target_object": "WetTowels",
+      "details": "Kapinin altina iki adet islak havlu yerlestirilerek duman sizintisi kesildi ve itfaiye beklendi"
+    }
+  ],
+  "pose_samples": [
+    { "t_sec": 0.0, "x": 0.0, "y": 1.65, "z": 0.0, "yaw_deg": 0.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 0.0, "hazard_distance_m": 2.1 },
+    { "t_sec": 6.5, "x": -1.5, "y": 1.65, "z": -1.8, "yaw_deg": 0.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 1.2, "hazard_distance_m": 3.5 },
+    { "t_sec": 12.0, "x": 0.0, "y": 1.65, "z": 1.9, "yaw_deg": 180.0, "pitch_deg": -5.0, "is_crouching": false, "speed_mps": 1.4, "hazard_distance_m": 0.4 },
+    { "t_sec": 19.5, "x": 0.0, "y": 0.85, "z": 1.7, "yaw_deg": 180.0, "pitch_deg": -35.0, "is_crouching": true, "speed_mps": 0.3, "hazard_distance_m": 0.5 },
+    { "t_sec": 32.0, "x": -1.4, "y": 0.95, "z": -1.6, "yaw_deg": 0.0, "pitch_deg": 0.0, "is_crouching": true, "speed_mps": 0.8, "hazard_distance_m": 3.2 }
+  ]
+}

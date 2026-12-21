@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "eq_real_kazuko_office_evac",
+  "user_id": "real_case_reconstruction",
+  "scenario": "earthquake",
+  "control_mode": "wasd_walk",
+  "room_size_m": { "width": 6.0, "depth": 5.2, "height": 3.0 },
+  "started_at_utc": "2011-03-11T05:46:00Z",
+  "duration_sec": 54.0,
+  "events": [
+    {
+      "t_sec": 0.0,
+      "action_id": "SIM_START",
+      "zone": "office_36f",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "11 Mart 2011 Yokohama 36. kat ofis depremi basladi (Kazuko Maruyama vakasi rekonstrüksiyonu)"
+    },
+    {
+      "t_sec": 3.5,
+      "action_id": "MOVE_AWAY_FROM_WINDOW",
+      "zone": "safe_inner",
+      "is_error": false,
+      "target_object": "Window",
+      "details": "Cam cepheden ve devrilebilecek yatay dolaptan uzaklasildi"
+    },
+    {
+      "t_sec": 5.0,
+      "action_id": "DROP_COVER_HOLD",
+      "zone": "desk_safe_zone",
+      "is_error": false,
+      "target_object": "SturdyDesk",
+      "details": "Siddetli sallanti artinca calisma masasi altina Cok-Kapan-Tutun yapildi"
+    },
+    {
+      "t_sec": 32.0,
+      "action_id": "SHAKING_STOPPED",
+      "zone": "desk_safe_zone",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "Ana sarsinti durdu; devrilen 3 cekmeceli dolap sonrasi guvenlik degerlendirildi"
+    },
+    {
+      "t_sec": 38.0,
+      "action_id": "CHECK_HAZARDS",
+      "zone": "office_36f",
+      "is_error": false,
+      "target_object": "Cabinet",
+      "details": "Devrilen dolap ve artcilara karsi yuksekteki agir objeler kontrol edildi"
+    },
+    {
+      "t_sec": 44.0,
+      "action_id": "GRAB_EMERGENCY_BAG",
+      "zone": "desk_safe_zone",
+      "is_error": false,
+      "target_object": "EmergencyKit",
+      "details": "El cantasi, telefon ve acil malzemeler alindi"
+    },
+    {
+      "t_sec": 54.0,
+      "action_id": "EVACUATE_EXIT",
+      "zone": "evacuation_stairs",
+      "is_error": false,
+      "target_object": "Stairwell",
+      "details": "Asansorler devre disi oldugu icin yalnizca merdiven kullanilarak genis guvenli alana gecildi"
+    }
+  ],
+  "pose_samples": [
+    { "t_sec": 0.0, "x": -1.8, "y": 1.65, "z": -1.6, "yaw_deg": 0.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 0.0, "hazard_distance_m": 1.0 },
+    { "t_sec": 5.0, "x": -1.6, "y": 0.84, "z": -1.4, "yaw_deg": -30.0, "pitch_deg": -20.0, "is_crouching": true, "speed_mps": 0.5, "hazard_distance_m": 1.8 },
+    { "t_sec": 38.0, "x": 0.4, "y": 1.65, "z": 0.2, "yaw_deg": 120.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 1.1, "hazard_distance_m": 2.4 },
+    { "t_sec": 54.0, "x": 1.8, "y": 1.65, "z": 2.5, "yaw_deg": 180.0, "pitch_deg": -5.0, "is_crouching": false, "speed_mps": 1.3, "hazard_distance_m": 3.5 }
+  ]
+}

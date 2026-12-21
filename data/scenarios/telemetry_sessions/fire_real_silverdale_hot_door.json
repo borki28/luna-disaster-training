@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "fire_real_silverdale_hot_door",
+  "user_id": "real_case_reconstruction",
+  "scenario": "fire",
+  "control_mode": "wasd_walk",
+  "room_size_m": { "width": 3.6, "depth": 3.4, "height": 2.6 },
+  "started_at_utc": "2010-08-01T12:30:00Z",
+  "duration_sec": 26.0,
+  "events": [
+    {
+      "t_sec": 0.0,
+      "action_id": "SIM_START",
+      "zone": "bedroom",
+      "is_error": false,
+      "target_object": "SmokeAlarm",
+      "details": "Wellington Apartments 3. kat sabah yangini — duman alarmi caldi (kapali yatak odasi kapisi)"
+    },
+    {
+      "t_sec": 3.8,
+      "action_id": "TRIGGER_FIRE_ALARM",
+      "zone": "corridor_neighbor",
+      "is_error": false,
+      "target_object": "FireAlarmButton",
+      "details": "Duman alarmi sesiyle alt kat komsusu bina yangin ihbar butonunu cekti"
+    },
+    {
+      "t_sec": 7.5,
+      "action_id": "CHECK_DOOR_TEMP",
+      "zone": "bedroom_door",
+      "is_error": false,
+      "target_object": "BedroomDoor",
+      "details": "Kapali yatak odasi kapisina dokunuldu; kapi dokunulmayacak kadar sicakti ve koridorda alev vardi, kapi acilmadi"
+    },
+    {
+      "t_sec": 14.0,
+      "action_id": "CROUCH_BELOW_SMOKE",
+      "zone": "bedroom_window",
+      "is_error": false,
+      "target_object": "Window",
+      "details": "Yatak odasi kapisini kapali tutarak pencereye yoneldi ve itfaiye merdiveni kurtarmasini bekledi"
+    }
+  ],
+  "pose_samples": [
+    { "t_sec": 0.0, "x": -0.5, "y": 0.85, "z": -0.5, "yaw_deg": 90.0, "pitch_deg": 0.0, "is_crouching": true, "speed_mps": 0.0, "hazard_distance_m": 1.8 },
+    { "t_sec": 7.5, "x": 0.0, "y": 1.62, "z": 1.4, "yaw_deg": 180.0, "pitch_deg": -8.0, "is_crouching": false, "speed_mps": 1.1, "hazard_distance_m": 0.3 },
+    { "t_sec": 14.0, "x": 0.2, "y": 0.95, "z": -1.4, "yaw_deg": 0.0, "pitch_deg": 5.0, "is_crouching": true, "speed_mps": 1.2, "hazard_distance_m": 2.9 },
+    { "t_sec": 26.0, "x": 0.2, "y": 1.2, "z": -1.5, "yaw_deg": 0.0, "pitch_deg": -10.0, "is_crouching": true, "speed_mps": 0.0, "hazard_distance_m": 3.0 }
+  ]
+}

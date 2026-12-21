@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "eq_real_ertan_ozdemir_post_quake",
+  "user_id": "real_case_reconstruction",
+  "scenario": "earthquake",
+  "control_mode": "wasd_walk",
+  "room_size_m": { "width": 4.5, "depth": 4.0, "height": 2.7 },
+  "started_at_utc": "1999-08-17T00:02:00Z",
+  "duration_sec": 56.0,
+  "events": [
+    {
+      "t_sec": 0.0,
+      "action_id": "SIM_START",
+      "zone": "bedroom",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "17 Agustos 1999 Golcuk 03:02 depremi basladi (Ertan Ozdemir 5. kat vakasi rekonstrüksiyonu)"
+    },
+    {
+      "t_sec": 4.5,
+      "action_id": "MOVE_AWAY_FROM_WINDOW",
+      "zone": "safe_inner",
+      "is_error": false,
+      "target_object": "Television",
+      "details": "Sabitlenmemis televizyon yatak ucuna devrildi; cam ve dusen esya bolgesinden uzak duruldu"
+    },
+    {
+      "t_sec": 7.0,
+      "action_id": "DROP_COVER_HOLD",
+      "zone": "bedside_zone",
+      "is_error": false,
+      "target_object": "BedFrame",
+      "details": "Sarsinti sirasinda alcak pozisyonda kalinip aile bireyiyle sesli iletisim kuruldu"
+    },
+    {
+      "t_sec": 45.0,
+      "action_id": "SHAKING_STOPPED",
+      "zone": "bedside_zone",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "45 saniyelik ana sarsinti sona erdi"
+    },
+    {
+      "t_sec": 49.0,
+      "action_id": "CHECK_HAZARDS",
+      "zone": "center",
+      "is_error": false,
+      "target_object": "BreakerBox",
+      "details": "Dusen esyalar ve kapi cevresi engelleri kontrol edildi"
+    },
+    {
+      "t_sec": 56.0,
+      "action_id": "EVACUATE_EXIT",
+      "zone": "exit_door",
+      "is_error": false,
+      "target_object": "ExitDoor",
+      "details": "Sarsinti bitiminde aile ve komsularin carsafla tasima destegiyle 5. kattan guvenli tahliye edildi"
+    }
+  ],
+  "pose_samples": [
+    { "t_sec": 0.0, "x": -0.8, "y": 0.85, "z": -0.9, "yaw_deg": 20.0, "pitch_deg": -5.0, "is_crouching": true, "speed_mps": 0.0, "hazard_distance_m": 0.9 },
+    { "t_sec": 7.0, "x": -0.5, "y": 0.6, "z": -0.5, "yaw_deg": 45.0, "pitch_deg": -10.0, "is_crouching": true, "speed_mps": 0.4, "hazard_distance_m": 1.3 },
+    { "t_sec": 45.0, "x": -0.4, "y": 0.6, "z": -0.4, "yaw_deg": 90.0, "pitch_deg": 0.0, "is_crouching": true, "speed_mps": 0.0, "hazard_distance_m": 1.4 },
+    { "t_sec": 56.0, "x": 0.0, "y": 1.0, "z": 1.9, "yaw_deg": 180.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 0.8, "hazard_distance_m": 2.4 }
+  ]
+}
