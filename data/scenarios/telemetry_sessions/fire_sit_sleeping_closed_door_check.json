@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "fire_sit_sleeping_closed_door_check",
+  "user_id": "real_case_reconstruction",
+  "scenario": "fire",
+  "control_mode": "wasd_walk",
+  "room_size_m": { "width": 4.2, "depth": 3.8, "height": 2.7 },
+  "started_at_utc": "2026-12-21T02:45:00Z",
+  "duration_sec": 34.0,
+  "events": [
+    {
+      "t_sec": 0.0,
+      "action_id": "SIM_START",
+      "zone": "bedroom",
+      "is_error": false,
+      "target_object": "SmokeAlarm",
+      "details": "Gece uykudayken prizde asiri isinan cihaz nedeniyle duman alarmi caldi"
+    },
+    {
+      "t_sec": 4.5,
+      "action_id": "TRIGGER_FIRE_ALARM",
+      "zone": "bedroom",
+      "is_error": false,
+      "target_object": "HouseholdAlert",
+      "details": "Ev halki bagirarak uyandirildi ve bina ihbar butonu/112 bilgilendirildi"
+    },
+    {
+      "t_sec": 9.0,
+      "action_id": "CROUCH_BELOW_SMOKE",
+      "zone": "bedroom",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "Yataktan yere inilerek duman altinda comelerek kapiya ulasildi"
+    },
+    {
+      "t_sec": 13.0,
+      "action_id": "CHECK_DOOR_TEMP",
+      "zone": "bedroom_door",
+      "is_error": false,
+      "target_object": "BedroomDoor",
+      "details": "Kapali yatak odasi kapisi elin tersiyle kontrol edildi; soguk ve disarida duman az oldugu goruldu"
+    },
+    {
+      "t_sec": 21.0,
+      "action_id": "USE_EXTINGUISHER",
+      "zone": "hallway",
+      "is_error": false,
+      "target_object": "FireExtinguisher",
+      "details": "Elektrik sigortasi kesildikten sonra baslangic asamasindaki kucuk aleve PASS ile mudahale edildi"
+    },
+    {
+      "t_sec": 34.0,
+      "action_id": "EVACUATE_EXIT",
+      "zone": "exit_door",
+      "is_error": false,
+      "target_object": "ExitDoor",
+      "details": "Kapiyi arkadan kapatarak duman altinda egilip merdivenlerden disari cikildi"
+    }
+  ],
+  "pose_samples": [
+    { "t_sec": 0.0, "x": -1.1, "y": 0.72, "z": -1.0, "yaw_deg": 90.0, "pitch_deg": 0.0, "is_crouching": true, "speed_mps": 0.0, "hazard_distance_m": 2.3 },
+    { "t_sec": 9.0, "x": -0.4, "y": 0.88, "z": 0.2, "yaw_deg": 170.0, "pitch_deg": -10.0, "is_crouching": true, "speed_mps": 0.9, "hazard_distance_m": 1.6 },
+    { "t_sec": 21.0, "x": 0.8, "y": 0.92, "z": 1.0, "yaw_deg": 60.0, "pitch_deg": -15.0, "is_crouching": true, "speed_mps": 0.5, "hazard_distance_m": 1.1 },
+    { "t_sec": 34.0, "x": 0.0, "y": 0.90, "z": 1.8, "yaw_deg": 180.0, "pitch_deg": 0.0, "is_crouching": true, "speed_mps": 1.2, "hazard_distance_m": 2.6 }
+  ]
+}

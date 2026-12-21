@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0.0",
   "dataset_name": "LUNA Real-Life Earthquake & Fire Survivor Scenarios",
-  "description": "Curated corpus of 18 documented real-life earthquake and fire scenarios grounded in verified survivor interviews, memoirs, prosecutor testimonies, and official incident reports, aligned with AFAD rules and LUNA DAG telemetry actions.",
+  "description": "Curated corpus of 20 documented real-life earthquake and fire scenarios grounded in verified survivor interviews, memoirs, prosecutor testimonies, and official incident reports, aligned with AFAD rules and LUNA DAG telemetry actions.",
   "generated_at": "2026-12-21",
   "summary": {
-    "total_scenarios": 18,
-    "earthquake_count": 9,
-    "fire_count": 9,
-    "reconstructed_telemetry_sessions": 8
+    "total_scenarios": 20,
+    "earthquake_count": 10,
+    "fire_count": 10,
+    "reconstructed_telemetry_sessions": 12
   },
   "scenarios": [
     {
@@ -544,6 +544,65 @@
       }
     },
     {
+      "scenario_id": "eq_real_10_fadimana_tolu",
+      "scenario": "earthquake",
+      "topic": "first_aid",
+      "title": "30 Ekim 2020 İzmir: Markette Alışverişte Yakalanma, Yaşam Üçgeni ve Enkazda Panik Yönetimi",
+      "event_name": "30 Ekim 2020 İzmir Seferihisar/Bayraklı Depremi (M6.6)",
+      "event_date": "2020-10-30",
+      "location": "İzmir, Türkiye (Bayraklı, Yılmaz Erbek Apartmanı zemin kat market)",
+      "setting": "market_alisveris_gunduz",
+      "narrator": "Fadimana Tolu (53, emekli Sağlık Meslek Lisesi öğretmeni)",
+      "survivor_testimony_summary": "Askere gidecek oğlu için alışveriş yapmak üzere Yılmaz Erbek Apartmanı'nın zemin katındaki markette bulunan Fadimana Tolu, depremle birlikte marketin çıkış kapısına yakın bir noktada yere savruldu ve tavan üzerine çöktü. Sağlık Meslek Lisesi öğretmeni olması sayesinde bildiği hayatta kalma tekniklerini ve yaşam üçgenini uyguladı; yanında enkaz altında kalan Gülçin ve Hülya adlı iki kadına da panik yapmamaları, oksijeni idareli kullanmaları ve dolaşım için el-ayaklarını oynatmaları yönünde rehberlik etti. Cep telefonu bataryasını idareli kullanarak çocuklarına mesaj yazdı ve telefon ışığıyla AFAD ekiplerine yerini belli ederek 15,5 saat sonra sağ kurtarıldı.",
+      "verified_quotes": [
+        "İsimlerinin Gülçin ve Hülya olduğunu öğrendiğim kadınlara enkaz altında neler yapmaları gerektiğini anlattım. Onlara elini ayağını oynatmalarını söyledim. Enkaz altında panik halinde oldukları için oksijeni idareli kullanmalarını söyledim. Sesleri duymayınca onlara hep seslendim.",
+        "Ekiplerin sesini duyunca, o sözleri aklımda tutarak mesaj yoluyla çocuklarıma yazdım. Cep telefonu ışığımla ekiplere yerimi belli etmeye çalıştım. O sayede kurtarma ekipleri beni 15,5 saatte kurtardılar."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "onset_and_impact",
+          "action": "Market alışverişi sırasında sarsıntıyla çıkışa yakın noktada yere düştü ve yaşam üçgeni boşluğunda kaldı.",
+          "outcome_effect": "survival_adaptation"
+        },
+        {
+          "step": 2,
+          "phase": "entrapment_leadership",
+          "action": "Panikleyen diğer iki kişiye oksijeni idareli kullanma ve uzuvları hareket ettirme yönlendirmesi yaptı.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 3,
+          "phase": "rescue_signaling",
+          "action": "Bataryayı korumak için sesli arama yerine SMS mesajı kullandı ve ekipler yaklaşınca telefon ışığıyla yerini gösterdi.",
+          "outcome_effect": "protective"
+        }
+      ],
+      "dag_actions_observed": [
+        "DROP_COVER_HOLD"
+      ],
+      "critical_errors_or_hazards": [
+        "Market ve zemin kat ticari alanlarda yüksek raflar, cam vitrinler ve zemin kat yumuşak kat/kolon riskleri bulunur.",
+        "Enkaz altında panik ve sürekli bağırma oksijeni hızla tüketir."
+      ],
+      "afad_rules_alignment": [
+        "AFAD İlk 72 Saat Rehberi: Afet sonrası telefon hatlarını meşgul etmemek ve bataryayı korumak için SMS tercih edilmelidir.",
+        "AFAD Kalabalık Alan Kuralları: Market ve AVM'lerde raflardan uzaklaşıp sağlam tezgah/kolon yanında Çök-Kapan-Tutun uygulanmalıdır."
+      ],
+      "training_lessons_tr": [
+        "Alışveriş gibi günlük anlarda yakalanıldığında panik yerine sakin oksijen yönetimi ve SMS/ışık ile yer bildirimi hayati önem taşır.",
+        "Eğitimli bir birey kriz anında yanındaki diğer kişilerin de hayatta kalmasını sağlayabilir."
+      ],
+      "telemetry_session_ref": "data/scenarios/telemetry_sessions/eq_real_fadimana_market_triangle.json",
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "Enkaz altında da 'öğretmenlik' yapmış",
+        "url": "https://www.aa.com.tr/tr/turkiye/enkaz-altinda-da-ogretmenlik-yapmis/2032022",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
       "scenario_id": "fire_real_01_guzide_donmez",
       "scenario": "fire",
       "topic": "evacuation",
@@ -723,16 +782,16 @@
       }
     },
     {
-      "scenario_id": "fire_real_04_alper_erken_nama",
+      "scenario_id": "fire_real_04_alper_erken",
       "scenario": "fire",
       "topic": "evacuation",
-      "title": "21 Ocak 2025 Kartalkaya: Merdiven/Asansör Baca Etkisi, Islak Havluyla Kapı Sızdırmazlığı ve Elektrik Kesintisi",
+      "title": "21 Ocak 2025 Kartalkaya (8. Kat Misafir): Merdiven/Asansör Baca Etkisi, Islak Havlu ve Elektrik Kesintisi",
       "event_name": "21 Ocak 2025 Bolu Kartalkaya Grand Kartal Otel Yangını",
       "event_date": "2025-01-21",
-      "location": "Bolu, Türkiye (Kartalkaya, 8.–10. katlar)",
-      "setting": "cok_katli_otel_merdiven_ve_oda",
-      "narrator": "Alper Erken (49) & Mehmet Tahir Nama (33, otel fotoğrafçısı)",
-      "survivor_testimony_summary": "Aynı yangında 8. katta kalan Alper Erken ve 10. katta kalan Mehmet Tahir Nama, iç yangın merdiveni ve asansör boşluğunun baca etkisi yaparak kapı aralıklarından yoğun zehirli gaz ve duman pompaladığını anlattı. Elektrik kesilince elektronik kapılar dışarıdan açılamaz hale geldi. Erken ve yanındakiler kilitli koridor camını sehpayla kırdı; ağızlarını kapatmak ve gaz girişini engellemek için büyük havluları ıslatıp kapının altına yerleştirdiler ve yan çatıya yataklar atarak çarşaflarla indiler. Erken ayrıca panikle pencereden atlayanların maalesef hayatını kaybettiğini aktardı.",
+      "location": "Bolu, Türkiye (Kartalkaya, 8. kat)",
+      "setting": "cok_katli_otel_8_kat",
+      "narrator": "Alper Erken (49, otel misafiri)",
+      "survivor_testimony_summary": "8. kattaki köşe odasında ailesiyle kalan 49 yaşındaki Alper Erken, bağrışmalarla uyanıp kapıyı açtıktan kısa süre sonra elektriklerin kesildiğini ve elektronik otel kapılarının dışarıdan açılamaz hale geldiğini anlattı. Bina içindeki betonarme yangın merdiveni ile asansör boşluğunun baca etkisi yaparak kapı aralıklarından yoğun zehirli gaz ve duman taşıdığını belirtti. Kilitli koridor camını sehpayla kırdılar; ağızlarını kapatmak ve gaz sızıntısını engellemek için büyük havluları ıslatıp kapının altına yerleştirdiler ve yan binanın alçak çatısına yatak atıp çarşaflarla indiler.",
       "verified_quotes": [
         "İçerideki yangın merdiveni var, betonarme bir merdiven. Fakat oradan müthiş derecede gaz geliyordu. Oralar baca etkisi yapmıştı. O kapılar sızdırıyordu, iç yangın merdiveninin kapısından müthiş duman geliyordu. Diğer odalardan da ama en çok asansör tarafından geliyordu.",
         "Tahliye sırasında havluları ıslatıp insanların ağzına koyduk. Büyük havlularını ıslatıp gaz gelmesin diye kapının altına yerleştirdik... 'Atlama, bak itfaiye geliyor.' dememize rağmen o panikle atladılar ve vefat ettiler."
@@ -1059,6 +1118,66 @@
         "publisher": "Anadolu Ajansı (AA)",
         "title": "Yangından kurtulan öğrenciler yaşadıklarını savcıya anlattı",
         "url": "https://www.aa.com.tr/tr/turkiye/yangindan-kurtulan-ogrenciler-yasadiklarini-savciya-anlatti/699673",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "fire_real_10_mehmet_tahir_nama",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "title": "21 Ocak 2025 Kartalkaya (10. Kat Personel): Dumanlı İç Merdiven, Oda Değiştirme ve Kapı Altı Sızdırmazlığı",
+      "event_name": "21 Ocak 2025 Bolu Kartalkaya Grand Kartal Otel Yangını",
+      "event_date": "2025-01-21",
+      "location": "Bolu, Türkiye (Kartalkaya, 10. kat -> 8. kat)",
+      "setting": "cok_katli_otel_personel_ve_merdiven",
+      "narrator": "Mehmet Tahir Nama (33, otel fotoğrafçısı)",
+      "survivor_testimony_summary": "Otelin 10. katındaki odasında gece duman kokusu ve bağrışmalarla uyanan otel fotoğrafçısı Mehmet Tahir Nama, oteli tanıdığı için arkadaşıyla birlikte iç yangın merdiveninden aşağı inmeye çalıştı ancak yoğun duman nedeniyle yalnızca 2 kat inebildiler. Otelin bir tarafının tamamen dumanla kaplı olduğunu görünce dumanın henüz ulaşmadığı diğer taraftaki koridor sonu odasına geçtiler; oraya da duman gelmeye başlayınca havluyu ıslatıp kapının altına koydu ve diğer 15-20 misafirle birlikte çocukları çarşaflarla aşağı indirdikten sonra kendi inişinde yaklaşık 2 metreden düşerek yaralandı.",
+      "verified_quotes": [
+        "Daha önce de otelde çalıştığımız için hem personelin kullandığı hem bizim yangın merdiveni olarak adlandırdığımız merdivenlerden ne kadar aşağıya inersek o kadar iyi olur dedik. Mesafe kısalırsa atlarız diye düşündük. İki kata ancak inebildik.",
+        "Biz içerideki yangın merdivenini kullandık ama biz onu görebildik. Herkes nerede olduğunu veya nasıl inebildiğini bilemez. O hengamede göremez de o da olabilir."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "stair_attempt",
+          "action": "Bina planını bildiği için iç merdivenden inmeyi denedi ancak duman nedeniyle 8. katta durmak zorunda kaldı.",
+          "outcome_effect": "risk"
+        },
+        {
+          "step": 2,
+          "phase": "smoke_retreat",
+          "action": "Dumanlı kanattan uzaklaşıp temiz koridor sonundaki odaya geçti ve kapı altına ıslak havlu yerleştirdi.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 3,
+          "phase": "evacuation",
+          "action": "Çocukları çarşafla aşağı indirdikten sonra sonlara doğru inerken 2 metreden sırt üstü düştü ancak hayatta kaldı.",
+          "outcome_effect": "survival_adaptation"
+        }
+      ],
+      "dag_actions_observed": [
+        "CROUCH_BELOW_SMOKE",
+        "CHECK_DOOR_TEMP"
+      ],
+      "critical_errors_or_hazards": [
+        "Misafirlerin ve personelin duman içinde karanlıkta yangın merdivenini bulamaması; iç merdivenin dumana maruz kalması.",
+        "Yüksekten doğaçlama çarşafla iniş sırasında tutunma kaybı ve düşme riski."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Yangın Eğitimi: Konaklama tesislerine girişte en yakın kaçış merdiveninin yeri önceden öğrenilmelidir.",
+        "Duman ilerlediğinde geriye çekilip kapı altını ıslak havluyla kapatarak sızdırmazlık sağlamak gerekir."
+      ],
+      "training_lessons_tr": [
+        "Otel veya iş yerine girildiğinde acil çıkış kapılarının konumunu önceden kontrol etmek karanlıkta hayati fark yaratır.",
+        "Dumanla dolan merdivende ısrar etmek yerine temiz kanattaki kapıyı mühürlemek zaman kazandırır."
+      ],
+      "telemetry_session_ref": null,
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "Kartalkaya'daki yangından, sarkıttıkları çarşafla kurtulan otel fotoğrafçısı yaşadıklarını anlattı",
+        "url": "https://www.aa.com.tr/tr/gundem/kartalkayadaki-yangindan-sarkittiklari-carsafla-kurtulan-otel-fotografcisi-yasadiklarini-anlatti/3460612",
         "language": "tr",
         "verified_http_status": 200
       }
