@@ -1958,6 +1958,14 @@
       if (personal) {
         cachedMasteryBySkill = personal.mastery_by_skill || {};
         if (personal.plan) displayPlan(personal.plan);
+        if (personal.calibration_s5) {
+          const th = personal.calibration_s5.theta_by_scenario || {};
+          const topW = personal.weakness_s7?.top_weakness_skill || '--';
+          const psEl = document.getElementById('profileStats');
+          if (psEl) {
+            psEl.textContent += ` · S5 2PL-IRT θ(Deprem=${th.earthquake ?? 0}, Yangın=${th.fire ?? 0}) · S7 Odak: ${topW}`;
+          }
+        }
         bars.innerHTML = `
           <div class="bar-head">
             <span>Kişisel BKT Tahmini</span>
@@ -2112,8 +2120,12 @@
         if (sel && spec.scenario_id) sel.value = spec.scenario_id;
         startScenario(spec.scenario, 'random', spec.variation_3d, spec.real_case);
         if (reasonEl) {
-          const recNote = spec.recommended_for_skill ? ` · BKT Hedef: ${spec.recommended_for_skill}` : '';
-          reasonEl.textContent = `✓ S17 Onay (${critic.quality_score}/100)${recNote} · ${spec.real_case.title}`;
+          if (spec.curriculum_s8?.rationale_tr) {
+            reasonEl.textContent = `✓ S17 (${critic.quality_score}/100) · ${spec.curriculum_s8.rationale_tr}`;
+          } else {
+            const recNote = spec.recommended_for_skill ? ` · BKT Hedef: ${spec.recommended_for_skill}` : '';
+            reasonEl.textContent = `✓ S17 Onay (${critic.quality_score}/100)${recNote} · ${spec.real_case.title}`;
+          }
         }
         voice?.announce(`Gerçek vaka başlatıldı: ${spec.real_case.event_name}. ${spec.real_case.lessons?.[0] || ''}`);
       } catch {

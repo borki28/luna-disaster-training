@@ -36,6 +36,8 @@ sys.path.insert(0, str(REPO_ROOT))
 from components.ai_director.director import evaluate_director_tick
 from components.analytics.institutional import build_institutional_analytics, export_students_csv
 from components.analytics.orchestrator import run_training_pipeline
+from components.calibration_service.irt_elo import calibrate_trainee_proficiency
+from components.curriculum_planner.planner import plan_adaptive_curriculum
 from components.debrief_agent.debrief import generate_debrief
 from components.scenario_lab.bootstrap import run_synthetic_bootstrap
 from components.scenario_lab.compiler import (
@@ -45,6 +47,7 @@ from components.scenario_lab.compiler import (
 )
 from components.scenario_lab.critic import evaluate_scenario
 from components.session_analysis import learning_plan, summarize
+from components.weakness_predictor.predictor import predict_skill_weaknesses
 from components.voice_gateway.asr import detect_asr_backends, load_fleurs_tr_summary
 from components.voice_gateway.assistant import handle_voice_query
 from components.voice_gateway.vad import VoiceActivityDetector
@@ -121,7 +124,13 @@ def get_saved_mastery(user_id):
             skipped_files.append(sid)
     history.sort(key=lambda row: row[0])
     result = tracker.get_mastery(user_id)
-    result["plan"] = learning_plan([(r, f) for _, r, f in history], result)
+    pairs = [(r, f) for _, r, f in history]
+    result["plan"] = learning_plan(pairs, result)
+    result["calibration_s5"] = calibrate_trainee_proficiency(pairs, result["mastery_by_skill"])
+    result["weakness_s7"] = predict_skill_weaknesses(
+        result["mastery_by_skill"],
+        forgetting_risk_by_skill=result.get("forgetting_risk_by_skill"),
+    )
     result["skipped_files"] = skipped_files
 
     return result
@@ -328,8 +337,24 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
                 sid = str(data.get("scenario_id", "auto"))
                 if sid == "auto":
                     user_id = str(data.get("user_id", "vscode_demo_user"))
-                    mastery = get_saved_mastery(user_id).get("mastery_by_skill", {})
-                    spec = recommend_real_case_for_mastery(mastery, scenario=data.get("scenario"))
+                    saved = get_saved_mastery(user_id)
+                    s8_plan = plan_adaptive_curriculum(
+                        mastery_by_skill=saved.get("mastery_by_skill", {}),
+                        theta_by_scenario=saved.get("calibration_s5", {}).get("theta_by_scenario", {}),
+                        forgetting_risk_by_skill=saved.get("forgetting_risk_by_skill", {}),
+                        total_sessions=int(saved.get("session_count", 0)),
+                        scenario_filter=data.get("scenario"),
+                    )
+                    spec = s8_plan["compiled_spec"]
+                    spec["recommended_for_skill"] = s8_plan["weakness_summary"]["top_weakness_skill"]
+                    spec["curriculum_s8"] = {
+                        "rationale_tr": s8_plan["rationale_tr"],
+                        "irt_success_prob": s8_plan["recommended"]["irt_success_prob"],
+                        "weakness_score": s8_plan["recommended"]["weakness_score"],
+                        "flow_gap": s8_plan["recommended"]["flow_gap"],
+                        "theta_u": s8_plan["recommended"]["theta_u"],
+                        "item_beta": s8_plan["recommended"]["item_beta"],
+                    }
                 else:
                     spec = compile_real_case_scenario(sid)
                 critic = evaluate_scenario(spec, chunks_path=RAG_CHUNKS)

@@ -1,4 +1,5 @@
 import csv
+import math
 from datetime import datetime
 from pathlib import Path
 
@@ -69,13 +70,14 @@ class SessionMasteryTracker:
 
         return self.get_mastery(user_id)
 
-    def get_mastery(self, user_id):
+    def get_mastery(self, user_id, as_of_utc=None):
         mastery = {
             skill: params.p_init
             for skill, params in self.model.skill_params.items()
         }
 
         counts = dict.fromkeys(mastery, 0)
+        last_seen = {}
 
         history = sorted(
             (started, sid, observations)
@@ -84,15 +86,51 @@ class SessionMasteryTracker:
             if uid == user_id
         )
 
-        for _, _, observations in history:
+        for started, _, observations in history:
             for skill, correct in observations.items():
+                params = self.model.skill_params[skill]
+                # S4 SLR: Ebbinghaus spaced-repetition forgetting decay across multi-day gaps
+                if skill in last_seen:
+                    gap_days = max(0.0, (started - last_seen[skill]).total_seconds() / 86400.0)
+                    if gap_days > 1.0:
+                        lam = 0.045 / (1.0 + 0.35 * counts[skill])
+                        retention = math.exp(-lam * (gap_days - 1.0))
+                        mastery[skill] = params.p_init + (mastery[skill] - params.p_init) * retention
+
                 mastery[skill] = update_mastery(
                     mastery[skill],
                     correct,
-                    self.model.skill_params[skill]
+                    params
                 )
-
                 counts[skill] += 1
+                last_seen[skill] = started
+
+        # Optional forward forgetting risk projection as of `as_of_utc`
+        forgetting_risk = {}
+        ref_time = None
+        if as_of_utc is not None:
+            ref_time = (
+                datetime.fromisoformat(as_of_utc.replace("Z", "+00:00"))
+                if isinstance(as_of_utc, str)
+                else as_of_utc
+            )
+        elif history:
+            ref_time = history[-1][0]
+
+        for skill, params in self.model.skill_params.items():
+            if skill in last_seen and ref_time is not None:
+                gap_days = max(0.0, (ref_time - last_seen[skill]).total_seconds() / 86400.0)
+                if gap_days > 1.0:
+                    lam = 0.045 / (1.0 + 0.35 * counts[skill])
+                    retention = math.exp(-lam * (gap_days - 1.0))
+                    decayed = params.p_init + (mastery[skill] - params.p_init) * retention
+                    forgetting_risk[skill] = round(max(0.0, mastery[skill] - decayed), 4)
+                    if as_of_utc is not None:
+                        mastery[skill] = decayed
+                else:
+                    forgetting_risk[skill] = 0.0
+            else:
+                forgetting_risk[skill] = 0.0
 
         return {
             "user_id": user_id,
@@ -101,5 +139,6 @@ class SessionMasteryTracker:
                 k: round(v, 4)
                 for k, v in mastery.items()
             },
-            "observations_by_skill": counts
+            "observations_by_skill": counts,
+            "forgetting_risk_by_skill": forgetting_risk,
         }

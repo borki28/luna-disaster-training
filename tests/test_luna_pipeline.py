@@ -799,6 +799,64 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertIn("hint_policy", tick)
         self.assertIn("runtime_hint", tick)
 
+    def test_s4_forgetting_s5_irt_elo_s7_weakness_s8_curriculum_pipeline(self) -> None:
+        from components.calibration_service.irt_elo import calibrate_trainee_proficiency, irt_2pl_probability
+        from components.curriculum_planner.planner import plan_adaptive_curriculum
+        from components.mastery_tracker.session_tracker import SessionMasteryTracker, fit_demo_model
+        from components.weakness_predictor.predictor import predict_scenario_failure_risk, predict_skill_weaknesses
+
+        # S4 Forgetting-Aware BKT: 14-day gap decays mastery toward p_init
+        tracker = SessionMasteryTracker(fit_demo_model())
+        tracker.record_session(
+            {
+                "user_id": "decay_student",
+                "session_id": "s1",
+                "skill_observations": [{"skill_id": "eq_drop_cover_hold", "correct": 1}],
+            },
+            "2026-12-01T10:00:00Z",
+        )
+        fresh = tracker.get_mastery("decay_student", as_of_utc="2026-12-01T12:00:00Z")
+        decayed = tracker.get_mastery("decay_student", as_of_utc="2026-12-20T12:00:00Z")
+        self.assertGreater(fresh["mastery_by_skill"]["eq_drop_cover_hold"], decayed["mastery_by_skill"]["eq_drop_cover_hold"])
+        self.assertGreater(decayed["forgetting_risk_by_skill"]["eq_drop_cover_hold"], 0.0)
+
+        # S5 Hybrid 2PL-IRT + Surprise-Proportional Dynamic Elo
+        self.assertGreater(irt_2pl_probability(1.2, 0.2), 0.7)
+        self.assertLess(irt_2pl_probability(-1.0, 0.5), 0.2)
+        cal = calibrate_trainee_proficiency([
+            ({"scenario": "earthquake", "final_score": 95.0, "critical_error_gate_passed": True}, {}),
+            ({"scenario": "fire", "final_score": 20.0, "critical_error_gate_passed": False}, {}),
+        ])
+        self.assertGreater(cal["theta_by_scenario"]["earthquake"], cal["theta_by_scenario"]["fire"])
+        self.assertGreater(cal["last_dynamic_k"]["fire"], 24.0)
+
+        # S7 Graph-Regularized Weakness Predictor
+        weak = predict_skill_weaknesses(
+            {"eq_drop_cover_hold": 0.9, "eq_hazard_check": 0.85, "eq_safe_evacuation": 0.88,
+             "fire_alarm_alert": 0.25, "fire_pass_extinguisher": 0.30, "fire_smoke_evacuation": 0.55},
+            forgetting_risk_by_skill={"fire_alarm_alert": 0.08},
+        )
+        self.assertEqual(weak["top_weakness_skill"], "fire_alarm_alert")
+        risk = predict_scenario_failure_risk(
+            scenario_beta=0.8,
+            target_skills=["fire_alarm_alert", "fire_pass_extinguisher"],
+            weakness_by_skill=weak["weakness_by_skill"],
+            theta_u=cal["theta_by_scenario"]["fire"],
+            crisis_twist_count=1,
+        )
+        self.assertGreater(risk, 0.5)
+
+        # S8 Prerequisite-Gated Flow + Contextual UCB Curriculum Planner
+        plan = plan_adaptive_curriculum(
+            mastery_by_skill={"eq_drop_cover_hold": 0.9, "eq_hazard_check": 0.88, "eq_safe_evacuation": 0.9,
+                              "fire_alarm_alert": 0.25, "fire_pass_extinguisher": 0.30, "fire_smoke_evacuation": 0.45},
+            theta_by_scenario=cal["theta_by_scenario"],
+            total_sessions=3,
+        )
+        self.assertEqual(plan["recommended"]["scenario"], "fire")
+        self.assertIn("2PL-IRT", plan["rationale_tr"])
+        self.assertEqual(len(plan["top_3_candidates"]), 3)
+
 
 if __name__ == "__main__":
     unittest.main()
