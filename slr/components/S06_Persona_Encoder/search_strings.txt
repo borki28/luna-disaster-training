@@ -1,0 +1,50 @@
+================================================================================
+LUNA SYSTEMATIC LITERATURE REVIEW (SLR) — SERVICE S6: PERSONA ENCODER
+Evidence Register • IEEE Xplore / Springer Nature Link / ScienceDirect • 2020–2026
+PRISMA 2020 Compliant Identification & Screening Audit Log
+================================================================================
+
+1. IDENTIFICATION PHASE EXPORT SUMMARY:
+--------------------------------------------------------------------------------
+Export Source           Query Focus                                  Raw Hits   Screened
+--------------------------------------------------------------------------------
+IEEE Xplore (Iteration 4) Final Query with Training Context            165         12
+Springer Nature Link    Behavioural Data & Serious Games                138         15
+ScienceDirect (Elsevier) Immersive Clustering & User Profiling          198         15
+--------------------------------------------------------------------------------
+TOTAL RAW RECORDS IDENTIFIED:                                              501         42
+DUPLICATE RECORDS REMOVED (Across normalized title matches):                 0
+UNIQUE BIBLIOGRAPHIC CANDIDATES (De-duplicated Identification Pool):       501
+TITLE & ABSTRACT SCREENING EXCLUDED (E_NO_BEHAVIOUR_MODEL, etc.):          448
+FULL-TEXT ELIGIBILITY ASSESSED:                                             14
+PRIMARY INCLUDED STUDIES (Data-driven profiling in training/VR):            5
+SECONDARY EMPIRICAL STUDIES (Kinematic/affective/biometric profiling):      9
+TOTAL INCLUDED STUDIES IN DETAILED SYNTHESIS:                               14
+================================================================================
+
+2. EXACT USER-REPORTED DATABASE SEARCH STRINGS & ITERATION LOG:
+--------------------------------------------------------------------------------
+A. IEEE Xplore — Query Iteration History:
+- Iteration 1 (Broad): ("virtual reality" OR immersive OR "extended reality" OR "mixed reality" OR "serious game*" OR "simulation-based training") AND ("player model*" OR "player profil*" OR "player type*" OR "learner profil*" OR "behavioral profil*" OR persona* OR clustering OR "Gaussian mixture" OR "behavioral embedding" OR "contrastive learning") AND (telemetry OR "log data" OR "interaction data" OR "behavioral data" OR gaze OR "eye tracking" OR trajectory OR "game analytics" OR "action sequence") -> 476 results (Broad generic method terms retrieved unrelated computer vision and sensing work).
+- Iteration 2 (Narrowed method block): -> 56 results (Too narrow).
+- Iteration 3 (Removed data-type block): -> 323 results.
+- Iteration 4 (Final Query, Training/Education block added):
+  ("virtual reality" OR immersive OR "extended reality" OR "mixed reality" OR "serious game*" OR "simulation-based training") AND ("player model*" OR "player profil*" OR "player type*" OR "learner profil*" OR "behavioral profil*" OR "behavioral pattern*" OR "player clustering" OR "cluster analysis" OR "Gaussian mixture" OR "behavioral embedding") AND (training OR trainee* OR education* OR learner*)
+  Filters: Years 2020–2026, Conferences and Journals, English
+  Raw Yield: 165 records (All exported and screened).
+
+B. Springer Nature Link — Query Iteration History:
+- Iteration 1 (Two blocks): -> 550 results.
+- Iteration 2 (Data-source block added): -> 75 results.
+- Iteration 3 (Final Query, Behavioural-data terms added):
+  ("virtual reality" OR "serious game" OR "serious games" OR "simulation-based training") AND ("player modeling" OR "player modelling" OR "player profiling" OR "learner profiling" OR "behavioral profiling" OR "behavioural profiling" OR "player clustering" OR "player personas") AND ("telemetry" OR "game logs" OR "log data" OR "interaction logs" OR "behavioral data" OR "behavioural data")
+  Filters: Years 2020–2026, Article and Conference paper, English
+  Raw Yield: 138 records (All exported and screened).
+
+C. ScienceDirect (Elsevier) — Query Iteration History:
+- Iteration 1: -> 8 results (Too narrow).
+- Iteration 2 (Final Query, "clustering" broadened):
+  ("virtual reality" OR "serious game" OR "simulation-based training") AND (clustering OR "player modeling" OR "player profiling" OR "learner profiling" OR "behavioral profiling")
+  Filters: Years 2020–2026, Research articles, Title, abstract or author-specified keywords
+  Raw Yield: 198 records (All exported and screened).
+================================================================================

@@ -1,0 +1,58 @@
+================================================================================
+LUNA SYSTEMATIC LITERATURE REVIEW - SERVICE S8: CURRICULUM PLANNER
+SEARCH STRINGS AND QUERY PROTOCOL (PRISMA 2020)
+Target Window: 2020–2026 (Focus 2023–2026)
+Conducted: October 11, 2026
+Institutional Affiliation: MEF University Department of Computer Engineering
+In Collaboration with RealityArts Academy & Mindsane Technologies
+================================================================================
+
+1. IEEE XPLORE DIGITAL LIBRARY
+--------------------------------------------------------------------------------
+Search Query:
+("virtual reality" OR "extended reality" OR "serious games" OR VR OR XR) AND ("curriculum planning" OR "scenario selection" OR "adaptive learning path" OR "sequencing" OR "content recommendation") AND (mastery OR ability OR difficulty OR assessment)
+
+Filters Applied:
+- Publication Years: 2020–2026
+- Content Types: Conferences, Journals
+Total Records Identified: 14 records
+Assessed in Full-Text: 5 records
+Primary Included: 3 records
+Secondary / Contextual: 2 records
+
+2. SPRINGER NATURE LINK
+--------------------------------------------------------------------------------
+Search Query:
+"curriculum planning" "virtual reality" assessment adaptive
+
+Filters Applied:
+- Publication Years: 2020–2026
+- Content Types: Book Chapters, Conference Proceedings, Articles
+Total Records Identified: 483 records
+Assessed in Full-Text: 7 records
+Primary Included: 4 records
+Secondary / Contextual: 25 records
+Excluded (Title/Abstract non-adaptation): 451 records
+
+3. SCIENCEDIRECT (ELSEVIER)
+--------------------------------------------------------------------------------
+Search Query:
+("curriculum planning" OR "scenario selection" OR "adaptive learning path") AND ("virtual reality" OR "serious games") AND (assessment OR difficulty)
+
+Filters Applied:
+- Publication Years: 2020–2026
+- Content Types: Research Articles, Review Articles
+Total Records Identified: 2 records
+Assessed in Full-Text: 2 records
+Primary Included: 1 record (Scoping Review & Curricular Decision Mapping)
+Secondary / Baseline: 1 record
+
+================================================================================
+SYNTHESIS SUMMARY:
+Total Records Identified across Databases: 499
+Duplicates Removed: 0 (distinct DOI indexing across platforms)
+Records Screened via Title/Abstract: 499
+Formal Exclusions: 455
+Assessed for Full-Text Eligibility: 14
+Total Included Studies in Systematic Synthesis: 12 Primary Architectures + 13 Secondary Systems
+================================================================================

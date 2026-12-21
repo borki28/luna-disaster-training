@@ -1,0 +1,30 @@
+Exact Search Strings Used Across the Scientific Databases
+Component: S3 Scoring Engine
+Target Period: 2020 - 2026
+Filters: English, Peer-reviewed Conference & Journal
+
+1. IEEE Xplore:
+("virtual reality" OR immersive OR "extended reality" OR "mixed reality" OR "serious game*") AND (emergency OR disaster OR evacuation OR fire OR earthquake OR "safety training" OR firefight* OR "first responder*" OR hazard*) AND (scoring OR rubric* OR "automated assessment" OR "performance assessment" OR "competency assessment" OR "skill assessment" OR "performance evaluation" OR "critical error*" OR "performance metric*" OR checklist*)
+Filters: 2020–2026; Conferences, Journals
+Hits: 165 (MAIN QUERY)
+
+2. ACM Digital Library:
+Abstract: ("virtual reality" OR immersive OR "extended reality" OR "mixed reality" OR "serious game" OR "serious games") AND (emergency OR disaster OR evacuation OR fire OR earthquake OR "safety training" OR firefighter OR firefighting OR "first responder" OR "first responders" OR hazard OR hazards) AND (scoring OR rubric OR rubrics OR "automated assessment" OR "performance assessment" OR "competency assessment" OR "skill assessment" OR "performance evaluation" OR "critical error" OR "critical errors" OR "performance metric" OR "performance metrics" OR checklist OR checklists)
+Filters: 2020–2026; ACM Full-Text collection
+Hits: 40
+
+3. SpringerLink / Nature:
+("virtual reality" OR "extended reality" OR "mixed reality" OR "serious game") AND ("emergency training" OR "disaster training" OR "evacuation training" OR "fire safety training" OR "firefighter training" OR "safety training") AND ("scoring system" OR "scoring rubric" OR "automated assessment" OR "performance assessment" OR "critical error")
+Filters: 2020–2026; Article, Conference paper
+Hits: 91 (MAIN QUERY)
+
+4. ScienceDirect (Elsevier):
+Title, abstract, keywords: ("virtual reality" OR "mixed reality" OR "serious game") AND (emergency OR disaster OR evacuation OR fire) AND (scoring OR "performance assessment")
+Filters: 2020–2026; Research articles
+Hits: 80 (MAIN QUERY)
+
+Total Records Identified & Screened: 336
+Passed Title/Abstract Screening: 41
+Assessed in Full-Text / Eligibility: 17
+Included Primary Scoring Systems: 8
+Contextual Related Surveys: 3

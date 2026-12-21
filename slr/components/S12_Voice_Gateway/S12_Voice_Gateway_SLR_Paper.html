@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/><title>LUNA S12 Voice Gateway SLR</title><style>
+@page { size: letter; margin: 0.7in 0.6in; }
+body { font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; line-height: 1.32; color: #111; margin: 0; padding: 0; }
+.title-block { text-align: center; margin-bottom: 14px; border-bottom: 1.5px solid #1B365D; padding-bottom: 10px; }
+.title-block h1 { font-size: 16pt; margin: 0 0 8px 0; color: #0B1F3A; line-height: 1.18; }
+.subtitle-tag { font-size: 8.5pt; letter-spacing: 0.5px; color: #1B365D; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+.authors-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; font-size: 8.5pt; }
+.author-card { text-align: center; line-height: 1.25; }
+.author-card b { font-size: 9pt; }
+.abstract-box { background: #F5F8FC; border-left: 3.5px solid #1B365D; padding: 8px 12px; margin-bottom: 12px; font-size: 9pt; }
+.two-col { column-count: 2; column-gap: 18px; text-align: justify; }
+h2 { font-size: 10.5pt; color: #1B365D; border-bottom: 1px solid #C8D4E3; padding-bottom: 2px; margin: 11px 0 6px 0; text-transform: uppercase; letter-spacing: 0.3px; break-after: avoid; }
+h3 { font-size: 9.5pt; color: #0F294A; margin: 8px 0 4px 0; font-style: italic; break-after: avoid; }
+p { margin: 0 0 6px 0; text-indent: 1em; }
+p.no-indent { text-indent: 0; }
+ul, ol { margin: 4px 0 7px 16px; padding: 0; }
+li { margin-bottom: 3px; }
+.full-span { column-span: all; margin: 10px 0 12px 0; }
+table.ieee-tbl { width: 100%; border-collapse: collapse; font-size: 7.8pt; line-height: 1.22; margin: 6px 0 10px 0; }
+table.ieee-tbl th { background: #1B365D; color: #fff; font-weight: bold; padding: 4px 5px; text-align: left; border: 1px solid #1B365D; }
+table.ieee-tbl td { padding: 3.5px 5px; border: 1px solid #CFD8E3; vertical-align: top; }
+table.ieee-tbl tr:nth-child(even) td { background: #F7F9FC; }
+.caption { font-size: 8.2pt; font-weight: bold; text-align: center; color: #1B365D; margin-bottom: 4px; }
+.svg-wrap { text-align: center; background: #fff; border: 1px solid #D8E1EC; border-radius: 4px; padding: 8px; margin: 6px 0; }
+.ref-list { font-size: 8.2pt; line-height: 1.25; }
+.ref-item { margin-bottom: 4px; text-indent: -1.4em; padding-left: 1.4em; }
+.callout { background: #FFF8E6; border: 1px solid #F0D078; border-radius: 3px; padding: 6px 9px; margin: 6px 0; font-size: 8.7pt; }
+
+
+    .references-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        column-span: all !important;
+        clear: both !important;
+        padding-top: 14px !important;
+    }
+    .references-page h2 {
+        font-size: 11pt !important;
+        color: #1B365D !important;
+        border-bottom: 1.5px solid #1B365D !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 10px !important;
+        text-transform: uppercase !important;
+    }
+    .references-page .ref-item, .references-page ol.ref-ol li {
+        font-size: 8.2pt !important;
+        line-height: 1.38 !important;
+        margin-bottom: 6px !important;
+        text-align: left !important;
+        text-indent: -1.6em !important;
+        padding-left: 1.6em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    </style></head>
+<body>
+<div class="title-block">
+<div class="subtitle-tag">Systematic Literature Review • LUNA Architecture Component S12 (Modules M9–M11)</div>
+<h1>Full-Duplex Virtual Reality Voice Gateway Architectures: A Systematic Literature Review of Streaming Endpointing, Turkish Whisper ASR, Low-Latency TTS, and Embodied Latency Masking</h1>
+<div class="authors-grid">
+<div class="author-card"><b>Kıvanç Akay</b><br/>Dept. of Computer Engineering<br/>MEF University, Istanbul<br/><i>akayk@mef.edu.tr</i></div>
+<div class="author-card"><b>Efe Günay</b><br/>Dept. of Computer Engineering<br/>MEF University, Istanbul<br/><i>gunayef@mef.edu.tr</i></div>
+<div class="author-card"><b>Demir Çalışır</b><br/>Dept. of Computer Engineering<br/>MEF University, Istanbul<br/><i>calisird@mef.edu.tr</i></div>
+<div class="author-card"><b>Berke Karakuş</b><br/>Dept. of Computer Engineering<br/>MEF University, Istanbul<br/><i>karakusb@mef.edu.tr</i></div>
+</div>
+<div style="font-size:8pt; color:#444; margin-top:6px;">LUNA Graduation Senior Design Project • In collaboration with RealityArts Academy &amp; Mindsane Technologies</div>
+</div>
+<div class="abstract-box">
+<b>Abstract—</b>To achieve sub-second full-duplex Turkish voice interaction on a single T4 GPU for <b>LUNA Service S12 (Voice Gateway)</b>, we conducted a PRISMA 2020 systematic literature review synthesizing 15 primary studies and 12 benchmarks (2020–2026). Quantitative synthesis establishes four concrete engineering parameters: (1) Neural Audio Codec and bimodal turn-taking endpointers slash premature turn cutoffs by 37.5%–42.7% near 160–200 ms hangover budgets; (2) domain fine-tuning Whisper-Small lowers Turkish WER from 17.98% to 12.89%, further strengthened on sparse safety nouns via XTTS-V2 synthetic data; (3) phoneme-level streaming and Temporal Masked Transformer TTS achieve 79–102 ms first-packet onset latency without degrading naturalness; and (4) UE5 nonverbal listening cues paired with topic-restricted prefaces preserve VR presence during LLM stalls, whereas unrestricted small-talk fillers harm learning. These findings directly specify LUNA S12's Opus WebRTC/WebSocket speech pipeline.
+</div>
+<div class="two-col">
+<h2>I. Introduction &amp; LUNA S12 Scope</h2>
+<p>Within LUNA’s immersive safety and disaster-preparedness platform, <b>Service S12 (Voice Gateway)</b> acts as the bidirectional speech conduit linking learners wearing VR headsets (Unreal Engine 5) with downstream cognitive tutoring services: the Runtime Hint Agent (<b>S10</b>) during emergency turn-taking (<b>T1</b>) and the Glass-Box Debrief Agent (<b>S11</b>) at session conclusion (<b>T3</b>). Operating live disaster drills in Turkish imposes three tight systems constraints: (i) low-latency turn-boundary detection (<b>M9</b>, ~200 ms endpointing budget), (ii) robust streaming Turkish ASR over agglutinative morphology and domain terms such as <i>yangın söndürücü</i>, <i>tahliye</i>, and <i>gaz vanası</i> (<b>M10</b>), and (iii) sentence/clause-boundary streaming Turkish TTS (<b>M11</b>) over duplex Opus streams co-located on a T4-class GPU.</p>
+<p>Earlier multi-source literature sweeps frequently suffer from unvetted preprint drift. To match strict peer-review standards, this SLR restricts evidence exclusively to <b>IEEE Xplore</b> (prefix <code>10.1109/*</code>), <b>ACM Digital Library</b> (prefix <code>10.1145/*</code>), and <b>SpringerLink</b> (prefix <code>10.1007/*</code>) published between 2020 and 2026.</p>
+<h2>II. Methodology &amp; Research Questions</h2>
+<p class="no-indent">Following Petersen et al. [1] and PRISMA 2020 [2], we formulated four Research Questions (<b>RQ1–RQ4</b>):</p>
+<ul>
+<li><b>RQ1 (M9 VAD &amp; Turn-Taking):</b> How do neural VAD and speech endpointing models minimize premature cutoffs and turn-transition latency in streaming dialogue?</li>
+<li><b>RQ2 (M10 Streaming &amp; Turkish ASR):</b> How do streaming/adapted Whisper and transducer ASR architectures balance WER against single-GPU latency on agglutinative Turkish speech?</li>
+<li><b>RQ3 (M11 Streaming TTS):</b> How do autoregressive phoneme-stream and hybrid AR/NAR TTS models achieve sub-200 ms first-packet onset latency without sacrificing MOS naturalness?</li>
+<li><b>RQ4 (Transport &amp; VR Presence):</b> Which duplex transport patterns (WebRTC/WebSocket/Opus) and multimodal latency-masking behaviors preserve VR spatial presence and learning focus?</li>
+</ul>
+<h3>A. Search Strategy, Inclusion &amp; Exclusion Protocol</h3>
+<p>Nine targeted search queries were executed identically across IEEE Xplore (n=234), ACM Digital Library (n=242), and SpringerLink (n=225), yielding <b>701 unique records</b> (2020–2026). Inclusion required English peer-reviewed venues directly addressing neural VAD/endpointing, streaming/Turkish ASR, streaming TTS, or VR ECA latency/turn-taking (IC1–IC2). Studies were excluded if published out of window (EC1), off-topic non-conversational signal processing (EC2, n=654), or lacking empirical evaluation/narrow scope at full-text eligibility (EC3/EC4, n=20).</p>
+<div class="full-span">
+<div class="caption">Fig. 1. PRISMA 2020 Selection Flow for S12 Voice Gateway (701 Identified → 15 Primary + 12 Secondary Studies)</div>
+<div class="svg-wrap">
+<svg font-family="Arial, sans-serif" style="max-width:740px;" viewbox="0 0 760 235" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arr" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1B365D"></path></marker></defs>
+<rect fill="#EBF3FA" height="62" rx="5" stroke="#1B365D" stroke-width="1.5" width="235" x="10" y="10"></rect>
+<text fill="#1B365D" font-size="10.5" font-weight="bold" text-anchor="middle" x="127" y="28">1. IDENTIFICATION (2020-2026)</text>
+<text fill="#222" font-size="9.2" text-anchor="middle" x="127" y="43">IEEE (234) + ACM (242) + Springer (225)</text>
+<text fill="#0B1F3A" font-size="9.8" font-weight="bold" text-anchor="middle" x="127" y="58">Unique Dedup Records: n = 701</text>
+<line marker-end="url(#arr)" stroke="#1B365D" stroke-width="1.5" x1="245" x2="275" y1="41" y2="41"></line>
+<rect fill="#EBF3FA" height="62" rx="5" stroke="#1B365D" stroke-width="1.5" width="215" x="278" y="10"></rect>
+<text fill="#1B365D" font-size="10.5" font-weight="bold" text-anchor="middle" x="385" y="28">2. TITLE &amp; ABSTRACT SCREENING</text>
+<text fill="#222" font-size="9.2" text-anchor="middle" x="385" y="44">Records Screened: n = 701</text>
+<text fill="#0B1F3A" font-size="9.5" font-weight="bold" text-anchor="middle" x="385" y="59">Passed to Eligibility: n = 47</text>
+<line marker-end="url(#arr)" stroke="#1B365D" stroke-width="1.5" x1="385" x2="385" y1="72" y2="98"></line>
+<rect fill="#FDECEA" height="62" rx="5" stroke="#B02A37" stroke-width="1.3" width="225" x="520" y="10"></rect>
+<text fill="#842029" font-size="10" font-weight="bold" text-anchor="middle" x="632" y="30">EXCLUDED (T&amp;A SCREENING)</text>
+<text fill="#333" font-size="9.2" text-anchor="middle" x="632" y="46">EC1/EC2 Out-of-Scope / Noise</text>
+<text fill="#842029" font-size="9.8" font-weight="bold" text-anchor="middle" x="632" y="61">n = 654</text>
+<line marker-end="url(#arr)" stroke="#B02A37" stroke-width="1.4" x1="493" x2="517" y1="41" y2="41"></line>
+<rect fill="#FFF8E1" height="58" rx="5" stroke="#B7791F" stroke-width="1.5" width="280" x="245" y="101"></rect>
+<text fill="#744210" font-size="10.5" font-weight="bold" text-anchor="middle" x="385" y="120">3. FULL-TEXT ELIGIBILITY ASSESSMENT</text>
+<text fill="#222" font-size="9.2" text-anchor="middle" x="385" y="135">Assessed with Verified Metadata: n = 47</text>
+<text fill="#444" font-size="9" text-anchor="middle" x="385" y="150">(Strict Prefix Verification: 0 Preprints)</text>
+<line marker-end="url(#arr)" stroke="#B02A37" stroke-width="1.4" x1="525" x2="548" y1="130" y2="130"></line>
+<rect fill="#FDECEA" height="58" rx="5" stroke="#B02A37" stroke-width="1.3" width="194" x="551" y="101"></rect>
+<text fill="#842029" font-size="9.8" font-weight="bold" text-anchor="middle" x="648" y="121">EXCLUDED (FULL-TEXT)</text>
+<text fill="#333" font-size="8.8" text-anchor="middle" x="648" y="136">EC3/EC4 Narrow / No Metrics</text>
+<text fill="#842029" font-size="9.5" font-weight="bold" text-anchor="middle" x="648" y="150">n = 20</text>
+<line marker-end="url(#arr)" stroke="#1B365D" stroke-width="1.5" x1="385" x2="215" y1="159" y2="177"></line>
+<line marker-end="url(#arr)" stroke="#1B365D" stroke-width="1.5" x1="385" x2="545" y1="159" y2="177"></line>
+<rect fill="#D4EDDA" height="46" rx="5" stroke="#155724" stroke-width="1.8" width="320" x="45" y="180"></rect>
+<text fill="#155724" font-size="10.5" font-weight="bold" text-anchor="middle" x="205" y="199">4A. INCLUDED PRIMARY STUDIES (Synthesized)</text>
+<text fill="#0B3D16" font-size="10" font-weight="bold" text-anchor="middle" x="205" y="216">n = 15 Peer-Reviewed Studies</text>
+<rect fill="#E2E8F0" height="46" rx="5" stroke="#334E68" stroke-width="1.5" width="320" x="395" y="180"></rect>
+<text fill="#243B53" font-size="10.5" font-weight="bold" text-anchor="middle" x="555" y="199">4B. SECONDARY, BENCHMARKS &amp; SURVEYS</text>
+<text fill="#102A43" font-size="10" font-weight="bold" text-anchor="middle" x="555" y="216">n = 12 (+ 2 PRISMA/Mapping Refs)</text>
+</svg>
+</div>
+</div>
+<div class="full-span">
+<div class="caption">Fig. 2. LUNA S12 Voice Gateway Reference Architecture Grounded in Reviewed Literature (UE5 ↔ M9 VAD → M10 Turkish ASR → S10/S11 → M11 Streaming TTS)</div>
+<div class="svg-wrap">
+<svg font-family="Arial, sans-serif" style="max-width:740px;" viewbox="0 0 760 155" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a2" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1B365D"></path></marker></defs>
+<rect fill="#E8F0FE" height="95" rx="6" stroke="#1A56DB" stroke-width="1.6" width="106" x="8" y="25"></rect>
+<text fill="#1E429F" font-size="9.8" font-weight="bold" text-anchor="middle" x="61" y="48">UE5 VR Client</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="61" y="65">Mic Audio Capture</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="61" y="79">Opus 20ms Frames</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="61" y="93">Nonverbal Avatar</text>
+<text fill="#1E429F" font-size="8.2" text-anchor="middle" x="61" y="107">Lip-Sync &amp; Pauses</text>
+<line marker-end="url(#a2)" stroke="#1B365D" stroke-width="1.6" x1="114" x2="164" y1="48" y2="48"></line>
+<line marker-end="url(#a2)" stroke="#155724" stroke-width="1.6" x1="164" x2="114" y1="104" y2="104"></line>
+<text fill="#1B365D" font-size="7.5" font-weight="bold" text-anchor="middle" x="139" y="40">WebRTC/WS</text>
+<text fill="#155724" font-size="7.5" font-weight="bold" text-anchor="middle" x="139" y="118">Opus</text>
+<rect fill="#FFF8E1" height="58" rx="5" stroke="#B7791F" stroke-width="1.5" width="128" x="168" y="16"></rect>
+<text fill="#744210" font-size="9.5" font-weight="bold" text-anchor="middle" x="232" y="34">M9 Neural VAD / Endpoint</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="232" y="48">Silero / NAC Hangover</text>
+<text fill="#744210" font-size="8.2" font-weight="bold" text-anchor="middle" x="232" y="62">&lt;200 ms Cutoff Gate</text>
+<line marker-end="url(#a2)" stroke="#1B365D" stroke-width="1.6" x1="296" x2="320" y1="45" y2="45"></line>
+<rect fill="#EBF3FA" height="58" rx="5" stroke="#1B365D" stroke-width="1.5" width="142" x="323" y="16"></rect>
+<text fill="#1B365D" font-size="9.5" font-weight="bold" text-anchor="middle" x="394" y="34">M10 Streaming TR ASR</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="394" y="48">faster-whisper (Small/Med)</text>
+<text fill="#1B365D" font-size="8.2" font-weight="bold" text-anchor="middle" x="394" y="62">Turkish Safety Vocab</text>
+<line marker-end="url(#a2)" stroke="#1B365D" stroke-width="1.6" x1="465" x2="490" y1="45" y2="45"></line>
+<rect fill="#F3E8FF" height="108" rx="5" stroke="#6B21A8" stroke-width="1.5" width="122" x="493" y="16"></rect>
+<text fill="#581C87" font-size="9.5" font-weight="bold" text-anchor="middle" x="554" y="38">S10 / S11 Dialogue</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="554" y="54">T1: S10 Hint Agent</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="554" y="68">T3: S11 Debrief Agent</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="554" y="84">Scene-Restricted RAG</text>
+<text fill="#581C87" font-size="8.2" font-weight="bold" text-anchor="middle" x="554" y="100">Clause Stream</text>
+<rect fill="#ECFDF5" height="108" rx="5" stroke="#047857" stroke-width="1.5" width="124" x="627" y="16"></rect>
+<text fill="#065F46" font-size="9.5" font-weight="bold" text-anchor="middle" x="689" y="38">T4 GPU Budget</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="689" y="55">Barge-In Cancel Hook</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="689" y="70">Latency Masking Cue</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="689" y="86">ASR+TTS Colocated</text>
+<text fill="#065F46" font-size="8.2" font-weight="bold" text-anchor="middle" x="689" y="102">&lt;500 ms Perceived</text>
+<rect fill="#D4EDDA" height="44" rx="5" stroke="#155724" stroke-width="1.5" width="297" x="168" y="84"></rect>
+<text fill="#155724" font-size="9.2" font-weight="bold" text-anchor="middle" x="316" y="102">M11 Streaming Turkish TTS (XTTS-V2 / VoXtream / SyncSpeech)</text>
+<text fill="#0B3D16" font-size="8.0" text-anchor="middle" x="316" y="117">Clause-boundary chunking • ~102-180 ms onset • Opus stream</text>
+<line marker-end="url(#a2)" stroke="#155724" stroke-width="1.6" x1="493" x2="468" y1="106" y2="106"></line>
+</svg>
+</div>
+</div>
+<h2>III. Synthesis of Primary &amp; Benchmark Evidence</h2>
+<h3>A. RQ1: Neural VAD, Codec Endpointing &amp; Turn-Taking (M9)</h3>
+<p>Fixed-energy silence thresholds fail under hesitant emergency breathing or noisy VR classrooms. Udupa et al. [6] resolve this with a streaming Neural Audio Codec (NAC) endpointer and label-delayed training: at a fixed <b>160 ms</b> median latency, it slashes cutoff errors by <b>42.7%</b> (single-stream) and <b>37.5%</b> (two-stream) and cuts end-to-end LLM response latency by <b>1,200 ms</b>. Complementing purely acoustic timing, Li et al. [4] introduce <i>Easy Turn</i> on a 1,145-hour bimodal dataset predicting four floor states (<i>complete, incomplete, backchannel, wait</i>), preventing interruption while a stressed trainee pauses mid-command. For open-source edge footprints, Andersen et al. [14] shrink CNN VAD models 11× without sacrificing precision, while Gu et al. [18] (WhisperSeg) and Jiang &amp; Tian [24] demonstrate acoustic echo cancellation (AEC) post-processing tailored to protect downstream VAD/ASR in full-duplex loops. Within multi-user VR spaces, Wang et al. [15] predict turn transitions across 77 VR sessions (1,660 min) at <b>0.71–0.78 ROC-AUC</b> using gaze, head pitch, and inter-utterance timing, and Full-Duplex-Bench [22] plus Dynamic Prompting [23] standardize barge-in and floor-holding benchmarks.</p>
+<h3>B. RQ2: Streaming &amp; Domain-Adapted Turkish ASR (M10)</h3>
+<p>Agglutinative Turkish suffixes challenge generic zero-shot acoustic models. Gökçimen et al. [3] systematically benchmark Whisper Tiny, Base, Small, and Medium on Turkish speech, showing Whisper-Medium attains minimal WER while smaller checkpoints run substantially faster for live streaming budgets. Critically for M10’s T4 deployment budget, Oyucu [8] shows domain fine-tuning of <b>Whisper-Small</b> lowers Turkish WER cleanly from <b>17.98% down to 12.89%</b> (−5.09 percentage points). Where disaster-drill nouns (<i>gaz vanası, yangın dolabı</i>) remain sparse, Tekgöz et al. [9] fine-tune XTTS-V2 to synthesize speaker-varied proper-noun waveforms, measurably improving Whisper recognition on rare terms. Across broader streaming codecs, Kang et al. [26] penalize average symbol emission delay in transducers without external alignments, Bharathi et al. [28] confirm unified ASR-dialogue-TTS coupling benefits morphologically rich speech, and ChipChat [20] demonstrates well-engineered cascaded streaming pipelines retain sub-second response latency while preserving NLU accuracy over end-to-end audio-only LLMs—mirrored globally by Yu et al. [5] (2nd place HumDial Track 2).</p>
+<h3>C. RQ3: Sub-200 ms Streaming &amp; Incremental TTS (M11)</h3>
+<p>Waiting for complete LLM sentences inflates VR silence gaps. Newly peer-reviewed ICASSP/ASRU systems eliminate this bottleneck: <b>VoXtream</b> [10] maps incoming words directly to phonemes with bounded look-ahead, starting speech output in just <b>102 ms</b> on GPU; <b>SyncSpeech</b> [11] combines autoregressive temporal order with parallel masked decoding from the second text token, cutting first-packet latency by <b>5.8×</b> and improving RTF by <b>8.8×</b>. Even under constrained hardware, Stream-TTS (KANs) [21] achieves <b>0.0795 RTF</b> at 4.09 MOS, StellarTTS [19] achieves <b>0.08 RTF</b> with 83M parameters, and StreamSpeech [25] reaches <b>79 ms</b> latency on a single x86 CPU core.</p>
+<h3>D. RQ4: Duplex Transport &amp; VR Latency Masking</h3>
+<p>Networked VR audio demands jitter resilience alongside cognitive masking whenever reasoning or RAG look-ups stall. Ishola &amp; Mailler [27] validate pairing <b>WebRTC</b> low-latency media streams with <b>WebSocket</b> signaling and state recovery inside 3D collaborative spaces. Perceptually inside VR, Elfleet &amp; Chollet [12] (N=18) demonstrate that multimodal backchanneling—filled pauses, nodding gestures, and visual listening cues—significantly rescues presence and perceived responsiveness despite LLM turnaround latency. Okafuji et al. [13] advance this via two-stage intent-readiness + VAP <b>context-aware preface generation</b>, outperforming monotonous fixed fillers. Crucially, Bosco et al. [7] warn that unrestricted small-talk fillers harm educational outcomes, whereas <b>topic-restricted turn-taking</b> significantly improves learning. Finally, Suh et al. [16], Jin &amp; Chen [17] (N=33), and Mulvaney et al. [29] show VR-ECA voice identity and personality alignment directly govern trust, cognitive load, and flow.</p>
+<div class="full-span">
+<div class="caption">Table I. Extracted Matrix Summary of the 15 Included Primary Studies for LUNA S12 Voice Gateway</div>
+<div class="table-caption">TABLE I<br/>PICO METHODOLOGICAL FORMULATION OF SCOPE</div>
+<table class="academic-table">
+<thead>
+<tr>
+<th style="width:22%;">PICO Dimension</th>
+<th>Operational Review Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>P (Population)</b></td>
+<td>XR emergency trainees communicating via multi-modal audio under acoustic noise.</td>
+</tr>
+<tr>
+<td><b>I (Intervention)</b></td>
+<td>Voice Gateway (S12) combining acoustic VAD (Silero/NAC), fine-tuned Turkish Whisper, and streaming TTS.</td>
+</tr>
+<tr>
+<td><b>C (Comparison)</b></td>
+<td>Generic cloud speech APIs (latency &gt;1.5s), open-mic continuous cloud streaming.</td>
+</tr>
+<tr>
+<td><b>O (Outcomes)</b></td>
+<td>Word Error Rate (WER &lt; 15%), end-to-end voice latency (&lt;800 ms), turn-taking cutoff rate.</td>
+</tr>
+<tr class="last-row">
+<td><b>Design &amp; Scope</b></td>
+<td>Peer-reviewed empirical studies and validated architectures (2020–2026).</td>
+</tr>
+</tbody>
+</table>
+<table class="ieee-tbl">
+<thead><tr><th>Ref</th><th>Study</th><th>DB</th><th>LUNA Layer</th><th>RQs</th><th>Architecture / Mechanism</th><th>Dataset / N</th><th>Primary Quantitative Finding</th></tr></thead>
+<tbody><tr><td><b>[3]</b></td><td>Gokcimen et al. (2024)</td><td>IEEE Xpl</td><td>S12 (M10 ASR)</td><td>RQ2</td><td><b>Whisper Model Family (Tiny / Base / Small / Medium)</b></td><td>Turkish ASR benchmark evaluation suite</td><td>Whisper-Medium achieves lowest WER &amp; validation loss on agglutinative morphology</td></tr>
+<tr><td><b>[4]</b></td><td>Li et al. (2026)</td><td>IEEE Xpl</td><td>S12 (M9 Turn)</td><td>RQ1</td><td><b>Easy Turn (Acoustic + Linguistic Bimodal Turn Detector)</b></td><td>1,145-hour Easy Turn dataset</td><td>SOTA turn-taking detection accuracy across all 4 floor states</td></tr>
+<tr><td><b>[5]</b></td><td>Yu et al. (2026)</td><td>IEEE Xpl</td><td>S12 (Pipeline)</td><td>RQ1, RQ4</td><td><b>Semi-Cascaded Unit-Based Full-Duplex Agent</b></td><td>HumDial Challenge Dataset (Track 2)</td><td>Ranked 2nd globally on HumDial Track 2 without custom MLLM pretraining</td></tr>
+<tr><td><b>[6]</b></td><td>Udupa et al. (2025)</td><td>IEEE Xpl</td><td>S12 (M9 Endpointer)</td><td>RQ1</td><td><b>Streaming Neural Audio Codec (NAC) Endpointer</b></td><td>Single- and two-stream codec dialogue suites</td><td>42.7% (1-stream) and 37.5% (2-stream) cutoff error reduction; -35% E2E cutoffs</td></tr>
+<tr><td><b>[7]</b></td><td>Bosco et al. (2026)</td><td>IEEE Xpl</td><td>S12 (S10/S11 VR)</td><td>RQ4</td><td><b>Topic-Restricted vs. Unrestricted ECA Turn-Taking</b></td><td>Controlled VR user experiment</td><td>Topic-restricted dialogue boosts learning; unrestricted chat lowers learning</td></tr>
+<tr><td><b>[8]</b></td><td>Oyucu (2023)</td><td>IEEE Xpl</td><td>S12 (M10 ASR)</td><td>RQ2</td><td><b>Fine-Tuned Whisper-Small for Turkish ASR</b></td><td>Multi-domain Turkish speech evaluation set</td><td>Drops Turkish WER from 17.98% baseline down to 12.89% (-5.09 pp)</td></tr>
+<tr><td><b>[9]</b></td><td>Tekgöz et al. (2024)</td><td>IEEE Xpl</td><td>S12 (M10+M11)</td><td>RQ2, RQ3</td><td><b>XTTS-V2 Synthetic Speech + Whisper Fine-Tuning</b></td><td>Turkish proper-name speech corpus + reference voices</td><td>Measurably improves Whisper accuracy on out-of-vocabulary Turkish proper nouns</td></tr>
+<tr><td><b>[10]</b></td><td>Torgashov et al. (2026)</td><td>IEEE Xpl</td><td>S12 (M11 TTS)</td><td>RQ3</td><td><b>VoXtream (Full-Stream Autoregressive Phoneme-to-Audio)</b></td><td>9k-hour mid-scale speech corpus</td><td>Matches or surpasses larger offline TTS baselines at fraction of latency</td></tr>
+<tr><td><b>[11]</b></td><td>Sheng et al. (2026)</td><td>IEEE Xpl</td><td>S12 (M11 TTS)</td><td>RQ3</td><td><b>SyncSpeech (Temporal Masked Transformer - TMT)</b></td><td>Standard multi-speaker TTS benchmarks</td><td>Retains AR-level speech naturalness with parallel NAR efficiency</td></tr>
+<tr><td><b>[12]</b></td><td>Elfleet et al. (2024)</td><td>ACM Digi</td><td>S12 (UE5 ECA)</td><td>RQ4</td><td><b>LLM-powered VR Embodied Conversational Agent</b></td><td>N = 18 participants (within-subject)</td><td>Significantly improved presence, immersion &amp; response perception</td></tr>
+<tr><td><b>[13]</b></td><td>Okafuji et al. (2026)</td><td>ACM Digi</td><td>S12 (M9/M11)</td><td>RQ1, RQ4</td><td><b>Two-Stage Intent Readiness + Voice Activity Projection (VAP)</b></td><td>Field trial in real-world mall guidance robot</td><td>Preserves naturalness better than repetitive fixed fillers</td></tr>
+<tr><td><b>[14]</b></td><td>Andersen et al. (2023)</td><td>ACM Digi</td><td>S12 (M9 VAD)</td><td>RQ1</td><td><b>Compressed CNN Voice Activity Detector</b></td><td>Multi-condition speech benchmarks</td><td>Outperforms baseline open VADs across SNR regimes</td></tr>
+<tr><td><b>[15]</b></td><td>Wang et al. (2025)</td><td>ACM Digi</td><td>S12 (M9/Turn)</td><td>RQ1, RQ4</td><td><b>Gradient-boosted multimodal turn-taking predictor</b></td><td>77 VR sessions (1,660 min interaction)</td><td>Robust generalization across unseen VR groups &amp; activities</td></tr>
+<tr><td><b>[16]</b></td><td>Suh et al. (2026)</td><td>Springer</td><td>S12 (S10/M11 VR)</td><td>RQ4</td><td><b>Personality-Congruent Multimodal VR ECA</b></td><td>3-condition (Similar/Neutral/Inverse) x 2-stance study</td><td>Personality alignment boosts perceived relational quality in cooperative contexts</td></tr>
+<tr><td><b>[17]</b></td><td>Jin et al. (2026)</td><td>Springer</td><td>S12 (VR ECA)</td><td>RQ4</td><td><b>Identity- and Environment-Contextualized VR-ECA</b></td><td>N = 33 participants (2x2 factorial)</td><td>Counselor identity boosts trust &amp; safety; aligned setting optimizes flow</td></tr></tbody>
+</table>
+</div>
+<h2>IV. Architectural Prescription for LUNA S12</h2>
+<p>Synthesizing all 15 primary studies yields a concrete, T4-feasible engineering blueprint for LUNA S12:</p>
+<ol>
+<li><b>Hybrid Acoustic-Linguistic Turn Endpointing (M9):</b> Run compressed CNN VAD [14] + AEC guard [24] on 20 ms Opus frames with a <b>160–200 ms delayed-hangover</b> [6] and lightweight incomplete/complete floor classification [4] so panicked hesitant speech is never truncated.</li>
+<li><b>Domain-Adapted Turkish Whisper Streaming (M10):</b> Serve CTranslate2-quantized Whisper-Small/Medium [3], [8] fine-tuned/prompt-biased with XTTS-V2 synthetic Turkish safety terminology [9].</li>
+<li><b>Clause-Boundary Streaming TTS + Barge-In (M11):</b> Emit clause chunks into low-onset streaming TTS (VoXtream/SyncSpeech/XTTS streaming patterns [10], [11]) with instant WebRTC/WebSocket cancel triggers upon user speech onset.</li>
+<li><b>UE5 Topic-Restricted Latency Masking:</b> Trigger immediate nonverbal listening acknowledgement in UE5 [12] plus scene-anchored prefaces [13], [7] during T1/T3 LLM generation gaps, aligning voice persona cues with instructional role [17].</li>
+</ol>
+<div class="references-page" style="page-break-before: always; break-before: page; column-span: all; clear: both; padding-top: 10px;"><h2>References</h2><div class="ref-list"><div class="ref-item"><b>[1]</b> K. Petersen, S. Vakkalanka, and L. Kuzniarz, “Guidelines for conducting systematic mapping studies in software engineering: An update,” <i>Information and Software Technology</i>, vol. 64, pp. 1-18, 2015. DOI: <a href="https://doi.org/10.1016/j.infsof.2015.03.007">10.1016/j.infsof.2015.03.007</a>.</div>
+<div class="ref-item"><b>[2]</b> M. J. Page, J. E. McKenzie, P. M. Bossuyt, and I. Boutron, “The PRISMA 2020 statement: an updated guideline for reporting systematic reviews,” <i>BMJ</i>, vol. 372, pp. n71, 2021. DOI: <a href="https://doi.org/10.1136/bmj.n71">10.1136/bmj.n71</a>.</div>
+<div class="ref-item"><b>[3]</b> T. Gokcimen, B. Das, and R. Das, “Evaluating the Performance of Turkish Automatic Speech Recognition Using the Generative AI-Based Whisper Model,” <i>2024 9th International Conference on Computer Science and Engineering (UBMK)</i>, pp. 121-125, 2024. DOI: <a href="https://doi.org/10.1109/ubmk63289.2024.10773523">10.1109/ubmk63289.2024.10773523</a>.</div>
+<div class="ref-item"><b>[4]</b> G. Li et al., “Easy Turn: Integrating Acoustic and Linguistic Modalities for Robust Turn-Taking in Full-Duplex Spoken Dialogue Systems,” <i>ICASSP 2026 - 2026 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)</i>, pp. 16957-16961, 2026. DOI: <a href="https://doi.org/10.1109/icassp55912.2026.11463929">10.1109/icassp55912.2026.11463929</a>.</div>
+<div class="ref-item"><b>[5]</b> H. Yu, Y. Chen, and M. Cai, “Unit-Based Agent for Semi-Cascaded Full-Duplex Dialogue Systems,” <i>ICASSP 2026 - 2026 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)</i>, pp. 21841-21843, 2026. DOI: <a href="https://doi.org/10.1109/icassp55912.2026.11462680">10.1109/icassp55912.2026.11462680</a>.</div>
+<div class="ref-item"><b>[6]</b> S. Udupa, S. Watanabe, P. Schwarz, and J. Cernocky, “Streaming Endpointer for Spoken Dialogue using Neural Audio Codecs and Label-Delayed Training,” <i>2025 IEEE Automatic Speech Recognition and Understanding Workshop (ASRU)</i>, pp. 1-8, 2025. DOI: <a href="https://doi.org/10.1109/asru65441.2025.11434752">10.1109/asru65441.2025.11434752</a>.</div>
+<div class="ref-item"><b>[7]</b> M. Bosco et al., “Filling the Silence: Educating Users During Long-Latency Tasks in Conversational Procedural Generation,” <i>2026 IEEE International Conference on Artificial Intelligence and eXtended and Virtual Reality (AIxVR)</i>, pp. 147-156, 2026. DOI: <a href="https://doi.org/10.1109/aixvr67263.2026.00025">10.1109/aixvr67263.2026.00025</a>.</div>
+<div class="ref-item"><b>[8]</b> S. Oyucu, “Comparing The Fine-Tuning and Performance of Whisper Pre-Trained Models for Turkish Speech Recognition Task,” <i>2023 7th International Symposium on Multidisciplinary Studies and Innovative Technologies (ISMSIT)</i>, pp. 1-4, 2023. DOI: <a href="https://doi.org/10.1109/ismsit58785.2023.10304891">10.1109/ismsit58785.2023.10304891</a>.</div>
+<div class="ref-item"><b>[9]</b> H. Tekgöz, H. Uz, M. M. Özbek, and T. Büyüktanir, “Synthetic Data Generation Method for Turkish Automatic Speech Recognition Systems,” <i>2024 9th International Conference on Computer Science and Engineering (UBMK)</i>, pp. 355-359, 2024. DOI: <a href="https://doi.org/10.1109/ubmk63289.2024.10773444">10.1109/ubmk63289.2024.10773444</a>.</div>
+<div class="ref-item"><b>[10]</b> N. Torgashov, G. E. Henter, and G. Skantze, “VoXtream: Full-Stream Text-To-Speech With Extremely Low Latency,” <i>ICASSP 2026 - 2026 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)</i>, pp. 16677-16681, 2026. DOI: <a href="https://doi.org/10.1109/icassp55912.2026.11464944">10.1109/icassp55912.2026.11464944</a>.</div>
+<div class="ref-item"><b>[11]</b> Z. Sheng et al., “Syncspeech: Efficient and Low-Latency Text-to-Speech Based on Temporal Masked Transformer,” <i>ICASSP 2026 - 2026 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)</i>, pp. 16682-16686, 2026. DOI: <a href="https://doi.org/10.1109/icassp55912.2026.11460607">10.1109/icassp55912.2026.11460607</a>.</div>
+<div class="ref-item"><b>[12]</b> M. Elfleet and M. Chollet, “Investigating the Impact of Multimodal Feedback on User-Perceived Latency and Immersion with LLM-Powered Embodied Conversational Agents in Virtual Reality,” <i>Proceedings of the ACM International Conference on Intelligent Virtual Agents</i>, pp. 1-9, 2024. DOI: <a href="https://doi.org/10.1145/3652988.3673965">10.1145/3652988.3673965</a>.</div>
+<div class="ref-item"><b>[13]</b> Y. Okafuji, K. Inoue, and Y. Ohira, “Low-Latency Turn-Taking via Context-Aware Preface Generation in a Real-World Dialogue Robot,” <i>Companion Publication of the 28th International Conference on Multimodal Interaction</i>, pp. 116-120, 2026. DOI: <a href="https://doi.org/10.1145/3776591.3832513">10.1145/3776591.3832513</a>.</div>
+<div class="ref-item"><b>[14]</b> L. R. Andersen, L. J. Jacobsen, and D. Campos, “Compressed, Real-Time Voice Activity Detection with Open Source Implementation for Small Devices,” <i>Proceedings of the 8th international Workshop on Sensor-Based Activity Recognition and Artificial Intelligence</i>, pp. 1-10, 2023. DOI: <a href="https://doi.org/10.1145/3615834.3615835">10.1145/3615834.3615835</a>.</div>
+<div class="ref-item"><b>[15]</b> P. Wang et al., “Predicting and Understanding Turn-Taking Behavior in Open-Ended Group Activities in Virtual Reality,” <i>Proceedings of the ACM on Human-Computer Interaction</i>, vol. 9, pp. 1-40, 2025. DOI: <a href="https://doi.org/10.1145/3757498">10.1145/3757498</a>.</div>
+<div class="ref-item"><b>[16]</b> G. Suh et al., “The effects of personality congruence and conversational stance on human–agent interaction in virtual reality,” <i>Virtual Reality</i>, 2026. DOI: <a href="https://doi.org/10.1007/s10055-026-01463-7">10.1007/s10055-026-01463-7</a>.</div>
+<div class="ref-item"><b>[17]</b> Y. Jin and Y. Chen, “Who is speaking and where: exploring the impact of social identity and environmental cues of VR embodied conversational agents on user perception,” <i>Virtual Reality</i>, vol. 30, 2026. DOI: <a href="https://doi.org/10.1007/s10055-026-01383-6">10.1007/s10055-026-01383-6</a>.</div>
+<div class="ref-item"><b>[18]</b> N. Gu et al., “Positive Transfer of the Whisper Speech Transformer to Human and Animal Voice Activity Detection,” <i>ICASSP 2024 - 2024 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)</i>, pp. 7505-7509, 2024. DOI: <a href="https://doi.org/10.1109/icassp48485.2024.10447620">10.1109/icassp48485.2024.10447620</a>.</div>
+<div class="ref-item"><b>[19]</b> K. Luo et al., “StellarTTS: Sparse Temporal Embedding for Low-Latency and Robust Speech Synthesis,” <i>2025 IEEE Automatic Speech Recognition and Understanding Workshop (ASRU)</i>, pp. 1-6, 2025. DOI: <a href="https://doi.org/10.1109/asru65441.2025.11434642">10.1109/asru65441.2025.11434642</a>.</div>
+<div class="ref-item"><b>[20]</b> T. Likhomanenko et al., “ChipChat: Low-Latency Cascaded Conversational Agent in MLX,” <i>2025 IEEE Automatic Speech Recognition and Understanding Workshop (ASRU)</i>, pp. 1-4, 2025. DOI: <a href="https://doi.org/10.1109/asru65441.2025.11434783">10.1109/asru65441.2025.11434783</a>.</div>
+<div class="ref-item"><b>[21]</b> G. Pamisetty, R. A. Easow, K. Gupta, and K. S. R. Murty, “Stream-TTS: A Low-Latency Text-to-Speech using Kolmogorov-Arnold Networks for Streaming Speech Applications,” <i>ICASSP 2025 - 2025 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)</i>, pp. 1-2, 2025. DOI: <a href="https://doi.org/10.1109/icassp49660.2025.10890273">10.1109/icassp49660.2025.10890273</a>.</div>
+<div class="ref-item"><b>[22]</b> G. Lin et al., “Full-Duplex-Bench: A Benchmark to Evaluate Full-Duplex Spoken Dialogue Models on Turn-taking Capabilities,” <i>2025 IEEE Automatic Speech Recognition and Understanding Workshop (ASRU)</i>, pp. 1-8, 2025. DOI: <a href="https://doi.org/10.1109/asru65441.2025.11433838">10.1109/asru65441.2025.11433838</a>.</div>
+<div class="ref-item"><b>[23]</b> Y. Shen et al., “Dynamic Prompting Improves Turn-taking in Embodied Spoken Dialogue Systems,” <i>2025 34th IEEE International Conference on Robot and Human Interactive Communication (RO-MAN)</i>, pp. 692-699, 2025. DOI: <a href="https://doi.org/10.1109/ro-man63969.2025.11217726">10.1109/ro-man63969.2025.11217726</a>.</div>
+<div class="ref-item"><b>[24]</b> Y. Jiang and B. Tian, “A Small-footprint Acoustic Echo Cancellation Solution for Mobile Full-Duplex Speech Interactions,” <i>ICASSP 2025 - 2025 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)</i>, pp. 1-5, 2025. DOI: <a href="https://doi.org/10.1109/icassp49660.2025.10887835">10.1109/icassp49660.2025.10887835</a>.</div>
+<div class="ref-item"><b>[25]</b> G. Shopov, S. Gerdjikov, and S. Mihov, “StreamSpeech: Low-Latency Neural Architecture for High-Quality on-Device Speech Synthesis,” <i>ICASSP 2023 - 2023 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)</i>, pp. 1-5, 2023. DOI: <a href="https://doi.org/10.1109/icassp49357.2023.10096566">10.1109/icassp49357.2023.10096566</a>.</div>
+<div class="ref-item"><b>[26]</b> W. Kang et al., “Delay-Penalized Transducer for Low-Latency Streaming ASR,” <i>ICASSP 2023 - 2023 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)</i>, pp. 1-5, 2023. DOI: <a href="https://doi.org/10.1109/icassp49357.2023.10096378">10.1109/icassp49357.2023.10096378</a>.</div>
+<div class="ref-item"><b>[27]</b> P. Ishola and R. Mailler, “Hybrid Webrtc-Websocket Communication and Adaptive State Synchronization for Scalable Real-Time 3D Collaborative Whiteboard,” <i>2025 16th International Conference on Information and Communication Systems (ICICS)</i>, pp. 1-6, 2025. DOI: <a href="https://doi.org/10.1109/icics65354.2025.11072969">10.1109/icics65354.2025.11072969</a>.</div>
+<div class="ref-item"><b>[28]</b> B. Bharathi, A. D. Shanmugam, and D. Sasikumar, “A multitask tamil speech framework for ASR, TTS, and intelligent conversational agents,” <i>International Journal of Speech Technology</i>, vol. 29, 2026. DOI: <a href="https://doi.org/10.1007/s10772-026-10296-3">10.1007/s10772-026-10296-3</a>.</div>
+<div class="ref-item"><b>[29]</b> P. Mulvaney, B. Rooney, M. A. Friehs, and J. F. Leader, “Social VR design features and experiential outcomes: narrative review and relationship map for dyadic agent conversations,” <i>Virtual Reality</i>, vol. 28, 2024. DOI: <a href="https://doi.org/10.1007/s10055-024-00941-0">10.1007/s10055-024-00941-0</a>.</div></div></div>
+
+</div>
+</body></html>

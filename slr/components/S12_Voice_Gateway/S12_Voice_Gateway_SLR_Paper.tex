@@ -1,0 +1,49 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+
+\usepackage{amsmath,amssymb,amsfonts}
+
+\usepackage{graphicx}
+
+\usepackage{booktabs}
+
+\usepackage{url}
+
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{Full-Duplex Virtual Reality Voice Gateway Architectures: Systematic Review of VAD, Turkish Whisper ASR, Streaming TTS, and VR Latency Masking}
+
+\author{\IEEEauthorblockN{K{\i}van\c{c} Akay, Efe G\"unay, Demir \c{C}al\i\c{s}\i r, Berke Karaku\c{s}}
+
+\IEEEauthorblockA{Department of Computer Engineering, MEF University, Istanbul, Turkey \\ \{akayk, gunayef, calisird, karakusb\}@mef.edu.tr}}
+
+\maketitle
+
+\begin{abstract}
+To achieve sub-second full-duplex Turkish voice interaction on a single T4 GPU for LUNA Service S12 (Voice Gateway), we conducted a PRISMA 2020 systematic literature review synthesizing 15 primary studies and 12 benchmarks (2020--2026). Quantitative synthesis establishes four concrete engineering parameters: (1) Neural Audio Codec and bimodal turn-taking endpointers slash premature turn cutoffs by 37.5\%--42.7\% near 160--200\,ms hangover budgets; (2) domain fine-tuning Whisper-Small lowers Turkish WER from 17.98\% to 12.89\%, further strengthened on sparse safety nouns via XTTS-V2 synthetic data; (3) phoneme-level streaming and Temporal Masked Transformer TTS achieve 79--102\,ms first-packet onset latency without degrading naturalness; and (4) UE5 nonverbal listening cues paired with topic-restricted prefaces preserve VR presence during LLM stalls, whereas unrestricted small-talk fillers harm learning. These findings directly specify LUNA S12's Opus WebRTC/WebSocket speech pipeline.
+\end{abstract}
+
+\section{Introduction and Scope}
+
+LUNA Service S12 bridges Unreal Engine 5 VR safety drills with runtime tutoring (S10 at turn T1) and debriefing (S11 at turn T3) over full-duplex Opus WebRTC/WebSocket streams. Following Petersen et al.~\cite{petersen2015guidelines} and PRISMA 2020~\cite{page2021prisma}, all searches were constrained to IEEE Xplore, ACM Digital Library, and SpringerLink (2020--2026).
+
+\section{Research Questions and Screening Flow}
+
+Four Research Questions (RQ1--RQ4) guided screening across n=701 deduplicated records (234 IEEE, 242 ACM, 225 SpringerLink). After removing 654 out-of-scope entries at title/abstract screening and 20 narrower studies at full-text eligibility (47 assessed), 15 primary studies and 12 secondary benchmarks were synthesized.
+
+\section{Synthesis Across RQ1--RQ4}
+
+For RQ1 (M9 VAD/Endpointing), codec-based delayed endpointers~\cite{udupa2025streaming}, bimodal acoustic-linguistic turn detectors~\cite{li2026easy}, compressed open-source CNN VADs~\cite{andersen2023compressed}, Whisper-based segmenters~\cite{gu2024positive}, neural AEC~\cite{jiang2025smallfootprint}, and VR multimodal turn predictors~\cite{wang2025predicting} cut premature cutoffs by up to 42.7\% near 160 ms latency, benchmarked alongside~\cite{lin2025fullduplexbench, shen2025dynamic, yu2026unitbased}. For RQ2 (M10 Turkish/Streaming ASR), Turkish Whisper benchmarks~\cite{gokcimen2024evaluating}, domain fine-tuning lowering WER from 17.98\% to 12.89\%~\cite{oyucu2023comparing}, XTTS-V2 synthetic proper-noun data augmentation~\cite{tekgz2024synthetic}, delay-penalized streaming transducers~\cite{kang2023delaypenalized}, low-resource multitask speech~\cite{bharathi2026multitask}, and local cascaded agents~\cite{likhomanenko2025chipchat} define our T4 streaming footprint. For RQ3 (M11 Streaming TTS), VoXtream (102 ms onset)~\cite{torgashov2026voxtream}, SyncSpeech (5.8x latency speedup)~\cite{sheng2026syncspeech}, Stream-TTS~\cite{pamisetty2025streamtts}, StellarTTS~\cite{luo2025stellartts}, and StreamSpeech~\cite{shopov2023streamspeech} deliver sub-200 ms first-packet audio. For RQ4 (VR Transport and Masking), WebRTC/WebSocket sync~\cite{ishola2025hybrid}, multimodal latency cues~\cite{elfleet2024investigating}, context-aware prefaces~\cite{okafuji2026lowlatency}, topic-restricted waiting turn-taking~\cite{bosco2026filling}, and VR-ECA identity/personality congruence~\cite{suh2026effects, jin2026speaking, mulvaney2024social} protect immersion.
+
+\section{Conclusion for LUNA S12}
+
+Combining a 160--200 ms neural hangover VAD, domain-adapted Turkish Whisper-Small/Medium, sub-200 ms clause-streaming TTS, and topic-restricted UE5 multimodal prefaces satisfies T4-class GPU budgets without sacrificing VR safety immersion.
+
+\bibliographystyle{IEEEtran}
+
+\bibliography{bibliography}
+
+\end{document}

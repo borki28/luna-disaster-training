@@ -1,0 +1,49 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+
+\usepackage{amsmath,amssymb,amsfonts}
+
+\usepackage{graphicx}
+
+\usepackage{booktabs}
+
+\usepackage{url}
+
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{Agentic AI Orchestration, Constrained Graph Compilation, Synthetic Playtesting, and Verifiable Guardrails in VR Safety Training: SLR of S14--S20}
+
+\author{\IEEEauthorblockN{Berke Karaku\c{s}, K{\i}van\c{c} Akay, Efe G\"unay, Demir \c{C}al\i\c{s}\i r}
+
+\IEEEauthorblockA{Department of Computer Engineering, MEF University, Istanbul, Turkey \\ \{karakusb, akayk, gunayef, calisird\}@mef.edu.tr}}
+
+\maketitle
+
+\begin{abstract}
+To govern autonomous scenario authoring, synthetic playtesting, and verifiable reporting across the LUNA Agentic AI Stack (Services S14--S20, gated by S13 Guardian), we conducted a PRISMA 2020 systematic literature review synthesizing 18 primary studies and 14 framework benchmarks (2020--2026). Cross-study evidence establishes four empirical laws for multi-agent reliability: (1) stateful cyclic graph engines (LangGraph, DAG orchestrators) outperform linear prompt chains with up to 37.4\% parallel fan-out speedup and 93.8\% automatic recovery; (2) LLMs cannot reliably self-correct, making explicit role separation (Compiler $\rightarrow$ Persona Player $\rightarrow$ Independent Critic $\rightarrow$ Deterministic Reporter) mandatory to halt cascading errors; (3) Parameterized-Action POMDP state-diff validation, hybrid FSM-LLM control, and Source-Constrained Identifier Decoding (SCID) eliminate structural JSON/UUID hallucinations (0 ID errors across 12,500 slots); and (4) external claim-graph verifiers, metamorphic trace oracles (82.0\%--90.3\% fault recall), and observation-only topology checks (100\% safety-error recall) satisfy S13 Guardian zero-fabrication guarantees.
+\end{abstract}
+
+\section{Introduction and LUNA Agentic Scope}
+
+Beyond non-agentic infrastructure queue layers, LUNA Services S14--S20 orchestrate scenario DAG compilation (S15/M12), persona-conditioned symbolic rollouts (S16/M13), parallel graph verification (S17), cold-start bootstrap (S18), and Guardian-gated Turkish reporting (S14/S20). Following Petersen et al.~\cite{petersen2015guidelines} and PRISMA 2020~\cite{page2021prisma}, this SLR evaluates strictly IEEE Xplore, ACM Digital Library, and SpringerLink evidence (2020--2026).
+
+\section{Research Questions and Screening Flow}
+
+Screening 644 deduplicated hits (210 IEEE, 216 ACM, 218 SpringerLink) removed 592 out-of-scope papers at T&A and 20 at eligibility (52 full-text assessed), yielding 18 primary studies and 14 benchmarks across RQ1--RQ4.
+
+\section{Synthesis Across RQ1--RQ4}
+
+For RQ1 (Frameworks and DAG Orchestration), LangGraph stateful graphs~\cite{kuhail2026building, varia2026langgraphorchestrated} (37.4\% parallel speedup, 93.8\% recovery), DAG executability orchestrators~\cite{deng2026dynamic}, heterogeneous Planner-Executor-Critic provenance~\cite{barrak2025traceability}, SAOG MCP/A2A governance~\cite{bhatia2026synergetic}, KG-BDI~\cite{febryanto2026knowledge}, and multi-framework emergency/AutoGen comparisons~\cite{choure2026agentic, barbarroxa2025benchmarking, walker2024forensic} prove graph state control outperforms open-loop chains. For RQ2 (LLM Roles across S14--S20), disaster/MR scenario authoring~\cite{asami2026interactive, noushad2025collaborative, elbasheer2026natural, shi2025linguasim, xia2024experiments}, VR/game playtesting and multi-LLM persona simulation~\cite{murat2026llmthinkalouds, ran2026beyond, fan2026multillm, yang2026from, zhao2026critical, baiardi2026testing}, pedagogical/VR agent interaction~\cite{chen2026multiagent, tu2026mathpedacot, ma2026automatic, li2026voice, collins2026understanding} map cleanly onto M12, M13, S17, S18, and S14. For RQ3 (Constrained Decoding), Parameterized-Action POMDP delta commits~\cite{huang2026from}, Source-Constrained Identifier Decoding (100\% ID exactness across 12,500 slots)~\cite{xu2026highentropy}, and Hybrid FSM-LLM emergency policies~\cite{klein2026preparing} prevent broken scenario graphs. For RQ4 (Guardian Verification), FreeGuard claim graphs~\cite{wang2026claim}, EVFP 4B external verifiers~\cite{zhang2026lowcost}, MORPHAGENT trace oracles (90.3\% coordination-fault recall)~\cite{marimuthu2026metamorphic}, and AAE observation-only topology gates (100\% error recall)~\cite{schall2026safe} enforce S13 Guardian zero-fabrication.
+
+\section{Conclusion for LUNA S14--S20}
+
+Combining LangGraph parallel verification, schema/SCID-constrained DAG compilation, calibrated synthetic persona rollouts, and deterministic S13 external claim checks establishes a rigorous glass-box agentic pipeline.
+
+\bibliographystyle{IEEEtran}
+
+\bibliography{bibliography}
+
+\end{document}

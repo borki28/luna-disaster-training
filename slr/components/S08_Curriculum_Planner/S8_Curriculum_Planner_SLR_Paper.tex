@@ -1,0 +1,104 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{tabularx}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{A Systematic Literature Review on Curriculum Planning and Scenario Selection in Immersive Simulation: Prerequisite Graphs, Flow Optimization, and Multi-Armed Bandits}
+
+\author{
+    \IEEEauthorblockN{Demir \c{C}al\i\c{s}\i r}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    calisird@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Berke Karaku\c{s}}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    karakusb@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{K{\i}van\c{c} Akay}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    akayk@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Efe G\"unay}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    gunayef@mef.edu.tr}
+}\maketitle
+
+\begin{abstract}
+To replace rigid linear training drills with adaptive scenario sequencing in LUNA Service S8 (Curriculum Planner), we conducted a PRISMA 2020 systematic literature review synthesizing 12 primary adaptive curriculum systems and 13 foundational works (2020--2026). Empirical synthesis establishes three core architectural laws: first, strict separation of the dynamic Learner Model, static prerequisite Domain Model, and Adaptation Engine prevents tangled state logic and supports auditable prerequisite DAG gating; second, aligning challenge difficulty to current mastery via Cognitive Diagnostic Models (CDM), IEEE 1876 SLLO standards, and Flow-driven dynamic difficulty adjustment sustains engagement (reaching 4.5/5.0 mean satisfaction over multi-year VR deployment); and third, safety-critical training rejects unmoderated black-box RL routing in favor of explainable rationale logs with human-in-the-loop instructor overrides. These findings directly specify LUNA S8's three-stage prerequisite-gated scenario planner.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Curriculum Planning, Scenario Selection, Adaptive Learning Paths, Directed Acyclic Graph (DAG), Multi-Armed Bandit, Flow Theory, Immersive Virtual Reality, PRISMA 2020.
+\end{IEEEkeywords}
+
+\section{Introduction and Motivation}
+Safety-critical simulation environments demand rigorous pedagogical sequencing \cite{radiantiVrHigherEd2020, asoodarVrSim2024, llanosVrHigher2025, scorgieVrSafety2024}. While immersive interfaces boost engagement \cite{samalaVrEd2025}, training outcomes depend heavily on adaptive sequencing \cite{harePlayerModelingAnd2023, sunVrAssessment2025}. Service S8 must ingest knowledge tracing beliefs \cite{zanellatiHybridKtSlr2024}, calibrated traits, and weakness scores while respecting prerequisite dependencies \cite{baiPrerequisiteRelation2025, papakostasBktPlausible2025}.
+
+\section{Theoretical Foundations}
+Given a prerequisite DAG $G = (V, E)$, mastery vector $\mathbf{m}_u^{(t)} \in [0, 1]^K$, and completed scenario history $H_u$, eligible nodes require parent mastery $\ge \lambda_{\text{mastery}} = 0.80$:
+\begin{equation}
+V_{\text{eligible}}^{(u,t)} = \left\{ v_j \in V \setminus H_u \;\middle|\; \forall v_i \in \text{Parents}(v_j),\, \mathbf{q}_{v_i}^\top \mathbf{m}_u^{(t)} \ge \lambda_{\text{mastery}} \right\}
+\end{equation}
+Flow alignment minimizes $|b_v - \theta_u|$, and contextual UCB selection \cite{suttonReinforcement1998} balances exploration, weakness remediation, and Flow bounds:
+\begin{equation}
+v^* = \arg\max_{v \in V_{\text{eligible}}^{(u,t)}} \left[ \hat{\mu}_{u,v} + c\sqrt{\frac{\ln N_u}{n_{u,v}}} + \alpha \cdot \text{Weak}(v, \mathbf{w}_u) - \beta |b_v - \theta_u| \right]
+\end{equation}
+
+\section{Systematic Review Methodology \& Taxonomy}
+Following PRISMA 2020 \cite{pagePrisma20202021}, 499 records from IEEE Xplore (14), SpringerLink (483), and ScienceDirect (2) yielded 12 primary studies and 32 secondary works (13 contextual/foundational references cited). Systems are structured via Petersen et al. \cite{petersenTaxonomy2015} across telemetry inputs, prerequisite structures, planning engines, granularity, and human-in-the-loop governance.
+
+\section{Synthesis of Primary Systems}
+Table~\ref{tab:s8_matrix} summarizes the 12 primary studies. Three-model architectural separation \cite{toorchiConceptionAdaptive2023} and Cognitive Diagnostic Models \cite{kickmeierCdms2024} pair naturally with IEEE 1876-2019 SLLO authoring \cite{vecchioAuthoringTool2025} and diagnostic prerequisite assessment \cite{rafieeFosteringPersonalized2024} (satisfaction $4.5/5.0$, SD $= 0.9$). Flow task sequencing \cite{rzepkaGoFlow2023}, adaptive curriculum mastery \cite{shabanaCurriculumTutor2022}, serious-game DDA \cite{zhaoSeriousGameAllergy2025}, and constraint-based activity generators \cite{lemoineGeneratorsTrainingGame2024} optimize task progression. Clinician-in-the-loop VR governance \cite{figueiredoAdaptVr2025}, nursing curricular scoping across 24 studies \cite{shaoSeriousGamesNursing2026}, AR/VR personalization \cite{dushyantPersonalizedArVr2026}, and MR microlearning \cite{promsronAdaptiveMrMicrolearning2024} ground safe XR deployment.
+
+\begin{table*}[!t]
+\caption{Systematic Extraction Matrix of Primary Curriculum Planning Studies (2022--2026)}
+\label{tab:s8_matrix}
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{l l p{3.1cm} p{5.8cm}}
+\toprule
+\textbf{Study} & \textbf{Venue \& Year} & \textbf{Planner Paradigm} & \textbf{Verified Scope \& Empirical Finding} \\
+\midrule
+Rafiee et al. \cite{rafieeFosteringPersonalized2024} & IEEE ICEED 2024 & Diagnostic Prerequisite Sequencing & 5-yr data science deployment w/ VR \& AI; mean satisfaction 4.5/5.0 (SD=0.9) \\
+Vecchio-Ferrer et al. \cite{vecchioAuthoringTool2025} & IEEE DEMOcon 2025 & IEEE 1876-2019 SARL Composer & Prerequisite/corequisite SLLOs + xAPI analytics improving adaptive branching \\
+Figueiredo et al. \cite{figueiredoAdaptVr2025} & IEEE CoG 2025 & Clinician-in-the-Loop VR (ADAPT) & Validated adaptive VR sequencing \& clinician override at rehab center \\
+Rzepka et al. \cite{rzepkaGoFlow2023} & Springer AIED 2023 & Flow-Driven Task Sequencing & Personalized Flow task sequencing improving online learning outcomes \\
+Zhao et al. \cite{zhaoSeriousGameAllergy2025} & Springer HCI 2025 & Dynamic Difficulty Adjustment & Deterministic DDA serious-game progression framework \\
+Toorchi Roodsari et al. \cite{toorchiConceptionAdaptive2023} & Springer LNNS 2023 & Three-Model Adaptive Architecture & Decouples Learner, Domain (DAG), and Adaptation engine \\
+Shao et al. \cite{shaoSeriousGamesNursing2026} & JMIR SG 2026 & Curricular Evidence Synthesis & 6,078 screened $\rightarrow$ 24 studies; 83\% decision points, only 4\% objective logs \\
+Shabana et al. \cite{shabanaCurriculumTutor2022} & Springer AIED 2022 & CurriculumTutor Mastery Policy & Adaptive sequencing algorithm optimizing cumulative curriculum mastery \\
+Kickmeier-Rust et al. \cite{kickmeierCdms2024} & Springer GALA 2024 & Cognitive Diagnostic Models & Game-based competence structures \& surmise prerequisite relations \\
+Dushyant Varun \& Nagaraj \cite{dushyantPersonalizedArVr2026} & Springer LNNS 2026 & AI-Driven AR/VR Curriculum & End-to-end personalized curriculum \& XR scene adaptation \\
+Lemoine et al. \cite{lemoineGeneratorsTrainingGame2024} & Springer TEL 2024 & Adapted Activity Generator & Constraint-guided generation of adapted training game scenarios \\
+Promsron et al. \cite{promsronAdaptiveMrMicrolearning2024} & Springer LNET 2024 & Adaptive MR Microlearning & Modular Mixed Reality micro-unit adaptive curriculum \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Conclusion}
+Integrating topological prerequisite DAG gating, Flow-balanced adaptive sequencing, explainable decision traces, and human-in-the-loop supervisory overrides yields a robust architecture for LUNA Service S8.
+
+\bibliographystyle{IEEEtran}
+\bibliography{bibliography}
+
+\end{document}

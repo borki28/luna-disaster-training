@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>A Systematic Literature Review on Real-Time Runtime Hint Agents and Adaptive Scaffolding in Immersive Virtual Simulation: State Tracking, Multimodal Intervention Escalation, and Cognitive Workload Guardrails</title>
+<style>
+    @page { 
+        size: letter; 
+        margin: 0.7in 0.6in; 
+    }
+    body { 
+        font-family: 'Times New Roman', Times, serif; 
+        font-size: 9.5pt; 
+        line-height: 1.32; 
+        color: #111; 
+        margin: 0; 
+    }
+    .header-block, .title-block { 
+        text-align: center; 
+        border-bottom: 1.5px solid #1B365D; 
+        padding-bottom: 10px; 
+        margin-bottom: 12px; 
+    }
+    .header-block h1, .title-block h1 { 
+        font-size: 15pt; 
+        color: #0B1F3A; 
+        margin: 0 0 6px 0; 
+    }
+    .subtitle-tag { 
+        font-size: 8.5pt; 
+        letter-spacing: 0.5px; 
+        color: #1B365D; 
+        font-weight: bold; 
+        text-transform: uppercase; 
+        margin-bottom: 5px; 
+    }
+    .authors-grid { 
+        display: grid; 
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 8px; 
+        font-size: 8.5pt; 
+        margin-top: 8px; 
+    }
+    .author-col { text-align: center; }
+    .author-name { font-weight: bold; font-size: 9.5pt; color: #000; }
+    .author-affil { font-style: italic; font-size: 8pt; color: #333; }
+    .author-email { font-family: 'Courier New', monospace; font-size: 7.5pt; color: #444; }
+
+    .abstract-box { 
+        background: #F5F8FC; 
+        border-left: 3.5px solid #1B365D; 
+        padding: 8px 12px; 
+        margin-bottom: 8px; 
+        font-size: 8.8pt; 
+        line-height: 1.3;
+        text-align: justify;
+    }
+    .abstract-title { font-weight: bold; color: #1B365D; }
+    .keywords-box {
+        background: #FAFAFA;
+        border-left: 3.5px solid #666;
+        padding: 6px 12px;
+        margin-bottom: 12px;
+        font-size: 8.5pt;
+        line-height: 1.25;
+    }
+    .keywords-title { font-weight: bold; }
+
+    .two-col, .content-wrapper { 
+        column-count: 2; 
+        column-gap: 18px; 
+        text-align: justify; 
+    }
+    h2.sec-heading, h2 { 
+        font-size: 10.5pt; 
+        color: #1B365D; 
+        border-bottom: 1px solid #C8D4E3; 
+        padding-bottom: 2px; 
+        margin: 11px 0 6px 0; 
+        text-transform: uppercase; 
+        break-after: avoid; 
+    }
+    h3.subsec-heading, h3 { 
+        font-size: 9.5pt; 
+        color: #0F294A; 
+        font-style: italic; 
+        margin: 8px 0 4px 0; 
+        break-after: avoid; 
+    }
+    p { margin: 0 0 6px 0; text-indent: 1em; }
+    p.no-indent { text-indent: 0; }
+    
+    .full-span, .full-span-table { 
+        column-span: all !important; 
+        margin: 10px 0 12px 0 !important; 
+        clear: both !important;
+    }
+    
+    /* Table Styling */
+    table.academic-table, table.ieee-tbl, table { 
+        width: 100% !important; 
+        border-collapse: collapse !important; 
+        font-size: 7.2pt !important; 
+        line-height: 1.22 !important; 
+        margin: 6px 0 10px 0 !important; 
+        table-layout: fixed !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    table.academic-table th, table.ieee-tbl th, table th { 
+        background: #1B365D !important; 
+        color: #fff !important; 
+        font-weight: bold !important; 
+        padding: 4px 4px !important; 
+        text-align: left !important; 
+        border: 1px solid #1B365D !important; 
+    }
+    table.academic-table td, table.ieee-tbl td, table td { 
+        padding: 3.5px 4px !important; 
+        border: 1px solid #CFD8E3 !important; 
+        vertical-align: top !important; 
+        word-break: break-word !important;
+    }
+    table.academic-table tr:nth-child(even) td, table.ieee-tbl tr:nth-child(even) td, table tr:nth-child(even) td { 
+        background: #F7F9FC !important; 
+    }
+    
+    .table-caption, .caption { 
+        font-size: 8.2pt; 
+        font-weight: bold; 
+        text-align: center; 
+        color: #1B365D; 
+        margin-bottom: 4px; 
+    }
+    .figure-container, .svg-wrap { 
+        text-align: center; 
+        background: #fff; 
+        border: 1px solid #D8E1EC; 
+        border-radius: 4px; 
+        padding: 6px; 
+        margin: 8px 0; 
+        break-inside: avoid;
+    }
+    .figure-caption {
+        font-size: 8pt;
+        margin-top: 4px;
+        text-align: justify;
+        color: #333;
+    }
+    .caption-bold { font-weight: bold; color: #1B365D; }
+    
+    .math-eq {
+        text-align: center;
+        margin: 6px 0;
+        font-family: 'Times New Roman', serif;
+        font-style: italic;
+        font-size: 9pt;
+        background: #fdfdfd;
+        padding: 3px;
+        border-radius: 3px;
+    }
+    
+    /* References Clean Hanging Indent */
+    .ref-item, ol.ref-ol li {
+        font-size: 7.6pt !important;
+        line-height: 1.25 !important;
+        margin-bottom: 3.5px !important;
+        text-align: left !important;
+        text-indent: -1.4em !important;
+        padding-left: 1.4em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    .bordered-appendix {
+        border: 1px solid #C8D4E3;
+        padding: 6px 8px;
+        margin: 8px 0;
+        font-size: 8pt;
+        background-color: #F8FAFC;
+        border-radius: 3px;
+        break-inside: avoid;
+    }
+
+
+    .references-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        column-span: all !important;
+        clear: both !important;
+        padding-top: 14px !important;
+    }
+    .references-page h2 {
+        font-size: 11pt !important;
+        color: #1B365D !important;
+        border-bottom: 1.5px solid #1B365D !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 10px !important;
+        text-transform: uppercase !important;
+    }
+    .references-page .ref-item, .references-page ol.ref-ol li {
+        font-size: 8.2pt !important;
+        line-height: 1.38 !important;
+        margin-bottom: 6px !important;
+        text-align: left !important;
+        text-indent: -1.6em !important;
+        padding-left: 1.6em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    </style>
+</head>
+<body>
+<div class="header-block">
+<div class="paper-title">A Systematic Literature Review on Real-Time Runtime Hint Agents and Adaptive Scaffolding in Immersive Virtual Simulation: State Tracking, Multimodal Intervention Escalation, and Cognitive Workload Guardrails</div>
+<div class="authors-grid">
+<div class="author-col">
+<div class="author-name">Efe Günay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">gunayef@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Demir Çalışır</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">calisird@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Berke Karakuş</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">karakusb@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Kıvanç Akay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">akayk@mef.edu.tr</div>
+</div>
+</div>
+</div>
+<div class="collab-note">
+        Senior Design Project · Component S10: Runtime Hint Agent · In Collaboration with RealityArts Academy &amp; Mindsane Technologies — Istanbul, Turkey
+    </div>
+<div class="abstract-box">
+<span class="abstract-heading">Abstract</span>—To engineer low-latency, non-intrusive live guidance for <b>LUNA Service S10 (Runtime Hint Agent)</b>, we conducted a PRISMA 2020 systematic literature review synthesizing 14 primary real-time tutoring systems and 11 contextual benchmarks (2020–2026). Our synthesis exposes three decisive runtime laws: first, purely pull-based conversational tutors are rarely invoked during stressful VR tasks, making proactive hesitation/gaze-triggered intervention essential, whereas delayed signaling and refractory cooldowns prevent premature cueing; second, adaptive multi-level scaffolding ladders (subtle spatial glow → concise LLM voice prompt &lt;500 ms latency → 3D ghost-hand demonstration) outperform static text popups without inducing sensory crowding; and third, real-time cognitive-load indicators (EEG/fNIRS/idle telemetry) must be coupled with hard deterministic safety overrides during critical hazard breaches. These findings directly govern LUNA S10's event-driven execution loop.
+    <div class="keywords">
+<span class="keywords-label">Keywords</span>—Intelligent Tutoring Systems, Runtime Hint Agent, Virtual Reality Simulation, Adaptive Scaffolding, Hesitation Detection, Multimodal Feedback, PRISMA 2020, LUNA Architecture.
+    </div>
+</div>
+<div class="content-columns">
+<h2 class="sec-heading">I. Introduction &amp; System Context</h2>
+<p class="no-indent">Immersive virtual simulation has emerged as a prominent modality for technical and procedural training across aviation cockpits, robotic manufacturing, and clinical healthcare [1], [2], [19], [25]. Unlike traditional desktop ITS platforms, extended reality (XR) places trainees inside 6-DoF physical environments where motor mistakes, attention allocation, and mental workload interact continuously [3], [4], [21]. Without timely scaffolding, novices risk disorientation and avoidable failures; conversely, continuous intrusive cues induce prompt dependency and cognitive overload [5], [6], [10].</p>
+<p>To reconcile this trade-off, adaptive simulation ecosystems deploy autonomous <i>Runtime Hint Agents</i>. Within LUNA, <b>Service S10 (Runtime Hint Agent)</b> acts as the execution-time counterpart to <b>Service S9 (Hint Policy Compiler)</b>. While S9 compiles pre-session thresholds calibrated from Service S4 mastery and Service S5 IRT traits, Service S10 consumes high-frequency telemetry from Service S1/S2 (pose, gaze, interaction events, and optional biosignals) to decide deterministically <i>when</i>, <i>how</i>, and through which <i>sensory modality</i> to intervene [7], [8].</p>
+<h2 class="sec-heading">II. Systematic Review Methodology</h2>
+<p class="no-indent">This review adheres strictly to the PRISMA 2020 framework across IEEE Xplore (455 records), SpringerLink (468 records), and ScienceDirect (100 records), totaling 1,023 records with 0 exact DOI duplicates across publishers.</p>
+<h3 class="subsec-heading">A. Research Questions (RQs)</h3>
+<p><b>RQ1 (Telemetry &amp; State Sensing):</b> <i>Which kinematic, gaze, interaction, and physiological signals detect hesitation, load, and errors in real-time XR training?</i></p>
+<p><b>RQ2 (Trigger &amp; Decision Logic):</b> <i>How do action-state graphs, ACT-R production rules, RL policies, and conversational LLM/VLM agents govern runtime intervention timing?</i></p>
+<p><b>RQ3 (Scaffolding Ladders &amp; Modalities):</b> <i>How are multimodal guidance cues (visual highlights, concise speech, 3D ghost-hands) escalated across trials?</i></p>
+<p><b>RQ4 (Cognitive Load &amp; Safety Guardrails):</b> <i>Which delay schedules, linguistic limits, and neuroadaptive switches prevent cognitive channel saturation?</i></p>
+<h3 class="subsec-heading">B. Screening &amp; Eligibility Funnel</h3>
+<p>After excluding 348 non-relevant or hardware-only papers, 675 studies passed title/abstract screening (Fig. 1). Archiving 188 pre-2023 historical baselines left 424 secondary/review works (11 contextual works mapped in Refs. [15]–[25]) and 63 full-text candidates, yielding <b>14 core primary studies</b> [1]–[14] extracted across all 22 architectural facets.</p>
+</div>
+<div class="full-width-figure">
+<div class="figure-container">
+<svg style="font-family:'Times New Roman', serif;" viewbox="0 0 680 340" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrowS10" markerheight="6" markerwidth="6" orient="auto" refx="8" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#1f4e78"></path>
+</marker>
+<marker id="arrowS10Red" markerheight="6" markerwidth="6" orient="auto" refx="8" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#dc3545"></path>
+</marker>
+</defs>
+<rect fill="#f8f9fa" height="65" rx="4" stroke="#1f4e78" stroke-width="1.2" width="180" x="20" y="15"></rect>
+<text fill="#1f4e78" font-size="11" font-weight="bold" text-anchor="middle" x="110" y="33">Database Identification</text>
+<text font-size="9.5" text-anchor="middle" x="110" y="48">IEEE Xplore (n = 455)</text>
+<text font-size="9.5" text-anchor="middle" x="110" y="60">SpringerLink (n = 468)</text>
+<text font-size="9.5" text-anchor="middle" x="110" y="72">ScienceDirect (n = 100)</text>
+<rect fill="#f8f9fa" height="42" rx="4" stroke="#1f4e78" stroke-width="1.2" width="180" x="20" y="105"></rect>
+<text font-size="10.5" font-weight="bold" text-anchor="middle" x="110" y="123">Total Records Identified</text>
+<text font-size="10" text-anchor="middle" x="110" y="137">(n = 1,023)</text>
+<line marker-end="url(#arrowS10)" stroke="#1f4e78" stroke-width="1.2" x1="110" x2="110" y1="80" y2="103"></line>
+<line marker-end="url(#arrowS10)" stroke="#1f4e78" stroke-width="1.2" x1="110" x2="110" y1="147" y2="173"></line>
+<rect fill="#f8f9fa" height="45" rx="4" stroke="#1f4e78" stroke-width="1.2" width="180" x="20" y="175"></rect>
+<text font-size="10.5" font-weight="bold" text-anchor="middle" x="110" y="194">Title &amp; Abstract Screening</text>
+<text font-size="9.5" text-anchor="middle" x="110" y="209">Screened (n = 1,023)</text>
+<line marker-end="url(#arrowS10Red)" stroke="#dc3545" stroke-width="1.2" x1="200" x2="248" y1="197" y2="197"></line>
+<rect fill="#fff5f5" height="45" rx="4" stroke="#dc3545" stroke-width="1.2" width="190" x="250" y="175"></rect>
+<text fill="#dc3545" font-size="10" font-weight="bold" text-anchor="middle" x="345" y="192">Excluded on Title/Abstract</text>
+<text font-size="9" text-anchor="middle" x="345" y="205">Off-topic / hardware (n = 348)</text>
+<text font-size="8.5" text-anchor="middle" x="345" y="216">IEEE: 64, Springer: 234, SD: 50</text>
+<line marker-end="url(#arrowS10)" stroke="#1f4e78" stroke-width="1.2" x1="110" x2="110" y1="220" y2="248"></line>
+<rect fill="#f8f9fa" height="45" rx="4" stroke="#1f4e78" stroke-width="1.2" width="180" x="20" y="250"></rect>
+<text font-size="10.5" font-weight="bold" text-anchor="middle" x="110" y="269">Reports Sought for Retrieval</text>
+<text font-size="9.5" text-anchor="middle" x="110" y="284">Passed Screening (n = 675)</text>
+<line marker-end="url(#arrowS10)" stroke="#1f4e78" stroke-width="1.2" x1="200" x2="248" y1="272" y2="272"></line>
+<rect fill="#f8f9fa" height="85" rx="4" stroke="#1f4e78" stroke-width="1.2" width="190" x="250" y="245"></rect>
+<text font-size="10" font-weight="bold" text-anchor="middle" x="345" y="262">Eligibility Categorization</text>
+<text font-size="9" x="260" y="278">Pre-2023 Archival: n = 188</text>
+<text font-size="9" x="260" y="291">Secondary &amp; Surveys: n = 424</text>
+<text fill="#0d6efd" font-size="9" font-weight="bold" x="260" y="305">Primary Candidates: n = 63</text>
+<text fill="#444" font-size="8.5" x="260" y="319">Strict 22-Column Full-Text Check</text>
+<line marker-end="url(#arrowS10)" stroke="#1f4e78" stroke-width="1.2" x1="440" x2="478" y1="287" y2="287"></line>
+<rect fill="#e8f4fd" height="85" rx="4" stroke="#0d6efd" stroke-width="1.5" width="182" x="480" y="245"></rect>
+<text fill="#084298" font-size="10.5" font-weight="bold" text-anchor="middle" x="571" y="263">Final Matrix Synthesis</text>
+<text fill="#000" font-size="9.5" font-weight="bold" text-anchor="middle" x="571" y="281">Primary Studies: n = 14</text>
+<text font-size="8.8" text-anchor="middle" x="571" y="296">22-Column Matrix Extracted</text>
+<text font-size="8.8" text-anchor="middle" x="571" y="310">Secondary &amp; Reviews: n = 11</text>
+<text font-size="8.8" font-style="italic" text-anchor="middle" x="571" y="323">Total Indexed Corpus: n = 25</text>
+<rect fill="#ffffff" height="95" rx="4" stroke="#6c757d" stroke-dasharray="3,3" stroke-width="0.9" width="182" x="480" y="15"></rect>
+<text fill="#495057" font-size="9.5" font-weight="bold" text-anchor="middle" x="571" y="32">PRISMA 2020 Protocol Summary</text>
+<text font-size="8.5" x="490" y="48">Window: 2020–2026 (2023–2026 core)</text>
+<text font-size="8.5" x="490" y="61">Libraries: IEEE, Springer, SD</text>
+<text font-size="8.5" x="490" y="74">Service: LUNA S10 Hint Agent</text>
+<text font-size="8.5" x="490" y="87">Quality Gate: 22-Column Audit</text>
+<text font-size="8.5" x="490" y="100">Preprints Excluded: 100%</text>
+</svg>
+<div class="figure-caption">Fig. 1. PRISMA 2020 screening flow diagram for the LUNA Service S10 Runtime Hint Agent review.</div>
+</div>
+</div>
+<div class="content-columns">
+<h2 class="sec-heading">III. Comprehensive Findings &amp; Thematic Synthesis</h2>
+<p class="no-indent">The 14 primary studies [1]–[14] alongside 11 secondary and review studies [15]–[25] clarify the core design rules for XR runtime hint agents.</p>
+<h3 class="subsec-heading">A. RQ1: Multimodal User State Sensing &amp; Telemetry</h3>
+<p>Contemporary XR tutors fuse complementary behavioral and neurophysiological signals: (1) <i>Motion &amp; Attentional Responses:</i> RePAEVR [1] combines user motion and physiological attention measures, while MultiState-MR [12] and SpatialTutor [13] fuse real-time object and hand tracking to infer task progress; (2) <i>EEG &amp; fNIRS Cognitive Load:</i> AdaptiveCoPilot [10] reads prefrontal fNIRS cognitive workload, CLAd-Vr [11] applies wearable EEG with LSTM load classification into low, optimal, and high states, and Yang et al. [21] link sensorimotor hand-eye coordination with endogenous EEG shifts from ~8 Hz alpha to ~4 Hz theta attentional sampling; and (3) <i>Electrodermal &amp; Interaction Traces:</i> DualEngine-ASD [9] logs kinematics and EDA tonic/phasic variance across sessions, while Faber et al. [5] validate accuracy, systematicity, thoroughness, and self-regulatory monitoring across 116 emergency game sessions (<i>N</i> = 26 medical students).</p>
+<h3 class="subsec-heading">B. RQ2: Algorithmic Triggering &amp; Decision Logic</h3>
+<p>Runtime guidance engines converge on four primary control mechanisms: (1) <i>Action-State Tracking &amp; Constraint Models:</i> AMMA [2] tracks user action states and mistakes in high-fidelity VR to steer guidance planning, while Sepulveda et al. [14] ground industrial machining and drilling guidance in ACT-R constraint production rules; (2) <i>Context-Aware &amp; Voice-Native LLMs:</i> Geris and Alce [3] integrate OpenAI's GPT-4o Real-Time API directly inside Unity VR across 10 structured sessions and 40 voice turns, achieving consistent sub-500 ms round-trip latency under ~USD 0.005/turn—complemented by WebSocket ASR–LLM–TTS guidance constrained to ≤6 words per turn [18] and interactive sketch/speech discovery [17]; (3) <i>RL Pedagogical Policies:</i> Nuguri et al. [16] deploy Deep Q-Networks in uSucceed VRLE; and (4) <i>Neuroadaptive Modality Arbitration:</i> AdaptiveCoPilot [10] and CLAd-Vr [11] gate cue complexity directly from live fNIRS/EEG state estimates.</p>
+<h3 class="subsec-heading">C. RQ3: Scaffolding Ladders &amp; Proactive Support</h3>
+<p>Across benchmarks, effective runtime tutors pair spatial cues, verbal Socratic nudges, and embodied visual demonstrations [11], [15], [19], [20], [22], [24], [25]. Crucially, Wang et al. [13] evaluated SpatialTutor with experts (<i>N</i> = 8 formative; <i>N</i> = 5 evaluation) and novices (<i>N</i> = 10) and observed that purely reactive conversational AI was underutilized due to limited proactivity and social discomfort in shared settings—directly justifying S10's autonomous push-triggering model alongside Venkatakrishnan et al.'s clarifying questioning mechanisms [22].</p>
+<h3 class="subsec-heading">D. RQ4: Cognitive Load, Delayed Pacing &amp; Enforcement</h3>
+<p>Sensory deconfliction and pacing govern intervention quality. De Bruyne et al. [4] demonstrated that delaying visual signaling promotes stronger procedural schema learning than immediate prompts, while Maddalon et al. [9] showed across 23 participants (4 sessions) that online hint support paired with offline difficulty tuning lowers hint reliance over time. During high workload, AdaptiveCoPilot [10] avoids sensory crowding to raise optimal working-memory states among licensed cockpit pilots (<i>N</i> = 8) vs baseline and random hints. Finally, CARED-VR [7] establishes context-aware enforcement where critical drill safety violations override passive guidance to preserve procedural safety, aligning with educator-calibrated middle-ground runtime control [23].</p>
+</div>
+<div class="full-width-table">
+<div class="table-container">
+<div class="table-caption">TABLE I. Systematic Extraction Matrix of the 14 Primary Studies for Runtime Hint Agent Engineering</div>
+<div class="table-caption">TABLE I<br/>PICO METHODOLOGICAL FORMULATION OF SCOPE</div>
+<table class="academic-table">
+<thead>
+<tr>
+<th style="width:22%;">PICO Dimension</th>
+<th>Operational Review Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>P (Population)</b></td>
+<td>Trainees experiencing cognitive hesitation, spatial disorientation, or procedural stalling.</td>
+</tr>
+<tr>
+<td><b>I (Intervention)</b></td>
+<td>Runtime Hint Agent (S10) delivering proactive deterministic voice cues (&lt;500 ms) via S1/S2 telemetry.</td>
+</tr>
+<tr>
+<td><b>C (Comparison)</b></td>
+<td>Prolonged trainee stalling, unconstrained generative LLM output (hallucination risk).</td>
+</tr>
+<tr>
+<td><b>O (Outcomes)</b></td>
+<td>Hesitation recovery rate, zero safety-critical hallucinations (S13 verified), latency &lt;500 ms.</td>
+</tr>
+<tr class="last-row">
+<td><b>Design &amp; Scope</b></td>
+<td>Peer-reviewed empirical studies and validated architectures (2020–2026).</td>
+</tr>
+</tbody>
+</table>
+<div class="full-span-table"><div class="full-span"><table class="academic-table"><colgroup><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/></colgroup>
+<thead>
+<tr>
+<th style="width: 14%;">Study &amp; Citation</th>
+<th style="width: 15%;">System Architecture</th>
+<th style="width: 19%;">Input Telemetry &amp; Signals</th>
+<th style="width: 22%;">Trigger Logic &amp; Escalation</th>
+<th style="width: 30%;">Verified Cohort &amp; Empirical Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>RePAEVR</b> [1]<br/>Khokhar, 2023<br/><i>IEEE VRW</i></td>
+<td>Attention-Aware Pedagogical Agent</td>
+<td>User motion &amp; attention-based physiological responses</td>
+<td>Uses attention state to steer responsive agent guidance in educational VR</td>
+<td>Doctoral consortium framework establishing design &amp; communication principles for attention-aware VR tutors</td>
+</tr>
+<tr>
+<td><b>AMMA</b> [2]<br/>Yang et al., 2024<br/><i>IEEE VR</i></td>
+<td>Action State Tracker + User-Model Planner</td>
+<td>Observed actions, mistakes, env state &amp; implicit/explicit feedback</td>
+<td>Action tracker + user model adapts multimodal step guidance dynamically</td>
+<td>High-fidelity VR cooking assistant user study showed reduced completion time &amp; fewer manual mode changes</td>
+</tr>
+<tr>
+<td><b>VoiceXR-Tutor</b> [3]<br/>Geris &amp; Alce, 2026<br/><i>IEEE AIxVR</i></td>
+<td>Unity VR + GPT-4o Real-Time Voice API</td>
+<td>Spoken voice queries &amp; block-programming logic structure</td>
+<td>Voice-native real-time evaluation delivering concise corrective dialogue</td>
+<td>10 sessions, 40 voice turns: consistent &lt;500 ms latency, &lt;4 min speech total, ~USD 0.005/turn</td>
+</tr>
+<tr>
+<td><b>DelayedSignaling</b> [4]<br/>De Bruyne et al., 2026<br/><i>Comput. Educ.</i></td>
+<td>Delayed Visual Signaling Controller</td>
+<td>Procedural VR step timing &amp; task execution flow</td>
+<td>Evaluates delayed signaling vs immediate visual cues in procedural VR</td>
+<td>Demonstrates delaying signaling timing enhances experiential procedural VR learning</td>
+</tr>
+<tr>
+<td><b>AdaptiveScaffold</b> [5]<br/>Faber et al., 2023<br/><i>Learn. Instruct.</i></td>
+<td>Dual-Layer Multilevel Indicator Model</td>
+<td>Accuracy, systematicity, thoroughness, self-regulation &amp; monitoring</td>
+<td>1st-order domain scaffolding vs 2nd-order self-regulatory triggers</td>
+<td>26 medical students across 116 game sessions; validated online/offline scaffolding indicators</td>
+</tr>
+<tr>
+<td><b>X-RAPT</b> [6]<br/>Mulero-Pérez et al., 2026<br/><i>Springer CCIS</i></td>
+<td>Adaptive VR Robotics Tutoring Platform</td>
+<td>VR robotic programming &amp; task execution interactions</td>
+<td>Runtime adaptive robotics training assistance &amp; corrective guidance</td>
+<td>Demonstrates adaptive VR training architecture for industrial robotic programming</td>
+</tr>
+<tr>
+<td><b>CARED-VR</b> [7]<br/>Karim et al., 2026<br/><i>IEEE VRW</i></td>
+<td>Context-Aware Reinforcement &amp; Enforcement</td>
+<td>Drill training context &amp; trainee action compliance</td>
+<td>Balances adaptive reinforcement with critical rule enforcement</td>
+<td>Establishes context-aware enforcement architecture for high-hazard VR drill training</td>
+</tr>
+<tr>
+<td><b>VREI Nursing</b> [8]<br/>Chidume et al., 2025<br/><i>Clin. Simul. Nurs.</i></td>
+<td>Virtual Reality Embedded Instructor</td>
+<td>Clinical VR nursing workflow &amp; patient care actions</td>
+<td>In-VR embedded clinical instructor delivering situated coaching</td>
+<td>Evaluates embedded virtual instructor transformation across clinical nursing training scenarios</td>
+</tr>
+<tr>
+<td><b>DualEngine-ASD</b> [9]<br/>Maddalon et al., 2026<br/><i>Int. J. Clin. Hlth.</i></td>
+<td>Online Hint + Offline Difficulty Engine</td>
+<td>Social-cognitive choices, whole-body kinematics &amp; EDA biosignals</td>
+<td>Online adaptive hint repetition + offline difficulty calibration</td>
+<td>N = 23 ASD children (ages 6–8, 4 sessions): ToMTB gains, progressive accuracy &amp; reduced hint reliance</td>
+</tr>
+<tr>
+<td><b>AdaptiveCoPilot</b> [10]<br/>Wen et al., 2025<br/><i>IEEE VR</i></td>
+<td>fNIRS Workload Rules + Context LLM</td>
+<td>Prefrontal fNIRS mental workload, behavioral &amp; cockpit state</td>
+<td>Switches visual, auditory &amp; textual cues per classified load state</td>
+<td>N = 3 formative experts + N = 8 pilots: higher optimal workload/perception states &amp; faster completion</td>
+</tr>
+<tr>
+<td><b>CLAd-Vr</b> [11]<br/>Matam et al., 2025<br/><i>IEEE ISMAR-A</i></td>
+<td>Wearable EEG LSTM + Multimodal VR</td>
+<td>Wearable EEG neural activity during VR precision drilling</td>
+<td>LSTM classifies low/optimal/high load → voice, visual &amp; ghost-hand cues</td>
+<td>Real-time EEG-LSTM inference pipeline switching task difficulty &amp; 3D ghost-hand animations</td>
+</tr>
+<tr>
+<td><b>MultiState-MR</b> [12]<br/>Raianova &amp; Lee, 2026<br/><i>IEEE VRW</i></td>
+<td>Multimodal User State-Aware MR Engine</td>
+<td>Multimodal MR user state tracking streams</td>
+<td>Contextually triggers &amp; escalates MR adaptive spatial guidance</td>
+<td>Architectural &amp; prototype framework for user state-aware mixed-reality guidance</td>
+</tr>
+<tr>
+<td><b>SpatialTutor</b> [13]<br/>Wang et al., 2026<br/><i>IEEE AIxVR</i></td>
+<td>Object-Aware MR + LLM Assistant</td>
+<td>Real-time object/hand tracking + voice AI assistant queries</td>
+<td>Spaced 3D anatomical overlays paired with conversational LLM guidance</td>
+<td>N = 8 formative experts + N = 5 experts &amp; 10 novices: high usability; flagged need for proactive prodding</td>
+</tr>
+<tr class="last-row">
+<td><b>ACT-R-VR</b> [14]<br/>Sepulveda et al., 2024<br/><i>IEEE ISMAR-A</i></td>
+<td>ACT-R Cognitive ITS Framework</td>
+<td>Manufacturing task steps (machining, drilling, lathing)</td>
+<td>Constraint model, warning/error states &amp; action/time-based feedback</td>
+<td>Cognitive ITS blueprint aligning multimodal VR assembly guidance with ACT-R rule cycles</td>
+</tr>
+</tbody>
+</table></div></div>
+</div>
+</div>
+<div class="content-columns">
+<h2 class="sec-heading">IV. LUNA S10 Architectural Specification</h2>
+<p class="no-indent">Synthesizing findings across Table I, we specify the architecture for LUNA <b>Service S10 (Runtime Hint Agent)</b> (Fig. 2).</p>
+<h3 class="subsec-heading">A. Microservice Role &amp; Interface Contracts</h3>
+<p>Service S10 operates as an asynchronous FastAPI microservice connected via WebSocket and Redis Pub/Sub to Unreal Engine 5 and peer LUNA services:</p>
+<p>1) <i>Inbound Telemetry (from S1/S2):</i> Ingests 60 Hz head/controller transforms, gaze vectors, and interaction flags.</p>
+<p>2) <i>Policy Cache Ingestion (from S9):</i> Loads pre-compiled <code>hint_policy.json</code> schemas with S4 mastery and S5 difficulty β<sub>node</sub>.</p>
+<p>3) <i>Outbound Intervention Dispatch:</i> Streams structured JSON cues (ladder level, target actor, sensory modality) to the XR runtime.</p>
+<p>4) <i>Audit Trace Persistence (to S3 &amp; S11):</i> Emits immutable hint events to Scoring (S3) and AAR Debriefing (S11).</p>
+<h3 class="subsec-heading">B. Mathematical Trigger &amp; Delay Formulation</h3>
+<p>Let <i>t<sub>k</sub></i> denote the last completed milestone timestamp and Δ<i>t</i><sub>idle</sub> = <i>t</i> − <i>t<sub>k</sub></i>. Kinematic hesitation triggers when integrated controller motion energy drops below ε<sub>motion</sub> across window <i>T<sub>w</sub></i> and idle duration clears τ<sub>delay</sub>:</p>
+<div class="math-block">
+<span class="eq-body"><i>H</i><sub>kinematic</sub>(<i>t</i>) = <b>I</b>( ∫<sub><i>t</i>−<i>T<sub>w</sub></i></sub><sup><i>t</i></sup> ||<b>v</b><sub>ctrl</sub>(τ)||<sup>2</sup> dτ &lt; ε<sub>motion</sub> )  ∧  Δ<i>t</i><sub>idle</sub> ≥ τ<sub>delay</sub></span>
+<span class="eq-num">(1)</span>
+</div>
+<div class="math-block">
+<span class="eq-body">τ<sub>delay</sub> = τ<sub>base</sub> · ( 1 + max(0, θ<sub>S5</sub> − β<sub>node</sub>) )</span>
+<span class="eq-num">(2)</span>
+</div>
+<p>where τ<sub>base</sub> enforces an initial exploratory delay window [4], expanding dynamically for higher-ability trainees (θ<sub>S5</sub> &gt; β<sub>node</sub>).</p>
+<h3 class="subsec-heading">C. Refractory Cooldown &amp; Escalation FSM</h3>
+<p>After hint dispatch at time <i>t</i><sub>int</sub>, S10 enforces refractory cooldown <i>T</i><sub>cool</sub> unless a safety-critical violation forces immediate override [7]:</p>
+<div class="math-block">
+<span class="eq-body">
+<i>G</i><sub>dispatch</sub>(<i>t</i>) =
+        <span class="cases-block">
+            DISPATCH(<i>L<sub>k</sub></i><sub>+1</sub>),   if <i>t</i> − <i>t</i><sub>int</sub> ≥ <i>T</i><sub>cool</sub> and <i>E</i><sub>step</sub> &gt; 0<br/>
+            SUPPRESS,   if <i>t</i> − <i>t</i><sub>int</sub> &lt; <i>T</i><sub>cool</sub> and Severity ≠ CRITICAL<br/>
+            FORCE_OVERRIDE,   if Severity == CRITICAL
+        </span>
+</span>
+<span class="eq-num">(3)</span>
+</div>
+</div>
+<div class="full-width-figure">
+<div class="figure-container">
+<svg style="font-family:'Times New Roman', serif;" viewbox="0 0 690 310" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrowS10Arch" markerheight="6" markerwidth="6" orient="auto" refx="8" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#1f4e78"></path>
+</marker>
+<marker id="arrowS10Org" markerheight="6" markerwidth="6" orient="auto" refx="8" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#fd7e14"></path>
+</marker>
+</defs>
+<rect fill="#fafbfc" height="274" rx="8" stroke="#1f4e78" stroke-dasharray="6,3" stroke-width="1.8" width="325" x="180" y="18"></rect>
+<text fill="#1f4e78" font-size="11.5" font-weight="bold" text-anchor="middle" x="342" y="38">LUNA SERVICE S10: RUNTIME HINT AGENT</text>
+<rect fill="#f0f7ff" height="58" rx="5" stroke="#0d6efd" stroke-width="1.2" width="138" x="12" y="42"></rect>
+<text font-size="10.5" font-weight="bold" text-anchor="middle" x="81" y="62">Service S1/S2</text>
+<text font-size="9" text-anchor="middle" x="81" y="76">Telemetry &amp; Sensing</text>
+<text fill="#555" font-size="8.2" text-anchor="middle" x="81" y="90">60 Hz Pose, Gaze, Tool</text>
+<rect fill="#fff9f2" height="58" rx="5" stroke="#fd7e14" stroke-width="1.2" width="138" x="12" y="122"></rect>
+<text font-size="10.5" font-weight="bold" text-anchor="middle" x="81" y="142">Service S9</text>
+<text font-size="9" text-anchor="middle" x="81" y="156">Hint Policy Cache</text>
+<text fill="#555" font-size="8.2" text-anchor="middle" x="81" y="170">Task DAG &amp; Ladder Spec</text>
+<rect fill="#f2fcf5" height="58" rx="5" stroke="#198754" stroke-width="1.2" width="138" x="12" y="202"></rect>
+<text font-size="10.5" font-weight="bold" text-anchor="middle" x="81" y="222">Service S4 / S5</text>
+<text font-size="9" text-anchor="middle" x="81" y="236">Mastery &amp; Calibration</text>
+<text fill="#555" font-size="8.2" text-anchor="middle" x="81" y="250">Latent Ability (theta)</text>
+<rect fill="#ffffff" height="56" rx="4" stroke="#1f4e78" stroke-width="1.2" width="136" x="198" y="54"></rect>
+<text font-size="10" font-weight="bold" text-anchor="middle" x="266" y="72">Hesitation Detector</text>
+<text font-size="8.8" text-anchor="middle" x="266" y="86">CUSUM Motion Drift</text>
+<text fill="#555" font-size="8.5" text-anchor="middle" x="266" y="100">t_idle &gt;= tau_delay</text>
+<rect fill="#ffffff" height="56" rx="4" stroke="#1f4e78" stroke-width="1.2" width="136" x="198" y="128"></rect>
+<text font-size="10" font-weight="bold" text-anchor="middle" x="266" y="146">Action DAG Matcher</text>
+<text font-size="8.8" text-anchor="middle" x="266" y="160">Scene Entity Tracking</text>
+<text fill="#555" font-size="8.5" text-anchor="middle" x="266" y="174">Sequence Error Check</text>
+<rect fill="#ffffff" height="72" rx="4" stroke="#0d6efd" stroke-width="1.4" width="134" x="356" y="92"></rect>
+<text fill="#084298" font-size="10" font-weight="bold" text-anchor="middle" x="423" y="110">Scaffolding Arbiter</text>
+<text font-size="8.5" text-anchor="middle" x="423" y="124">Ladder Escalation (L1-&gt;L3)</text>
+<text font-size="8.5" text-anchor="middle" x="423" y="138">Cooldown Guard (T_cool)</text>
+<text fill="#d63384" font-size="8.2" text-anchor="middle" x="423" y="152">CRITICAL Safety Override</text>
+<rect fill="#ffffff" height="50" rx="4" stroke="#198754" stroke-width="1.2" width="292" x="198" y="210"></rect>
+<text fill="#198754" font-size="10" font-weight="bold" text-anchor="middle" x="344" y="229">Multimodal Dispatcher &amp; Audit Logger</text>
+<text font-size="8.4" text-anchor="middle" x="344" y="245">Emits JSON Payload (Modality, Coords, Rationale) &amp; Trace</text>
+<line marker-end="url(#arrowS10Arch)" stroke="#1f4e78" stroke-width="1.2" x1="150" x2="196" y1="71" y2="71"></line>
+<line marker-end="url(#arrowS10Arch)" stroke="#1f4e78" stroke-width="1.2" x1="150" x2="196" y1="151" y2="151"></line>
+<line marker-end="url(#arrowS10Arch)" stroke="#1f4e78" stroke-width="1.2" x1="150" x2="196" y1="231" y2="231"></line>
+<line stroke="#1f4e78" stroke-width="1.1" x1="334" x2="354" y1="82" y2="115"></line>
+<line stroke="#1f4e78" stroke-width="1.1" x1="334" x2="354" y1="156" y2="136"></line>
+<line marker-end="url(#arrowS10Arch)" stroke="#1f4e78" stroke-width="1.2" x1="423" x2="423" y1="164" y2="208"></line>
+<rect fill="#f0f7ff" height="82" rx="5" stroke="#0d6efd" stroke-width="1.4" width="142" x="536" y="62"></rect>
+<text font-size="10.5" font-weight="bold" text-anchor="middle" x="607" y="81">UE5 VR Client</text>
+<text font-size="9" text-anchor="middle" x="607" y="96">WebSocket Dispatch</text>
+<text font-size="8.4" text-anchor="middle" x="607" y="111">L1: Ambient Highlight</text>
+<text font-size="8.4" text-anchor="middle" x="607" y="124">L2: Socratic Voice Cue</text>
+<text font-size="8.4" text-anchor="middle" x="607" y="137">L3: 3D Ghost Corridor</text>
+<rect fill="#fff9f2" height="72" rx="5" stroke="#fd7e14" stroke-width="1.2" width="142" x="536" y="178"></rect>
+<text font-size="10.5" font-weight="bold" text-anchor="middle" x="607" y="198">Downstream Services</text>
+<text font-size="8.8" text-anchor="middle" x="607" y="213">S3 Scoring (Discounting)</text>
+<text font-size="8.8" text-anchor="middle" x="607" y="227">S11 Debrief (Replay Log)</text>
+<text fill="#666" font-size="8" text-anchor="middle" x="607" y="241">JSON Trace Persistence</text>
+<line marker-end="url(#arrowS10Arch)" stroke="#1f4e78" stroke-width="1.3" x1="490" x2="534" y1="226" y2="112"></line>
+<line marker-end="url(#arrowS10Org)" stroke="#fd7e14" stroke-width="1.2" x1="490" x2="534" y1="240" y2="215"></line>
+</svg>
+<div class="figure-caption">Fig. 2. Architectural pipeline of LUNA Service S10 (Runtime Hint Agent) with WebSocket XR dispatch and audit persistence.</div>
+</div>
+</div>
+<div class="content-columns">
+<h2 class="sec-heading">V. Discussion &amp; Threats to Validity</h2>
+<p class="no-indent">Three synthesis conclusions emerge across our corpus: (1) <i>Timing &amp; Proactivity Matter:</i> Delayed visual cues preserve independent exploration [4], whereas purely pull-based conversational tutors remain underutilized [13], confirming LUNA S10's proactive timed trigger model; (2) <i>Bounded Neuroadaptive &amp; Voice Channels:</i> Concise verbal constraints [3], [18] and cognitive-load switching [10], [11], [21] prevent sensory crowding; and (3) <i>Transparency on Evidence Heterogeneity:</i> Cohort sizes span formative pilot evaluations (<i>N</i> = 8–26) and system architectures [6], [7], [11], [12], [14], motivating strict empirical validation of LUNA S10's delay and cooldown parameters in local simulation trials.</p>
+<h2 class="sec-heading">VI. Conclusion &amp; Senior Design Roadmap</h2>
+<p class="no-indent">This systematic review synthesized 14 primary studies and 11 contextual benchmarks/reviews from 1,023 records to ground LUNA Service S10. Coupling 60 Hz hesitation and DAG tracking with delayed onboarding timers, graduated assistance ladders, refractory cooldowns, and critical safety overrides establishes a principled runtime scaffolding layer for immersive XR training.</p>
+<div class="references-page" style="page-break-before: always; break-before: page; column-span: all; clear: both; padding-top: 10px;"><h2 class="sec-heading">VII. References</h2><div class="references-section">
+<div class="ref-item">[1] A. Khokhar, "[DC] Improving Guidance for Pedagogical Agents in Educational VR," <i>2023 IEEE Conference on Virtual Reality and 3D User Interfaces Abstracts and Workshops (VRW)</i>, 2023, pp. 993–994. doi: 10.1109/VRW58643.2023.00339.</div>
+<div class="ref-item">[2] J. J. Yang et al., "AMMA: Adaptive Multimodal Assistants Through Automated State Tracking and User Model-Directed Guidance Planning," <i>2024 IEEE Conference Virtual Reality and 3D User Interfaces (VR)</i>, 2024, pp. 892–902. doi: 10.1109/VR58804.2024.00108.</div>
+<div class="ref-item">[3] A. Geris and G. Alce, "Real-Time Voice-Based LLM Integration for XR Tutoring: A Prototype Implementation," <i>2026 IEEE International Conference on Artificial Intelligence and eXtended and Virtual Reality (AIxVR)</i>, 2026, pp. 285–289. doi: 10.1109/AIxVR67263.2026.00050.</div>
+<div class="ref-item">[4] J. De Bruyne et al., "Timing matters! Using delayed signaling to improve experiential learning in procedural VR training," <i>Computers &amp; Education</i>, vol. 246, 2026, p. 105553. doi: 10.1016/j.compedu.2025.105553.</div>
+<div class="ref-item">[5] T. J. E. Faber et al., "Identifying indicators to guide adaptive scaffolding in games," <i>Learning and Instruction</i>, vol. 83, 2023, p. 101666. doi: 10.1016/j.learninstruc.2022.101666.</div>
+<div class="ref-item">[6] D. Mulero-Pérez et al., "X-RAPT: A Virtual Reality Platform for Adaptive Training in Robotic Programming," <i>Communications in Computer and Information Science</i>, 2026, pp. 623–632. doi: 10.1007/978-3-032-19763-4_58.</div>
+<div class="ref-item">[7] M. A. B. Karim et al., "CARED-VR: Context-Aware Reinforcement and Enforcement for Drill Training in VR," <i>2026 IEEE Conference on Virtual Reality and 3D User Interfaces Abstracts and Workshops (VRW)</i>, 2026, pp. 830–837. doi: 10.1109/VRW70859.2026.00159.</div>
+<div class="ref-item">[8] T. Chidume, J. C. Quick, and B. C. Young, "The virtual reality embedded instructor: Transforming nursing education one innovation at a time," <i>Clinical Simulation in Nursing</i>, vol. 105, 2025, p. 101764. doi: 10.1016/j.ecns.2025.101764.</div>
+<div class="ref-item">[9] L. Maddalon et al., "Adaptive VR intervention on social-cognitive skills in children with ASD: a feasibility study," <i>International Journal of Clinical and Health Psychology</i>, vol. 26, 2026, p. 100675. doi: 10.1016/j.ijchp.2026.100675.</div>
+<div class="ref-item">[10] S. Wen et al., "AdaptiveCoPilot: Design and Testing of a NeuroAdaptive LLM Cockpit Guidance System in both Novice and Expert Pilots," <i>2025 IEEE Conference on Virtual Reality and 3D User Interfaces (VR)</i>, 2025, pp. 656–666. doi: 10.1109/VR59515.2025.00088.</div>
+<div class="ref-item">[11] B. Matam et al., "CLAd-Vr: Cognitive Load-Based Adaptive Training for Machining Tasks in Virtual Reality," <i>2025 IEEE International Symposium on Mixed and Augmented Reality Adjunct (ISMAR-Adjunct)</i>, 2025, pp. 432–435. doi: 10.1109/ISMAR-Adjunct68609.2025.00086.</div>
+<div class="ref-item">[12] A. Raianova and M. Lee, "Towards Multimodal User State-Aware Adaptive Guidance in MR," <i>2026 IEEE Conference on Virtual Reality and 3D User Interfaces Abstracts and Workshops (VRW)</i>, 2026, pp. 1195–1196. doi: 10.1109/VRW70859.2026.00272.</div>
+<div class="ref-item">[13] D. Wang et al., "SpatialTutor: Object-Aware Mixed Reality Training for Procedural Medical Skills Training with AI-Driven Support," <i>2026 IEEE International Conference on Artificial Intelligence and eXtended and Virtual Reality (AIxVR)</i>, 2026, pp. 57–66. doi: 10.1109/AIxVR67263.2026.00016.</div>
+<div class="ref-item">[14] F. Sepulveda et al., "Using ACT-R Architecture in the Design of Intelligent Tutoring Systems for VR Training of Manufacturing Skills," <i>2024 IEEE International Symposium on Mixed and Augmented Reality Adjunct (ISMAR-Adjunct)</i>, 2024, pp. 87–92. doi: 10.1109/ISMAR-Adjunct64951.2024.00028.</div>
+<div class="ref-item">[15] K. Bezanson et al., "Towards an Intelligent Tutoring System for Virtual Reality Learning Environments," <i>2023 IEEE Frontiers in Education Conference (FIE)</i>, 2023, pp. 1–5. doi: 10.1109/FIE58773.2023.10343505.</div>
+<div class="ref-item">[16] S. S. Nuguri et al., "Adaptive Virtual Reality Learning Environment with a Reinforcement Learning-Driven Pedagogical Agent," <i>2025 IEEE 22nd Consumer Communications &amp; Networking Conference (CCNC)</i>, 2025, pp. 1–4. doi: 10.1109/CCNC54725.2025.10975863.</div>
+<div class="ref-item">[17] E. S. C. Johnson et al., "MathVR: Personality-Based Agents for Mathematics Education in Virtual Reality," <i>2026 IEEE International Conference on Artificial Intelligence and eXtended and Virtual Reality (AIxVR)</i>, 2026, pp. 208–212. doi: 10.1109/AIxVR67263.2026.00036.</div>
+<div class="ref-item">[18] H. K. Bhojak, A. Khosla, and N. Sharma, "LLM-Powered Real-Time Voice Agent for Task-Guided Practice in Serious Games for ASD," <i>2026 Fourth International Conference on Secure Cyber Computing and Communications (ICSCCC)</i>, 2026, pp. 419–424. doi: 10.1109/ICSCCC69031.2026.11600043.</div>
+<div class="ref-item">[19] A. Alkhayat, "Embodied AI Tutors in Extended Reality: A Systematic Review of the Effectiveness of Personalized Instruction and Affective Engagement," <i>2026 IEEE 5th International Conference on Intelligent Reality (ICIR)</i>, 2026, pp. 1–6. doi: 10.1109/ICIR70631.2026.11628320.</div>
+<div class="ref-item">[20] T. Liu, "A Systematic Literature Review of the Impact of Pedagogical Agents on Learners' Learning Outcomes," <i>2025 5th International Conference on Artificial Intelligence and Education (ICAIE)</i>, 2025, pp. 96–100. doi: 10.1109/ICAIE64856.2025.11157958.</div>
+<div class="ref-item">[21] S. Yang et al., "Synchronizing with Attentional Sampling: Modality-Specific Flicker Guidance for Gaze and Hand-Eye Interaction in VR," <i>2026 IEEE Conference on Virtual Reality and 3D User Interfaces (VR)</i>, 2026, pp. 109–119. doi: 10.1109/VR67842.2026.00034.</div>
+<div class="ref-item">[22] R. Venkatakrishnan et al., "The Effects of an Agent's Clarifying Questioning Behavior During Task-Guidance and Collaboration in Virtual Reality," <i>2026 IEEE International Symposium on Mixed and Augmented Reality (ISMAR)</i>, 2026, pp. 435–445. doi: 10.1109/ISMAR70079.2026.00056.</div>
+<div class="ref-item">[23] B. Kapralos and E. Peisachovich, "AI-Supported Middle-Ground Adaptive Augmented Reality System for Empathy-Centered Training," <i>2026 17th International Conference on Information, Intelligence, Systems &amp; Applications (IISA)</i>, 2026, pp. 1–4. doi: 10.1109/IISA71656.2026.11705495.</div>
+<div class="ref-item">[24] J. Steynberg, J. van Biljon, and R. van der Merwe, "Design Principles for Pedagogical Agents in a Virtual Reality Learning Environment: Providing Explanations in Real-Time Using Natural Language Processing," <i>Lecture Notes in Computer Science</i>, 2024, pp. 227–239. doi: 10.1007/978-3-031-71713-0_15.</div>
+<div class="ref-item">[25] G. Lampropoulos, "Augmented Reality, Virtual Reality, and Intelligent Tutoring Systems in Education and Training: A Systematic Literature Review," <i>Applied Sciences</i>, vol. 15, 2025, p. 3223. doi: 10.3390/app15063223.</div>
+</div></div>
+
+</div>
+</body>
+</html>

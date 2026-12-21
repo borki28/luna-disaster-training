@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>A Systematic Literature Review on Curriculum Planning and Scenario Selection in Immersive Simulation: Prerequisite Graphs, Flow Optimization, and Multi-Armed Bandits</title>
+<style>
+    @page { 
+        size: letter; 
+        margin: 0.7in 0.6in; 
+    }
+    body { 
+        font-family: 'Times New Roman', Times, serif; 
+        font-size: 9.5pt; 
+        line-height: 1.32; 
+        color: #111; 
+        margin: 0; 
+    }
+    .title-block { 
+        text-align: center; 
+        border-bottom: 1.5px solid #1B365D; 
+        padding-bottom: 10px; 
+        margin-bottom: 12px; 
+    }
+    .title-block h1 { 
+        font-size: 15pt; 
+        color: #0B1F3A; 
+        margin: 0 0 8px 0; 
+        line-height: 1.25;
+    }
+    .subtitle-tag { 
+        font-size: 8.5pt; 
+        letter-spacing: 0.5px; 
+        color: #1B365D; 
+        font-weight: bold; 
+        text-transform: uppercase; 
+        margin-bottom: 5px; 
+    }
+    .authors-grid { 
+        display: grid; 
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 8px; 
+        font-size: 8.5pt; 
+        margin-top: 8px; 
+    }
+    .author-col { text-align: center; }
+    .author-name { font-weight: bold; font-size: 9.5pt; color: #000; }
+    .author-affil { font-style: italic; font-size: 8pt; color: #333; line-height: 1.25; }
+    .author-email { font-family: 'Courier New', monospace; font-size: 7.5pt; color: #444; }
+
+    .abstract-box { 
+        background: #F5F8FC; 
+        border-left: 3.5px solid #1B365D; 
+        padding: 8px 12px; 
+        margin-bottom: 12px; 
+        font-size: 9pt; 
+        line-height: 1.3;
+        text-align: justify;
+    }
+    .keywords-box {
+        background: #FAFAFA;
+        border-left: 3.5px solid #666;
+        padding: 6px 12px;
+        margin-bottom: 12px;
+        font-size: 8.5pt;
+        line-height: 1.25;
+    }
+
+    .two-col { 
+        column-count: 2; 
+        column-gap: 18px; 
+        text-align: justify; 
+    }
+    h2 { 
+        font-size: 10.5pt; 
+        color: #1B365D; 
+        border-bottom: 1px solid #C8D4E3; 
+        padding-bottom: 2px; 
+        margin: 11px 0 6px 0; 
+        text-transform: uppercase; 
+        break-after: avoid; 
+    }
+    h3 { 
+        font-size: 9.5pt; 
+        color: #0F294A; 
+        font-style: italic; 
+        margin: 8px 0 4px 0; 
+        break-after: avoid; 
+    }
+    p { margin: 0 0 6px 0; text-indent: 1em; }
+    p.no-indent { text-indent: 0; }
+    
+    .full-span { 
+        column-span: all !important; 
+        margin: 10px 0 12px 0 !important; 
+        clear: both !important;
+    }
+    table.ieee-tbl, table.academic-table, table { 
+        width: 100% !important; 
+        border-collapse: collapse !important; 
+        font-size: 7.5pt !important; 
+        line-height: 1.22 !important; 
+        margin: 6px 0 10px 0 !important; 
+        table-layout: fixed !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    table.ieee-tbl th, table.academic-table th, table th { 
+        background: #1B365D !important; 
+        color: #fff !important; 
+        font-weight: bold !important; 
+        padding: 4px 5px !important; 
+        text-align: left !important; 
+        border: 1px solid #1B365D !important; 
+    }
+    table.ieee-tbl td, table.academic-table td, table td { 
+        padding: 3.5px 5px !important; 
+        border: 1px solid #CFD8E3 !important; 
+        vertical-align: top !important; 
+        word-break: break-word !important;
+    }
+    table.ieee-tbl tr:nth-child(even) td, table tr:nth-child(even) td { 
+        background: #F7F9FC !important; 
+    }
+    .caption, .table-caption { 
+        font-size: 8.2pt; 
+        font-weight: bold; 
+        text-align: center; 
+        color: #1B365D; 
+        margin: 6px 0 4px 0; 
+        break-after: avoid;
+    }
+    .svg-wrap, .figure-container { 
+        text-align: center; 
+        background: #fff; 
+        border: 1px solid #D8E1EC; 
+        border-radius: 4px; 
+        padding: 6px; 
+        margin: 8px 0; 
+        break-inside: avoid;
+    }
+    .figure-caption {
+        font-size: 8pt;
+        margin-top: 4px;
+        text-align: justify;
+        color: #333;
+    }
+    .caption-bold { font-weight: bold; color: #1B365D; }
+    .math-eq {
+        text-align: center;
+        margin: 6px 0;
+        font-family: 'Times New Roman', serif;
+        font-style: italic;
+        font-size: 9pt;
+        background: #fdfdfd;
+        padding: 3px;
+        border-radius: 3px;
+    }
+    .references-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        column-span: all !important;
+        clear: both !important;
+        padding-top: 14px !important;
+    }
+    .references-page h2 {
+        font-size: 11pt !important;
+        color: #1B365D !important;
+        border-bottom: 1.5px solid #1B365D !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 10px !important;
+        text-transform: uppercase !important;
+    }
+    .references-grid {
+        column-count: 2 !important;
+        column-gap: 18px !important;
+        text-align: left !important;
+    }
+    .ref-item {
+        font-size: 7.6pt !important;
+        line-height: 1.28 !important;
+        margin-bottom: 4px !important;
+        text-align: left !important;
+        text-indent: -1.4em !important;
+        padding-left: 1.4em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    .bordered-appendix {
+        border: 1px solid #C8D4E3;
+        padding: 6px 8px;
+        margin: 8px 0;
+        font-size: 8pt;
+        background-color: #F8FAFC;
+        border-radius: 3px;
+        break-inside: avoid;
+    }
+</style>
+</head>
+<body><div class="title-block"><div class="subtitle-tag">Systematic Literature Review • LUNA Architecture Service S8 (Curriculum Planner)</div><h1>A Systematic Literature Review on Curriculum Planning and Scenario Selection in Immersive Simulation: Prerequisite Graphs, Flow Optimization, and Multi-Armed Bandits</h1><div class="authors-grid">
+<div class="author-col">
+<div class="author-name">Demir Çalışır</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">calisird@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Berke Karakuş</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">karakusb@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Kıvanç Akay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">akayk@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Efe Günay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">gunayef@mef.edu.tr</div>
+</div>
+</div></div><div class="abstract-box">
+<span class="abstract-title">Abstract</span>—To replace rigid linear training drills with adaptive scenario sequencing in <b>LUNA Service S8 (Curriculum Planner)</b>, we conducted a PRISMA 2020 systematic literature review synthesizing 12 primary adaptive curriculum systems and 13 foundational works (2020–2026). Empirical synthesis establishes three core architectural laws: first, strict separation of the dynamic Learner Model, static prerequisite Domain Model, and Adaptation Engine prevents tangled state logic and supports auditable prerequisite DAG gating; second, aligning challenge difficulty to current mastery via Cognitive Diagnostic Models (CDM), IEEE 1876 SLLO standards, and Flow-driven dynamic difficulty adjustment sustains engagement (reaching 4.5/5.0 mean satisfaction over multi-year VR deployment); and third, safety-critical training rejects unmoderated black-box RL routing in favor of explainable rationale logs with human-in-the-loop instructor overrides. These findings directly specify LUNA S8's three-stage prerequisite-gated scenario planner.
+    <div class="keywords-box">
+<span class="keywords-title">Keywords</span>—Curriculum Planning, Scenario Selection, Adaptive Learning Paths, Directed Acyclic Graph (DAG), Multi-Armed Bandit, Flow Theory, Immersive Virtual Reality, PRISMA 2020.
+    </div></div><div class="two-col">
+
+
+<h2 class="sec-heading">I. Introduction and Motivation</h2>
+<p>Safety-critical simulation environments—spanning industrial hazard mitigation, clinical workflows, and emergency drills—demand rigorous pedagogical sequencing [1], [21], [24], [25]. While realistic graphics increase immersion [23], educational outcomes depend critically on how training tasks are structured and ordered over time [3], [22]. Within distributed training architectures such as LUNA, analytical services track skill mastery (S4), calibrate difficulty and traits (S5), encode behavioral style (S6), and forecast weakness risk (S7). However, the <b>Curriculum Planner (Service S8)</b> must synthesize these signals to answer an operational question: <em>Given trainee u's current state and prerequisite constraints, which scenario node v* should execute next?</em></p>
+<p>Rigid one-size-fits-all training sequences induce three well-known instructional failures:</p>
+<p>1) <em>Premature Escalation:</em> Advancing novices into complex multi-hazard tasks before foundational prerequisite competence triggers overload and avoidable errors [2], [4].</p>
+<p>2) <em>Repetitive Stagnation:</em> Re-assigning trivial mastered tasks wastes simulator capacity and depresses engagement [12].</p>
+<p>3) <em>Unaddressed Competency Gaps:</em> Linear progressions overlook individual skill deficits and domain prerequisite relations [5], [15].</p>
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE I: SEARCH YIELDS AND SCREENING BY DIGITAL LIBRARY</div>
+<div class="table-caption">TABLE II: SYSTEMATIC DATABASE SEARCH YIELDS (2020–2026)</div><table class="academic-table"><colgroup><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/></colgroup>
+<thead>
+<tr>
+<th>Repository</th>
+<th>Raw Hits</th>
+<th>Duplicates</th>
+<th>Screened</th>
+<th>Assessed Full-Text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>IEEE Xplore</b></td>
+<td>14</td>
+<td>0</td>
+<td>14</td>
+<td>10</td>
+</tr>
+<tr>
+<td><b>Springer Nature Link</b></td>
+<td>483</td>
+<td>0</td>
+<td>483</td>
+<td>32</td>
+</tr>
+<tr>
+<td><b>ScienceDirect</b></td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr class="last-row">
+<td><b>Total</b></td>
+<td><b>499</b></td>
+<td><b>0</b></td>
+<td><b>499</b></td>
+<td><b>44</b></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">II. Theoretical Foundations &amp; Algorithmic Formulation</h2>
+<h3 class="subsec-heading">A. Prerequisite Directed Acyclic Graphs (DAG)</h3>
+<p class="no-indent">Let the scenario curriculum form a Directed Acyclic Graph <i>G</i> = (<i>V</i>, <i>E</i>), where directed edge (<i>v<sub>i</sub></i>, <i>v<sub>j</sub></i>) ∈ <i>E</i> encodes a strict prerequisite dependency [5], [17]. Each node <i>v</i> carries a difficulty parameter <i>b<sub>v</sub></i> ∈ <b>R</b> (from S5) and binary skill mapping vector <b>q</b><sub><i>v</i></sub> ∈ {0, 1}<sup><i>K</i></sup>. Given trainee mastery vector <b>m</b><sub><i>u</i></sub><sup>(<i>t</i>)</sup> ∈ [0, 1]<sup><i>K</i></sup> from Service S4 and completed scenarios <i>H<sub>u</sub></i>, eligible nodes satisfy:</p>
+<div class="math-eq">
+<span class="eq-body"><i>V</i><sub>eligible</sub><sup>(<i>u,t</i>)</sup> = { <i>v<sub>j</sub></i> ∈ <i>V</i> \ <i>H<sub>u</sub></i>  |  ∀ <i>v<sub>i</sub></i> ∈ Parents(<i>v<sub>j</sub></i>), <b>q</b><sub><i>v<sub>i</sub></i></sub><sup>T</sup><b>m</b><sub><i>u</i></sub><sup>(<i>t</i>)</sup> ≥ λ<sub>mastery</sub> }</span>
+<span class="eq-num">(1)</span>
+</div>
+<p class="no-indent">where λ<sub>mastery</sub> = 0.80 enforces safe topological readiness before advancing to high-consequence scenarios.</p>
+<h3 class="subsec-heading">B. Flow Optimization &amp; Challenge Alignment</h3>
+<p>Grounded in Flow Theory and adaptive challenge matching [12], [13], optimal skill development avoids mismatch between task difficulty <i>b<sub>v</sub></i> and trainee trait θ<sub><i>u</i></sub>. We quantify normalized challenge discrepancy Δ<sub>flow</sub>(<i>v</i>, <i>u</i>) as:</p>
+<div class="math-eq">
+<span class="eq-body">Δ<sub>flow</sub>(<i>v</i>, <i>u</i>) = | <i>b<sub>v</sub></i> − θ<sub><i>u</i></sub> |</span>
+<span class="eq-num">(2)</span>
+</div>
+<h3 class="subsec-heading">C. Multi-Armed Bandit (MAB) &amp; Remediation Weighting</h3>
+<p>Balancing remediation of predicted weaknesses (from S7) against structured exploration across <i>V</i><sub>eligible</sub><sup>(<i>u,t</i>)</sup> can be formulated via an Upper Confidence Bound (UCB) bandit [6]:</p>
+<div class="math-eq">
+<span class="eq-body">
+<i>v</i><sup>*</sup> = argmax<sub><i>v</i> ∈ <i>V</i><sub>eligible</sub><sup>(<i>u,t</i>)</sup></sub> [ μ̂<sub><i>u,v</i></sub> + <i>c</i> √(
+            <span class="frac">
+<span class="num">ln <i>N<sub>u</sub></i></span>
+<span class="den"><i>n<sub>u,v</sub></i></span>
+</span>
+            ) + α · Weakness(<i>v</i>, <b>w</b><sub><i>u</i></sub>) − β · |<i>b<sub>v</sub></i> − θ<sub><i>u</i></sub>| ]
+        </span>
+<span class="eq-num">(3)</span>
+</div>
+<p class="no-indent">where μ̂<sub><i>u,v</i></sub> denotes empirical reward, <i>N<sub>u</sub></i> total trials, <i>n<sub>u,v</sub></i> node exposure count, <b>w</b><sub><i>u</i></sub> predicted weakness tags from Service S7, and <i>c</i>, α, β balance exploration, remediation, and flow tolerance.</p>
+<div style="margin: 8px 0; break-inside: avoid;">
+<div class="table-caption">TABLE II: METHODOLOGICAL INCLUSION AND EXCLUSION CRITERIA</div>
+<table class="academic-table"><colgroup><col style="width:33.3%;"/><col style="width:33.3%;"/><col style="width:33.3%;"/></colgroup>
+<thead>
+<tr>
+<th>Code</th>
+<th>Category</th>
+<th>Description and Decision Justification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>INC-1</b></td>
+<td>Automated Planning</td>
+<td>Algorithmic curriculum sequencing, task selection, or adaptive DDA/bandit routing.</td>
+</tr>
+<tr>
+<td><b>INC-2</b></td>
+<td>Simulation / XR</td>
+<td>Deployed in VR, AR, MR, online laboratories, or interactive training games.</td>
+</tr>
+<tr>
+<td><b>E_NO_SEQUENCING</b></td>
+<td>Exclusion (Model)</td>
+<td>Static linear curricula or descriptive reviews without adaptive selection logic.</td>
+</tr>
+<tr>
+<td><b>E_DESKTOP_GENERIC</b></td>
+<td>Exclusion (Domain)</td>
+<td>Generic e-learning pages lacking structured scenario/skill dependencies.</td>
+</tr>
+<tr class="last-row">
+<td><b>E_NON_PEER_REVIEW</b></td>
+<td>Exclusion (Quality)</td>
+<td>Preprints or non-peer-reviewed extended abstracts.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">III. Systematic Review Methodology</h2>
+<p class="no-indent">This review follows the PRISMA 2020 protocol [7].</p><div class="table-caption">TABLE I<br/>PICO METHODOLOGICAL FORMULATION OF SCOPE</div><table class="academic-table"><colgroup><col style="width:50.0%;"/><col style="width:50.0%;"/></colgroup>
+<thead>
+<tr>
+<th style="width:22%;">PICO Dimension</th>
+<th>Operational Review Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>P (Population)</b></td>
+<td>XR disaster trainees requiring adaptive progression across procedural scenario nodes.</td>
+</tr>
+<tr>
+<td><b>I (Intervention)</b></td>
+<td>Curriculum Planner (S8) utilizing prerequisite DAG Argmax sequencing and UCB contextual bandits.</td>
+</tr>
+<tr>
+<td><b>C (Comparison)</b></td>
+<td>Fixed linear scenario curricula, manual instructor selection, random drill assignment.</td>
+</tr>
+<tr>
+<td><b>O (Outcomes)</b></td>
+<td>Prerequisite compliance (0 violations), learning efficiency, skill acquisition rate.</td>
+</tr>
+<tr class="last-row">
+<td><b>Design &amp; Scope</b></td>
+<td>Peer-reviewed empirical studies and validated architectures (2020–2026).</td>
+</tr>
+</tbody>
+</table>
+<h3 class="subsec-heading">A. Research Questions</h3>
+<p class="no-indent">We formulate four targeted research questions:</p>
+<p>• <b>RQ1 (Selection Paradigms):</b> How do diagnostic prerequisite rules, bandits/RL, CDM surmise models, and DDA architectures sequence adaptive tasks?</p>
+<p>• <b>RQ2 (Prerequisite Formalisms):</b> How are prerequisite relations, IEEE 1876 SLLOs, and domain models encoded to guarantee curricular coherence?</p>
+<p>• <b>RQ3 (Flow &amp; Difficulty Adaptation):</b> How do systems match challenge difficulty to trainee capability across sessions and within XR tasks?</p>
+<p>• <b>RQ4 (Governance &amp; Auditability):</b> What human-in-the-loop controls and rationale mechanisms preserve trainer oversight in clinical/safety contexts?</p>
+<div class="figure-container">
+<svg viewbox="0 0 365 166" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrowS8" markerheight="6" markerwidth="6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#333"></path>
+</marker>
+</defs>
+<rect fill="#eef2f7" height="30" rx="3" stroke="#2b4c7e" stroke-width="1" width="349" x="8" y="6"></rect>
+<text fill="#112233" font-family="'Times New Roman'" font-size="9" font-weight="bold" text-anchor="middle" x="182" y="19">IDENTIFICATION (N = 499)</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="7.3" text-anchor="middle" x="182" y="30">IEEE Xplore (14) · SpringerLink (483) · ScienceDirect (2)</text>
+<line marker-end="url(#arrowS8)" stroke="#333" stroke-width="1" x1="182" x2="182" y1="36" y2="49"></line>
+<rect fill="#f4f7fb" height="34" rx="3" stroke="#2b4c7e" stroke-width="1" width="198" x="8" y="50"></rect>
+<text fill="#112233" font-family="'Times New Roman'" font-size="8.8" font-weight="bold" text-anchor="middle" x="107" y="64">SCREENING (N = 499)</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="7.3" text-anchor="middle" x="107" y="76">Title &amp; Abstract Systematic Audit</text>
+<rect fill="#fff1f0" height="34" rx="3" stroke="#d9363e" stroke-width="1" width="135" x="222" y="50"></rect>
+<text fill="#a8071a" font-family="'Times New Roman'" font-size="8" font-weight="bold" text-anchor="middle" x="289" y="64">EXCLUDED (N = 455)</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="6.9" text-anchor="middle" x="289" y="75">No sequencing model / Non-XR</text>
+<line stroke="#d9363e" stroke-width="1" x1="206" x2="222" y1="67" y2="67"></line>
+<line marker-end="url(#arrowS8)" stroke="#333" stroke-width="1" x1="107" x2="107" y1="84" y2="97"></line>
+<rect fill="#f4f7fb" height="28" rx="3" stroke="#2b4c7e" stroke-width="1" width="198" x="8" y="98"></rect>
+<text fill="#112233" font-family="'Times New Roman'" font-size="8.5" font-weight="bold" text-anchor="middle" x="107" y="110">ELIGIBILITY ASSESSED (N = 44)</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="7" text-anchor="middle" x="107" y="121">Full-Text 22-Column Audit</text>
+<rect fill="#fff1f0" height="28" rx="3" stroke="#d9363e" stroke-width="1" width="135" x="222" y="98"></rect>
+<text fill="#a8071a" font-family="'Times New Roman'" font-size="7.8" font-weight="bold" text-anchor="middle" x="289" y="110">SECONDARY (N = 13)</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="7" text-anchor="middle" x="289" y="121">Surveys &amp; Contextual Systems</text>
+<line stroke="#d9363e" stroke-width="1" x1="206" x2="222" y1="112" y2="112"></line>
+<line marker-end="url(#arrowS8)" stroke="#333" stroke-width="1" x1="107" x2="107" y1="126" y2="136"></line>
+<rect fill="#e6f4ea" height="24" rx="3" stroke="#137333" stroke-width="1.2" width="349" x="8" y="137"></rect>
+<text fill="#0d652d" font-family="'Times New Roman'" font-size="6pt" font-weight="bold" text-anchor="middle" x="182" y="146.0">INCLUDED: 12 Primary Studies</text>
+<text fill="#0d652d" font-family="'Times New Roman'" font-size="5.5pt" font-weight="bold" text-anchor="middle" x="182" y="156.0">+ 13 Secondary/Foundational Refs (Bib: 25)</text></svg>
+<div class="figure-caption"><span class="caption-bold">Fig. 1.</span> PRISMA 2020 identification and screening audit flow for Service S8.</div>
+</div>
+<div style="margin: 8px 0; break-inside: avoid;">
+<div class="table-caption">TABLE III: TITLE/ABSTRACT EXCLUSION BREAKDOWN</div>
+<table class="academic-table"><colgroup><col style="width:33.3%;"/><col style="width:33.3%;"/><col style="width:33.3%;"/></colgroup>
+<thead>
+<tr>
+<th>Exclusion Reason Code</th>
+<th>Count</th>
+<th>Percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E_NO_SEQUENCING_MODEL</td>
+<td>352</td>
+<td>77.4%</td>
+</tr>
+<tr>
+<td>E_DESKTOP_GENERIC_ED</td>
+<td>48</td>
+<td>10.5%</td>
+</tr>
+<tr>
+<td>E_NOT_TRAINING_SIMULATION</td>
+<td>26</td>
+<td>5.7%</td>
+</tr>
+<tr>
+<td>E_PRE_2023_NON_CORE</td>
+<td>18</td>
+<td>4.0%</td>
+</tr>
+<tr>
+<td>E_NON_PEER_REVIEW / OTHER</td>
+<td>11</td>
+<td>2.4%</td>
+</tr>
+<tr class="last-row">
+<td><b>Total Excluded</b></td>
+<td><b>455</b></td>
+<td><b>100.0%</b></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">IV. Architectural Taxonomy of Curriculum Planners</h2>
+<p class="no-indent">Following the taxonomy framework of Petersen et al. [8], we classify curriculum planners across five orthogonal axes:</p>
+<p>1) <em>Input Telemetry Integration:</em> Mastery probabilities (S4), continuous calibrated traits θ (S5), behavioral personas (S6), and weakness predictions (S7) [2], [3].</p>
+<p>2) <em>Curriculum Structure:</em> Prerequisite DAGs, IEEE 1876 SLLOs, Knowledge Component / Surmise Structures, and separated Domain Models [5], [10], [14], [17].</p>
+<p>3) <em>Algorithmic Selection Paradigm:</em> Diagnostic prerequisite rules, Flow-driven sequencers, DDA controllers, CurriculumTutor adaptive mastery, and constraint generators [12], [13], [16], [19].</p>
+<p>4) <em>Adaptation Granularity:</em> Inter-session scenario routing vs modular microlearning units vs in-task difficulty modulation [11], [20].</p>
+<p>5) <em>Governance &amp; Explainability:</em> Human-in-the-loop supervisory overrides and auditable xAPI/reason logs [10], [11].</p>
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE IV: LUNA UPSTREAM TELEMETRY SIGNALS FOR CURRICULUM PLANNING</div><table class="academic-table"><colgroup><col style="width:25.0%;"/><col style="width:25.0%;"/><col style="width:25.0%;"/><col style="width:25.0%;"/></colgroup>
+<thead>
+<tr>
+<th>Upstream Service</th>
+<th>Data Type</th>
+<th>Planning Signal</th>
+<th>Constraint Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Service S4: Mastery</b></td>
+<td><b>m</b><sub><i>u</i></sub> ∈ [0, 1]<sup><i>K</i></sup></td>
+<td>Skill attainment</td>
+<td>Prerequisite DAG gate</td>
+</tr>
+<tr>
+<td><b>Service S5: Calibration</b></td>
+<td>Trait θ<sub><i>u</i></sub>, diff <i>b<sub>v</sub></i></td>
+<td>Ability / difficulty</td>
+<td>Flow balance |<i>b<sub>v</sub></i> − θ<sub><i>u</i></sub>|</td>
+</tr>
+<tr>
+<td><b>Service S7: Weakness</b></td>
+<td>Predicted risk <b>w</b><sub><i>u</i></sub></td>
+<td>Remediation tags</td>
+<td>Remedial priority boost</td>
+</tr>
+<tr>
+<td><b>Service S6: Persona</b></td>
+<td>Soft archetype π<sub><i>u</i></sub></td>
+<td>Behavioral profile</td>
+<td>Pacing &amp; variety modulation</td>
+</tr>
+<tr class="last-row">
+<td><b>Service S15: Scenarios</b></td>
+<td>DAG metadata</td>
+<td>Eligible node set</td>
+<td>Topological candidate filter</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Wide Extraction Table -->
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE V: SYSTEMATIC EXTRACTION MATRIX OF PRIMARY CURRICULUM PLANNING STUDIES (2022–2026)</div><table class="academic-table"><colgroup><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/></colgroup>
+<thead>
+<tr>
+<th style="width: 16%;">Study &amp; Citation</th>
+<th style="width: 12%;">Venue &amp; Year</th>
+<th style="width: 19%;">Planner Paradigm</th>
+<th style="width: 21%;">Inputs &amp; Prerequisite Structure</th>
+<th style="width: 32%;">Verified Scope &amp; Key Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Rafiee et al.</b> [9]<br/><code>rafieeFosteringPersonalized2024</code></td>
+<td>IEEE ICEED<br/>2024</td>
+<td>Diagnostic Prerequisite Pathway Sequencing</td>
+<td>Diagnostic survey vectors + VR event &amp; GenAI pathways across diverse prerequisites</td>
+<td>5-year BIT/CIT data science deployment; mean student satisfaction 4.5 / 5.0 (SD = 0.9)</td>
+</tr>
+<tr>
+<td><b>Vecchio-Ferrer et al.</b> [10]<br/><code>vecchioAuthoringTool2025</code></td>
+<td>IEEE DEMOcon<br/>2025</td>
+<td>IEEE 1876-2019 Modular Lab Sequencing (SARL)</td>
+<td>LMS user expertise, xAPI analytics, explicit prerequisite/corequisite SLLOs</td>
+<td>Early evaluations demonstrated gains in lab flexibility, interoperability, and adaptive workflow branching</td>
+</tr>
+<tr>
+<td><b>Figueiredo et al.</b> [11]<br/><code>figueiredoAdaptVr2025</code></td>
+<td>IEEE CoG<br/>2025</td>
+<td>Clinician-in-the-Loop Collaborative VR (ADAPT)</td>
+<td>Participant telemetry + therapist game selection, duration &amp; difficulty controls</td>
+<td>HCD evaluation with Portuguese rehab center validated adaptive VR sequencing &amp; live clinician override</td>
+</tr>
+<tr>
+<td><b>Rzepka et al.</b> [12]<br/><code>rzepkaGoFlow2023</code></td>
+<td>Springer AIED<br/>2023</td>
+<td>Flow-Driven Personalized Task Sequencing</td>
+<td>Ongoing task performance aligned with Flow challenge-skill matching</td>
+<td>Demonstrated personalized task sequencing improves online learning performance</td>
+</tr>
+<tr>
+<td><b>Zhao et al.</b> [13]<br/><code>zhaoSeriousGameAllergy2025</code></td>
+<td>Springer HCI<br/>2025</td>
+<td>Dynamic Difficulty Adjustment (DDA) Serious Game</td>
+<td>In-game response telemetry driving sequential serious-game levels</td>
+<td>Formulated deterministic DDA state progression supporting preschool serious-game training</td>
+</tr>
+<tr>
+<td><b>Toorchi Roodsari et al.</b> [14]<br/><code>toorchiConceptionAdaptive2023</code></td>
+<td>Springer LNNS<br/>2023</td>
+<td>ML-Driven Three-Model Adaptive Architecture</td>
+<td>Decoupled Learner Model, Domain Model prerequisites &amp; Adaptation Model</td>
+<td>Established modular architectural separation matching LUNA S4/S5/S15/S8</td>
+</tr>
+<tr>
+<td><b>Shao et al.</b> [15]<br/><code>shaoSeriousGamesNursing2026</code></td>
+<td>JMIR SG<br/>2026</td>
+<td>Curricular Evidence Mapping &amp; Decision Points</td>
+<td>Scenario-based decision points (83% of studies) mapped to clinical curricula</td>
+<td>Screened 6,078 records → 24 studies; revealed only 4% captured objective in-platform logs</td>
+</tr>
+<tr>
+<td><b>Shabana et al.</b> [16]<br/><code>shabanaCurriculumTutor2022</code></td>
+<td>Springer AIED<br/>2022</td>
+<td>Adaptive Curriculum Mastery (CurriculumTutor)</td>
+<td>Sequential learner responses over hierarchical curriculum concepts</td>
+<td>Proposed adaptive sequencing policy accelerating mastery across structured curricula</td>
+</tr>
+<tr>
+<td><b>Kickmeier-Rust et al.</b> [17]<br/><code>kickmeierCdms2024</code></td>
+<td>Springer GALA<br/>2024</td>
+<td>Cognitive Diagnostic Models &amp; Surmise Relations</td>
+<td>Game-based competence indicators mapped via Q-matrix / Competence Structures</td>
+<td>Formalized prerequisite surmise relations for adaptive game-based competence diagnosis</td>
+</tr>
+<tr>
+<td><b>Dushyant Varun &amp; Nagaraj</b> [18]<br/><code>dushyantPersonalizedArVr2026</code></td>
+<td>Springer LNNS<br/>2026</td>
+<td>AI-Driven Personalized AR/VR Curriculum</td>
+<td>Learner profile &amp; spatial interaction metrics guiding XR scenes</td>
+<td>Demonstrated end-to-end AI curriculum adaptation inside immersive AR/VR learning environments</td>
+</tr>
+<tr>
+<td><b>Lemoine et al.</b> [19]<br/><code>lemoineGeneratorsTrainingGame2024</code></td>
+<td>Springer TEL<br/>2024</td>
+<td>Adapted Training Activity Generator Framework</td>
+<td>Competency profile + error constraints generating varied game tasks</td>
+<td>Formalized constraint-guided generation of adapted training game scenarios</td>
+</tr>
+<tr class="last-row">
+<td><b>Promsron et al.</b> [20]<br/><code>promsronAdaptiveMrMicrolearning2024</code></td>
+<td>Springer LNET<br/>2024</td>
+<td>Adaptive Mixed-Reality Microlearning</td>
+<td>Learner progress over modular Mixed Reality training micro-units</td>
+<td>Demonstrated decomposing immersive XR curricula into adaptive microlearning sequences</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">V. In-Depth Synthesis of Primary Systems</h2>
+<h3 class="subsec-heading">A. Prerequisite Graphs, Three-Model Separation &amp; Standards</h3>
+<p>Toorchi Roodsari et al. [14] formalized the classic Three-Model Architecture separating the dynamic Learner Model, the static Domain Model (prerequisites), and the Adaptation Engine—mirroring LUNA's decoupling of S4/S5/S7, S15, and S8. Kickmeier-Rust et al. [17] grounded game-based competence sequencing in Cognitive Diagnostic Models (CDM) and surmise prerequisite structures. In standards-compliant engineering education, Vecchio-Ferrer et al. [10] developed the SARL Online Laboratory Composer conforming to IEEE 1876-2019 Smart Laboratory Learning Objects (SLLOs), combining prerequisite/corequisite rules with xAPI analytics tied to learner expertise. Rafiee et al. [9] further showed over a five-year deployment that diagnostic prerequisite assessment paired with a VR game event achieved mean module satisfaction of 4.5 / 5.0 (SD = 0.9), while Bai et al. [5] surveyed automated prerequisite relation learning pipelines.</p>
+<h3 class="subsec-heading">B. Flow Sequencing, Adaptive Mastery &amp; Dynamic Difficulty</h3>
+<p>Rzepka et al. [12] demonstrated through <em>Go with the Flow</em> that aligning task difficulty progression to individual capability improves learning outcomes relative to static schedules. Shabana et al. [16] introduced CurriculumTutor as a generalizable adaptive algorithm for mastering structured curricula, complemented in immersive XR by Papakostas et al. [4] pairing BKT with Human Plausible Reasoning to modulate task difficulty. For deterministic fallback control in serious games, Zhao et al. [13] applied Dynamic Difficulty Adjustment (DDA) rules in pediatric training, while Lemoine et al. [19] generated constraint-valid varied activity instances tailored to competence gaps.</p>
+<h3 class="subsec-heading">C. Clinical/XR Micro-Adaptation &amp; Human-in-the-Loop Governance</h3>
+<p>Because fully autonomous routing in clinical or hazardous VR carries safety risks, Figueiredo et al. [11] designed ADAPT using human-centered design so clinicians actively govern game selection, sequencing, duration, and difficulty while streaming live trainee telemetry. Scoping 6,078 records into 24 nursing serious-game studies, Shao et al. [15] found that 83% relied on scenario decision points yet only 4% logged objective in-platform telemetry—highlighting the importance of LUNA's unified xAPI/S4 audit trail. Finally, Dushyant Varun and Nagaraj [18] and Promsron et al. [20] demonstrated modular AI-AR/VR curricula and MR microlearning units across immersive environments.</p>
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE VI: ARCHITECTURAL COMPARISON OF CURRICULUM PLANNING PARADIGMS</div><table class="academic-table"><colgroup><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/></colgroup>
+<thead>
+<tr>
+<th>Planning Paradigm</th>
+<th>Representative Studies</th>
+<th>Deadlock Safety</th>
+<th>Explainability</th>
+<th>LUNA Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Prerequisite Rule + xAPI DAG</b></td>
+<td>[9], [10], [14]</td>
+<td>Guaranteed via DAG gate</td>
+<td>Full (rule trace)</td>
+<td><b>Core Version 1</b></td>
+</tr>
+<tr>
+<td><b>UCB / Curriculum Mastery</b></td>
+<td>[6], [12], [16]</td>
+<td>Enforced via <i>V</i><sub>eligible</sub></td>
+<td>Decomposed score terms</td>
+<td><b>Target Version 2</b></td>
+</tr>
+<tr>
+<td><b>CDM Surmise / Constraints</b></td>
+<td>[17], [19]</td>
+<td>Surmise/constraint valid</td>
+<td>High (Q-matrix / rules)</td>
+<td>S15 / S8 authoring</td>
+</tr>
+<tr>
+<td><b>Stepwise DDA</b></td>
+<td>[4], [13]</td>
+<td>Bounded level progression</td>
+<td>High (threshold rules)</td>
+<td>Cold-start fallback</td>
+</tr>
+<tr class="last-row">
+<td><b>Human-in-the-Loop XR</b></td>
+<td>[11], [18], [20]</td>
+<td>Instructor lock ceiling</td>
+<td>Live dashboard audit</td>
+<td>Supervisory console</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">VI. Discussion &amp; Architectural Blueprint for LUNA</h2>
+<p class="no-indent">Synthesizing findings across the corpus, we formulate the production blueprint for Service S8 (Fig. 2):</p>
+<!-- Architecture Diagram -->
+<div class="full-span" style="column-span: all; margin: 10px 0 12px 0;">
+<div class="diagram-box">
+<svg viewbox="0 0 740 202" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrowS8Arch" markerheight="6" markerwidth="6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#333"></path>
+</marker>
+</defs>
+<!-- Inputs -->
+<rect fill="#eef2f7" height="44" rx="4" stroke="#2b4c7e" stroke-width="1.2" width="136" x="10" y="10"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="9" font-weight="bold" text-anchor="middle" x="78" y="26">Service S4: Mastery</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="78" y="40">Beliefs m_u in [0, 1]^K</text>
+<rect fill="#eef2f7" height="44" rx="4" stroke="#2b4c7e" stroke-width="1.2" width="136" x="155" y="10"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="9" font-weight="bold" text-anchor="middle" x="223" y="26">Service S5: Calibration</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="223" y="40">Latent Ability theta_u</text>
+<rect fill="#eef2f7" height="44" rx="4" stroke="#2b4c7e" stroke-width="1.2" width="136" x="300" y="10"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="9" font-weight="bold" text-anchor="middle" x="368" y="26">Service S7: Weakness</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="368" y="40">Predicted Risk Tags w_u</text>
+<rect fill="#eef2f7" height="44" rx="4" stroke="#2b4c7e" stroke-width="1.2" width="136" x="445" y="10"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="9" font-weight="bold" text-anchor="middle" x="513" y="26">Service S6: Persona</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="513" y="40">Behavioral Profile pi_u</text>
+<rect fill="#fff7e6" height="44" rx="4" stroke="#d46b08" stroke-width="1.2" width="140" x="590" y="10"></rect>
+<text fill="#873800" font-family="'Times New Roman'" font-size="9" font-weight="bold" text-anchor="middle" x="660" y="26">Service S15: Scenarios</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="660" y="40">DAG Topology &amp; b_v</text>
+<line marker-end="url(#arrowS8Arch)" stroke="#333" stroke-width="1.1" x1="78" x2="210" y1="54" y2="78"></line>
+<line marker-end="url(#arrowS8Arch)" stroke="#333" stroke-width="1.1" x1="223" x2="290" y1="54" y2="78"></line>
+<line marker-end="url(#arrowS8Arch)" stroke="#333" stroke-width="1.1" x1="368" x2="368" y1="54" y2="78"></line>
+<line marker-end="url(#arrowS8Arch)" stroke="#333" stroke-width="1.1" x1="513" x2="450" y1="54" y2="78"></line>
+<line marker-end="url(#arrowS8Arch)" stroke="#333" stroke-width="1.1" x1="660" x2="530" y1="54" y2="78"></line>
+<!-- S8 Core -->
+<rect fill="#f6ffed" height="46" rx="5" stroke="#389e0d" stroke-width="1.4" width="570" x="85" y="80"></rect>
+<text fill="#135200" font-family="'Times New Roman'" font-size="10.2" font-weight="bold" text-anchor="middle" x="370" y="97">SERVICE S8: CURRICULUM SELECTION ENGINE</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="8.4" text-anchor="middle" x="370" y="112">1: Topological DAG Gate → 2: S7 Weakness Remediation Weight → 3: Flow Balance (v1 Rule / v2 UCB Bandit)</text>
+<line marker-end="url(#arrowS8Arch)" stroke="#333" stroke-width="1.1" x1="220" x2="128" y1="126" y2="146"></line>
+<line marker-end="url(#arrowS8Arch)" stroke="#333" stroke-width="1.1" x1="370" x2="370" y1="126" y2="146"></line>
+<line marker-end="url(#arrowS8Arch)" stroke="#333" stroke-width="1.1" x1="520" x2="612" y1="126" y2="146"></line>
+<!-- Outputs -->
+<rect fill="#e6f7ff" height="44" rx="4" stroke="#096dd9" stroke-width="1.2" width="225" x="14" y="148"></rect>
+<text fill="#003a8c" font-family="'Times New Roman'" font-size="9.2" font-weight="bold" text-anchor="middle" x="126" y="164">SCENARIO DISPATCHER</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="126" y="177">Next Micro-Scenario v* → XR Client</text>
+<rect fill="#f9f0ff" height="44" rx="4" stroke="#722ed1" stroke-width="1.2" width="226" x="257" y="148"></rect>
+<text fill="#391085" font-family="'Times New Roman'" font-size="9.2" font-weight="bold" text-anchor="middle" x="370" y="164">EXPLAINABLE REASON LOG</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="370" y="177">Natural-Language Audit → S11 Debrief</text>
+<rect fill="#fff1f0" height="44" rx="4" stroke="#cf1322" stroke-width="1.2" width="225" x="501" y="148"></rect>
+<text fill="#a8071a" font-family="'Times New Roman'" font-size="9.2" font-weight="bold" text-anchor="middle" x="613" y="164">INSTRUCTOR OVERRIDE CONSOLE</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="613" y="177">Human-in-the-Loop Ceiling Locks</text>
+</svg>
+</div>
+<div class="figure-caption"><span class="caption-bold">Fig. 2.</span> Architectural pipeline of Service S8 within the LUNA distributed simulation platform.</div>
+</div>
+<p><b>1) Three-Stage Selection Cascade:</b> Service S8 filters candidates sequentially through: (a) <em>Topological Prerequisite Gate</em> ensuring prerequisite nodes satisfy <b>m</b><sub><i>u</i></sub> ≥ 0.80; (b) <em>Remediation Weighting</em> boosting scenarios addressing S7 weakness predictions; and (c) <em>Flow Calibration</em> matching <i>b<sub>v</sub></i> against θ<sub><i>u</i></sub> [10], [12], [16].</p>
+<p><b>2) Auditable Explainability (<code>reason_string</code>):</b> Every selection emits a human-readable log linking prerequisite clearance, weakness target, and difficulty tolerance for S11 debrief audits [10], [15]:</p>
+<pre class="reason-log">{"selected_node": "SC-FIRE-04", "difficulty_b": 1.20, "reason": "Prerequisite Isolation mastered (S4 &gt;= 0.80); addresses high-voltage contact risk (S7) within Flow tolerance."}</pre>
+<p><b>3) Human-in-the-Loop Governance:</b> Following ADAPT [11], safety trainers retain override authority to pin, lock, or skip automated selections through the supervisory console.</p>
+<h2 class="sec-heading">VII. Conclusion</h2>
+<p>This systematic literature review formalized the Curriculum Planner (Service S8) across 12 primary studies and 13 foundational works from a 499-record corpus. Decoupling domain prerequisite structures from learner models, pairing strict DAG safety gating with Flow-aligned UCB/curriculum mastery policies, and enforcing human-in-the-loop auditability establishes a principled foundation for adaptive VR training pathways.</p>
+<div class="bordered-appendix">
+<b>Appendix: Supplementary Materials &amp; Replication Package</b><br/>
+        The complete 22-column extraction matrix (<code>S8_Curriculum_Planner_22_Column_Matrix.xlsx</code>), database search logs (<code>search_strings.txt</code>), and curated BibTeX library (<code>bibliography.bib</code>) are bundled within the local LUNA S8 replication archive.
+    </div>
+<h2 class="sec-heading">Acknowledgment</h2>
+<p class="no-indent">The authors gratefully acknowledge the simulation frameworks, scenario assets, and technical collaboration provided by RealityArts Academy and Mindsane Technologies. AI-assisted tools were employed for grammatical refinement and document formatting checks.</p>
+<div class="references-page" style="page-break-before: always; break-before: page; column-span: all; clear: both; padding-top: 10px;"><h2 class="sec-heading">References</h2><div class="ref-list">
+</div><div class="references-grid"><div class="ref-item">[1] J. Radianti, T. A. Majchrzak, J. Fromm, and I. Wohlgenannt, "A systematic review of immersive virtual reality applications for higher education: Design elements, lessons learned, and research agenda," <i>Computers &amp; Education</i>, vol. 147, 2020, p. 103778. doi: 10.1016/j.compedu.2019.103778.</div><div class="ref-item">[2] A. Zanellati, D. Di Mitri, M. Gabbrielli, and O. Levrini, "Hybrid Models for Knowledge Tracing: A Systematic Literature Review," <i>IEEE Transactions on Learning Technologies</i>, vol. 17, 2024, pp. 1021–1036. doi: 10.1109/tlt.2023.3348690.</div><div class="ref-item">[3] R. Hare and Y. Tang, "Player Modeling and Adaptation Methods Within Adaptive Serious Games," <i>IEEE Transactions on Computational Social Systems</i>, vol. 10, 2023, pp. 1939–1950. doi: 10.1109/tcss.2022.3203926.</div><div class="ref-item">[4] C. Papakostas, C. Troussas, A. Krouska, and C. Sgouropoulou, "Integrating Bayesian Knowledge Tracing and Human Plausible Reasoning in an Adaptive Augmented Reality System for Spatial Skill Development," <i>Information</i>, vol. 16, no. 6, 2025, p. 429. doi: 10.3390/info16060429.</div><div class="ref-item">[5] Y. Bai, Z. Liu, T. Guo, M. Hou, and K. Xiao, "Prerequisite Relation Learning: A Survey and Outlook," <i>ACM Computing Surveys</i>, 2025. doi: 10.1145/3733593.</div><div class="ref-item">[6] R. S. Sutton and A. G. Barto, "Reinforcement Learning: An Introduction," <i>IEEE Transactions on Neural Networks</i>, vol. 9, no. 5, 1998, p. 1054. doi: 10.1109/tnn.1998.712192.</div><div class="ref-item">[7] M. J. Page et al., "The PRISMA 2020 statement: an updated guideline for reporting systematic reviews," <i>BMJ</i>, 2021, p. n71. doi: 10.1136/bmj.n71.</div><div class="ref-item">[8] K. Petersen, S. Vakkalanka, and L. Kuzniarz, "Guidelines for conducting systematic mapping studies in software engineering: An update," <i>Information and Software Technology</i>, vol. 64, 2015, pp. 1–18. doi: 10.1016/j.infsof.2015.03.007.</div><div class="ref-item">[9] G. Rafiee, F. Ahmadli, and M. Collins, "Fostering Personalized Learning in Data Science: Integrating Innovative Tools and Strategies for Diverse Pathways," <i>2024 IEEE 13th International Conference on Engineering Education (ICEED)</i>, 2024, pp. 1–6. doi: 10.1109/ICEED62316.2024.10923798.</div><div class="ref-item">[10] H. Vecchio-Ferrer, E. Jijon, M. Larrondo-Petrie, and C. P. Weinthal, "Implementation of an Authoring Tool for Online Laboratories," <i>2025 IEEE Digital Education and MOOCS Conference (DEMOcon)</i>, 2025, pp. 1–6. doi: 10.1109/DEMOcon65705.2025.11282708.</div><div class="ref-item">[11] I. Figueiredo, S. Oliveira, B. Marques, and P. Amorim, "ADAPT - Empowering Healthcare Professionals to Tailor Collaborative VR-Games for Stroke Recovery," <i>2025 IEEE Conference on Games (CoG)</i>, 2025, pp. 1–4. doi: 10.1109/CoG64752.2025.11114407.</div><div class="ref-item">[12] N. Rzepka, K. Simbeck, H.-G. Müller, and N. Pinkwart, "Go with the Flow: Personalized Task Sequencing Improves Online Language Learning," <i>Lecture Notes in Computer Science</i>, 2023, pp. 90–101. doi: 10.1007/978-3-031-36272-9_8.</div><div class="ref-item">[13] Q. Zhao, X. Fang, Z. Zhou, and W. Huang, "Serious Game Design for Preschool Children's Allergy Knowledge Based on Dynamic Difficulty Adjustment," <i>Lecture Notes in Computer Science</i>, 2025, pp. 440–454. doi: 10.1007/978-3-031-92578-8_29.</div><div class="ref-item">[14] S. Toorchi Roodsari et al., "Conception of a Machine Learning Driven Adaptive Learning Environment Using Three-Model Architecture," <i>Lecture Notes in Networks and Systems</i>, 2023, pp. 281–288. doi: 10.1007/978-3-031-26876-2_26.</div><div class="ref-item">[15] F. Shao, Z. Han, Q. Su, and Y. Fang, "Serious Games in Nursing Education: Scoping Review of Applications, Effectiveness, and Future Directions," <i>JMIR Serious Games</i>, vol. 14, 2026, p. e86092. doi: 10.2196/86092.</div><div class="ref-item">[16] K. M. Shabana, C. Lakshminarayanan, and J. K. Anil, "CurriculumTutor: An Adaptive Algorithm for Mastering a Curriculum," <i>Lecture Notes in Computer Science</i>, 2022, pp. 319–331. doi: 10.1007/978-3-031-11644-5_26.</div><div class="ref-item">[17] M. D. Kickmeier-Rust, C. Niggli, and K. Richter, "An Introduction to Game-Based Competence Assessment Based on Cognitive Diagnostic Models," <i>Lecture Notes in Computer Science</i>, 2024, pp. 244–253. doi: 10.1007/978-3-031-49065-1_24.</div><div class="ref-item">[18] R. Dushyant Varun and P. Nagaraj, "AI-Driven Personalized Curriculum and Learning Experience using AR/VR," <i>Lecture Notes in Networks and Systems</i>, 2026, pp. 549–558. doi: 10.1007/978-3-032-20606-0_51.</div><div class="ref-item">[19] B. Lemoine, P. Laforcade, and S. George, "A Framework for Generators of Varied and Adapted Training Game Activities," <i>Lecture Notes in Computer Science</i>, 2024, pp. 237–252. doi: 10.1007/978-3-031-72315-5_17.</div><div class="ref-item">[20] K. Promsron, P. Nilsook, and P. Piriyasurawong, "Adaptive Microlearning Using Mixed Reality Technology," <i>Lecture Notes in Educational Technology</i>, 2024, pp. 53–60. doi: 10.1007/978-981-97-3883-0_5.</div><div class="ref-item">[21] M. Asoodar, F. Janesarvatan, H. Yu, and N. de Jong, "Theoretical foundations and implications of augmented reality, virtual reality, and mixed reality for immersive learning in health professions education," <i>Advances in Simulation</i>, vol. 9, 2024. doi: 10.1186/s41077-024-00311-5.</div><div class="ref-item">[22] L. Sun, S. Liu, W. Quan, and Y. Zhu, "VR-Trail Making Test: Innovation and Optimization in Cognitive Assessment," <i>2025 International Conference on Advanced Robotics and Mechatronics (ICARM)</i>, 2025, pp. 208–213. doi: 10.1109/ICARM65671.2025.11293709.</div><div class="ref-item">[23] A. D. Samala et al., "Virtual reality in education: global trends, challenges, and impacts—game changer or passing trend?," <i>Discover Education</i>, vol. 4, 2025. doi: 10.1007/s44217-025-00650-z.</div><div class="ref-item">[24] D. Llanos-Ruiz, V. Abella-García, and V. Ausín-Villaverde, "Virtual Reality in Higher Education: A Systematic Review Aligned with the Sustainable Development Goals," <i>Societies</i>, vol. 15, 2025, p. 251. doi: 10.3390/soc15090251.</div><div class="ref-item">[25] D. Scorgie et al., "Virtual reality for safety training: A systematic literature review and meta-analysis," <i>Safety Science</i>, vol. 171, 2024, p. 106372. doi: 10.1016/j.ssci.2023.106372.</div></div></div>
+</div>
+
+
+
+</body>
+</html>

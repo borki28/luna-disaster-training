@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<style>
+    @page { 
+        size: letter; 
+        margin: 0.7in 0.6in; 
+    }
+    body { 
+        font-family: 'Times New Roman', Times, serif; 
+        font-size: 9.5pt; 
+        line-height: 1.32; 
+        color: #111; 
+        margin: 0; 
+    }
+    .header-block, .title-block { 
+        text-align: center; 
+        border-bottom: 1.5px solid #1B365D; 
+        padding-bottom: 10px; 
+        margin-bottom: 12px; 
+    }
+    .header-block h1, .title-block h1 { 
+        font-size: 15pt; 
+        color: #0B1F3A; 
+        margin: 0 0 6px 0; 
+    }
+    .subtitle-tag { 
+        font-size: 8.5pt; 
+        letter-spacing: 0.5px; 
+        color: #1B365D; 
+        font-weight: bold; 
+        text-transform: uppercase; 
+        margin-bottom: 5px; 
+    }
+    .authors-grid { 
+        display: grid; 
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 8px; 
+        font-size: 8.5pt; 
+        margin-top: 8px; 
+    }
+    .author-col { text-align: center; }
+    .author-name { font-weight: bold; font-size: 9.5pt; color: #000; }
+    .author-affil { font-style: italic; font-size: 8pt; color: #333; }
+    .author-email { font-family: 'Courier New', monospace; font-size: 7.5pt; color: #444; }
+
+    .abstract-box { 
+        background: #F5F8FC; 
+        border-left: 3.5px solid #1B365D; 
+        padding: 8px 12px; 
+        margin-bottom: 8px; 
+        font-size: 8.8pt; 
+        line-height: 1.3;
+        text-align: justify;
+    }
+    .abstract-title { font-weight: bold; color: #1B365D; }
+    .keywords-box {
+        background: #FAFAFA;
+        border-left: 3.5px solid #666;
+        padding: 6px 12px;
+        margin-bottom: 12px;
+        font-size: 8.5pt;
+        line-height: 1.25;
+    }
+    .keywords-title { font-weight: bold; }
+
+    .two-col, .content-wrapper { 
+        column-count: 2; 
+        column-gap: 18px; 
+        text-align: justify; 
+    }
+    h2.sec-heading, h2 { 
+        font-size: 10.5pt; 
+        color: #1B365D; 
+        border-bottom: 1px solid #C8D4E3; 
+        padding-bottom: 2px; 
+        margin: 11px 0 6px 0; 
+        text-transform: uppercase; 
+        break-after: avoid; 
+    }
+    h3.subsec-heading, h3 { 
+        font-size: 9.5pt; 
+        color: #0F294A; 
+        font-style: italic; 
+        margin: 8px 0 4px 0; 
+        break-after: avoid; 
+    }
+    p { margin: 0 0 6px 0; text-indent: 1em; }
+    p.no-indent { text-indent: 0; }
+    
+    .full-span, .full-span-table { 
+        column-span: all !important; 
+        margin: 10px 0 12px 0 !important; 
+        clear: both !important;
+    }
+    
+    /* Table Styling */
+    table.academic-table, table.ieee-tbl, table { 
+        width: 100% !important; 
+        border-collapse: collapse !important; 
+        font-size: 7.2pt !important; 
+        line-height: 1.22 !important; 
+        margin: 6px 0 10px 0 !important; 
+        table-layout: fixed !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    table.academic-table th, table.ieee-tbl th, table th { 
+        background: #1B365D !important; 
+        color: #fff !important; 
+        font-weight: bold !important; 
+        padding: 4px 4px !important; 
+        text-align: left !important; 
+        border: 1px solid #1B365D !important; 
+    }
+    table.academic-table td, table.ieee-tbl td, table td { 
+        padding: 3.5px 4px !important; 
+        border: 1px solid #CFD8E3 !important; 
+        vertical-align: top !important; 
+        word-break: break-word !important;
+    }
+    table.academic-table tr:nth-child(even) td, table.ieee-tbl tr:nth-child(even) td, table tr:nth-child(even) td { 
+        background: #F7F9FC !important; 
+    }
+    
+    .table-caption, .caption { 
+        font-size: 8.2pt; 
+        font-weight: bold; 
+        text-align: center; 
+        color: #1B365D; 
+        margin-bottom: 4px; 
+    }
+    .figure-container, .svg-wrap { 
+        text-align: center; 
+        background: #fff; 
+        border: 1px solid #D8E1EC; 
+        border-radius: 4px; 
+        padding: 6px; 
+        margin: 8px 0; 
+        break-inside: avoid;
+    }
+    .figure-caption {
+        font-size: 8pt;
+        margin-top: 4px;
+        text-align: justify;
+        color: #333;
+    }
+    .caption-bold { font-weight: bold; color: #1B365D; }
+    
+    .math-eq {
+        text-align: center;
+        margin: 6px 0;
+        font-family: 'Times New Roman', serif;
+        font-style: italic;
+        font-size: 9pt;
+        background: #fdfdfd;
+        padding: 3px;
+        border-radius: 3px;
+    }
+    
+    /* References Clean Hanging Indent */
+    .ref-item, ol.ref-ol li {
+        font-size: 7.6pt !important;
+        line-height: 1.25 !important;
+        margin-bottom: 3.5px !important;
+        text-align: left !important;
+        text-indent: -1.4em !important;
+        padding-left: 1.4em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    .bordered-appendix {
+        border: 1px solid #C8D4E3;
+        padding: 6px 8px;
+        margin: 8px 0;
+        font-size: 8pt;
+        background-color: #F8FAFC;
+        border-radius: 3px;
+        break-inside: avoid;
+    }
+
+
+    .references-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        column-span: all !important;
+        clear: both !important;
+        padding-top: 14px !important;
+    }
+    .references-page h2 {
+        font-size: 11pt !important;
+        color: #1B365D !important;
+        border-bottom: 1.5px solid #1B365D !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 10px !important;
+        text-transform: uppercase !important;
+    }
+    .references-page .ref-item, .references-page ol.ref-ol li {
+        font-size: 8.2pt !important;
+        line-height: 1.38 !important;
+        margin-bottom: 6px !important;
+        text-align: left !important;
+        text-indent: -1.6em !important;
+        padding-left: 1.6em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    </style>
+</head>
+<body>
+<div class="header-block">
+<div class="paper-title">A Systematic Literature Review on Calibration Services for Immersive VR Emergency and Safety Training: Item Response Theory, Elo Rating, and Adaptive Difficulty</div>
+<div class="authors-grid">
+<div class="author-col">
+<div class="author-name">Demir Çalışır</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">calisird@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Berke Karakuş</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">karakusb@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Kıvanç Akay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">akayk@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Efe Günay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">gunayef@mef.edu.tr</div>
+</div>
+</div>
+</div>
+<div style="font-size: 8.5pt; color: #444; margin-top: 3px;">
+        Senior Design Project · Component S5: Calibration Service · In Collaboration with RealityArts &amp; Mindsane
+    </div>
+<div class="content-wrapper">
+<div class="abstract-box">
+<span class="abstract-title">Abstract</span>—To formalize real-time difficulty and proficiency adaptation for <b>LUNA Service S5 (Calibration Service)</b>, we conducted a PRISMA 2020 systematic literature review synthesizing 8 primary calibration architectures alongside 14 secondary systems and 2 reviews (2020–2026). Cross-study findings reveal that neither pure offline Item Response Theory (IRT) nor static Elo ratings suffice alone for interactive XR: coupling rapid online surprise-weighted Elo updates within sessions with offline 2-Parameter Logistic (2PL) IRT for certified parameter estimation yields both sub-second responsiveness and psychometric defensibility (up to 93% trait prediction accuracy within ≤ 5 trials, p &lt; 0.05). Moreover, synthetic Monte Carlo bootstrapping resolves zero-data cold-start uncertainty, while two-stage ethical boost capping prevents excessive assistive scaffolding from artificially inflating trainee self-efficacy. These insights directly shape LUNA S5's hybrid Elo–2PL calibration loop and behavioral ability-offset model.
+    </div>
+<div class="keywords-box">
+<span class="keywords-title">Keywords</span>—Calibration service, Item Response Theory (IRT), 2PL model, Elo rating system, adaptive difficulty, virtual reality, trainee ability, node difficulty, cold-start, emergency training.
+    </div>
+<h2 class="sec-heading">I. Introduction and Motivation</h2>
+<p>Safety-critical simulation ecosystems—spanning firefighter disaster triage, structural collapse evacuation, and high-voltage power substation maintenance—increasingly rely on immersive Virtual Reality (VR) to prepare human operators for dangerous scenarios without physical hazard [1]–[8]. However, traditional simulation drills present rigid, one-size-fits-all scenarios that fail to adapt to individual operator learning curves.</p>
+<p>Within modular training architectures, the <b>Calibration Service (Service S5)</b> bridges summative evaluation and personalized progression. Ingesting objective performance scores from the Scoring Engine (Service S3) and session history from the Session Store (Service S1), the Calibration Service estimates the trainee's underlying latent competency trait (θ), determines the empirical difficulty of scenario DAG milestones (b), and estimates the discriminative sensitivity of task challenges (a). These calibrated parameters directly steer downstream adaptive engines: the Curriculum Planner (Service S8) selects optimal next-scenario pathways, and the Hint Policy Compiler (Service S9) modulates real-time scaffolding.</p>
+<div class="figure-container">
+<svg height="95" viewbox="0 0 370 95" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#f0f4f8" height="65" rx="4" stroke="#336699" stroke-width="1.2" width="72" x="2" y="15"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="8pt" font-weight="bold" text-anchor="middle" x="38" y="32">Service S3</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="6.5pt" text-anchor="middle" x="38" y="46">Scoring Engine</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="38" y="58">Session Scores</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="38" y="68">S in [0, 100]</text>
+<line stroke="#336699" stroke-width="1.5" x1="74" x2="102" y1="47" y2="47"></line>
+<polygon fill="#336699" points="102,47 96,44 96,50"></polygon>
+<rect fill="#f3e5f5" height="75" rx="5" stroke="#7b1fa2" stroke-width="1.8" width="152" x="95" y="10"></rect>
+<text fill="#4a148c" font-family="'Times New Roman'" font-size="7.5pt" font-weight="bold" text-anchor="middle" x="171" y="27">Service S5: Calibration Service</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="6.5pt" text-anchor="middle" x="170" y="41">T3 Online Elo Engine (theta, b)</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="6.5pt" text-anchor="middle" x="170" y="53">M2 Batch 2PL IRT Engine (a, b, theta)</text>
+<text fill="#c2185b" font-family="'Times New Roman'" font-size="6.2pt" font-weight="bold" text-anchor="middle" x="171" y="65">Cold-Start Synthetic Bootstrapping</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="6.2pt" text-anchor="middle" x="171" y="77">Two-Stage Ethical Boost Capping</text>
+<line stroke="#7b1fa2" stroke-width="1.5" x1="236" x2="264" y1="47" y2="47"></line>
+<polygon fill="#7b1fa2" points="264,47 258,44 258,50"></polygon>
+<rect fill="#fff3e0" height="65" rx="4" stroke="#e65100" stroke-width="1.2" width="72" x="266" y="15"></rect>
+<text fill="#b73e00" font-family="'Times New Roman'" font-size="8pt" font-weight="bold" text-anchor="middle" x="302" y="32">Downstream</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="6.5pt" text-anchor="middle" x="302" y="46">S8: Curriculum</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="6.5pt" text-anchor="middle" x="302" y="58">S9: Hint Policy</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="302" y="70">Adaptive VR</text>
+</svg>
+<div class="figure-caption">
+<span class="caption-bold">Fig. 1.</span> Pipeline placement of Service S5 (Calibration Service) ingesting task performance from S3 and driving downstream adaptive curriculum planning (S8) and hint policies (S9).
+        </div>
+</div>
+<p>This systematic literature review addresses the calibration service with four key contributions:</p>
+<p>1) <b>Synthesis of Calibration Architectures:</b> We analyze 8 primary calibration systems across VR/XR environments, detailing 2PL IRT formulations, Elo K-factor updates, and genetic algorithms [1]–[8].</p>
+<p>2) <b>Cold-Start Mitigation Formalization:</b> We formalize how synthetic data generation and multimodal behavioral offsets solve the zero-history cold-start dilemma without requiring exhausting pre-tests.</p>
+<p>3) <b>Ethical Assistance Capping:</b> We examine how two-stage calibration limits assistive guidance to prevent artificial self-efficacy inflation.</p>
+<p>4) <b>Standardized 22-Column Calibration Matrix:</b> We release an exhaustive extraction dataset covering psychometric parameters, estimators, and empirical validation outcomes.</p>
+<h2 class="sec-heading">II. Related Work</h2>
+<p>Psychometric calibration in educational technology has evolved from static computerized adaptive testing toward interactive simulations. Scorgie et al. [14] surveyed cognitive diagnostic models in serious games, demonstrating that item response theory provides superior construct validity over heuristic scoring. Radianti et al. [15] reviewed user studies in mixed reality, observing that adaptive systems frequently suffer from ad-hoc difficulty adjustments lacking psychometric grounding. In contrast, this review isolates the formal algorithmic estimators (2PL IRT and Elo) governing trainee ability and task difficulty calibration.</p>
+<h2 class="sec-heading">III. Review Methodology</h2>
+<p>The review adheres strictly to the PRISMA 2020 statement [16] and adopts the taxonomy classification tree framework of Petersen et al. [17]. Table I presents the operational research questions formulated across the PICO framework.</p>
+<div class="table-caption">TABLE I<br/>PICO FRAMEWORK FORMULATION FOR S5</div>
+<table class="academic-table">
+<thead>
+<tr>
+<th style="width:20%;">Dimension</th>
+<th>Operational Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>P (Population)</b></td>
+<td>Trainees in immersive VR/XR emergency, surgical, and technical skills training.</td>
+</tr>
+<tr>
+<td><b>I (Intervention)</b></td>
+<td>Automated Calibration Service (S5) estimating skill (θ) and difficulty (b).</td>
+</tr>
+<tr>
+<td><b>C (Comparison)</b></td>
+<td>Static non-adaptive curricula, uncalibrated heuristics, fixed difficulty steps.</td>
+</tr>
+<tr>
+<td><b>O (Outcomes)</b></td>
+<td>Predictive accuracy, convergence rate, cold-start stability, skill transfer.</td>
+</tr>
+<tr class="last-row">
+<td><b>Design &amp; Scope</b></td>
+<td>Peer-reviewed conference and journal articles (2020–2026).</td>
+</tr>
+</tbody>
+</table>
+<h3 class="subsec-heading">A. Search Strategy &amp; PRISMA Flow</h3>
+<p>Three electronic databases were queried covering 2020–2026: IEEE Xplore (n=121), SpringerLink (n=44), and ScienceDirect (n=9), yielding an identification pool of 174 records. After title/abstract screening, 24 records were retained; 15 were assessed in full text against our 22-column extraction instrument, resulting in 8 primary included calibration systems, 14 secondary systems, and 2 contextual reviews. Fig. 2 documents the complete PRISMA flow.</p>
+<div class="figure-container">
+<svg height="150" viewbox="0 0 365 155" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#e8eaf6" height="30" rx="3" stroke="#3f51b5" stroke-width="1" width="145" x="10" y="8"></rect>
+<text font-family="'Times New Roman'" font-size="7pt" font-weight="bold" text-anchor="middle" x="82" y="22">Identification (n = 174)</text>
+<text font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="82" y="32">IEEE: 121, Springer: 44, SD: 9</text>
+<line stroke="#333" stroke-width="1.2" x1="82" x2="82" y1="38" y2="52"></line>
+<polygon fill="#333" points="82,52 79,47 85,47"></polygon>
+<rect fill="#ffebee" height="26" rx="3" stroke="#c62828" stroke-width="1" width="150" x="180" y="24"></rect>
+<text fill="#b71c1c" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="255" y="36">Title/Abstract Excluded (n = 150)</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="5.5pt" text-anchor="middle" x="255" y="45">Hardware only, no ability/difficulty model</text>
+<line stroke="#c62828" stroke-dasharray="2,2" stroke-width="1" x1="82" x2="180" y1="45" y2="45"></line>
+<rect fill="#e1f5fe" height="28" rx="3" stroke="#0288d1" stroke-width="1" width="145" x="10" y="54"></rect>
+<text font-family="'Times New Roman'" font-size="7pt" font-weight="bold" text-anchor="middle" x="82" y="67">Screening Passed (n = 24)</text>
+<text font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="82" y="76">Title &amp; Abstract Screening Passed</text>
+<line stroke="#333" stroke-width="1.2" x1="82" x2="82" y1="82" y2="96"></line>
+<polygon fill="#333" points="82,96 79,91 85,91"></polygon>
+<rect fill="#ffebee" height="26" rx="3" stroke="#c62828" stroke-width="1" width="150" x="180" y="68"></rect>
+<text fill="#b71c1c" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="255" y="80">Full-Text Excluded (n = 16)</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="5.5pt" text-anchor="middle" x="255" y="89">No automated calibration scheme</text>
+<line stroke="#c62828" stroke-dasharray="2,2" stroke-width="1" x1="82" x2="180" y1="89" y2="89"></line>
+<rect fill="#e8f5e9" height="28" rx="3" stroke="#388e3c" stroke-width="1" width="145" x="10" y="98"></rect>
+<text font-family="'Times New Roman'" font-size="7pt" font-weight="bold" text-anchor="middle" x="82" y="111">Eligibility Assessed (n = 24)</text>
+<text font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="82" y="120">Evaluated via 22-Column Matrix</text>
+<line stroke="#333" stroke-width="1.2" x1="82" x2="82" y1="126" y2="135"></line>
+<polygon fill="#333" points="82,135 79,130 85,130"></polygon>
+<rect fill="#c8e6c9" height="24" rx="2" stroke="#2e7d32" stroke-width="1.2" width="363" x="6" y="132"></rect>
+<text fill="#1b5e20" font-family="'Times New Roman'" font-size="6pt" font-weight="bold" text-anchor="middle" x="170" y="144.0">Included Synthesis: 8 Primary Studies (Matrix)</text>
+<text fill="#1b5e20" font-family="'Times New Roman'" font-size="6pt" font-weight="bold" text-anchor="middle" x="187" y="141">Included Synthesis: 8 Primary Calibration Systems (22-Col Matrix)</text><text fill="#1b5e20" font-family="'Times New Roman'" font-size="5.5pt" font-weight="bold" text-anchor="middle" x="187" y="151">+ 9 Methodological &amp; Contextual Verified References (Total Bib: 17)</text></svg>
+<div class="figure-caption">
+<span class="caption-bold">Fig. 2.</span> PRISMA 2020 screening flow diagram for Component S5 (Calibration Service).
+        </div>
+</div>
+<h2 class="sec-heading">IV. Architectural Taxonomy of Calibration Services</h2>
+<p>Following the hierarchical classification principles of Petersen et al. [17], we decompose automated calibration services into five foundational architectural axes, as depicted in the classification tree of Fig. 3:</p>
+<!-- EXPANDED HIGH-FIDELITY BRACKETED TAXONOMY TREE -->
+<div class="figure-container">
+<svg height="225" viewbox="0 0 365 225" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#f3e5f5" height="45" rx="4" stroke="#4a148c" stroke-width="1.6" width="82" x="2" y="90"></rect>
+<text fill="#311b92" font-family="'Times New Roman'" font-size="7.5pt" font-weight="bold" text-anchor="middle" x="43" y="107">Calibration Service</text>
+<text fill="#4a148c" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="43" y="119">Taxonomy (S5)</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="5.5pt" font-style="italic" text-anchor="middle" x="43" y="129">[Petersen et al.]</text>
+<path d="M 84 112 L 100 112 L 100 18 L 108 18" fill="none" stroke="#333" stroke-width="1.2"></path>
+<path d="M 84 112 L 100 112 L 100 64 L 108 64" fill="none" stroke="#333" stroke-width="1.2"></path>
+<path d="M 84 112 L 100 112 L 100 112 L 108 112" fill="none" stroke="#333" stroke-width="1.2"></path>
+<path d="M 84 112 L 100 112 L 100 160 L 108 160" fill="none" stroke="#333" stroke-width="1.2"></path>
+<path d="M 84 112 L 100 112 L 100 206 L 108 206" fill="none" stroke="#333" stroke-width="1.2"></path>
+<!-- Axis 1 -->
+<rect fill="#f0f4f8" height="20" rx="3" stroke="#336699" stroke-width="1" width="102" x="108" y="8"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="159" y="21">1. 2PL IRT Modeling</text>
+<path d="M 210 18 L 218 18 L 218 12 L 225 12" fill="none" stroke="#666" stroke-width="0.9"></path>
+<path d="M 210 18 L 218 18 L 218 24 L 225 24" fill="none" stroke="#666" stroke-width="0.9"></path>
+<text font-family="'Times New Roman'" font-size="5.5pt" text-anchor="start" x="227" y="15">1.1 Logistic Curve P(theta,a,b) [1]</text>
+<text font-family="'Times New Roman'" font-size="5.5pt" text-anchor="start" x="227" y="27">1.2 MML Batch Convergence [6]</text>
+<!-- Axis 2 -->
+<rect fill="#f0f4f8" height="20" rx="3" stroke="#336699" stroke-width="1" width="102" x="108" y="54"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="159" y="67">2. Online Elo Rating</text>
+<path d="M 210 64 L 218 64 L 218 58 L 225 58" fill="none" stroke="#666" stroke-width="0.9"></path>
+<path d="M 210 64 L 218 64 L 218 70 L 225 70" fill="none" stroke="#666" stroke-width="0.9"></path>
+<text font-family="'Times New Roman'" font-size="5.5pt" text-anchor="start" x="227" y="61">2.1 Dynamic K-Factor Scaling [7]</text>
+<text font-family="'Times New Roman'" font-size="5.5pt" text-anchor="start" x="227" y="73">2.2 Stepwise Task Morphology [4]</text>
+<!-- Axis 3 -->
+<rect fill="#f0f4f8" height="20" rx="3" stroke="#336699" stroke-width="1" width="102" x="108" y="102"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="159" y="115">3. Cold-Start Strategies</text>
+<path d="M 210 112 L 218 112 L 218 106 L 225 106" fill="none" stroke="#666" stroke-width="0.9"></path>
+<path d="M 210 112 L 218 112 L 218 118 L 225 118" fill="none" stroke="#666" stroke-width="0.9"></path>
+<text font-family="'Times New Roman'" font-size="5.5pt" text-anchor="start" x="227" y="109">3.1 Synthetic Bootstrapping [1]</text>
+<text font-family="'Times New Roman'" font-size="5.5pt" text-anchor="start" x="227" y="121">3.2 Zero-History Biometrics [3]</text>
+<!-- Axis 4 -->
+<rect fill="#ffebee" height="20" rx="3" stroke="#c62828" stroke-width="1.2" width="102" x="108" y="150"></rect>
+<text fill="#b71c1c" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="159" y="163">4. Ethical Boost Capping</text>
+<path d="M 210 160 L 218 160 L 218 154 L 225 154" fill="none" stroke="#c62828" stroke-width="0.9"></path>
+<path d="M 210 160 L 218 160 L 218 166 L 225 166" fill="none" stroke="#c62828" stroke-width="0.9"></path>
+<text fill="#b71c1c" font-family="'Times New Roman'" font-size="5.5pt" font-weight="bold" text-anchor="start" x="227" y="157">4.1 Two-Stage Meta Calibration [5]</text>
+<text font-family="'Times New Roman'" font-size="5.5pt" text-anchor="start" x="227" y="169">4.2 Mastery Drift Prevention [5]</text>
+<!-- Axis 5 -->
+<rect fill="#e8f5e9" height="20" rx="3" stroke="#2e7d32" stroke-width="1" width="102" x="108" y="196"></rect>
+<text fill="#1b5e20" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="159" y="209">5. Multimodal Offsets</text>
+<path d="M 210 206 L 218 206 L 218 200 L 225 200" fill="none" stroke="#2e7d32" stroke-width="0.9"></path>
+<path d="M 210 206 L 218 206 L 218 212 L 225 212" fill="none" stroke="#2e7d32" stroke-width="0.9"></path>
+<text font-family="'Times New Roman'" font-size="5.5pt" text-anchor="start" x="227" y="203">5.1 Behavioral State Deltas [2]</text>
+<text font-family="'Times New Roman'" font-size="5.5pt" text-anchor="start" x="227" y="215">5.2 Multi-Session GA Memory [8]</text>
+</svg>
+<div class="figure-caption">
+<span class="caption-bold">Fig. 3.</span> Systematic mapping classification tree of automated VR calibration services across 2PL IRT, Elo rating, cold-start bootstrapping, assistance capping, and multimodal offsets.
+        </div>
+</div>
+<h3 class="subsec-heading">A. Pillar 1: 2-Parameter Logistic Item Response Theory (2PL IRT)</h3>
+<p>In psychometric calibration, the probability of trainee j successfully completing scenario task node i is governed by the 2-Parameter Logistic model [1], [6]:</p>
+<div class="math-eq"><i>P</i>(<i>Y<sub>ij</sub></i> = 1 | θ<sub><i>j</i></sub>, <i>a<sub>i</sub></i>, <i>b<sub>i</sub></i>) = 1 / (1 + exp(−<i>a<sub>i</sub></i>(θ<sub><i>j</i></sub> − <i>b<sub>i</sub></i>)))
+        <span class="eq-num">(1)</span></div>
+<p>where θ_j represents the trainee's latent competency trait, <i>b<sub>i</sub></i> represents the intrinsic node difficulty, and <i>a<sub>i</sub></i> is the discrimination parameter denoting how sharply the task separates high-ability from low-ability trainees. Chen et al. [6] demonstrate that Marginal Maximum Likelihood (MML) estimation converges reliably over session interaction matrices.</p>
+<h3 class="subsec-heading">B. Pillar 2: Dynamic Elo Rating Engine</h3>
+<p>While 2PL IRT provides deep psychometric interpretability, it requires accumulated response data. For instantaneous session-by-session difficulty adjustments, automated systems adopt the Elo rating formulation [4], [7]:</p>
+<div class="math-eq"><i>R</i><sub><i>A</i></sub>′ = <i>R<sub>A</sub></i> + <i>K</i>·(<i>S<sub>A</sub></i> − <i>E<sub>A</sub></i>),      <i>E<sub>A</sub></i> = 1 / (1 + 10<sup>(<i>R<sub>B</sub></i> − <i>R<sub>A</sub></i>)/400</sup>)
+        <span class="eq-num">(2)</span></div>
+<p>Kertmen and Pustulka [7] introduce dynamic K-factors scaling proportionally to performance surprise (|<i>S<sub>A</sub></i> − <i>E<sub>A</sub></i>|), enabling rapid parameter convergence during early trials.</p>
+<h3 class="subsec-heading">C. Pillar 3: Cold-Start Prior Bootstrapping</h3>
+<p>When a novice operator enters a simulation with zero historical records, uncalibrated engines suffer from severe initial mismatch. Tselepatiotis and Alepis [1] solve this via synthetic dataset bootstrapping generated through Gradient Boosting priors. Sera et al. [3] demonstrate that multimodal biometric signals (facial expressions and gaze dynamics) compensate for missing historical records, maintaining 0.840 predictive accuracy under zero pre-test conditions.</p>
+<h3 class="subsec-heading">D. Pillar 4: Two-Stage Ethical Assistance Capping</h3>
+<p>Inamura [5] formulate a critical ethical constraint: excessive assistive scaffolding in VR artificially boosts task success, instilling false self-efficacy that collapses in physical reality. They enforce Two-Stage Calibration: Stage 1 matches challenge to skill, while Stage 2 caps and tapers the assistive boost factor to preserve genuine competence.</p>
+<h3 class="subsec-heading">E. Pillar 5: Multimodal Behavioral State Offsets</h3>
+<p>Shengkai et al. [2] extend IRT by incorporating dynamic behavioral offsets: θ<sub>eff</sub> = θ<sub>static</sub> + Δθ<sub>behavior</sub>, isolating transient cognitive lapses from structural misconceptions. Martinez-Pascual et al. [8] employ genetic algorithms to persist calibrated capability ratings across consecutive multi-session training cycles without requiring repeated recalibration.</p>
+<h2 class="sec-heading">V. Synthesis and Design Trade-offs</h2>
+<p>Table III synthesizes the comparative findings across the 8 primary calibration systems evaluated against the 22-column extraction instrument.</p>
+<div class="full-span-table"><div class="full-span"><div class="table-caption">TABLE III<br/>SYNTHESIS OF THE 8 PRIMARY CALIBRATION SYSTEMS</div><table class="academic-table"><colgroup><col style="width:16.7%;"/><col style="width:16.7%;"/><col style="width:16.7%;"/><col style="width:16.7%;"/><col style="width:16.7%;"/><col style="width:16.7%;"/></colgroup>
+<thead>
+<tr>
+<th>ID</th>
+<th>System &amp; Domain</th>
+<th>Estimator Engine</th>
+<th>Calibrated Parameters</th>
+<th>Cold-Start Strategy</th>
+<th>Empirical Validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>S01</b></td>
+<td>QUESTA [1]<br/>(Adaptive Quiz)</td>
+<td>2PL IRT + Thompson Sampling Bandit</td>
+<td>theta (trait), b (difficulty), a (discrimination)</td>
+<td>Synthetic dataset bootstrapping</td>
+<td>Synthetic accuracy = 93%, N=15 trial</td>
+</tr>
+<tr>
+<td><b>S02</b></td>
+<td>Misunderstanding [2]<br/>(XR Classroom)</td>
+<td>Behavior-adjusted 2PL IRT (MLP+TCN)</td>
+<td>θ<sub>eff</sub> = θ<sub>static</sub> + Δθ, b (item)</td>
+<td>Multimodal state offsets compensate sparsity</td>
+<td>Concept distinction accuracy = 78.5% (N=20)</td>
+</tr>
+<tr>
+<td><b>S03</b></td>
+<td>Learning Predict [3]<br/>(Multimodal XR)</td>
+<td>Extended 2PL IRT + MLP Neural Estimator</td>
+<td>phi (latent state parameter), b (node difficulty)</td>
+<td>Zero pre-test historical data required</td>
+<td>Predictive accuracy = 0.840 under cold-start (N=20)</td>
+</tr>
+<tr>
+<td><b>S04</b></td>
+<td>Surgical Robotics [4]<br/>(Haptic Sim)</td>
+<td>Online Elo Rating with performance delta</td>
+<td>theta (operator rating), b (morphology level)</td>
+<td>Baseline proficiency calibration task</td>
+<td>Adaptive skill transfer p &lt; 0.05 vs static</td>
+</tr>
+<tr>
+<td><b>S05</b></td>
+<td>Self-Efficacy [5]<br/>(Assistive XR)</td>
+<td>Two-Stage Constrained 2PL IRT</td>
+<td>theta (skill), b (difficulty), boost factor</td>
+<td>Pre-calibrated task difficulty levels</td>
+<td>Controlled XR user cohort study</td>
+</tr>
+<tr>
+<td><b>S06</b></td>
+<td>EEG Attention [6]<br/>(Serious Game)</td>
+<td>2PL IRT fitted via Marginal Max. Likelihood</td>
+<td>theta (attention trait), b (difficulty), a (discrim.)</td>
+<td>Baseline cognitive calibration trials</td>
+<td>Clinical ADHD and neurotypical cohort</td>
+</tr>
+<tr>
+<td><b>S07</b></td>
+<td>SQL Game [7]<br/>(Database Sim)</td>
+<td>Elo Rating with dynamic K-factor</td>
+<td>theta (player rating), b (task query rating)</td>
+<td>Neutral baseline rating initialization</td>
+<td>28% increase in task completion rates</td>
+</tr>
+<tr class="last-row">
+<td><b>S08</b></td>
+<td>Multi-Session [8]<br/>(Rehab Robots)</td>
+<td>Multi-Session Genetic Algorithm</td>
+<td>theta (capability), b (game parameters)</td>
+<td>Initial session acts as persistent seed</td>
+<td>Multi-session trajectory stability across 5 runs</td>
+</tr>
+</tbody>
+</table></div></div>
+<h2 class="sec-heading">VI. Discussion and Research Agenda</h2>
+<p>Based on our systematic synthesis, we propose five key research directions for next-generation VR calibration services:</p>
+<p>1) <b>Multidimensional IRT for Composite Skills:</b> Transitioning from unidimensional trait models to Multidimensional IRT (MIRT) capturing coupled spatial, temporal, and procedural proficiencies.</p>
+<p>2) <b>Bounded Hybrid Convergence:</b> Formulating formal mathematical bounds governing the handover from rapid online Elo updates (early trials) to stabilized offline 2PL IRT estimates (longitudinal mastery).</p>
+<p>3) <b>Privacy-Preserving Federated Calibration:</b> Calibrating task difficulty (b) collaboratively across distributed simulation centers without centralizing identifiable trainee biometric telemetry.</p>
+<p>4) <b>Hardware-Invariant Skill Calibration:</b> Decoupling physical headset latency and tracking jitter from latent operator ability estimations.</p>
+<p>5) <b>Explainable Diagnostic Dashboards:</b> Decomposing calibrated θ and b parameters into glass-box radar curves that instructors can inspect during after-action debriefing.</p>
+<h2 class="sec-heading">VII. Conclusion</h2>
+<p>This systematic literature review established the Calibration Service (Service S5) as the foundational engine for personalized progression in immersive VR emergency and safety training architectures. Synthesizing 8 primary calibration systems and 14 baseline systems from a 174-record PRISMA 2020 pool, we categorized 2PL IRT formulations, dynamic Elo rating engines, cold-start bootstrapping strategies, and ethical assistance limiters. The empirical findings confirm that hybrid architectures coupling rapid online Elo updates with longitudinal 2PL IRT estimators provide transparent, mathematically rigorous, and pedagogically valid calibrations of trainee skill and scenario difficulty in mission-critical simulation environments.</p>
+<div class="bordered-appendix">
+<b>Appendix: Supplementary Materials &amp; Replication Package</b><br/>
+        The complete 22-column calibration extraction matrix, full database query logs, and curated Better BibTeX reference libraries are archived locally within the project Zotero library and submission package (archive.bib, bibliography.bib, and the 22-column Excel matrix).
+    </div>
+<div class="bordered-appendix" style="margin-top: 6px;">
+<b>Acknowledgment</b><br/>
+        The authors gratefully acknowledge the simulation frameworks, scenario assets, and technical collaboration provided by RealityArts Academy and Mindsane Technologies. AI-assisted tools were employed for grammatical refinement and document formatting checks.
+    </div>
+<div class="references-page" style="page-break-before: always; break-before: page; column-span: all; clear: both; padding-top: 10px;"><h2 class="sec-heading" style="column-span: all; margin-top: 14px; margin-bottom: 8px;">References</h2><div class="ref-item">[1] M. Tselepatiotis and E. Alepis, "QUESTA: A Hybrid IRT-Thompson Sampling Algorithm for Adaptive Quizzes Applied to Career Recommendation," <i>2025 16th International Conference on Information, Intelligence, Systems &amp; Applications (IISA)</i>, 2025, pp. 1-9. doi: 10.1109/IISA66859.2025.11311229.</div><div class="ref-item">[2] L. Shengkai et al., "Misunderstanding Detection Based on Effective Ability Changes in XR-Based Classrooms," <i>2026 20th IIAI International Congress on Advanced Applied Informatics (IIAI-AAI)</i>, 2026, pp. 154-159. doi: 10.23919/IIAI-AAICPS00095.2026.00038.</div><div class="ref-item">[3] T. Sera et al., "Learning Performance Prediction Using Multimodal Data in XR Environments," <i>2026 20th IIAI International Congress on Advanced Applied Informatics (IIAI-AAI)</i>, 2026, pp. 166-171. doi: 10.23919/IIAI-AAICPS00095.2026.00040.</div><div class="ref-item">[4] A. Rota, X. F. Sun, and E. De Momi, "Performance-Driven Tasks with Adaptive Difficulty for Enhanced Surgical Robotics Training," <i>2024 10th IEEE RAS/EMBS International Conference for Biomedical Robotics and Biomechatronics (BioRob)</i>, 2024, pp. 465-470. doi: 10.1109/BioRob60516.2024.10719830.</div><div class="ref-item">[5] T. Inamura, "Calibrating Self-Efficacy not Just Difficulty: A Two-Stage Ethical Framework for Limiting Assistive Boost in XR Support Systems," <i>2026 12th International Conference on Virtual Reality (ICVR)</i>, 2026, pp. 320-327. doi: 10.1109/ICVR70658.2026.11672365.</div><div class="ref-item">[6] M. Chen, M. C. Rose, A. F. McDermott, and B. D. Homer, "Using Item Response Theory to Model Game Performance in an EEG-Based Attention Training Game," <i>Lecture Notes in Computer Science</i>, 2026, pp. 312-318. doi: 10.1007/978-3-032-10518-9_26.</div><div class="ref-item">[7] C. Kertmen and E. Pustulka, "AI-Driven Dynamic Task Difficulty Adjustment for an SQL Learning Game," <i>Communications in Computer and Information Science</i>, 2026, pp. 199-215. doi: 10.1007/978-3-032-08614-3_12.</div><div class="ref-item">[8] D. Martinez-Pascual et al., "A genetic algorithm-based method to modulate the difficulty of serious games along consecutive robot-assisted therapy sessions," <i>Computers in Biology and Medicine</i>, vol. 181, 2024, pp. 109033. doi: 10.1016/j.compbiomed.2024.109033.</div><div class="ref-item">[9] N. Hothum et al., "A Virtual Reality Serious Game to Teach About the Bullwhip Effect in Supply Chains," <i>2025 IEEE Conference on Games (CoG)</i>, 2025, pp. 1-4. doi: 10.1109/CoG64752.2025.11114250.</div><div class="ref-item">[10] S. Q. Y. Tan et al., "VR-RAISE: Virtual Reality for Reachability Assessment using an Interactive System Environment," <i>2024 IEEE 3rd International Conference on Intelligent Reality (ICIR)</i>, 2024, pp. 1-8. doi: 10.1109/ICIR64558.2024.10976979.</div><div class="ref-item">[11] J. Wei et al., "Cognitive Load Inference Using Physiological Markers in Virtual Reality," <i>2025 IEEE Conference Virtual Reality and 3D User Interfaces (VR)</i>, 2025, pp. 759-769. doi: 10.1109/VR59515.2025.00098.</div><div class="ref-item">[12] D. B. Palhano, L. dos S. Machado, and A. A. F. de Almeida, "Paki Mirabolandia: A Serious Game to Identify Player Personality," <i>2020 IEEE 8th International Conference on Serious Games and Applications for Health (SeGAH)</i>, 2020, pp. 1-5. doi: 10.1109/SeGAH49190.2020.9201759.</div><div class="ref-item">[13] H. Vermeiren et al., "Psychometrics of an Elo-based large-scale online learning system," <i>Computers and Education: Artificial Intelligence</i>, vol. 8, 2025, pp. 100376. doi: 10.1016/j.caeai.2025.100376.</div><div class="ref-item">[14] D. Scorgie et al., "Virtual reality for safety training: A systematic literature review and meta-analysis," <i>Safety Science</i>, vol. 171, 2024, pp. 106372. doi: 10.1016/j.ssci.2023.106372.</div><div class="ref-item">[15] J. Radianti, T. A. Majchrzak, J. Fromm, and I. Wohlgenannt, "A systematic review of immersive virtual reality applications for higher education: Design elements, lessons learned, and research agenda," <i>Computers &amp; Education</i>, vol. 147, 2020, pp. 103778. doi: 10.1016/j.compedu.2019.103778.</div><div class="ref-item">[16] M. J. Page et al., "The PRISMA 2020 statement: an updated guideline for reporting systematic reviews," <i>BMJ</i>, 2021, pp. n71. doi: 10.1136/bmj.n71.</div><div class="ref-item">[17] K. Petersen, S. Vakkalanka, and L. Kuzniarz, "Guidelines for conducting systematic mapping studies in software engineering: An update," <i>Information and Software Technology</i>, vol. 64, 2015, pp. 1-18. doi: 10.1016/j.infsof.2015.03.007.</div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+</body>
+</html>

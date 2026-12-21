@@ -1,0 +1,27 @@
+=== LUNA Agentic AI Stack (S14 Report, S15 Compiler M12, S16 Player M13, S17 Critic, S18-S20 Operations) | Systematic Literature Review Screening Register ===
+Date Range: 2020-2026 | Strict Publisher Prefix Verification: IEEE (10.1109/*), ACM (10.1145/*), SpringerLink (10.1007/*)
+
+RQ1: Which agentic orchestration frameworks (e.g., LangGraph stateful DAGs, AutoGen, CrewAI) provide traceable, recoverable, and low-variance multi-agent execution?
+RQ2: How are specialized LLM roles (Scenario Compiler S15/M12, Persona Player S16/M13 + S18, Automated Critic S17, Rubric-Grounded Reporter S14) decomposed across VR, serious games, and safety training?
+RQ3: What Parameterized-Action POMDP state commits, hybrid FSM-LLM controllers, and Source/Schema-Constrained Decoding methods prevent invalid DAG edges and structural identifier drift?
+RQ4: What dual-agent Critic loops, claim-level graph checks, trace metamorphic oracles, and observation-only separation guardrails bound hallucinations and ensure Guardian (S13) compliance?
+
+--- Executed Database Queries ---
+[ACM Digital Library | prefix:10.1145] (35 unique): LLM agent playtesting virtual player persona simulation game testing
+[ACM Digital Library | prefix:10.1145] (26 unique): LangGraph AutoGen multi-agent workflow
+[ACM Digital Library | prefix:10.1145] (40 unique): large language model constrained decoding JSON schema grammar
+[ACM Digital Library | prefix:10.1145] (50 unique): large language model multi-agent virtual reality scenario generation authoring
+[ACM Digital Library | prefix:10.1145] (38 unique): large language model serious game emergency training VR
+[ACM Digital Library | prefix:10.1145] (27 unique): structured output constrained decoding verification multi-agent LLM workflow
+[IEEE Xplore | prefix:10.1109] (50 unique): LLM constrained decoding JSON schema software simulation automated testing agent
+[IEEE Xplore | prefix:10.1109] (14 unique): LangGraph AutoGen multi-agent large language model
+[IEEE Xplore | prefix:10.1109] (40 unique): large language model playtesting non-player character persona
+[IEEE Xplore | prefix:10.1109] (50 unique): large language model scenario generation procedural content serious game virtual reality testing
+[IEEE Xplore | prefix:10.1109] (7 unique): large language model serious game virtual reality scenario
+[IEEE Xplore | prefix:10.1109] (49 unique): multi-agent large language model workflow orchestration state machine verification
+[SpringerLink | prefix:10.1007] (24 unique): LangGraph AutoGen multi-agent large language model
+[SpringerLink | prefix:10.1007] (40 unique): automated playtesting game testing LLM persona agent verification
+[SpringerLink | prefix:10.1007] (37 unique): hallucination mitigation retrieval grounded report generation multi-agent verifier
+[SpringerLink | prefix:10.1007] (46 unique): multi-agent system large language model scenario generation simulation training
+[SpringerLink | prefix:10.1007] (40 unique): serious game virtual reality large language model scenario
+[SpringerLink | prefix:10.1007] (31 unique): synthetic student simulation large language model education

@@ -1,0 +1,105 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{tabularx}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{A Systematic Literature Review on Collaborative Filtering and Matrix Factorization for Weakness Prediction in Immersive Simulation: Cold-Start Resolution, Side Information, and Error Likelihood Modeling}
+
+\author{
+    \IEEEauthorblockN{Efe G\"unay}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    gunayef@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Demir \c{C}al\i\c{s}\i r}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    calisird@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Berke Karaku\c{s}}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    karakusb@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{K{\i}van\c{c} Akay}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    akayk@mef.edu.tr}
+}\maketitle
+
+\begin{abstract}
+To enable proactive failure forecasting on sparse and unseen simulation tasks in LUNA Service S7 (Weakness Predictor), we conducted a PRISMA 2020 systematic literature review synthesizing 14 primary matrix-factorization and graph-learning architectures alongside 40 secondary works (2020--2026). Synthesis proves that standard collaborative filtering breaks down under extreme scenario sparsity, whereas Graph-Regularized Nonnegative Matrix Factorization (GNMF) and Factorization Machines enriched with learner/task side information markedly improve cold-start generalization (e.g., hybrid ensemble accuracy reaching 82\% across 395 learners, and recommendation P@5 = 0.500 / F1@5 = 0.667 across 5,000 users). Furthermore, coupling latent difficulty-ability factorization with Kolmogorov-Arnold Network (KAN) attention or knowledge-graph alignment preserves transparent weakness attribution rather than black-box risk scores. These findings directly inform LUNA S7's side-information-aware weakness vector feeding Curriculum Planning (S8) and Hint Policy Compilation (S9).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Weakness Prediction, Collaborative Filtering, Matrix Factorization, Factorization Machines, Cold-Start Problem, Side Information, Immersive Simulation, Virtual Reality Training, PRISMA 2020.
+\end{IEEEkeywords}
+
+\section{Introduction and Motivation}
+High-consequence virtual reality (VR) simulation environments require trainees to execute safety-critical procedures accurately \cite{scorgieVrSafety2024, radiantiVrHigherEd2020}. While scoring engines log errors and knowledge tracing models track historical mastery \cite{zanellatiHybridKtSlr2024, liuVrKnowledgeTracing2025, abdelrahmanKnowledgeTracing2023}, adaptive curricula require predictive foresight \cite{harePlayerModelingAnd2023}: forecasting failure probabilities before a trainee attempts a sparse or newly authored scenario. Service S7 addresses extreme matrix sparsity and cold-start items by extending bilinear matrix factorization \cite{korenMatrixFactorizationTechniques2009} with auxiliary learner and task side information \cite{heidariAttentionColdStart2022, zhaiPersonalizedElearning2025}.
+
+\section{Theoretical Foundations}
+Let $\mathbf{R} \in \{0, 1, ?\}^{U \times I}$ denote the partially observed trainee--task failure matrix. In biased matrix factorization \cite{korenMatrixFactorizationTechniques2009}:
+\begin{equation}
+\hat{y}_{u,v} = \sigma(\mu + b_u + b_v + \mathbf{p}_u^\top \mathbf{q}_v)
+\end{equation}
+With trainee side features $F_u$ (S4 mastery, S5 ability $\theta_u$, S6 persona) and task features $G_v$ (S15 skill tags and difficulty $b_v$), latent vectors decompose into summed feature embeddings $\mathbf{p}_u = \sum_{j \in F_u} \mathbf{e}_j$ and $\mathbf{q}_v = \sum_{k \in G_v} \mathbf{h}_k$, yielding pairwise logits $\hat{z}_{u,v} = \mu + \sum_{j \in F_u} \beta_j + \sum_{k \in G_v} \gamma_k + (\sum_{j \in F_u} \mathbf{e}_j)^\top (\sum_{k \in G_v} \mathbf{h}_k)$.
+
+\section{Systematic Review Methodology \& Taxonomy}
+This review follows PRISMA 2020 \cite{pagePrisma20202021} across IEEE Xplore (218 unique), Springer Nature Link (312), and ScienceDirect (246), totaling 776 deduplicated records from 906 exports, yielding 14 primary studies and 40 secondary works. Following Petersen et al. \cite{petersenTaxonomy2015}, systems span interaction matrices, side-feature modalities, factorization/graph algorithms, cold-start resolution, and downstream LUNA consumers (S8 Curriculum Planner and S9 Hint Policy Compiler).
+
+\section{Synthesis of Empirical Systems}
+Table~\ref{tab:s7_matrix} summarizes the 14 primary studies. Wang et al. \cite{wangApplicationStudent2023} integrated questionnaire affinity graphs into GNMF, while Nishanbayeva et al. \cite{nishanbayevaEducational2026} developed NMF-ECD for interpretable concept discovery. Chen et al. \cite{chenKanoptikt2025} combined MF with Kolmogorov-Arnold Network (KAN) attention across three public benchmarks. For cold-start mitigation, Li and Tang \cite{liHkgedurec2025} weighted collaborative filtering against prerequisite knowledge graphs across 5,000 users and 300 courses (Precision@5 $= 0.500$, $+114.6\%$; F1@5 $= 0.667$, $+373.0\%$), Estrada et al. \cite{estradaAdaptive2025} unified content-based filtering with MF, and Li et al. \cite{liColdStartHin2023} fused item side info inside Heterogeneous Information Networks.
+
+Hybrid neural and multi-field factorization works include Attentional NFM \cite{zhangAttentionalNfm2021}, Deep-MF \cite{huynhlyIntegratingDeep2021}, Recurrent Neural Collaborative Filtering \cite{mooreRecurrentNeural2024}, language-model auxiliary predictors \cite{ohLanguageModelGuided2024}, multimodal CF \cite{zhaiPersonalizedElearning2025}, predictive ML+CF pipelines \cite{guptaAiintegrated2026}, Graph Neural Networks \cite{hakkalLeveragingGnn2025}, IRT-aligned cognitive tracing \cite{guoDeepKtIrt2025}, and tabular hybrid ensembles \cite{chanduriHybridEnsemble2025} ($N=395$, $32$ features, $82\%$ accuracy).
+
+\begin{table*}[!t]
+\caption{Systematic Extraction Matrix of Primary Weakness Prediction Studies (2020--2026)}
+\label{tab:s7_matrix}
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{l l p{2.8cm} p{3.0cm} p{4.2cm}}
+\toprule
+\textbf{Study} & \textbf{Venue \& Year} & \textbf{Model Family} & \textbf{Cold-Start / Side Mechanism} & \textbf{Verified Scope \& Outcome} \\
+\midrule
+Wang et al. \cite{wangApplicationStudent2023} & IEEE DSA 2023 & Graph-Reg NMF (GNMF) & Adjacency graph Laplacian reg. & Lower error \& higher accuracy vs MF/neural \\
+Chen et al. \cite{chenKanoptikt2025} & IEEE IJCNN 2025 & MF + KAN Attention & Factorized priors + KAN splines & Outperformed baselines on 3 public datasets \\
+Li \& Tang \cite{liHkgedurec2025} & IEEE ICMEIM 2025 & Hybrid KG-CF & Sparsity-adaptive dynamic KG weight & 5,000 users, 300 courses; P@5=0.500, F1@5=0.667 \\
+Gupta et al. \cite{guptaAiintegrated2026} & IEEE ISAA 2026 & Predictive ML + CF & Behavioral \& grade features & Real-time scalable prediction \& CF alignment \\
+Estrada et al. \cite{estradaAdaptive2025} & IEEE ICEET 2025 & Content-Based + MF & Content tag \& latent factors & Improved accuracy over standalone baselines \\
+Nishanbayeva et al. \cite{nishanbayevaEducational2026} & IEEE ICISCoIS 2026 & NMF-ECD & Weighted semantic NMF bases & Higher concept coherence \& curriculum gap map \\
+Huynh-Ly et al. \cite{huynhlyIntegratingDeep2021} & Springer LNCS 2021 & Deep Learning + MF & Neural representations + MF & Student performance prediction integration \\
+Moore et al. \cite{mooreRecurrentNeural2024} & Springer CCIS 2024 & Recurrent Neural CF & Sequential recurrent states + CF & Longitudinal response modeling \\
+Zhang \& Li \cite{zhangAttentionalNfm2021} & Springer LNCS 2021 & Attentional NFM & Attentive 2nd-order pooling & Multi-field sparse KT prediction \\
+Oh et al. \cite{ohLanguageModelGuided2024} & Elsevier ESWA 2024 & LM + Multimodal & Language-model item semantics & Enriched auxiliary performance forecasting \\
+Li et al. \cite{liColdStartHin2023} & Elsevier FGCS 2023 & HIN + Side-Info Fusion & Meta-path side attribute fusion & Cold-start item recommendation mitigation \\
+Zhai et al. \cite{zhaiPersonalizedElearning2025} & Elsevier KnoSys 2025 & Multimodal-CF & Multimodal learner-item features & Personalized e-learning recommendation \\
+Hakkal \& Lahcen \cite{hakkalLeveragingGnn2025} & Elsevier ESWA 2025 & Graph Neural Network & Neighborhood message passing & Relational learner performance forecasting \\
+Guo et al. \cite{guoDeepKtIrt2025} & Elsevier ASOC 2025 & Cognitive IRT-DKT & Psychometric IRT priors & Interpretable calibrated probability logits \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Conclusion}
+Hybrid Factorization Machines enriched with prerequisite knowledge graphs, IRT difficulty calibration, and interpretable attention/KAN architectures resolve interaction sparsity and cold-start failure prediction for LUNA Service S7.
+
+\bibliographystyle{IEEEtran}
+\bibliography{bibliography}
+
+\end{document}

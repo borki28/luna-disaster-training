@@ -1,0 +1,67 @@
+================================================================================
+LUNA SYSTEMATIC LITERATURE REVIEW - SERVICE S10: RUNTIME HINT AGENT
+SEARCH STRINGS AND QUERY PROTOCOL (PRISMA 2020)
+Target Window: 2020–2026 (Focus 2023–2026)
+Conducted: October 22, 2026
+Institutional Affiliation: MEF University Department of Computer Engineering
+In Collaboration with RealityArts Academy & Mindsane Technologies
+================================================================================
+
+1. IEEE XPLORE DIGITAL LIBRARY
+--------------------------------------------------------------------------------
+Search Field: All Metadata
+Search Query:
+("virtual reality" OR "extended reality" OR "serious games" OR VR OR XR) AND ("hint" OR "scaffolding" OR "guidance" OR "intelligent tutoring" OR "real-time assistance" OR "pedagogical agent") AND ("adaptive" OR "timing" OR "performance" OR "learner model*")
+
+Filters Applied:
+- Publication Years: 2020–2026
+- Content Types: Conferences, Journals
+Total Records Exported: 455 records
+
+2. SPRINGER NATURE LINK
+--------------------------------------------------------------------------------
+Search Field: Title, Abstract, Keywords & Full Text
+Search Query:
+("virtual reality" OR "serious games" OR VR OR XR) AND ("real-time hint" OR "adaptive hint" OR "intelligent tutoring" OR "pedagogical agent" OR "adaptive scaffolding") AND ("timing" OR "cognitive load" OR "performance")
+
+Filters Applied:
+- Publication Years: 2020–2026
+- Content Types: Article, Chapter; Language: English
+Total Records Exported: 468 records
+
+3. SCIENCEDIRECT (ELSEVIER)
+--------------------------------------------------------------------------------
+Search Field: Title, abstract, keywords
+Search Query:
+("virtual reality" OR "serious games") AND (hint OR scaffolding OR guidance) AND (adaptive OR "real-time")
+
+Filters Applied:
+- Publication Years: 2023–2026
+- Content Types: Research articles
+Total Records Exported: 100 records
+
+================================================================================
+PRISMA 2020 SYNTHESIS FUNNEL AUDIT:
+Total Records Identified Across Databases: 1,023 records
+  - IEEE Xplore: 455
+  - SpringerLink: 468
+  - ScienceDirect: 100
+Duplicates Removed (DOI Cross-Match): 0
+
+Title & Abstract Screening:
+  - Passed Title/Abstract Screening: 675 records
+    * IEEE Xplore: 391
+    * SpringerLink: 234
+    * ScienceDirect: 50
+  - Excluded (Off-topic, hardware, non-tutoring, retracted): 348 records
+    * IEEE Xplore: 64
+    * SpringerLink: 234
+    * ScienceDirect: 50
+
+Full-Text Eligibility & Classification:
+  - Pre-2023 Studies (Out-of-window archival baseline): 188 records (75 IEEE, 102 Springer, 11 ScienceDirect)
+  - Secondary In-Window Studies (Passive guidance, AR cues, manual instruction): 405 records (270 IEEE, 116 Springer, 19 ScienceDirect)
+  - Survey / Review Articles (Related work mapping): 19 records (8 IEEE, 3 Springer, 8 ScienceDirect)
+  - Primary Included Empirical Studies: 63 candidate studies across 2023–2026
+  - Deep-Synthesized Core Primary Benchmark Studies in Extraction Matrix: 14 primary studies evaluated across all 22 engineering facets
+================================================================================

@@ -1,0 +1,35 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+
+\usepackage{amsmath,amssymb}
+
+\usepackage{url}
+
+\begin{document}
+
+\title{A Systematic Literature Review on Mastery Tracking in Immersive Simulation and Adaptive Learning: Bayesian Knowledge Tracing, Deep Architectures, and Forgetting Dynamics}
+
+\author{\IEEEauthorblockN{Efe G\"unay, Demir \c{C}al\i\c{s}\i r, Berke Karaku\c{s}, K{\i}van\c{c} Akay}
+
+\IEEEauthorblockA{Department of Computer Engineering, MEF University, Istanbul, Turkey \\ \{gunayef, calisird, karakusb, akayk\}@mef.edu.tr}}
+
+\maketitle
+
+\begin{abstract}
+To architect durable longitudinal competence estimation for LUNA Service S4 (Mastery Tracker), we conducted a PRISMA 2020 systematic literature review synthesizing 12 primary knowledge-tracing architectures and 13 foundational works (2020--2026). Empirical evidence demonstrates that isolated trial scores fail to capture skill decay across spaced VR drills, whereas hybridizing interpretable Bayesian Knowledge Tracing (BKT) priors with LSTM sequence transitions reaches 90\% prediction accuracy (0.974 AUC). Furthermore, Bayesian Deep KT with prerequisite Gaussian covariance nearly halves expected calibration error (0.04 vs.\ 0.07) to quantify mastery uncertainty, while fuzzy reasoning maps continuous [0, 100] rubric outputs from Service S3 directly into latent mastery states without lossy binary thresholding. Incorporating personalized prerequisite-aware forgetting curves prevents false mastery retention over multi-day gaps, establishing the exact longitudinal state-update engine for LUNA S4.
+\end{abstract}
+
+\section{Introduction and Mathematical Model}
+
+LUNA Service S4 maintains longitudinal mastery beliefs $P(L_t)$ built upon Corbett--Anderson BKT~\cite{corbett1994bkt} with degeneracy bounds~\cite{baker2008slipguess, yudelson2013ibkt} and Ebbinghaus forgetting dynamics~\cite{ebbinghaus1913memory}.
+
+\section{Synthesis of Verified Studies}
+
+Hybrid BKT-LSTM reaches 90\% accuracy and 0.974 AUC~\cite{jebbari2026hybrid}, while Bayesian DKT cuts ECE calibration error nearly in half (0.04 vs. 0.07)~\cite{codit2026bdkt}. Following PRISMA 2020~\cite{page2021prisma} and Petersen et al.~\cite{petersen2015guidelines}, VR serious-game KT~\cite{vrkt2023serious, liu2025vrkt}, AR spatial-skill plausible BKT~\cite{papakostas2025bktar}, LLM-enhanced Bayesian network generation~\cite{tato2025llmbn}, continuous fuzzy score mapping (FDKT)~\cite{fdkt2024fuzzy}, concept-driven personalized forgetting~\cite{cpf2026forgetting}, cluster-enhanced decay~\cite{cebkt2026cluster, luo2025cluster, dgmn2022forgetting}, BKT reliability coefficients~\cite{bktrel2026coeff}, and interpretable dual-level feature spaces~\cite{minn2025interpretable, li2026duallevel} form the validated foundation of S4 alongside VR safety and KT surveys~\cite{abdelrahman2022survey, zanellati2024hybridkt, choi2020saint, radianti2020vr, scorgie2024safety}.
+
+\bibliographystyle{IEEEtran}
+
+\bibliography{bibliography}
+
+\end{document}

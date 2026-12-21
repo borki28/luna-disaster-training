@@ -1,0 +1,165 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{tabularx}
+\usepackage{multirow}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{A Systematic Literature Review on Behavioral Persona Encoding in Immersive Simulation and Virtual Training: Telemetry Clustering, Gaussian Mixtures, and Contrastive Latent Embeddings}
+
+\author{
+    \IEEEauthorblockN{K{\i}van\c{c} Akay}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    akayk@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Efe G\"unay}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    gunayef@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Demir \c{C}al\i\c{s}\i r}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    calisird@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Berke Karaku\c{s}}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    karakusb@mef.edu.tr}
+}\maketitle
+
+\begin{abstract}
+To capture how trainees behave under operational pressure in LUNA Service S6 (Persona Encoder), we conducted a PRISMA 2020 systematic literature review synthesizing 14 empirical profiling systems (2020--2026). Our findings show that questionnaire-based player types fail to generalize dynamically, whereas typology-anchored behavioral clustering paired with stability-first Gaussian Mixture Models (GMM) isolates reproducible action profiles (e.g., aggressive, cautious, exploratory across $N = 175$ players) while quantifying soft assignment uncertainty for boundary operators. Additionally, kinematic time-series clustering ($N = 21$ in immersive classrooms) and self-supervised sequence encoders (SimCSE-style) capture multi-session behavioral manifolds without manual feature brittleness, though temporal stability across multi-day intervals requires explicit drift bounds. These results directly define LUNA S6's soft GMM/embedding persona vector powering hint pacing (S9/S10) and cold-start prediction (S7).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Persona Encoding, Behavioral Profiling, Player Modeling, Gaussian Mixture Models, Contrastive Representation Learning, Immersive Simulation, Virtual Reality Training, PRISMA 2020.
+\end{IEEEkeywords}
+
+\section{Introduction and Motivation}
+Immersive extended reality (XR) simulators are widely deployed for training operators in high-consequence environments such as industrial safety, emergency preparedness, and procedural clinical intervention \cite{scorgieVrSafety2024}. While earlier simulation frameworks focused on visual photorealism and procedural checklists, modern intelligent simulators require cognitive and behavioral adaptation \cite{radiantiVrHigherEd2020}. Within distributed architectures such as the LUNA framework, evaluative intelligence is modularized across dedicated services: Feature Extraction (S2), Scoring (S3), Mastery Tracking (S4), and Calibration (S5).
+
+However, an essential architectural void persists: \textit{skill mastery indicates what a trainee knows, but reveals nothing about how they behave under operational pressure}. Consider two operators who achieve an identical competency score of 70\% in a virtual industrial hazard drill:
+\begin{enumerate}
+    \item \textit{Operator A (The Hasty Trainee):} Moves rapidly, skips preliminary atmospheric inspection, rushes toward the primary actuator, and commits errors driven by impulsivity.
+    \item \textit{Operator B (The Hesitant Trainee):} Pauses at decision bifurcations, oscillates gaze repeatedly between instruments, takes extended deliberation time, and acts only after repeated verification.
+\end{enumerate}
+
+Treating both operators with a uniform pedagogical strategy causes failure: providing rapid hints to Operator A rewards careless rushing, while delaying feedback for Operator B induces cognitive overload. The \textbf{Persona Encoder (Service S6)} addresses this requirement by computing an unobservable \textit{behavioral fingerprint} from simulation telemetry. S6 operates independently of domain competence, deriving soft cluster memberships across archetypes such as \textit{hasty}, \textit{thorough}, \textit{hesitant}, and \textit{risk-blind}.
+
+Extracting robust behavioral personas introduces core engineering hurdles:
+\begin{itemize}
+    \item \textit{Multivariate Telemetry Ingestion:} VR headsets produce continuous head and hand poses, eye fixations, and discrete action logs alongside slip/guess interaction noise, requiring compact dimensionality reduction \cite{bakerMoreAccurateStudent2008}.
+    \item \textit{Soft Cluster Membership:} Human operators rarely exhibit pure caricature profiles; mixed tendencies require probabilistic or continuous representations rather than brittle binary labels \cite{asoodarVrSim2024, skalkaStabilityfirst2026}.
+    \item \textit{Temporal Stability across Multi-Day Sessions:} Behavioral fingerprints must capture enduring behavioral traits across tasks rather than transient within-session noise \cite{samalaVrEd2025, jeonWhenInteractionsSpeak2025, wierzbowskiBehaviouralBiometrics2022}.
+\end{itemize}
+
+\section{Theoretical Foundations and Related Work}
+\subsection{Feature-Based Behavioral Representation}
+Traditional player and trainee modeling relies on statistical summary features computed over interaction logs \cite{harePlayerModelingAnd2023}. In an immersive VR simulator, Service S2 extracts spatiotemporal features per session across four families: latency metrics, hesitation indices via eye gaze and stationary head poses \cite{robertTaskbasedMethodologyTo2024}, spatial trajectory descriptors \cite{huangBodyMotion2023, tronchotValidationVirtual2021}, and action sequence transitions using Epistemic Network Analysis and differential sequence mining \cite{prakashDecodingLearnerBehavior2025, shayanFunctionalDataAnalysis2025}.
+
+\subsection{Gaussian Mixture Models (GMM) and Soft Clustering}
+Given an extracted feature vector $\mathbf{x}_u \in \mathbb{R}^D$ for operator $u$, the Gaussian Mixture Model assumes data is generated from a mixture of $K$ multivariate Gaussian distributions \cite{skalkaStabilityfirst2026}:
+\begin{equation}
+p(\mathbf{x}_u) = \sum_{k=1}^K \pi_k \cdot \mathcal{N}(\mathbf{x}_u \mid \boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k)
+\end{equation}
+where $\pi_k$ represents the mixture weight ($\sum \pi_k = 1$), $\boldsymbol{\mu}_k \in \mathbb{R}^D$ is the mean centroid of archetype $k$, and $\boldsymbol{\Sigma}_k$ is the covariance matrix. The soft responsibility $\gamma_{u, k}$---defining operator $u$'s posterior membership in persona $k$---is computed via Bayes' theorem:
+\begin{equation}
+\gamma_{u, k} = \frac{\pi_k \cdot \mathcal{N}(\mathbf{x}_u \mid \boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k)}{\sum_{j=1}^K \pi_j \cdot \mathcal{N}(\mathbf{x}_u \mid \boldsymbol{\mu}_j, \boldsymbol{\Sigma}_j)}
+\end{equation}
+The vector $\boldsymbol{\pi}_u = (\gamma_{u,1}, \dots, \gamma_{u,K})^T$ forms the operator's soft persona profile, distinguishing high-confidence core members from ambiguous boundary cases without forcing artificial discretization \cite{skalkaAnchoredLogbasedUser2026, skalkaStabilityfirst2026}.
+
+\subsection{Contrastive Sequence Representations (SimCSE Paradigm)}
+While handcrafted GMM features provide human-understandable interpretability \cite{minnEnhancedInterpretableKnowledge2025}, they require domain tuning. Contrastive sequence embedding methods (SimCSE) \cite{gaoSimcseSimpleContrastive2021} learn continuous representations directly from raw action token sequences $\mathbf{S}_u = (a_1, a_2, \dots, a_T)$. In LUNA S6 Version 2, a Transformer encoder maps $\mathbf{S}_u$ into a 64-dimensional embedding vector $\mathbf{z}_u$ optimizing an InfoNCE loss over $N$ sessions:
+\begin{equation}
+\mathcal{L}_{\text{InfoNCE}} = - \sum_{i=1}^N \log \frac{\exp(\text{sim}(\mathbf{z}_i, \mathbf{z}_i^+) / \tau)}{\sum_{j=1}^{2N} \mathbb{I}_{[j \ne i]} \exp(\text{sim}(\mathbf{z}_i, \mathbf{z}_j) / \tau)}
+\end{equation}
+where $\mathbf{z}_i$ and $\mathbf{z}_i^+$ are positive pairs representing two distinct simulation sessions completed by the \textit{same operator}, while negative pairs $\mathbf{z}_j$ originate from different operators.
+
+\section{Review Methodology}
+This systematic review adheres strictly to the PRISMA 2020 statement \cite{pagePrisma20202021}.
+
+\subsection{Research Questions}
+\begin{itemize}
+    \item \textbf{RQ1 (Feature Engineering vs Deep Embeddings):} How do handcrafted spatiotemporal feature sets compare with learned neural sequence embeddings in capturing operator behavioral patterns?
+    \item \textbf{RQ2 (Clustering Mechanics \& Soft Partitions):} Which clustering algorithms optimize stability, cluster separation, and soft assignment across continuous human behavior?
+    \item \textbf{RQ3 (Multi-Session Stability):} To what extent are behavioral personas invariant across multi-day simulation intervals versus vulnerable to transient task noise?
+    \item \textbf{RQ4 (Downstream Pedagogical Utility):} How do downstream adaptation engines (hint timing, difficulty adjustment, recommendation) utilize persona outputs?
+\end{itemize}
+
+\subsection{Search Protocol and Yield}
+A comprehensive multi-phase search was executed across IEEE Xplore, Springer Nature Link, and ScienceDirect (2020--2026), yielding 501 unique records. Screening eliminated 448 non-relevant studies, leaving 53 candidates for full-text assessment and 14 synthesized empirical studies.
+
+\section{Architectural Taxonomy of Persona Encoders}
+Following the multi-dimensional taxonomy framework formulated by Petersen et al. \cite{petersenTaxonomy2015}, we structure behavioral persona encoding systems across five orthogonal axes: Input Telemetry Modalities \cite{kizhevskaTwostageMethodology2026, robertTaskbasedMethodologyTo2024, wierzbowskiBehaviouralBiometrics2022}, Feature Representation \cite{skalkaAnchoredLogbasedUser2026, guzmanmontotoConstructValidation2026, shayanFunctionalDataAnalysis2025}, Clustering \& Sequence Algorithms \cite{prakashDecodingLearnerBehavior2025, jeonWhenInteractionsSpeak2025, skalkaStabilityfirst2026}, Multi-Session Aggregation \cite{bonomettiApproximatingManifold2022, guzmanmontotoConstructValidation2026}, and Downstream Consumer Integration (S7, S8, S9, S11/S14).
+
+\section{Synthesis of Empirical Systems}
+Table~\ref{tab:extraction_matrix} summarizes the core empirical systems synthesized from the corpus.
+
+\begin{table*}[!t]
+\caption{Systematic Extraction Matrix of Synthesized Behavioral Persona Encoding Studies (2020--2026)}
+\label{tab:extraction_matrix}
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{l p{2.8cm} l p{2.3cm} p{2.7cm} p{4.2cm}}
+\toprule
+\textbf{Citation} & \textbf{System / Domain} & \textbf{Venue} & \textbf{Model Family} & \textbf{Telemetry Input} & \textbf{Verified Cohort \& Empirical Outcome} \\
+\midrule
+Owen et al. \cite{owenMiningEventstreamLearner2025} & Event-Stream Learner Profiler & IEEE ICETC 2025 & Tree-Based Predictive Profiler & Pacing, cancellations, usage logs & Five distinct learner playstyles in My Math Academy linked to learning outcomes \\
+Skalka et al. \cite{skalkaAnchoredLogbasedUser2026} & Typology-Anchored Log Persona & IEEE Access 2026 & PCA + $k$-means + Core Pruning & Event logs mapped to Bartle typology & Questionnaire-free core personas (aggressive, cautious, explorer) \\
+Huang et al. \cite{huangBodyMotion2023} & Spatial Movement VR Classifier & Elsevier C\&E 2023 & Spatial Kinematic $k$-means & VR body movement \& eye tracking & $N=21$; 3 profiles (immobile, anchored, dynamic); dynamic led fixation speed \\
+Krappala et al. \cite{krappalaAchieversExplorersWanderers2024} & Open-World Interaction Typology & Elsevier CEO 2024 & Multivariate Cluster Discovery & Open-world gameplay logs & $N=151$ history students; 4 profiles differentiating scaffolding needs \\
+Yeom et al. \cite{yeomVirtualRealitybasedExperimental2026} & VR Crane Safety Profiler & Elsevier AIC 2026 & Trait-Safety Profiling & VR crane performance \& safety & Experimental VR evidence linking personality/cognitive traits to operator safety \\
+Robert et al. \cite{robertTaskbasedMethodologyTo2024} & Multivariate UX Characterizer & IEEE VR 2024 & Task-Aligned UX Analytics & Gaze, body motion, \& skin conductance & Phase-aligned profiles isolating attention, decision, and efficiency in VR \\
+Kizhevska et al. \cite{kizhevskaTwostageMethodology2026} & Two-Stage Affective Predictor & IEEE Access 2026 & Clustering + RF / DNN & Facial EMG, heart rate, motion & $N=105$; cluster-specific RF reached 75\% balanced accuracy on empathy \\
+Bonometti et al. \cite{bonomettiApproximatingManifold2022} & Recurrent Manifold Encoder & Springer CBB 2023 & Neural Latent Manifold (ANN) & Longitudinal game session streams & $N > 3 \times 10^6$; outperformed baselines predicting future interaction \\
+Montoto et al. \cite{guzmanmontotoConstructValidation2026} & SECMA Surgical HMM & Nature Sci. Rep. 2026 & Gaussian HMM ($K=6$) + LR & 6-DoF controller vectors & $N=38$; LR $F_1=0.818$, AUC $=0.904$; expert HMM state $+12.9$ pp ($d=0.707$) \\
+Jeon et al. \cite{jeonWhenInteractionsSpeak2025} & Implicit Behavioral VR Biometrics & IEEE RAID 2025 & High-Dim SVM Classifier & 221 HMD \& controller features & $N=24$; EER 0.4\% grabbing, 2.6\% pointing, 0.3\% typing; $<1$\,s, $<0.2$\,MB \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Typology-Anchored \& Stability-First Clustering}
+Skalka et al. \cite{skalkaAnchoredLogbasedUser2026} established a typologically anchored framework inferring personas purely from game telemetry blocks mapped to Bartle's typology. Building further on reproducibility, Skalka and Valko \cite{skalkaStabilityfirst2026} demonstrated a stability-first GMM pipeline over $N=175$ players, showing that probabilistic Gaussian Mixture uncertainty separates core personas from ambiguous boundary profiles. Huang et al. \cite{huangBodyMotion2023} segmented $N=21$ preservice teachers in VR into \textit{immobile}, \textit{anchored}, and \textit{dynamic} trajectories, showing dynamic movers excelled in visual disruption noticing. Krappala et al. \cite{krappalaAchieversExplorersWanderers2024} surveyed $N=151$ students in open-world gameplay to confirm four interaction styles requiring differential scaffolding, while Tronchot et al. \cite{tronchotValidationVirtual2021} validated VR kinematic metrics differentiating experienced operators.
+
+\subsection{Multimodal, Sequence, and Latent Manifold Profiling}
+In multimodal VR affect estimation across $N=105$ participants, Kizhevska et al. \cite{kizhevskaTwostageMethodology2026} proved that cluster-first modeling boosts downstream predictive accuracy (75\% balanced accuracy for empathy). Prakash and Rajendran \cite{prakashDecodingLearnerBehavior2025} paired Epistemic Network Analysis with Differential Sequence Mining on $N=30$ VRLE learners, contrasting iterative experimentation against fragmented exploration. Shayan et al. \cite{shayanFunctionalDataAnalysis2025} applied functional $k$-means to hand-roll curves across $N=96$ subjects, while Guzman Montoto et al. \cite{guzmanmontotoConstructValidation2026} validated $K=6$ Gaussian HMM motor regimes across $N=38$ operators ($F_1 = 0.818$, AUC $= 0.904$). At longitudinal scale ($N > 3 \times 10^6$), Bonometti et al. \cite{bonomettiApproximatingManifold2022} outperformed heuristic baselines using deep latent state predictors, and both Jeon et al. \cite{jeonWhenInteractionsSpeak2025} ($N=24$, EER $0.3$--$2.6\%$) and Wierzbowski et al. \cite{wierzbowskiBehaviouralBiometrics2022} ($N=43$, up to 75\% unforced VR identification accuracy) confirmed enduring per-user VR motor-gaze signatures.
+
+\section{Discussion \& Architectural Blueprint for LUNA}
+Synthesizing findings across the 501-record corpus, we formulate four architectural recommendations for LUNA Service S6:
+\begin{enumerate}
+    \item \textbf{Decoupling Competence from Behavioral Persona:} Service S6 must remain orthogonal to Service S4 (Mastery Tracker).
+    \item \textbf{Phased Deployment Strategy:} Deploy Version 1 with interpretable standardized GMM posteriors $\boldsymbol{\pi}_u \in [0, 1]^K$ \cite{skalkaStabilityfirst2026, minnEnhancedInterpretableKnowledge2025}, scaling to Version 2 contrastive sequence Transformers \cite{gaoSimcseSimpleContrastive2021, bonomettiApproximatingManifold2022} as multi-session corpora accumulate.
+    \item \textbf{Downstream Consumer Orchestration:} Feed S6 profiles into Service S9 (hint pacing) and Service S7 (cluster-aware weakness prediction).
+    \item \textbf{Ethical and Regulatory Safeguards:} Persona memberships must strictly guide assistive feedback and scenario adaptation rather than penalizing certification scores.
+\end{enumerate}
+
+\section{Conclusion}
+This systematic literature review synthesized 14 empirical behavioral profiling systems from a 501-record PRISMA pool across IEEE Xplore, Springer Nature Link, and ScienceDirect. Typology-anchored spatiotemporal features combined with uncertainty-aware Gaussian Mixture Models provide an explainable day-one architecture for LUNA Service S6, while contrastive sequence encoders offer a scalable path toward invariant multi-session manifolds.
+
+\section*{Appendix: Supplementary Materials}
+The complete 22-column extraction matrix (\texttt{S6\_Persona\_Encoder\_22\_Column\_Matrix.xlsx}), database search logs (\texttt{search\_strings.txt}), and curated BibTeX library (\texttt{bibliography.bib}) are bundled within the local LUNA S6 replication archive.
+
+\section*{Acknowledgment}
+The authors gratefully acknowledge the simulation frameworks, scenario assets, and technical collaboration provided by RealityArts Academy and Mindsane Technologies. AI-assisted tools were employed for grammatical refinement and document formatting checks.
+
+\bibliographystyle{IEEEtran}
+\bibliography{bibliography}
+
+\end{document}

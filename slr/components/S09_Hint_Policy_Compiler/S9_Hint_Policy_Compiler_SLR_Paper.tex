@@ -1,0 +1,93 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{tabularx}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{A Systematic Literature Review on Hint Policy Compilation and Adaptive Scaffolding in Immersive Simulation: Graduated Prompting, Assistance Fading, and Workload Calibration}
+
+\author{
+    \IEEEauthorblockN{Demir \c{C}al\i\c{s}\i r}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    calisird@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Berke Karaku\c{s}}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    karakusb@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{K{\i}van\c{c} Akay}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    akayk@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Efe G\"unay}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    gunayef@mef.edu.tr}
+}\maketitle
+
+\begin{abstract}
+To balance timely assistance against cognitive dependency in LUNA Service S9 (Hint Policy Compiler), we conducted a PRISMA 2020 systematic literature review synthesizing 8 primary adaptive scaffolding systems and 8 secondary VR baselines (2020--2026). Cross-study evidence reveals that immediate unsolicited hints undermine independent problem-solving, whereas delayed visual signaling, learning-curve-driven assistance fading, and persona/workload-calibrated first-hint delays significantly improve procedural retention and working-memory balance (demonstrated across fNIRS cockpit trials, $N=8$ pilots, and EEG-guided VR assembly). Crucially, compiling declarative pre-session scaffolding policies (\texttt{hint\_policy.json}) separates slow psychometric/weakness planning from sub-second runtime execution while preserving examination-mode scoring integrity via zero-hint lockouts. These findings directly define LUNA S9's declarative policy schema consumed by Runtime Hint Agent (S10).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Hint Policy Compiler, Adaptive Scaffolding, Graduated Prompting, First-Hint Delay, Assistance Fading, Cognitive Workload, Immersive Virtual Reality, PRISMA 2020.
+\end{IEEEkeywords}
+
+\section{Introduction}
+High-hazard virtual simulators require autonomous pedagogical scaffolding \cite{radiantiVrEd2020, scorgieVrSafety2024, yannierAiAdaptivityMr2024, asoodarVrSim2024} balanced carefully against cognitive load and expertise reversal \cite{harePlayerModeling2023, yondemirCaliskanExpertGaze2024, genzResearchGaps2025}. Trace indicators \cite{faberIdentifyingIndicatorsTo2023}, delayed visual signaling \cite{debruyneTimingMattersUsing2026}, and assessment-coupled hint policies \cite{hurmeUse2026} motivate LUNA Service S9's pre-session \texttt{hint\_policy.json} compilation.
+
+\section{Theoretical Formulation}
+First-hint delay $\Delta t_{\text{hint}}(u,v) = \Delta t_{\text{base}}(v)[1 + \alpha(\theta_u - b_v) + \beta\gamma_{\text{hasty}} - \delta\gamma_{\text{hesitant}}]$ scales onset timing, while progressive ZPD ceilings \cite{yangGuidanceasprogressiveHuman2024} fade assistance as mastery rises and couple hint consumption to Service S3 scoring \cite{hurmeUse2026}.
+
+\section{Methodology \& Taxonomy}
+Adhering to PRISMA 2020 \cite{pagePrisma20202021} and Petersen et al. \cite{petersenTaxonomy2015}, 354 records yielded 8 primary studies synthesized alongside 8 secondary systems spanning RL \cite{hatfieldAssessingProceduralContent2026, nuguriAdaptiveVirtualReality2025}, haptic adaptation \cite{rowlandEnhancingUserPerformance2024}, mixed-reality hand guidance \cite{queisnerImmersiveMixedReality2025}, and adaptive intervention loops \cite{maddalonAdaptiveVrIntervention2026}.
+
+\section{Synthesis of Primary Systems}
+Table~\ref{tab:s9_matrix} summarizes the 8 primary systems: neuroadaptive fNIRS+LLM guidance in VR cockpits ($N=3$ experts, $N=8$ pilots) \cite{wenAdaptivecopilotDesignAnd2025}, EEG-LSTM ghost-hand escalation \cite{matamCladvrCognitiveLoadbased2025}, PPO RL prompt policies \cite{hatfieldAssessingProceduralContent2026}, gaze-driven InViRS ($N=18$) \cite{amatDesign2021}, profile-gated AR guidance \cite{ganConceptualFramework2022}, learning-curve assistance fading \cite{sehrAmIDone2022}, Fuzzy Cognitive Map VR tutoring \cite{marougkasAdaptiveVirtual2025}, and RCT medical game scaffolding ($N=62$) \cite{faberEffectsAdaptive2024}.
+
+\begin{table*}[!t]
+\caption{Systematic Extraction Matrix of Primary Hint Policy Studies (2021--2026)}
+\label{tab:s9_matrix}
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{l l p{3.1cm} p{5.8cm}}
+\toprule
+\textbf{Study} & \textbf{Venue \& Year} & \textbf{Policy Architecture} & \textbf{Verified Cohort \& Empirical Finding} \\
+\midrule
+Wen et al. \cite{wenAdaptivecopilotDesignAnd2025} & IEEE VR 2025 & fNIRS Rules + Context LLM & $N=3$ formative experts, $N=8$ pilots; higher optimal cognitive load \& faster completion \\
+Matam et al. \cite{matamCladvrCognitiveLoadbased2025} & IEEE ISMAR 2025 & Wearable EEG LSTM + VR Cues & Real-time low/opt/high load steering voice, visual \& 3D ghost-hand cues \\
+Hatfield et al. \cite{hatfieldAssessingProceduralContent2026} & IEEE ROSE 2026 & PPO RL Feedback Policy & Hydroelectric VR ablations confirmed higher reward vs static/random prompts \\
+Amat et al. \cite{amatDesign2021} & IEEE TNSRE 2021 & Closed-Loop Gaze Prompting & $N=18$ (9 ASD, 9 TD); positive feasibility \& gaze-following gains \\
+Gan et al. \cite{ganConceptualFramework2022} & IEEE ICAC 2022 & Profile-Gated AR Guidance & Selects AR visual guidance strictly at complex assembly steps \\
+Sehr et al. \cite{sehrAmIDone2022} & IEEE ETFA 2022 & Learning-Curve Fading Engine & Detects end of learning phase to withdraw redundant assistance \\
+Marougkas et al. \cite{marougkasAdaptiveVirtual2025} & Smart Learn. Env. 2025 & Fuzzy Cognitive Map + Flow VR & Personalized VR feedback improved performance \& reduced errors \\
+Faber et al. \cite{faberEffectsAdaptive2024} & BMC Med. Educ. 2024 & Trace-Driven Scaffolding RCT & $N=62$ medical students; tailored scaffolding improved speed \& lowered load \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Conclusion}
+Combining declarative pre-session compilation, persona-weighted first-hint delays, mastery-gated assistance fading, and runtime safety escalations enables adaptive XR scaffolding for LUNA Service S9.
+
+\bibliographystyle{IEEEtran}
+\bibliography{bibliography}
+
+\end{document}

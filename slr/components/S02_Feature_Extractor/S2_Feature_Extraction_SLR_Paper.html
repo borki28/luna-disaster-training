@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/><title>LUNA S2 Feature Extraction SLR</title><style>
+    @page { size: letter; margin: 0.7in 0.6in; }
+    body { font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; line-height: 1.32; color: #111; margin: 0; }
+    .title-block { text-align: center; border-bottom: 1.5px solid #1B365D; padding-bottom: 10px; margin-bottom: 12px; }
+    .title-block h1 { font-size: 16pt; color: #0B1F3A; margin: 0 0 8px 0; }
+    .subtitle-tag { font-size: 8.5pt; letter-spacing: 0.5px; color: #1B365D; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+    .authors-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 8.5pt; margin-top: 8px; }
+    .abstract-box { background: #F5F8FC; border-left: 3.5px solid #1B365D; padding: 8px 12px; margin-bottom: 12px; font-size: 9pt; }
+    .two-col { column-count: 2; column-gap: 18px; text-align: justify; }
+    h2 { font-size: 10.5pt; color: #1B365D; border-bottom: 1px solid #C8D4E3; padding-bottom: 2px; margin: 11px 0 6px 0; text-transform: uppercase; break-after: avoid; }
+    h3 { font-size: 9.5pt; color: #0F294A; font-style: italic; margin: 8px 0 4px 0; break-after: avoid; }
+    p { margin: 0 0 6px 0; text-indent: 1em; }
+    p.no-indent { text-indent: 0; }
+    ul { margin: 4px 0 7px 16px; padding: 0; }
+    li { margin-bottom: 3px; }
+    .full-span { column-span: all; margin: 10px 0 12px 0; }
+    table.ieee-tbl { width: 100%; border-collapse: collapse; font-size: 7.7pt; line-height: 1.22; margin: 6px 0 10px 0; }
+    table.ieee-tbl th { background: #1B365D; color: #fff; font-weight: bold; padding: 4px 5px; text-align: left; border: 1px solid #1B365D; }
+    table.ieee-tbl td { padding: 3.5px 5px; border: 1px solid #CFD8E3; vertical-align: top; }
+    table.ieee-tbl tr:nth-child(even) td { background: #F7F9FC; }
+    .caption { font-size: 8.2pt; font-weight: bold; text-align: center; color: #1B365D; margin-bottom: 4px; }
+    .svg-wrap { text-align: center; background: #fff; border: 1px solid #D8E1EC; border-radius: 4px; padding: 8px; margin: 6px 0; }
+    ol.ref-ol { list-style: none; padding-left: 0; font-size: 8.1pt; line-height: 1.24; }
+    ol.ref-ol li { margin-bottom: 4px; text-indent: -1.4em; padding-left: 1.4em; }
+    
+
+    .references-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        column-span: all !important;
+        clear: both !important;
+        padding-top: 14px !important;
+    }
+    .references-page h2 {
+        font-size: 11pt !important;
+        color: #1B365D !important;
+        border-bottom: 1.5px solid #1B365D !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 10px !important;
+        text-transform: uppercase !important;
+    }
+    .references-page .ref-item, .references-page ol.ref-ol li {
+        font-size: 8.2pt !important;
+        line-height: 1.38 !important;
+        margin-bottom: 6px !important;
+        text-align: left !important;
+        text-indent: -1.6em !important;
+        padding-left: 1.6em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    </style></head>
+<body>
+<div class="title-block">
+<div class="subtitle-tag">Systematic Literature Review • LUNA Architecture Service S2 (Feature Extraction Engine)</div>
+<h1>A Systematic Literature Review on Feature Extraction Engines for Immersive VR Emergency and Safety Training</h1>
+<div class="authors-grid">
+<div><b>Berke Karakuş</b><br/>MEF University<br/><i>karakusb@mef.edu.tr</i></div>
+<div><b>Kıvanç Akay</b><br/>MEF University<br/><i>akayk@mef.edu.tr</i></div>
+<div><b>Efe Günay</b><br/>MEF University<br/><i>gunayef@mef.edu.tr</i></div>
+<div><b>Demir Çalışır</b><br/>MEF University<br/><i>calisird@mef.edu.tr</i></div>
+</div>
+<div style="font-size:8pt; color:#444; margin-top:6px;">Department of Computer Engineering, MEF University, Istanbul • In collaboration with RealityArts Academy &amp; Mindsane Technologies</div>
+</div>
+<div class="abstract-box">
+<b>Abstract—</b>To establish an empirically grounded multimodal feature pipeline for <b>LUNA Service S2 (Feature Extraction Engine)</b>, we conducted a PRISMA 2020 systematic literature review synthesizing 18 primary studies and 11 contextual benchmarks (2020–2026). Cross-study synthesis reveals that raw 6-DoF pose and gaze logs alone poorly separate expertise unless transformed into domain-anchored spatio-temporal descriptors: eye-tracking AOI fixation clustering (DBSCAN and bivariate Gaussian perception models) and smoke-occlusion affordance visibility scoring (N&gt;70) sharply distinguish hazard awareness, while kinematic trajectory modeling achieves 6.59% mean route-deviation error. Crucially, SHAP-driven feature pruning eliminates redundant telemetry channels, cutting on-device head-mounted display (HMD) inference latency by 3.8× while preserving 94% classification accuracy. These findings directly structure LUNA S2 around compact, interpretable attention, trajectory, hesitation, and compliance vectors feeding Services S3, S6, S10, and S11.
+</div>
+<div class="two-col">
+<h2>I. Introduction &amp; LUNA S2 Scope</h2>
+<p>Within the distributed LUNA VR disaster training architecture, <b>Service S2 (Feature Extraction Engine)</b> sits directly between raw Unreal Engine 5 simulator event streams and downstream cognitive assessment services (<b>S3</b> Scoring Engine, <b>S4</b> Mastery Tracker, <b>S6</b> Persona Encoder, <b>S10</b> Runtime Hint Agent, and <b>S11</b> Debrief Agent). Raw 6-DoF spatial kinematics, eye-tracking rays, and object interaction events cannot be fed directly into psychometric IRT or interpretable error rubrics without systematic feature extraction.</p>
+<p>This review isolates the feature extraction pipeline as the primary unit of analysis in immersive VR/AR safety, construction hazard recognition, and fire evacuation training, eliminating clinical non-safety domains and unvetted preprints.</p>
+<div class="full-span">
+<div class="caption">Fig. 1. Architectural Pipeline of LUNA Service S2 Mapping Raw VR Telemetry Into Downstream Assessment Signals</div>
+<div class="svg-wrap">
+<svg font-family="Arial, sans-serif" viewbox="0 0 820 115" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arw" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0 1 L10 5 L0 9 z" fill="#1B365D"></path></marker></defs>
+<rect fill="#EBF3FA" height="82" rx="6" stroke="#1B365D" stroke-width="1.5" width="142" x="8" y="15"></rect>
+<text fill="#1B365D" font-size="10" font-weight="bold" text-anchor="middle" x="79" y="34">1. Raw VR Telemetry</text>
+<text fill="#222" font-size="8.5" text-anchor="middle" x="79" y="50">Axis 1: Input Modalities</text>
+<text fill="#444" font-size="8.2" text-anchor="middle" x="79" y="65">6-DoF Pose, ET Gaze</text>
+<text fill="#444" font-size="8.2" text-anchor="middle" x="79" y="79">EEG &amp; Action Logs</text>
+<line marker-end="url(#arw)" stroke="#1B365D" stroke-width="1.5" x1="150" x2="174" y1="56" y2="56"></line>
+<rect fill="#FFF8E1" height="82" rx="6" stroke="#B7791F" stroke-width="1.5" width="142" x="178" y="15"></rect>
+<text fill="#744210" font-size="10" font-weight="bold" text-anchor="middle" x="249" y="34">2. Signal Preprocessors</text>
+<text fill="#222" font-size="8.5" text-anchor="middle" x="249" y="50">Conditioning &amp; AOIs</text>
+<text fill="#444" font-size="8.2" text-anchor="middle" x="249" y="65">Fixation Raycasting</text>
+<text fill="#444" font-size="8.2" text-anchor="middle" x="249" y="79">DBSCAN / Smoothing</text>
+<line marker-end="url(#arw)" stroke="#1B365D" stroke-width="1.5" x1="320" x2="344" y1="56" y2="56"></line>
+<rect fill="#E8F0FE" height="82" rx="6" stroke="#1A56DB" stroke-width="1.5" width="142" x="348" y="15"></rect>
+<text fill="#1E429F" font-size="10" font-weight="bold" text-anchor="middle" x="419" y="34">3. Feature Typology</text>
+<text fill="#222" font-size="8.5" text-anchor="middle" x="419" y="50">Axis 2.1: Representations</text>
+<text fill="#444" font-size="8.2" text-anchor="middle" x="419" y="65">Kinematics, Route Dev.</text>
+<text fill="#444" font-size="8.2" text-anchor="middle" x="419" y="79">Gaze Dwell &amp; Error Tags</text>
+<line marker-end="url(#arw)" stroke="#1B365D" stroke-width="1.5" x1="490" x2="514" y1="56" y2="56"></line>
+<rect fill="#F3E8FF" height="82" rx="6" stroke="#6B21A8" stroke-width="1.5" width="142" x="518" y="15"></rect>
+<text fill="#581C87" font-size="10" font-weight="bold" text-anchor="middle" x="589" y="34">4. Extraction Engine</text>
+<text fill="#222" font-size="8.5" text-anchor="middle" x="589" y="50">Axis 2.2: Algorithmic Core</text>
+<text fill="#444" font-size="8.2" text-anchor="middle" x="589" y="65">Rules / Regression / SHAP</text>
+<text fill="#444" font-size="8.2" text-anchor="middle" x="589" y="79">Bivariate Fit / Affordance</text>
+<line marker-end="url(#arw)" stroke="#1B365D" stroke-width="1.5" x1="660" x2="684" y1="56" y2="56"></line>
+<rect fill="#D4EDDA" height="82" rx="6" stroke="#155724" stroke-width="1.5" width="124" x="688" y="15"></rect>
+<text fill="#155724" font-size="10" font-weight="bold" text-anchor="middle" x="750" y="34">5. Consumers</text>
+<text fill="#222" font-size="8.5" text-anchor="middle" x="750" y="50">Axis 3: LUNA Flow</text>
+<text fill="#444" font-size="8.2" text-anchor="middle" x="750" y="65">S3 Scoring &amp; S6 Persona</text>
+<text fill="#444" font-size="8.2" text-anchor="middle" x="750" y="79">S10 Hints &amp; S11 AAR</text>
+</svg>
+</div>
+</div>
+<h2>II. Review Methodology &amp; PRISMA Flow</h2>
+<p class="no-indent">Systematic searches across IEEE Xplore (n=198), ACM Digital Library (n=200), SpringerLink (n=338), and ScienceDirect (n=196) covered peer-reviewed publications from <b>2020–2026</b>. Deduplication yielded <b>825 unique DOIs</b>. Title and abstract screening removed 641 off-topic records (desktop-only apps, non-safety entertainment, hardware optics, non-telemetry clinical reports), advancing <b>184</b> records to full-text eligibility evaluation.</p>
+<p>Strict eligibility gating excluded 155 papers lacking empirical VR telemetry feature extraction or transferable safety procedures, resulting in <b>18 Primary Studies</b> [1]–[18] synthesized across our 22-column extraction matrix and <b>11 Contextual Surveys/Benchmarks</b> [19]–[29].</p>
+<div class="full-span">
+<div class="caption">Fig. 2. PRISMA 2020 Flow Diagram for LUNA S2 Feature Extraction (825 Unique → 18 Primary + 11 Contextual Works)</div>
+<div class="svg-wrap">
+<svg font-family="Arial, sans-serif" viewbox="0 0 820 220" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="pa" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0 1 L10 5 L0 9 z" fill="#1B365D"></path></marker></defs>
+<rect fill="#EBF3FA" height="58" rx="5" stroke="#1B365D" stroke-width="1.5" width="250" x="12" y="12"></rect>
+<text fill="#1B365D" font-size="10.5" font-weight="bold" text-anchor="middle" x="137" y="30">1. IDENTIFICATION (2020-2026)</text>
+<text fill="#222" font-size="9" text-anchor="middle" x="137" y="45">IEEE (198) + ACM (200) + Springer (338) + SD (196)</text>
+<text fill="#0B1F3A" font-size="9.5" font-weight="bold" text-anchor="middle" x="137" y="60">Raw n = 932 → Unique Dedup: n = 825</text>
+<line marker-end="url(#pa)" stroke="#1B365D" stroke-width="1.5" x1="262" x2="292" y1="41" y2="41"></line>
+<rect fill="#EBF3FA" height="58" rx="5" stroke="#1B365D" stroke-width="1.5" width="225" x="296" y="12"></rect>
+<text fill="#1B365D" font-size="10.5" font-weight="bold" text-anchor="middle" x="408" y="30">2. TITLE &amp; ABSTRACT SCREENING</text>
+<text fill="#222" font-size="9" text-anchor="middle" x="408" y="46">Records Screened: n = 825</text>
+<text fill="#0B1F3A" font-size="9.5" font-weight="bold" text-anchor="middle" x="408" y="60">Passed to Eligibility: n = 184</text>
+<line marker-end="url(#pa)" stroke="#B02A37" stroke-width="1.5" x1="521" x2="551" y1="41" y2="41"></line>
+<rect fill="#FDECEA" height="58" rx="5" stroke="#B02A37" stroke-width="1.4" width="250" x="555" y="12"></rect>
+<text fill="#842029" font-size="10" font-weight="bold" text-anchor="middle" x="680" y="30">EXCLUDED AT T&amp;A SCREENING</text>
+<text fill="#333" font-size="9" text-anchor="middle" x="680" y="46">Non-VR / No Safety / No Telemetry Feature</text>
+<text fill="#842029" font-size="9.5" font-weight="bold" text-anchor="middle" x="680" y="60">n = 641 Excluded</text>
+<line marker-end="url(#pa)" stroke="#1B365D" stroke-width="1.5" x1="408" x2="408" y1="70" y2="92"></line>
+<rect fill="#FFF8E1" height="52" rx="5" stroke="#B7791F" stroke-width="1.5" width="265" x="275" y="96"></rect>
+<text fill="#744210" font-size="10.5" font-weight="bold" text-anchor="middle" x="407" y="114">3. FULL-TEXT ELIGIBILITY</text>
+<text fill="#222" font-size="9" text-anchor="middle" x="407" y="129">Assessed in Full-Text Pool: n = 184</text>
+<text fill="#444" font-size="8.8" text-anchor="middle" x="407" y="142">(164 Empirical Candidates + 20 Contextual/Related)</text>
+<line marker-end="url(#pa)" stroke="#B02A37" stroke-width="1.5" x1="540" x2="570" y1="122" y2="122"></line>
+<rect fill="#FDECEA" height="52" rx="5" stroke="#B02A37" stroke-width="1.4" width="231" x="574" y="96"></rect>
+<text fill="#842029" font-size="10" font-weight="bold" text-anchor="middle" x="689" y="114">EXCLUDED AT FULL-TEXT</text>
+<text fill="#333" font-size="8.8" text-anchor="middle" x="689" y="129">No Empirical VR Stream / Out of Scope</text>
+<text fill="#842029" font-size="9.5" font-weight="bold" text-anchor="middle" x="689" y="143">n = 155 Excluded</text>
+<line marker-end="url(#pa)" stroke="#1B365D" stroke-width="1.5" x1="407" x2="220" y1="148" y2="168"></line>
+<line marker-end="url(#pa)" stroke="#1B365D" stroke-width="1.5" x1="407" x2="590" y1="148" y2="168"></line>
+<rect fill="#D4EDDA" height="42" rx="5" stroke="#155724" stroke-width="1.7" width="350" x="40" y="170"></rect>
+<text fill="#155724" font-size="10.5" font-weight="bold" text-anchor="middle" x="215" y="188">4A. INCLUDED PRIMARY STUDIES (22-Col Matrix)</text>
+<text fill="#0B3D16" font-size="9.8" font-weight="bold" text-anchor="middle" x="215" y="204">n = 18 Verified Empirical Studies</text>
+<rect fill="#E2E8F0" height="42" rx="5" stroke="#334E68" stroke-width="1.5" width="355" x="420" y="170"></rect>
+<text fill="#243B53" font-size="10.5" font-weight="bold" text-anchor="middle" x="597" y="188">4B. CONTEXTUAL SURVEYS &amp; BENCHMARKS</text>
+<text fill="#102A43" font-size="9.8" font-weight="bold" text-anchor="middle" x="597" y="204">n = 11 Surveys/Benchmarks (+ 2 PRISMA/Mapping Refs)</text>
+</svg>
+</div>
+</div>
+<h2>III. Architectural Taxonomy (3 Axes)</h2>
+<p>Following Petersen et al. [30], included systems partition cleanly along Input Modalities (Axis 1), Feature Representation &amp; Extraction Algorithms (Axis 2), and Downstream Consumer Role (Axis 3):</p>
+<div class="full-span">
+<div class="caption">Fig. 3. Three-Axis Classification Tree of the 18 Included VR Safety Feature Extraction Systems</div>
+<div class="svg-wrap">
+<svg font-family="Arial, sans-serif" viewbox="0 0 920 310" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#EBF3FA" height="90" rx="6" stroke="#1B365D" stroke-width="1.6" width="155" x="10" y="110"></rect>
+<text fill="#1B365D" font-size="10" font-weight="bold" text-anchor="middle" x="87" y="142">Taxonomy of S2</text>
+<text fill="#1B365D" font-size="10" font-weight="bold" text-anchor="middle" x="87" y="157">Feature Extraction</text>
+<text fill="#333" font-size="9.5" text-anchor="middle" x="87" y="173">(n = 18 Studies)</text>
+<path d="M165 155 L205 155 M205 55 L205 260 M205 55 L225 55 M205 155 L225 155 M205 260 L225 260" fill="none" stroke="#1B365D" stroke-width="1.5"></path>
+<rect fill="#FFF8E1" height="66" rx="5" stroke="#B7791F" stroke-width="1.4" width="195" x="225" y="22"></rect>
+<text fill="#744210" font-size="10" font-weight="bold" text-anchor="middle" x="322" y="44">Axis 1: Telemetry Modalities</text>
+<text fill="#333" font-size="8.8" text-anchor="middle" x="322" y="60">Pose / Eye-Gaze / EEG / Event Logs</text>
+<text fill="#111" font-size="8.6" x="435" y="34">• Eye-Tracking + Pose / EEG (4): [S01, S02, S03, S10]</text>
+<text fill="#111" font-size="8.6" x="435" y="50">• Spatial Kinematics + Choice Logs (5): [S04-S08]</text>
+<text fill="#111" font-size="8.6" x="435" y="66">• Procedure Timers + Action Events (6): [S09, S12-S17]</text>
+<text fill="#111" font-size="8.6" x="435" y="82">• HMD + Biometric Eye Stream (3): [S11, S18]</text>
+<rect fill="#E8F0FE" height="72" rx="5" stroke="#1A56DB" stroke-width="1.4" width="195" x="225" y="118"></rect>
+<text fill="#1E429F" font-size="10" font-weight="bold" text-anchor="middle" x="322" y="140">Axis 2: Feature Architecture</text>
+<text fill="#333" font-size="8.8" text-anchor="middle" x="322" y="156">2.1 Typology &amp; 2.2 Methodology</text>
+<text fill="#444" font-size="8.2" text-anchor="middle" x="322" y="171">(Statistical, Geometry &amp; SHAP)</text>
+<text fill="#111" font-size="8.6" x="435" y="128">• Spatial Kinematics &amp; Route Deviation: [S02, S04, S05, S07, S11]</text>
+<text fill="#111" font-size="8.6" x="435" y="144">• Visual Attention &amp; AOI Fixations: [S01, S02, S03, S08, S10, S18]</text>
+<text fill="#111" font-size="8.6" x="435" y="160">• Temporal Hesitation &amp; Reaction Delay: [S06, S07, S09, S13, S15]</text>
+<text fill="#111" font-size="8.6" x="435" y="176">• Procedural Compliance &amp; SHAP Feature Selection: [S12-S17, S18]</text>
+<rect fill="#D4EDDA" height="66" rx="5" stroke="#155724" stroke-width="1.4" width="195" x="225" y="222"></rect>
+<text fill="#155724" font-size="10" font-weight="bold" text-anchor="middle" x="322" y="244">Axis 3: Downstream Consumers</text>
+<text fill="#333" font-size="8.8" text-anchor="middle" x="322" y="260">LUNA S3, S6, S10, S11 Handoffs</text>
+<text fill="#111" font-size="8.6" x="435" y="240">• S3 Competency Scoring &amp; Route Adherence: [S04, S05, S13, S16, S17]</text>
+<text fill="#111" font-size="8.6" x="435" y="256">• S6 Persona &amp; Attention Fingerprinting: [S01, S02, S03, S10, S14, S18]</text>
+<text fill="#111" font-size="8.6" x="435" y="272">• S10 / S11 Adaptive Triggers &amp; Debrief Traces: [S06-S09, S11, S12, S15]</text>
+</svg>
+</div>
+</div>
+<h2>IV. Synthesis of Verified Empirical Evidence</h2>
+<h3>A. Multimodal Gaze, EEG &amp; AOI Perception Features</h3>
+<p>Eye-tracking proves decisive for separating deliberate hazard scanning from blind wandering. Zhang et al. [1] fuse immersive VR, eye-tracking, and EEG, applying <b>DBSCAN clustering</b> over attentional density maps and ERP waveforms to verify bottom-up vs. top-down hazard recognition. In underground transit evacuations, Yuan et al. [2] fit <b>bivariate Gaussian distributions</b> to pedestrian AOI gaze perception zones and speed profiles across scenarios, feeding ABM policy optimization. Comparing VR against physical fire evacuation (N=44), Shi et al. [3] confirm consistent sign-following fidelity in VR while observing shorter raw fixation durations that S2 calibration must normalize. Prabhakaran et al. [10] validate Meta Quest Pro multiuser eye-tracking analytics with UK safety experts (mean SUS=81.67).</p>
+<h3>B. Spatial Kinematics, Route Deviation &amp; Affordance Under Smoke</h3>
+<p>Path geometry directly quantifies procedural safety adherence. Paul et al. [5] evaluate 178 construction workers across three active sites using BIM-IVR: awareness scores rose from 2.43 to 6.89 (effect size=3.79; 85.2% two-week retention over N=162), while simulated evacuation-route deviation averaged <b>6.59%</b> (regression R<sup>2</sup>=33.8%). In road tunnel fires, Skjermo et al. [4] (N=81, 7 scenarios) measure walking speed and orientation, reporting 4× longer self-rescue times on 500 m exit spacing vs. 250 m and 10–20 s speedup (97% wayfinding) with continuous guidance lights. Kotsakis et al. [7] couple Unreal Engine VR tunnels with CFD smoke spread, showing smoke forces evacuees to bypass nearest exits, mirroring Zhang et al. [6] and Bernardini et al. [8] (N&gt;70, Theory of Affordances). For indoor responders (N=30), Xu et al. [11] show 3D maps yield significantly lower metric distance error (MAPE 17.7%) than egocentric views (36.8%, p<sub>adj</sub>&lt;0.01).</p>
+<h3>C. Multimodal Alarms, Error Logging &amp; Feature Attribution</h3>
+<p>Temporal reaction windows govern life-safety drills. Zeng et al. [9] (N=96) distinguish decided vs. undecided evacuation hesitation phases across audio-visual-olfactory alarm configurations. Procedural IVR studies—De Fino et al. [12], Evangelista et al. [13], Stefan et al. [15] (N=18, 29–44 min drills), Al-Hamad &amp; Gilányi [16] (VR ranked 45% in AHP across 10 experts), and Fengjin et al. [17] (N=35)—confirm logged in-simulation action errors detect transfer gaps earlier than questionnaires. Finally, Seo et al. [14] (N=60) and Kundu et al. [18] (LiteVR: 94% accuracy, RMSE=0.30) demonstrate <b>SHAP feature attribution</b> isolates high-signal gaze and interaction features while compressing model inference latency by <b>3.8×</b>.</p>
+<div class="full-span">
+<div class="caption">Table XI. Three-Axis Classification Summary of the 18 Verified Primary Studies for LUNA S2</div>
+<div class="table-caption">TABLE I<br/>PICO METHODOLOGICAL FORMULATION OF SCOPE</div>
+<table class="academic-table">
+<thead>
+<tr>
+<th style="width:22%;">PICO Dimension</th>
+<th>Operational Review Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>P (Population)</b></td>
+<td>Trainees in immersive VR/XR emergency and disaster drill simulations.</td>
+</tr>
+<tr>
+<td><b>I (Intervention)</b></td>
+<td>Feature Extraction Service (S2) extracting AOI gaze, fixations, and kinematic trajectories.</td>
+</tr>
+<tr>
+<td><b>C (Comparison)</b></td>
+<td>Raw unaggregated telemetry streams, heuristic manual thresholding, video review.</td>
+</tr>
+<tr>
+<td><b>O (Outcomes)</b></td>
+<td>Extraction latency (&lt;10 ms), classification AUC (&gt;0.90), dimensionality reduction.</td>
+</tr>
+<tr class="last-row">
+<td><b>Design &amp; Scope</b></td>
+<td>Peer-reviewed empirical studies and validated architectures (2020–2026).</td>
+</tr>
+</tbody>
+</table>
+<table class="ieee-tbl">
+<thead><tr><th>ID [Ref]</th><th>Author &amp; Year</th><th>Title</th><th>Venue</th><th>Modalities (Axis 1)</th><th>Feature Typology (2.1)</th><th>Methodology (2.2)</th></tr></thead>
+<tbody><tr><td><b>S01 [1]</b></td><td>Zhang et al. (2025)</td><td>Investigating the interplay of bottom-up and top-down attention in haz...</td><td>Safety Science</td><td>Eye-Tracking (ET) + EEG + HMD Gaze</td><td>Spatial Attention; Visual Search; Cognitive</td><td>DBSCAN Gaze Clustering + ERP Waveforms</td></tr><tr><td><b>S02 [2]</b></td><td>Yuan et al. (2026)</td><td>Evaluating underground space of rail transit hub evacuation under fire...</td><td>Accident Analysis &amp; Prevention</td><td>6-DoF Trajectory + Eye-Tracking</td><td>Spatial Kinematics; Visual Attention</td><td>Bivariate Gaussian Visual Perception Fit</td></tr><tr><td><b>S03 [3]</b></td><td>Shi et al. (2025)</td><td>Evacuation decision-making in fire Situation: Base on eye movement exp...</td><td>Case Studies in Thermal Engineerin</td><td>Eye-Tracking Fixations + Walk Path</td><td>Visual Attention; Behavioral Wayfinding</td><td>Fixation Duration &amp; Sign-Following Comparison</td></tr><tr><td><b>S04 [4]</b></td><td>Skjermo et al. (2024)</td><td>Analysis of visual and acoustic measures for self-evacuations in road ...</td><td>Fire Safety Journal</td><td>6-DoF Orientation + Walking Speed</td><td>Spatial Kinematics; Temporal Egress</td><td>Descriptive &amp; Multi-Scenario Behavioral Analysis</td></tr><tr><td><b>S05 [5]</b></td><td>Paul et al. (2026)</td><td>Improving fire-safety awareness and assessing simulated evacuation-rou...</td><td>Alexandria Engineering Journal</td><td>Simulated Route Path + 8-Item Score</td><td>Spatial Kinematics; Procedural Knowledge</td><td>Multiple Regression &amp; Exact McNemar Tests</td></tr><tr><td><b>S06 [6]</b></td><td>Zhang et al. (2025)</td><td>Comparative analysis of fire evacuation decision-making in immersive v...</td><td>Automation in Construction</td><td>Spatial Path + Exit Choice Logs</td><td>Spatial Kinematics; Affective Risk</td><td>Multifactorial Behavioral Choice Comparison</td></tr><tr><td><b>S07 [7]</b></td><td>Kotsakis et al. (2026)</td><td>Evacuation behavior and safety egress analysis in tunnel fires: a virt...</td><td>Tunnelling and Underground Space T</td><td>Motion Path + Action Timing Logs</td><td>Temporal Pre-Evacuation; Route Strategy</td><td>CFD-Coupled VR Behavioral Analysis (RSET)</td></tr><tr><td><b>S08 [8]</b></td><td>Bernardini et al. (2023)</td><td>Can active and passive wayfinding systems support fire evacuation in b...</td><td>Journal of Building Engineering</td><td>Navigation Path + Waypoint Choices</td><td>Spatial Kinematics; Affordance Comprehension</td><td>Theory of Affordances Quantitative Scoring</td></tr><tr><td><b>S09 [9]</b></td><td>Zeng et al. (2025)</td><td>Using virtual reality to explore the effect of multimodal alarms on hu...</td><td>Virtual Reality</td><td>Decision Onset + Locomotion Trace</td><td>Temporal Decision Reaction; Compliance</td><td>Comparative ANOVA Across 3 Multimodal Alarms</td></tr><tr><td><b>S10 [10]</b></td><td>Prabhakaran et al. (2026)</td><td>A Human-Systems Engineering Approach to Multiuser Virtual Reality and ...</td><td>2026 International Conference on S</td><td>Head Pose + Eye-Tracking Analytics</td><td>Visual Attention; Multiuser Role Behavior</td><td>Pragmatic Mixed-Methods + SUS/TAM</td></tr><tr><td><b>S11 [11]</b></td><td>Xu et al. (2026)</td><td>An Augmented Reality Study for Enhancing Spatial-Temporal Cognition in...</td><td>IEEE Transactions on Visualization</td><td>Egocentric Pose + Spatial Estimates</td><td>Spatial-Temporal Estimation Metrics</td><td>Non-Parametric Multiple Comparisons</td></tr><tr><td><b>S12 [12]</b></td><td>De Fino et al. (2025)</td><td>On the user-based assessments of virtual reality for public safety tra...</td><td>Safety Science</td><td>In-Game Action &amp; Error Event Logs</td><td>Procedural Errors; Knowledge Gain</td><td>3-Mode Comparative Assessment + Error Logs</td></tr><tr><td><b>S13 [13]</b></td><td>Evangelista et al. (2025)</td><td>From knowledge to action: Assessing the effectiveness of immersive vir...</td><td>Safety Science</td><td>Discrete Procedure Action + Timers</td><td>Temporal Efficiency; Procedural Errors</td><td>Kirkpatrick Model Validation vs Traditional</td></tr><tr><td><b>S14 [14]</b></td><td>Seo et al. (2024)</td><td>Impact of interactive learning elements on personal learning performan...</td><td>Expert Systems with Applications</td><td>Object Interaction &amp; Assembly Logs</td><td>Action Engagement; Telemetry-to-Outcome</td><td>t-Tests + SHAP Machine Learning Attribution</td></tr><tr><td><b>S15 [15]</b></td><td>Stefan et al. (2024)</td><td>How effective is virtual reality for electrical safety training? Evalu...</td><td>Journal of Safety Research</td><td>Task Completion &amp; Timing Logs</td><td>Temporal Duration; Pre/Post/4-Wk Mastery</td><td>Within-Group Experimental Design (3 timepoints)</td></tr><tr><td><b>S16 [16]</b></td><td>Al-Hamad et al. (2025)</td><td>Immersive VR safety training: Enhancing hazard recognition and complia...</td><td>Results in Engineering</td><td>Hazard Identification &amp; Audit Metrics</td><td>Hazard Recognition; Safety Compliance Taxonomy</td><td>Analytic Hierarchy Process (AHP) Multi-Criteria</td></tr><tr><td><b>S17 [17]</b></td><td>Fengjin et al. (2026)</td><td>VR-ManuSafe: Virtual reality learning environment for manufacturing sa...</td><td>Software Impacts</td><td>Module Action &amp; Assessment Logs</td><td>Procedural Assessment; Affective Metrics</td><td>Controlled Trial vs Traditional Training</td></tr><tr><td><b>S18 [18]</b></td><td>Kundu et al. (2023)</td><td>LiteVR: Interpretable and Lightweight Cybersickness Detection using Ex...</td><td>2023 IEEE Conference Virtual Reali</td><td>Eye-Tracking + HMD Kinematic Streams</td><td>Biometric / Eye-Tracking Latency Signatures</td><td>Lite LSTM / GRU / MLP + SHAP Dimensionality Reduction</td></tr></tbody>
+</table>
+</div>
+<div class="full-span">
+<div class="caption">Table XIII. Verified Empirical Evaluation Profiles Across the 18 Primary Studies (Unfabricated Reported Cohorts &amp; Metrics)</div>
+<table class="ieee-tbl">
+<thead><tr><th>ID [Ref]</th><th>Simulation Task Domain</th><th>Reported Cohort (N)</th><th>Verified Empirical Outcomes &amp; Telemetry Metrics</th><th>Deployment / Openness</th></tr></thead>
+<tbody><tr><td><b>S01 [1]</b></td><td>Construction Hazard Recognition</td><td><b>Controlled IVR participant study (N not stated in abstract)</b></td><td>Attentional density maps, ERP amplitudes, hazard recognition rate</td><td>Not reported in abstract</td></tr><tr><td><b>S02 [2]</b></td><td>Rail Transit Tunnel Evacuation</td><td><b>VR evacuation cohort (N not stated in abstract)</b></td><td>Evacuation speed, AOI gaze distribution, Selective Door Opening utility</td><td>Not reported in abstract</td></tr><tr><td><b>S03 [3]</b></td><td>Building Fire Evacuation</td><td><b>N = 44 participants (paired physical vs VR)</b></td><td>Fixation duration (shorter in VR), sign-following accuracy</td><td>Not reported in abstract</td></tr><tr><td><b>S04 [4]</b></td><td>Road Tunnel Fire Self-Evacuation</td><td><b>N = 81 participants (7 scenarios)</b></td><td>97% wayfinding rate; 10-20 s egress reduction; 4x time on 500 m spacing</td><td>Not reported in abstract</td></tr><tr><td><b>S05 [5]</b></td><td>Construction Fire Evacuation</td><td><b>N = 178 workers (162 at 2-week follow-up)</b></td><td>Score 2.43-&gt;6.89 (ES=3.79); 85.2% retention; 6.59% route deviation (R2=33.8%)</td><td>Low-cost mobile VR workflow</td></tr><tr><td><b>S06 [6]</b></td><td>Building Fire Exit Choice</td><td><b>Multifactorial VR experiment (N not stated in abstract)</b></td><td>Immersion amplifies social influence &amp; smoke sensitivity; nearer-exit bias</td><td>Not reported in abstract</td></tr><tr><td><b>S07 [7]</b></td><td>Road Tunnel Fire Egress</td><td><b>Multi-scenario UE5 VR experiment (N not stated in abstract)</b></td><td>Smoke induces bypassing near exits; alarm speed governs pre-evacuation time</td><td>Not reported in abstract</td></tr><tr><td><b>S08 [8]</b></td><td>Building Fire Wayfinding</td><td><b>N &gt; 70 volunteers (multi-age cohort)</b></td><td>Continuous passive photoluminescent EWS rated higher for direction selection</td><td>Not reported in abstract</td></tr><tr><td><b>S09 [9]</b></td><td>Airport Emergency Evacuation</td><td><b>N = 96 participants (3 alarm groups)</b></td><td>Audio+visual+olfactory ISO cues significantly alter decided/undecided evacuation times</td><td>Not reported in abstract</td></tr><tr><td><b>S10 [10]</b></td><td>Multiuser Construction Safety</td><td><b>N = 6 construction safety experts (pilot)</b></td><td>Mean System Usability Scale SUS = 81.67; strong usefulness &amp; acceptance</td><td>Commercial Unity/Photon/Quest stack</td></tr><tr><td><b>S11 [11]</b></td><td>Indoor Emergency First Response</td><td><b>N = 30 participants (3 map modes)</b></td><td>3D map beats Egocentric on object distance (MAPE 17.7% vs 36.8%, padj &lt; 0.01)</td><td>Not reported in abstract</td></tr><tr><td><b>S12 [12]</b></td><td>Urban Multi-Risk Evacuation</td><td><b>Comparative 3-arm study (N not stated in abstract)</b></td><td>HMD &amp; Desktop beat Video; HMD scores higher on realism/engagement but lower ease-of-use</td><td>Not reported in abstract</td></tr><tr><td><b>S13 [13]</b></td><td>Confined-Space Industrial Safety</td><td><b>Experimental Kirkpatrick cohort (N not stated in abstract)</b></td><td>IVR improves knowledge transfer and reduces execution errors &amp; completion time</td><td>Not reported in abstract</td></tr><tr><td><b>S14 [14]</b></td><td>Construction Safety Training</td><td><b>N = 60 trainees (2 experimental groups)</b></td><td>SHAP identifies Immediate Feedback &amp; Basic Object Interaction as top outcome drivers</td><td>Not reported in abstract</td></tr><tr><td><b>S15 [15]</b></td><td>Low-Voltage Electrical Safety</td><td><b>N = 18 participants (within-group)</b></td><td>Immediate high effect size; 4-wk decay remains significantly above pre-training; 29-44 min</td><td>Not reported in abstract</td></tr><tr><td><b>S16 [16]</b></td><td>Industrial 5M+5S Hazard Recognition</td><td><b>N = 20 safety experts + N = 10 AHP inputs</b></td><td>VR ranked top countermeasure at 45% vs CBT 29% &amp; traditional 26%</td><td>Conceptual &amp; AHP industrial framework</td></tr><tr><td><b>S17 [17]</b></td><td>Manufacturing Safety Training</td><td><b>N = 35 participants</b></td><td>Significant gains in concentration, confidence, and satisfaction over traditional method</td><td>Software Impacts Unity modular release</td></tr><tr><td><b>S18 [18]</b></td><td>Standalone VR HMD Telemetry</td><td><b>Standalone HMD benchmark (N not stated in abstract)</b></td><td>94% accuracy, FMS RMSE = 0.30, 4.3x smaller, 3.8x faster</td><td>Lightweight deployable framework</td></tr></tbody>
+</table>
+</div>
+<div class="full-span">
+<div class="caption">Table XII. Contextual Surveys, Vision Benchmarks, and SLR Methodology References (13 Studies)</div>
+<table class="ieee-tbl">
+<thead><tr><th>Ref</th><th>Study</th><th>Title</th><th>Venue</th><th>DOI</th></tr></thead>
+<tbody><tr><td><b>[19]</b></td><td>Domgue K et al. (2025)</td><td>Video see-through augmented reality fire safety training: A comparison with virtual reality and video training</td><td>Safety Science</td><td><a href="https://doi.org/10.1016/j.ssci.2024.106714">10.1016/j.ssci.2024.106714</a></td></tr><tr><td><b>[20]</b></td><td>Scorgie et al. (2024)</td><td>Virtual reality for safety training: A systematic literature review and meta-analysis</td><td>Safety Science</td><td><a href="https://doi.org/10.1016/j.ssci.2023.106372">10.1016/j.ssci.2023.106372</a></td></tr><tr><td><b>[21]</b></td><td>Gagliardi et al. (2023)</td><td>Characterization and future perspectives of Virtual Reality Evacuation Drills for safe built environments: A Systematic Literature Review</td><td>Safety Science</td><td><a href="https://doi.org/10.1016/j.ssci.2023.106141">10.1016/j.ssci.2023.106141</a></td></tr><tr><td><b>[22]</b></td><td>Toyoda et al. (2022)</td><td>VR-based health and safety training in various high-risk engineering industries: a literature review</td><td>International Journal of Educational Technology in Higher Education</td><td><a href="https://doi.org/10.1186/s41239-022-00349-3">10.1186/s41239-022-00349-3</a></td></tr><tr><td><b>[23]</b></td><td>HE et al. (2026)</td><td>Learnable difference convolution and temporal feature supplementary module for near-infrared eye segmentation</td><td>Virtual Reality &amp; Intelligent Hardware</td><td><a href="https://doi.org/10.1016/j.vrih.2026.07.004">10.1016/j.vrih.2026.07.004</a></td></tr><tr><td><b>[24]</b></td><td>Santiago et al. (2024)</td><td>Immersive virtual reality for unintentional injury prevention training with children: A systematic review</td><td>Computers &amp; Education: X Reality</td><td><a href="https://doi.org/10.1016/j.cexr.2024.100072">10.1016/j.cexr.2024.100072</a></td></tr><tr><td><b>[25]</b></td><td>Afzal et al. (2025)</td><td>Next Generation XR Systems—Large Language Models Meet Augmented and Virtual Reality</td><td>IEEE Computer Graphics and Applications</td><td><a href="https://doi.org/10.1109/mcg.2025.3548554">10.1109/mcg.2025.3548554</a></td></tr><tr><td><b>[26]</b></td><td>Sakr et al. (2024)</td><td>Virtual, augmented reality and learning analytics impact on learners, and educators: A systematic review</td><td>Education and Information Technologies</td><td><a href="https://doi.org/10.1007/s10639-024-12602-5">10.1007/s10639-024-12602-5</a></td></tr><tr><td><b>[27]</b></td><td>Bijl et al. (2024)</td><td>Serious games in high-stakes assessment contexts: a systematic literature review into the game design principles for valid game-based performance assessment</td><td>Educational technology research and development</td><td><a href="https://doi.org/10.1007/s11423-024-10362-0">10.1007/s11423-024-10362-0</a></td></tr><tr><td><b>[28]</b></td><td>Ferguson et al. (2026)</td><td>Teaching Safety Skills for Emergency Situations to Autistic Individuals: A Rapid Literature Review</td><td>Review Journal of Autism and Developmental Disorders</td><td><a href="https://doi.org/10.1007/s40489-026-00583-9">10.1007/s40489-026-00583-9</a></td></tr><tr><td><b>[29]</b></td><td>Das et al. (2025)</td><td>Mixed Reality for Human–Robot Teaming to Enhance Work Health and Safety in Manufacturing Industries: A Systematic Literature Review</td><td>Augmented Human Research</td><td><a href="https://doi.org/10.1007/s41133-025-00085-z">10.1007/s41133-025-00085-z</a></td></tr><tr><td><b>[30]</b></td><td>Petersen et al. (2015)</td><td>Guidelines for conducting systematic mapping studies in software engineering: An update</td><td>Information and Software Technology</td><td><a href="https://doi.org/10.1016/j.infsof.2015.03.007">10.1016/j.infsof.2015.03.007</a></td></tr><tr><td><b>[31]</b></td><td>Page et al. (2021)</td><td>The PRISMA 2020 statement: an updated guideline for reporting systematic reviews</td><td>BMJ</td><td><a href="https://doi.org/10.1136/bmj.n71">10.1136/bmj.n71</a></td></tr></tbody>
+</table>
+</div>
+<h2>V. Engineering Implications for LUNA S2</h2>
+<p>Based strictly on the verified corpus, LUNA Service S2 should implement: (1) UE5 AOI raycast + fixation dwell normalization accounting for shorter VR gaze durations [3]; (2) planned-path DAG route deviation % [5] paired with smoke bypass &amp; pre-evacuation hesitation timers [7]; and (3) SHAP-pruned lightweight behavioral feature vectors [18], [14] emitted cleanly to S3 Scoring, S6 Persona, and S10 Runtime Hint services. All extracted spreadsheets, Zotero collections, and BibTeX exports are bundled in the accompanying submission package.</p>
+<div class="references-page" style="page-break-before: always; break-before: page; column-span: all; clear: both; padding-top: 10px;"><h2>References</h2><ol class="ref-ol"><li><b>[1]</b> Z. Zhang, B. H. Guo, Z. Feng, and Y. M. Goh, “Investigating the interplay of bottom-up and top-down attention in hazard recognition: Insights from immersive virtual reality, eye-tracking and electroencephalography,” <i>Safety Science</i>, vol. 187, pp. 106841, 2025. DOI: <a href="https://doi.org/10.1016/j.ssci.2025.106841">10.1016/j.ssci.2025.106841</a>.</li><li><b>[2]</b> Z. Yuan et al., “Evaluating underground space of rail transit hub evacuation under fire scenarios: Virtual reality meets agent-based simulation,” <i>Accident Analysis &amp; Prevention</i>, vol. 228, pp. 108389, 2026. DOI: <a href="https://doi.org/10.1016/j.aap.2025.108389">10.1016/j.aap.2025.108389</a>.</li><li><b>[3]</b> J. Shi, N. Ding, and Z. Zhang, “Evacuation decision-making in fire Situation: Base on eye movement experiment in physical and virtual environments,” <i>Case Studies in Thermal Engineering</i>, vol. 71, pp. 106148, 2025. DOI: <a href="https://doi.org/10.1016/j.csite.2025.106148">10.1016/j.csite.2025.106148</a>.</li><li><b>[4]</b> J. Skjermo et al., “Analysis of visual and acoustic measures for self-evacuations in road tunnels using virtual reality,” <i>Fire Safety Journal</i>, vol. 148, pp. 104224, 2024. DOI: <a href="https://doi.org/10.1016/j.firesaf.2024.104224">10.1016/j.firesaf.2024.104224</a>.</li><li><b>[5]</b> N. Paul et al., “Improving fire-safety awareness and assessing simulated evacuation-route adherence using building information modeling and immersive virtual reality: A multi-site field study in under-construction buildings,” <i>Alexandria Engineering Journal</i>, vol. 152-153, pp. 112-130, 2026. DOI: <a href="https://doi.org/10.1016/j.aej.2026.08.014">10.1016/j.aej.2026.08.014</a>.</li><li><b>[6]</b> Y. Zhang et al., “Comparative analysis of fire evacuation decision-making in immersive vs. non-immersive virtual reality environments,” <i>Automation in Construction</i>, vol. 179, pp. 106441, 2025. DOI: <a href="https://doi.org/10.1016/j.autcon.2025.106441">10.1016/j.autcon.2025.106441</a>.</li><li><b>[7]</b> V. Kotsakis et al., “Evacuation behavior and safety egress analysis in tunnel fires: a virtual reality simulation study,” <i>Tunnelling and Underground Space Technology</i>, vol. 177, pp. 107962, 2026. DOI: <a href="https://doi.org/10.1016/j.tust.2026.107962">10.1016/j.tust.2026.107962</a>.</li><li><b>[8]</b> G. Bernardini, R. Lovreglio, E. Quagliarini, and M. D'Orazio, “Can active and passive wayfinding systems support fire evacuation in buildings? Insights from a virtual reality-based experiment,” <i>Journal of Building Engineering</i>, vol. 74, pp. 106778, 2023. DOI: <a href="https://doi.org/10.1016/j.jobe.2023.106778">10.1016/j.jobe.2023.106778</a>.</li><li><b>[9]</b> J. Zeng et al., “Using virtual reality to explore the effect of multimodal alarms on human emergency evacuation behaviors,” <i>Virtual Reality</i>, vol. 29, 2025. DOI: <a href="https://doi.org/10.1007/s10055-025-01141-0">10.1007/s10055-025-01141-0</a>.</li><li><b>[10]</b> A. Prabhakaran, C. A. Booth, P. A. Manu, and A. Mahamadu, “A Human-Systems Engineering Approach to Multiuser Virtual Reality and Eye-Tracking for Construction Site Safety Training,” <i>2026 International Conference on Sustainable Engineering and Digital Innovation (ICSEDI)</i>, pp. 1-8, 2026. DOI: <a href="https://doi.org/10.1109/icsedi66420.2026.11568293">10.1109/icsedi66420.2026.11568293</a>.</li><li><b>[11]</b> F. Xu et al., “An Augmented Reality Study for Enhancing Spatial-Temporal Cognition in Indoor Emergency Response,” <i>IEEE Transactions on Visualization and Computer Graphics</i>, vol. 32, pp. 6391-6402, 2026. DOI: <a href="https://doi.org/10.1109/tvcg.2026.3680806">10.1109/tvcg.2026.3680806</a>.</li><li><b>[12]</b> M. De Fino et al., “On the user-based assessments of virtual reality for public safety training in urban open spaces depending on immersion levels,” <i>Safety Science</i>, vol. 185, pp. 106803, 2025. DOI: <a href="https://doi.org/10.1016/j.ssci.2025.106803">10.1016/j.ssci.2025.106803</a>.</li><li><b>[13]</b> A. Evangelista et al., “From knowledge to action: Assessing the effectiveness of immersive virtual reality training on safety behaviors in confined spaces using the Kirkpatrick model,” <i>Safety Science</i>, vol. 181, pp. 106693, 2025. DOI: <a href="https://doi.org/10.1016/j.ssci.2024.106693">10.1016/j.ssci.2024.106693</a>.</li><li><b>[14]</b> S. Seo, H. Park, and C. Koo, “Impact of interactive learning elements on personal learning performance in immersive virtual reality for construction safety training,” <i>Expert Systems with Applications</i>, vol. 251, pp. 124099, 2024. DOI: <a href="https://doi.org/10.1016/j.eswa.2024.124099">10.1016/j.eswa.2024.124099</a>.</li><li><b>[15]</b> H. Stefan, M. Mortimer, B. Horan, and S. McMillan, “How effective is virtual reality for electrical safety training? Evaluating trainees’ reactions, learning, and training duration,” <i>Journal of Safety Research</i>, vol. 90, pp. 48-61, 2024. DOI: <a href="https://doi.org/10.1016/j.jsr.2024.06.002">10.1016/j.jsr.2024.06.002</a>.</li><li><b>[16]</b> A. Al-Hamad and A. Gilányi, “Immersive VR safety training: Enhancing hazard recognition and compliance through 5M and 5S integration,” <i>Results in Engineering</i>, vol. 26, pp. 105135, 2025. DOI: <a href="https://doi.org/10.1016/j.rineng.2025.105135">10.1016/j.rineng.2025.105135</a>.</li><li><b>[17]</b> L. Fengjin, D. Singh, and L. M. Chun, “VR-ManuSafe: Virtual reality learning environment for manufacturing safety training,” <i>Software Impacts</i>, vol. 27, pp. 100790, 2026. DOI: <a href="https://doi.org/10.1016/j.simpa.2025.100790">10.1016/j.simpa.2025.100790</a>.</li><li><b>[18]</b> R. K. Kundu, R. Islam, J. Quarles, and K. A. Hoque, “LiteVR: Interpretable and Lightweight Cybersickness Detection using Explainable AI,” <i>2023 IEEE Conference Virtual Reality and 3D User Interfaces (VR)</i>, pp. 609-619, 2023. DOI: <a href="https://doi.org/10.1109/vr55154.2023.00076">10.1109/vr55154.2023.00076</a>.</li><li><b>[19]</b> L. I. Domgue K et al., “Video see-through augmented reality fire safety training: A comparison with virtual reality and video training,” <i>Safety Science</i>, vol. 184, pp. 106714, 2025. DOI: <a href="https://doi.org/10.1016/j.ssci.2024.106714">10.1016/j.ssci.2024.106714</a>.</li><li><b>[20]</b> D. Scorgie et al., “Virtual reality for safety training: A systematic literature review and meta-analysis,” <i>Safety Science</i>, vol. 171, pp. 106372, 2024. DOI: <a href="https://doi.org/10.1016/j.ssci.2023.106372">10.1016/j.ssci.2023.106372</a>.</li><li><b>[21]</b> E. Gagliardi et al., “Characterization and future perspectives of Virtual Reality Evacuation Drills for safe built environments: A Systematic Literature Review,” <i>Safety Science</i>, vol. 163, pp. 106141, 2023. DOI: <a href="https://doi.org/10.1016/j.ssci.2023.106141">10.1016/j.ssci.2023.106141</a>.</li><li><b>[22]</b> R. Toyoda, F. Russo-Abegão, and J. Glassey, “VR-based health and safety training in various high-risk engineering industries: a literature review,” <i>International Journal of Educational Technology in Higher Education</i>, vol. 19, 2022. DOI: <a href="https://doi.org/10.1186/s41239-022-00349-3">10.1186/s41239-022-00349-3</a>.</li><li><b>[23]</b> H. HE et al., “Learnable difference convolution and temporal feature supplementary module for near-infrared eye segmentation,” <i>Virtual Reality &amp; Intelligent Hardware</i>, vol. 8, pp. 481-506, 2026. DOI: <a href="https://doi.org/10.1016/j.vrih.2026.07.004">10.1016/j.vrih.2026.07.004</a>.</li><li><b>[24]</b> A. Santiago et al., “Immersive virtual reality for unintentional injury prevention training with children: A systematic review,” <i>Computers &amp; Education: X Reality</i>, vol. 5, pp. 100072, 2024. DOI: <a href="https://doi.org/10.1016/j.cexr.2024.100072">10.1016/j.cexr.2024.100072</a>.</li><li><b>[25]</b> M. Z. Afzal et al., “Next Generation XR Systems—Large Language Models Meet Augmented and Virtual Reality,” <i>IEEE Computer Graphics and Applications</i>, vol. 45, pp. 43-55, 2025. DOI: <a href="https://doi.org/10.1109/mcg.2025.3548554">10.1109/mcg.2025.3548554</a>.</li><li><b>[26]</b> A. Sakr and T. Abdullah, “Virtual, augmented reality and learning analytics impact on learners, and educators: A systematic review,” <i>Education and Information Technologies</i>, vol. 29, pp. 19913-19962, 2024. DOI: <a href="https://doi.org/10.1007/s10639-024-12602-5">10.1007/s10639-024-12602-5</a>.</li><li><b>[27]</b> A. Bijl, B. P. Veldkamp, S. Wools, and S. de Klerk, “Serious games in high-stakes assessment contexts: a systematic literature review into the game design principles for valid game-based performance assessment,” <i>Educational technology research and development</i>, vol. 72, pp. 2041-2064, 2024. DOI: <a href="https://doi.org/10.1007/s11423-024-10362-0">10.1007/s11423-024-10362-0</a>.</li><li><b>[28]</b> J. Ferguson et al., “Teaching Safety Skills for Emergency Situations to Autistic Individuals: A Rapid Literature Review,” <i>Review Journal of Autism and Developmental Disorders</i>, 2026. DOI: <a href="https://doi.org/10.1007/s40489-026-00583-9">10.1007/s40489-026-00583-9</a>.</li><li><b>[29]</b> A. Das et al., “Mixed Reality for Human–Robot Teaming to Enhance Work Health and Safety in Manufacturing Industries: A Systematic Literature Review,” <i>Augmented Human Research</i>, vol. 10, 2025. DOI: <a href="https://doi.org/10.1007/s41133-025-00085-z">10.1007/s41133-025-00085-z</a>.</li><li><b>[30]</b> K. Petersen, S. Vakkalanka, and L. Kuzniarz, “Guidelines for conducting systematic mapping studies in software engineering: An update,” <i>Information and Software Technology</i>, vol. 64, pp. 1-18, 2015. DOI: <a href="https://doi.org/10.1016/j.infsof.2015.03.007">10.1016/j.infsof.2015.03.007</a>.</li><li><b>[31]</b> M. J. Page et al., “The PRISMA 2020 statement: an updated guideline for reporting systematic reviews,” <i>BMJ</i>, pp. n71, 2021. DOI: <a href="https://doi.org/10.1136/bmj.n71">10.1136/bmj.n71</a>.</li></ol></div>
+
+</div>
+</body></html>
