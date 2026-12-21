@@ -188,6 +188,8 @@
     #voiceTranscript { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 6px; min-height: 16px; }
     #voiceReply { font-size: 13px; line-height: 1.5; color: #dff3ff; margin-top: 5px; }
     #voiceCitation { font-size: 11px; color: #fde68a; margin-top: 5px; }
+    #labDifficulty { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 12px; }
+    #labOutput { font-size: 12px; line-height: 1.5; color: #cbd5e1; margin-top: 8px; }
     .card { flex-shrink: 0; }
     #summary { margin: auto; width: min(560px, 95vw); max-height: 90vh; padding: 24px; border-radius: 16px; border: 1px solid #35506b; background: var(--panel); color: var(--text); }
     #summary::backdrop { background: #030912bf; }
@@ -335,6 +337,23 @@
         <span id="bktAuc" class="badge ok">AUC: --</span>
       </div>
       <div id="masteryBars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Senaryo Lab · S15–S18</span>
+        <select id="labDifficulty" aria-label="Senaryo zorluğu">
+          <option value="beginner">Başlangıç</option>
+          <option value="standard" selected>Standart</option>
+          <option value="advanced">İleri</option>
+        </select>
+      </div>
+      <div class="scenario-btns" style="margin-top:0">
+        <button id="btnCompileScenario">Derle & Denetle</button>
+        <button id="btnRunBootstrap">Sentetik Kohort</button>
+        <button id="btnApplyScenario" hidden>3B Sahneye Uygula</button>
+      </div>
+      <div id="labOutput">Zorluk seçip S15+S17 ile senaryo denetleyebilir veya S16+S18 sentetik ajan kohortu çalıştırabilirsin.</div>
     </div>
 
     <div class="card">
@@ -1480,8 +1499,61 @@
         state.pitch = Math.max(-1.1, Math.min(1.1, state.pitch - e.movementY * 0.0026));
       }
     });
+    const labDifficulty = document.getElementById('labDifficulty');
+    const labOutput = document.getElementById('labOutput');
+    const btnApplyScenario = document.getElementById('btnApplyScenario');
+    let lastCompiledSpec = null;
+
+    document.getElementById('btnCompileScenario').onclick = async () => {
+      labOutput.textContent = 'S15 derleniyor ve S17 Critic 4 AI oyuncu ile denetliyor…';
+      btnApplyScenario.hidden = true;
+      try {
+        const res = await fetch('/api/scenario/compile', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ scenario: state.scenario, difficulty: labDifficulty.value })
+        });
+        if (!res.ok) throw new Error();
+        const { spec, critic } = await res.json();
+        lastCompiledSpec = spec;
+        const ps = critic.persona_scores;
+        labOutput.textContent =
+          `${critic.approved ? '✓ S17 Onaylı' : '⚠ Gözden Geçir'} (${critic.quality_score}/100) · ` +
+          `${spec.difficulty_label} · Uzman: ${ps.expert}, Acemi: ${ps.cautious_novice}, Aceleci: ${ps.rushed}, Panik: ${ps.panicked}`;
+        btnApplyScenario.hidden = false;
+      } catch {
+        labOutput.textContent = 'Senaryo derlenemedi.';
+      }
+    };
+
+    btnApplyScenario.onclick = () => {
+      if (!lastCompiledSpec) return;
+      if (lastCompiledSpec.shaking_seconds > 0) layout.shakingSeconds = lastCompiledSpec.shaking_seconds;
+      layout.spawn[lastCompiledSpec.scenario] = { ...lastCompiledSpec.spawn };
+      startScenario(lastCompiledSpec.scenario);
+      labOutput.textContent += ' · 3B sahneye uygulandı!';
+    };
+
+    document.getElementById('btnRunBootstrap').onclick = async () => {
+      labOutput.textContent = 'S16 AI ajanları + S18 sentetik kohort çalıştırılıyor…';
+      try {
+        const res = await fetch('/api/scenario/bootstrap', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ difficulty: labDifficulty.value, students_per_persona: 4 })
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const auc = data.bkt_bootstrap_metrics?.roc_auc ?? '--';
+        const passPct = Math.round((data.critical_gate_pass_rate || 0) * 100);
+        labOutput.textContent =
+          `S18 Kohort: ${data.total_students} AI öğrenci / ${data.total_sessions} oturum · ` +
+          `Ort. Puan: ${data.mean_score_overall} · Baraj Geçiş: %${passPct} · BKT AUC: ${auc}`;
+      } catch {
+        labOutput.textContent = 'Sentetik kohort çalıştırılamadı.';
+      }
+    };
+
     window.addEventListener('keydown', e => {
-      if (summary.open || e.target === player || e.target === voice.inputEl || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (summary.open || e.target === player || e.target === voice.inputEl || e.target === labDifficulty || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (state.completed && !['1', '2', 'r', 'v'].includes(k)) return;
       state.keys.add(k);

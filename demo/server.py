@@ -33,6 +33,9 @@ sys.path.insert(
 
 sys.path.insert(0, str(REPO_ROOT))
 from components.debrief_agent.debrief import generate_debrief
+from components.scenario_lab.bootstrap import run_synthetic_bootstrap
+from components.scenario_lab.compiler import compile_scenario
+from components.scenario_lab.critic import evaluate_scenario
 from components.session_analysis import learning_plan, summarize
 from components.voice_gateway.asr import detect_asr_backends, load_fleurs_tr_summary
 from components.voice_gateway.assistant import handle_voice_query
@@ -248,6 +251,28 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
                 "zcr": res.zcr,
                 "speech_prob": res.speech_prob,
             })
+            return
+
+        if self.path == "/api/scenario/compile":
+            try:
+                scenario = str(data.get("scenario", "earthquake"))
+                difficulty = str(data.get("difficulty", "standard"))
+                focus_skill = data.get("focus_skill")
+                spec = compile_scenario(scenario=scenario, difficulty=difficulty, focus_skill=focus_skill)
+                critic = evaluate_scenario(spec, chunks_path=RAG_CHUNKS)
+                self._send_json({"spec": spec, "critic": critic})
+            except (KeyError, TypeError, ValueError) as exc:
+                self._send_json({"error": str(exc)}, status=400)
+            return
+
+        if self.path == "/api/scenario/bootstrap":
+            try:
+                difficulty = str(data.get("difficulty", "standard"))
+                students = int(data.get("students_per_persona", 4))
+                result = run_synthetic_bootstrap(students_per_persona=students, difficulty=difficulty)
+                self._send_json(result)
+            except (KeyError, TypeError, ValueError) as exc:
+                self._send_json({"error": str(exc)}, status=400)
             return
 
         self._send_json({"error": "Not found"}, status=404)

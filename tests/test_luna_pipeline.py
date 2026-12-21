@@ -427,5 +427,31 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertGreater(len(debrief["coaching_items"]), 0)
         self.assertTrue(debrief["reflective_question"])
         self.assertTrue(debrief["coaching_items"][0]["citation"]["source_pdf"])
+
+    def test_scenario_lab_s15_to_s18_pipeline(self):
+        from components.scenario_lab.bootstrap import run_synthetic_bootstrap
+        from components.scenario_lab.compiler import compile_scenario
+        from components.scenario_lab.critic import evaluate_scenario
+        from components.scenario_lab.player_agent import simulate_player_session
+
+        for sc in ("earthquake", "fire"):
+            spec = compile_scenario(scenario=sc, difficulty="advanced")
+            self.assertEqual(spec["scenario"], sc)
+            self.assertEqual(spec["difficulty"], "advanced")
+
+            expert_session = simulate_player_session(spec, persona="expert", seed=7)
+            self.assertGreater(len(expert_session["pose_samples"]), 5)
+            self.assertEqual(score_telemetry_session(expert_session)["final_score"], 100.0)
+
+            critic = evaluate_scenario(spec)
+            self.assertTrue(critic["approved"])
+            self.assertEqual(critic["quality_score"], 100.0)
+            self.assertGreaterEqual(critic["discrimination_gap"], 40.0)
+
+        boot = run_synthetic_bootstrap(students_per_persona=2, difficulty="standard")
+        self.assertEqual(boot["total_students"], 8)
+        self.assertEqual(boot["total_sessions"], 16)
+        self.assertGreater(boot["total_skill_observations"], 20)
+        self.assertIn("roc_auc", boot["bkt_bootstrap_metrics"])
 if __name__ == "__main__":
     unittest.main()
