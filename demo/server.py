@@ -12,6 +12,9 @@ from __future__ import annotations
 from functools import lru_cache
 from urllib.parse import urlparse, parse_qs
 import json
+import sqlite3
+from contextlib import closing
+from datetime import datetime
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -28,39 +31,82 @@ sys.path.insert(
     0, str(REPO_ROOT / "components" / "mastery_tracker")
 )
 
+sys.path.insert(0, str(REPO_ROOT))
+from components.session_analysis import learning_plan, summarize
+from data.scripts.rag_search import search_afad_rules
 from session_tracker import (
     SessionMasteryTracker,
     fit_demo_model
 )
+
+
+@lru_cache(maxsize=2)
+def references(scenario):
+    queries = {
+        "earthquake": "deprem sarsıntı çök kapan tutun tahliye",
+        "fire": "yangın alarm duman tahliye kaçış",
+    }
+    if not RAG_CHUNKS.exists():
+        return []
+    results = search_afad_rules(queries[scenario], scenario=scenario, top_k=20, backend="lexical")
+    return [item for item in results if "_Sample" not in item["source_pdf"]][:3]
+
+
 @lru_cache(maxsize=1)
 def get_demo_model():
     return fit_demo_model()
+
+
+def session_db():
+    directory = REPO_ROOT / ".local"
+    directory.mkdir(exist_ok=True)
+    db = sqlite3.connect(directory / "training.sqlite")
+    db.execute("""CREATE TABLE IF NOT EXISTS sessions (
+        player TEXT, id TEXT, payload TEXT NOT NULL, PRIMARY KEY(player, id)
+    )""")
+    return db
+
+
+def save_completion(session, report):
+    if "EVACUATE_EXIT" not in report["completed_actions"]:
+        raise ValueError("Session is incomplete")
+    if not session.get("user_id") or not session.get("session_id"):
+        raise ValueError("Missing user or session ID")
+    if datetime.fromisoformat(session["started_at_utc"]).tzinfo is None:
+        raise ValueError("Missing timezone")
+    with closing(session_db()) as db, db:
+        db.execute("INSERT OR IGNORE INTO sessions VALUES (?, ?, ?)",
+                   (session["user_id"], session["session_id"], json.dumps(session)))
 
 
 def get_saved_mastery(user_id):
     tracker = SessionMasteryTracker(get_demo_model())
     skipped_files = []
 
+    with closing(session_db()) as db:
+        sessions = dict(db.execute("SELECT id, payload FROM sessions WHERE player = ?", (user_id,)))
     for path in sorted(EXPORTS_DIR.glob("*.json")):
         try:
-            session = json.loads(
-                path.read_text(encoding="utf-8")
-            )
-
-            if session.get("user_id") != user_id:
-                continue
-
-            report = score_telemetry_session(session)
-
-            tracker.record_session(
-                report,
-                session["started_at_utc"]
-            )
-
+            raw = path.read_text(encoding="utf-8")
+            session = json.loads(raw)
+            if isinstance(session, dict) and session.get("user_id") == user_id:
+                sessions.setdefault(session["session_id"], raw)
         except (ValueError, KeyError, TypeError, OSError):
             skipped_files.append(path.name)
 
+    history = []
+    for sid, raw in sessions.items():
+        try:
+            session = json.loads(raw)
+            report = score_telemetry_session(session)
+            tracker.record_session(report, session["started_at_utc"])
+            if "EVACUATE_EXIT" in report["completed_actions"]:
+                history.append((datetime.fromisoformat(session["started_at_utc"]), report, summarize(session)))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            skipped_files.append(sid)
+    history.sort(key=lambda row: row[0])
     result = tracker.get_mastery(user_id)
+    result["plan"] = learning_plan([(r, f) for _, r, f in history], result)
     result["skipped_files"] = skipped_files
 
     return result
@@ -99,6 +145,14 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
             self._send_json(payload)
             return
 
+        if parsed.path == "/api/references":
+            scenario = parse_qs(parsed.query).get("scenario", [""])[0]
+            if scenario not in ("fire", "earthquake"):
+                self._send_json({"error": "Unknown scenario"}, 400)
+                return
+            self._send_json({"chunks": references(scenario)})
+            return
+
         if self.path == "/api/rag":
             chunks = []
             if RAG_CHUNKS.exists():
@@ -121,6 +175,19 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
             data = json.loads(body)
         except json.JSONDecodeError as exc:
             self._send_json({"error": f"Invalid JSON: {exc}"}, status=400)
+            return
+
+        if self.path in ("/api/live", "/api/summary", "/api/complete"):
+            try:
+                report = score_telemetry_session(data)
+                if self.path != "/api/live":
+                    report["metrics"] = summarize(data)
+                if self.path == "/api/complete":
+                    save_completion(data, report)
+                    report["plan"] = get_saved_mastery(data["user_id"])["plan"]
+                self._send_json(report)
+            except (KeyError, TypeError, ValueError) as exc:
+                self._send_json({"error": str(exc)}, 400)
             return
 
         if self.path == "/api/score":

@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LUNA — 3D Afet Simülasyonu, Gerçek Pencere & Tahliye Merdivenleri</title>
+  <title>LUNA · Afet simülasyonu</title>
+  <link rel="icon" href="data:,">
   <style>
     :root {
       color-scheme: dark;
@@ -161,6 +162,40 @@
       background: rgba(8,13,23,0.55); border-left: 3px solid var(--warn); margin-bottom: 6px;
     }
     .rag-item strong { display: block; color: #fde68a; margin-bottom: 2px; }
+    .status-banner { top: 132px; max-width: 94%; white-space: normal; text-align: center; pointer-events: none; }
+    .hud-pill { max-width: 100%; background: #0b1422e6; }
+    .hud-pill h1 { display:inline; font-size:16px; letter-spacing:2px; color:#9edcff; }
+    #hudMeta { display:inline; margin-left:14px; font-size:12px; color:#e0e9f6; }
+    .card-title { letter-spacing:1px; font-weight:600; }
+    .checklist li { font-size:14px; padding:7px 10px; }
+    .ev-item { font-family:"Segoe UI", sans-serif; font-size:13px; }
+    .status-banner { width:max-content; font-size:12px; }
+    .rag-item summary { cursor:pointer; }
+    .hud-top { right:14px; }
+    #hint { font-size: 14px; line-height: 1.5; color: #c6ebff; }
+    #planText { font-size: 13px; line-height: 1.6; margin-bottom: 9px; }
+    #player { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px; }
+    #profileStats { color: var(--muted); font-size: 12px; margin: 10px 0; }
+    #coach { border-color: #25678b; background: #112c42; }
+    .card { flex-shrink: 0; }
+    #summary { margin: auto; width: min(560px, 95vw); max-height: 90vh; padding: 24px; border-radius: 16px; border: 1px solid #35506b; background: var(--panel); color: var(--text); }
+    #summary::backdrop { background: #030912bf; }
+    #summary h2 { font-size: 21px; }
+    #summary h3 { color: var(--accent); font-size: 14px; margin: 18px 0 4px; }
+    #summary p { line-height: 1.55; font-size: 14px; }
+    #summary .scenario-btns { margin-top: 20px; }
+    #summaryScore { font-size: 32px; color: var(--ok); padding: 12px 0; }
+    @media(max-width: 1300px) {
+      body { grid-template-columns: minmax(0,1fr) 330px; }
+      .status-banner { top: 165px; }
+      .keys-hint { max-width: 65%; }
+    }
+    @media print {
+      body { display:block; height: auto; overflow: visible; }
+      body > :not(dialog), #summary button { display:none; }
+      #summary[open] { display:block; position:static; width:100%; max-height:none; color:black; background:white; border:0; }
+      #summary h3, #summaryScore { color:black; }
+    }
   </style>
 </head>
 <body>
@@ -173,14 +208,18 @@
 
     <div class="hud-top">
       <div class="hud-pill">
-        <h1>LUNA — 3D Afet Eğitim Dairesi & Tahliye Merdivenleri</h1>
+        <h1>LUNA</h1>
         <div id="hudMeta">Senaryo: DEPREM | Konum: ANA ODA | Süre: 0.0s</div>
         <div class="scenario-btns">
           <button id="btnEq" class="active">[1] Deprem</button>
           <button id="btnFire">[2] Yangın</button>
           <button id="btnCrouch">[C] Çömel</button>
           <button id="btnAudio">Ses: Açık</button>
+          <button id="btnMotion">Sarsıntı</button>
+          <button id="btnQuality">Grafik</button>
           <button id="btnExport">JSON Kaydet</button>
+          <button id="btnReport">[R] Rapor</button>
+          <button id="btnVR" hidden>VR</button>
         </div>
       </div>
     </div>
@@ -195,9 +234,13 @@
   </div>
 
   <aside class="sidebar">
+    <section class="card" id="coach">
+      <div class="card-title">Sıradaki adım <button id="btnHint">[H] İpucu</button></div>
+      <p id="hint" aria-live="polite"></p>
+    </section>
     <div class="card">
       <div class="card-title">
-        <span>Component 2 — DAG Scoring Engine</span>
+        <span>Senaryo puanı</span>
         <span id="apiStatus" class="badge ok">Python API Bağlı</span>
       </div>
       <div class="score-row">
@@ -216,7 +259,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Canlı Telemetri Event Log</span>
+        <span>Oturum akışı</span>
         <span id="sampleCount" class="badge">0 pose</span>
       </div>
       <div id="eventLog" class="event-log"></div>
@@ -224,7 +267,21 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Component 4 — BKT Mastery Tracker</span>
+        <span>Çalışma planı</span>
+        <select id="player" aria-label="Oyuncu profili">
+          <option value="vscode_demo_user">Oyuncu 1</option>
+          <option value="player_2">Oyuncu 2</option>
+          <option value="player_3">Oyuncu 3</option>
+          <option value="player_4">Oyuncu 4</option>
+        </select>
+      </div>
+      <p id="profileStats"></p>
+      <p id="planText"></p>
+      <button id="nextPractice" hidden>Alıştırmayı başlat</button>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span>Beceri takibi · BKT</span>
         <span id="bktAuc" class="badge ok">AUC: --</span>
       </div>
       <div id="masteryBars"></div>
@@ -232,33 +289,47 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Component 10 — AFAD RAG Referansları</span>
-        <span class="badge">PDF Grounding</span>
+        <span>AFAD kaynakları</span>
       </div>
       <div id="ragBox"></div>
     </div>
   </aside>
 
+  <dialog id="summary" aria-labelledby="summaryTitle">
+    <h2 id="summaryTitle">Oturum raporu</h2>
+    <div id="summaryScore"></div>
+    <section id="summaryBody"></section>
+    <div class="scenario-btns">
+      <button id="resume" class="active">Devam et</button>
+      <button id="printReport">Yazdır / PDF</button>
+      <button id="restart">Yeniden dene</button>
+    </div>
+  </dialog>
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
   <script type="module">
-    import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
+    import * as THREE from 'three';
+    import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+    import { dressRoom, particleTexture } from './interior.js';
 
-    // === ARCHITECTURAL DIMENSIONS ===
-    // Main Room: 6.0m wide (x: -3..+3) x 5.2m deep (z: -2.6..+2.6) x 3.1m high
-    // Hallway:   x: -3..+3, z: +2.6..+5.4 (Elevator on West/left, Evacuation Staircase on East/right)
-    // Stairwell: x: +1.1..+2.9, z: +5.4..+9.4 descending 10 real 3D steps (y: 0 -> -2.0m) to Safe Landing!
-    const ROOM_W = 6.0, ROOM_D = 5.2;
-    const HALF_W = ROOM_W / 2;   // 3.0
-    const HALF_D = ROOM_D / 2;   // 2.6
-    const WALL_H = 3.1;
-    const DOOR_W = 1.12, DOOR_H = 2.22;
-    const HALL_END_Z = HALF_D + 2.8; // 5.4
-    const STAIR_START_Z = HALL_END_Z; // 5.4
-    const STAIR_STEPS = 10;
-    const STEP_DEPTH = 0.34;
-    const STEP_DROP = 0.19;
-    const STAIR_END_Z = STAIR_START_Z + STAIR_STEPS * STEP_DEPTH; // 8.8
-    const LANDING_END_Z = STAIR_END_Z + 1.8; // 10.6
-    const STAIR_MIN_X = 1.1, STAIR_MAX_X = 2.9;
+    import { neighborhood } from './neighborhood.js';
+    import { furnish } from './living.js';
+    import { createVR } from './vr.js';
+
+    const layout = await (await fetch('./apartment.json')).json();
+    const {width: ROOM_W, depth: ROOM_D, height: WALL_H} = layout.room;
+    const HALF_W = ROOM_W / 2, HALF_D = ROOM_D / 2;
+    const {width: DOOR_W, height: DOOR_H} = layout.door;
+    const HALL_END_Z = HALF_D + layout.hallDepth;
+    const STAIR_START_Z = HALL_END_Z;
+    const {count: STAIR_STEPS, run: STEP_DEPTH, rise: STEP_DROP} = layout.stairs;
+    const STAIR_END_Z = STAIR_START_Z + STAIR_STEPS * STEP_DEPTH;
+    const LANDING_END_Z = STAIR_END_Z + layout.stairs.landing;
+    const furniture = Object.fromEntries(layout.furniture.map(item => [item.id, item]));
+    function locationOf(id) {
+      const {x,z} = furniture[id];
+      return new THREE.Vector3(x,0,z);
+    }
+    const {left: STAIR_MIN_X, right: STAIR_MAX_X} = layout.stairs;
 
     // --- Procedural Web Audio ---
     let audioCtx = null, audioEnabled = true, rumbleOsc = null, rumbleGain = null;
@@ -290,8 +361,11 @@
       src.connect(filt); filt.connect(g); g.connect(ctx.destination);
       src.start();
     }
+    let rumbling = false;
     function setRumble(active) {
+      if (rumbling === (active && audioEnabled)) return;
       if (!audioEnabled || !active) {
+        rumbling = false;
         if (rumbleGain && audioCtx) rumbleGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.1);
         return;
       }
@@ -303,6 +377,7 @@
         rumbleOsc.connect(filt); filt.connect(rumbleGain); rumbleGain.connect(ctx.destination);
         rumbleOsc.start();
       }
+      rumbling = true;
       rumbleGain.gain.setTargetAtTime(0.09, ctx.currentTime, 0.15);
     }
 
@@ -323,7 +398,7 @@
           g.beginPath(); g.moveTo(x, row * 64); g.lineTo(x, (row + 1) * 64); g.stroke();
         }
       }
-      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       return tex;
     }
     function makeTileTexture(base = '#cbd5e1', line = '#94a3b8') {
@@ -334,7 +409,7 @@
         g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
         g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
       }
-      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 2);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 2);
       return tex;
     }
     function makeRugTexture() {
@@ -356,7 +431,7 @@
         g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.035)';
         g.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
       }
-      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       return tex;
     }
     function makeSignTexture(text, bg, fg, fontSize = 30) {
@@ -365,18 +440,6 @@
       g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(6, 6, 372, 88);
       g.fillStyle = fg; g.font = `bold ${fontSize}px Segoe UI, sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 192, 52);
-      return new THREE.CanvasTexture(c);
-    }
-    function makeBuildingFacadeTexture() {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 512;
-      const g = c.getContext('2d'); g.fillStyle = '#141e30'; g.fillRect(0, 0, 256, 512);
-      for (let y = 18; y < 490; y += 36) {
-        for (let x = 18; x < 235; x += 36) {
-          const lit = Math.random() > 0.42;
-          g.fillStyle = lit ? (Math.random() > 0.35 ? '#fef08a' : '#bae6fd') : '#0b111e';
-          g.fillRect(x, y, 22, 24);
-        }
-      }
       return new THREE.CanvasTexture(c);
     }
     function makeAfadPosterTexture() {
@@ -396,9 +459,27 @@
 
     // --- Three.js Setup ---
     const canvas = document.getElementById('canvas3d');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const quality = document.getElementById('btnQuality');
+    const motion = document.getElementById('btnMotion');
+    let detailed = localStorage.getItem('lunaQuality') === 'high';
+    let shakeEnabled = localStorage.getItem('lunaShake') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function updateGraphics() {
+      renderer.setPixelRatio(detailed ? Math.min(devicePixelRatio, 1.5) : Math.min(1, 1600 / canvas.parentElement.clientWidth));
+      renderer.shadowMap.enabled = detailed;
+      quality.textContent = detailed ? 'Grafik: Yüksek' : 'Grafik: Akıcı';
+      motion.textContent = shakeEnabled ? 'Kamera: Hafif sarsıntı' : 'Kamera: Sabit';
+    }
+    quality.onclick = () => {
+      detailed = !detailed;
+      localStorage.setItem('lunaQuality', detailed ? 'high' : 'fast');
+      resize();
+    };
+    motion.onclick = () => {
+      shakeEnabled = !shakeEnabled;
+      localStorage.setItem('lunaShake', shakeEnabled ? 'on' : 'off');
+      updateGraphics();
+    };
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
@@ -407,26 +488,28 @@
     scene.background = new THREE.Color(0x0b1930);
     scene.fog = new THREE.FogExp2(0x0b1930, 0.018);
 
-    const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 80);
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x3b3026, 0.72));
+    const camera = new THREE.PerspectiveCamera(76, 1, 0.05, 80);
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x3b3026, 0.58));
 
     // Room lighting
-    const roomLight1 = new THREE.PointLight(0xfff2dc, 3.0, 14, 1.35);
+    const roomLight1 = new THREE.PointLight(0xffdaac, 3.0, 14, 1.35);
     roomLight1.position.set(-1.3, WALL_H - 0.25, -0.4);
     roomLight1.castShadow = true; roomLight1.shadow.mapSize.set(1024, 1024);
+    roomLight1.shadow.bias = -0.0003;
+    roomLight1.shadow.normalBias = 0.018;
     scene.add(roomLight1);
 
-    const roomLight2 = new THREE.PointLight(0xeef6ff, 2.4, 14, 1.35);
+    const roomLight2 = new THREE.PointLight(0xffebd7, 2.1, 14, 1.35);
     roomLight2.position.set(1.4, WALL_H - 0.25, 0.6);
     scene.add(roomLight2);
 
     // Warm floor lamp light near sofa
-    const sofaLampLight = new THREE.PointLight(0xffcf87, 1.8, 6, 1.6);
-    sofaLampLight.position.set(-2.4, 1.55, 1.35);
+    const sofaLampLight = new THREE.PointLight(0xffb76b, 2.4, 6, 1.6);
+    sofaLampLight.position.set(furniture.lamp.x, 1.55, furniture.lamp.z);
     scene.add(sofaLampLight);
 
     // Moonlight streaming through the real open window!
-    const moonLight = new THREE.DirectionalLight(0x93c5fd, 0.85);
+    const moonLight = new THREE.DirectionalLight(0x96bcff, 0.48);
     moonLight.position.set(4, 9, -16);
     scene.add(moonLight);
 
@@ -451,7 +534,7 @@
       return m;
     }
 
-    const floorTex = makeWoodTexture('#9d724c', '#603f23', true); floorTex.repeat.set(4, 3.5);
+    const floorTex = makeWoodTexture('#9d724c', '#603f23', true); floorTex.repeat.set(ROOM_W / 1.5, ROOM_D / 1.5);
     const wallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#e6ecf4'), roughness: 0.84 });
     const accentWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#d1dbe8'), roughness: 0.84 });
     const hallWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#dbeafe'), roughness: 0.85 });
@@ -459,54 +542,31 @@
     const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
     const concreteMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#94a3b8', '#64748b'), roughness: 0.75 });
 
-    // === 1. REAL 3D OUTDOOR CITYSCAPE OUTSIDE THE NORTH WINDOW (z < -2.6) ===
-    const outdoorGroup = new THREE.Group();
-    scene.add(outdoorGroup);
-    // Distant street ground
-    addMesh(new THREE.PlaneGeometry(80, 50), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.95 }), 0, -4.5, -24, outdoorGroup, false).rotation.x = -Math.PI / 2;
-    // Glowing full moon
-    addMesh(new THREE.SphereGeometry(1.1, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfef9c3 }), 5.5, 9.5, -34, outdoorGroup, false);
-    // Distant 3D illuminated buildings (real parallax when walking left/right!)
-    const buildingSpecs = [
-      [-12, 14, 5, 5, -18], [-6, 18, 4.5, 5, -21], [-0.8, 12, 4.2, 4.5, -16],
-      [4.5, 20, 5.2, 5.5, -22], [10.5, 15, 5, 5, -17], [-9, 10, 4, 4, -12],
-      [7.5, 11, 4, 4, -13]
-    ];
-    for (const [bx, bh, bw, bd, bz] of buildingSpecs) {
-      const bMat = new THREE.MeshStandardMaterial({
-        map: makeBuildingFacadeTexture(), emissive: 0x1e293b, emissiveIntensity: 0.55, roughness: 0.7
-      });
-      addMesh(new THREE.BoxGeometry(bw, bh, bd), bMat, bx, -4.5 + bh / 2, bz, outdoorGroup, false);
-    }
-    // Street lamps outside
-    for (const lx of [-5, 1.5, 7]) {
-      addMesh(new THREE.CylinderGeometry(0.06, 0.08, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0x334155 }), lx, -2.4, -8.5, outdoorGroup, false);
-      addMesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfde047 }), lx, -0.3, -8.5, outdoorGroup, false);
-    }
-    // Starfield points
-    const starGeo = new THREE.BufferGeometry();
-    const starVerts = [];
-    for (let i = 0; i < 160; i++) starVerts.push((Math.random() - 0.5) * 60, 2 + Math.random() * 20, -28 - Math.random() * 20);
-    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.14 })));
+    const skyline = new THREE.TextureLoader().load('./bosphorus.png');
+    skyline.colorSpace = THREE.SRGBColorSpace;
+    const cityMaterial = new THREE.MeshBasicMaterial({
+      map: skyline, fog: false, toneMapped: false, side: THREE.DoubleSide
+    });
+    const city = new THREE.CylinderGeometry(30, 30, 29, 96, 1, true, Math.PI * 0.5, Math.PI);
+    const cityUV = city.attributes.uv;
+    for (let i = 0; i < cityUV.count; i++) cityUV.setX(i, 1 - cityUV.getX(i));
+    addMesh(city, cityMaterial, layout.window.center, 1.55, -HALF_D, scene, false);
+    const updateStreet = neighborhood(scene, layout);
 
-    // === 2. MAIN ROOM SHELL (6.0m x 5.2m x 3.1m) WITH REAL WINDOW OPENING ===
+    // Apartment shell
     addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, ROOM_D), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.55 }), 0, -0.04, 0, scene, false);
     addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, ROOM_D), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.9 }), 0, WALL_H + 0.04, 0, scene, false);
     // East & West walls
     addMesh(new THREE.BoxGeometry(0.12, WALL_H, ROOM_D), accentWallMat, HALF_W, WALL_H / 2, 0, scene, false);
     addMesh(new THREE.BoxGeometry(0.12, WALL_H, ROOM_D), accentWallMat, -HALF_W, WALL_H / 2, 0, scene, false);
 
-    // North Wall WITH REAL OPEN WINDOW (x: -0.4 to +2.0 => width 2.4m, y: 0.95 to 2.45 => height 1.5m)
-    const WIN_X1 = -0.4, WIN_X2 = 2.0, WIN_Y1 = 0.95, WIN_Y2 = 2.45;
+    const WIN_X1 = layout.window.center - layout.window.width / 2;
+    const WIN_X2 = layout.window.center + layout.window.width / 2;
+    const WIN_Y1 = layout.window.sill, WIN_Y2 = layout.window.top;
     const winW = WIN_X2 - WIN_X1, winH = WIN_Y2 - WIN_Y1, winCX = (WIN_X1 + WIN_X2) / 2, winCY = (WIN_Y1 + WIN_Y2) / 2;
-    // Left of window (-3.0 to -0.4)
     addMesh(new THREE.BoxGeometry(WIN_X1 - (-HALF_W), WALL_H, 0.14), wallMat, (-HALF_W + WIN_X1) / 2, WALL_H / 2, -HALF_D, scene, false);
-    // Right of window (+2.0 to +3.0)
     addMesh(new THREE.BoxGeometry(HALF_W - WIN_X2, WALL_H, 0.14), wallMat, (WIN_X2 + HALF_W) / 2, WALL_H / 2, -HALF_D, scene, false);
-    // Below window sill (y: 0 to 0.95)
     addMesh(new THREE.BoxGeometry(winW, WIN_Y1, 0.14), wallMat, winCX, WIN_Y1 / 2, -HALF_D, scene, false);
-    // Above window lintel (y: 2.45 to 3.1)
     addMesh(new THREE.BoxGeometry(winW, WALL_H - WIN_Y2, 0.14), wallMat, winCX, (WIN_Y2 + WALL_H) / 2, -HALF_D, scene, false);
     // 3D Window Frame, Sill, Mullions & Real Transparent Glass!
     addMesh(new THREE.BoxGeometry(winW + 0.14, 0.07, 0.24), trimMat, winCX, WIN_Y1, -HALF_D + 0.04, scene, false); // Sill
@@ -516,11 +576,10 @@
     addMesh(new THREE.BoxGeometry(0.045, winH, 0.1), trimMat, winCX, winCY, -HALF_D, scene, false); // Center mullion
     addMesh(
       new THREE.PlaneGeometry(winW - 0.08, winH - 0.08),
-      new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.14, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide }),
+      new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.045, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide }),
       winCX, winCY, -HALF_D, scene, false
     );
 
-    // South Wall WITH REAL OPEN DOORWAY (x: -0.56 to +0.56)
     const sideW = (ROOM_W - DOOR_W) / 2;
     addMesh(new THREE.BoxGeometry(sideW, WALL_H, 0.14), wallMat, -(DOOR_W / 2 + sideW / 2), WALL_H / 2, HALF_D, scene, false);
     addMesh(new THREE.BoxGeometry(sideW, WALL_H, 0.14), wallMat, (DOOR_W / 2 + sideW / 2), WALL_H / 2, HALF_D, scene, false);
@@ -540,7 +599,6 @@
     addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, hallD), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 }), 0, WALL_H + 0.04, hallCenterZ, scene, false);
     addMesh(new THREE.BoxGeometry(0.12, WALL_H, hallD), hallWallMat, -HALF_W, WALL_H / 2, hallCenterZ, scene, false);
     addMesh(new THREE.BoxGeometry(0.12, WALL_H, hallD), hallWallMat, HALF_W, WALL_H / 2, hallCenterZ, scene, false);
-    // Back hallway wall ONLY on left side (x: -3.0 to +1.1), leaving x: +1.1..+2.9 OPEN for the Stairwell!
     const hallBackW = STAIR_MIN_X - (-HALF_W); // 4.1m
     addMesh(new THREE.BoxGeometry(hallBackW, WALL_H, 0.14), hallWallMat, (-HALF_W + STAIR_MIN_X) / 2, WALL_H / 2, HALL_END_Z, scene, false);
 
@@ -548,6 +606,10 @@
     addMesh(new THREE.BoxGeometry(0.9, 0.05, 0.3), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdcfce7, emissiveIntensity: 0.95 }), 0, WALL_H - 0.03, hallCenterZ, scene, false);
     const stairDirSign = makeSignTexture('TAHLİYE MERDİVENİ →', '#14532d', '#bbf7d0', 26);
     addMesh(new THREE.BoxGeometry(1.45, 0.36, 0.04), new THREE.MeshStandardMaterial({ map: stairDirSign, emissive: 0x16a34a, emissiveIntensity: 0.55 }), 0.1, 2.25, HALL_END_Z - 0.09, scene, false);
+
+    const rightWallWidth = HALF_W - STAIR_MAX_X;
+    addMesh(new THREE.BoxGeometry(rightWallWidth, WALL_H, 0.14), hallWallMat,
+      STAIR_MAX_X + rightWallWidth / 2, WALL_H / 2, HALL_END_Z, scene, false);
 
     // ELEVATOR on West/Left side of hallway (AFAD Critical Error Trap if used!)
     const elevGroup = new THREE.Group();
@@ -560,7 +622,6 @@
     const noElevSign = makeSignTexture('ASANSÖR — KULLANMA!', '#991b1b', '#fecaca', 24);
     addMesh(new THREE.BoxGeometry(1.25, 0.32, 0.04), new THREE.MeshStandardMaterial({ map: noElevSign, emissive: 0xdc2626, emissiveIntensity: 0.5 }), 0, 2.4, -0.02, elevGroup, false);
 
-    // REAL 3D DESCENDING EVACUATION STAIRCASE (x: 1.1..2.9, z: 5.4..10.6)
     const stairW = STAIR_MAX_X - STAIR_MIN_X; // 1.8m
     const stairCX = (STAIR_MIN_X + STAIR_MAX_X) / 2; // 2.0m
     const stairTotalLen = LANDING_END_Z - STAIR_START_Z; // 5.2m
@@ -589,7 +650,6 @@
       rail.rotation.x = Math.PI / 2 + stairPitch;
     }
 
-    // Bottom Safe Assembly Landing (z: 8.8..10.6, y: -1.9m)
     const landingCenterZ = (STAIR_END_Z + LANDING_END_Z) / 2;
     addMesh(new THREE.BoxGeometry(stairW, 0.12, LANDING_END_Z - STAIR_END_Z), concreteMat, stairCX, bottomY - 0.06, landingCenterZ, scene, false);
     const safePad = addMesh(
@@ -605,47 +665,87 @@
     scene.add(bottomLight);
 
     // === 4. ROOM FURNISHINGS (Spacious Layout) ===
-    const rug = addMesh(new THREE.PlaneGeometry(2.8, 2.1), new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.95 }), 0, 0.01, 0.1, scene, false);
+    const rug = addMesh(new THREE.PlaneGeometry(3.15, 3.4), new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.95 }), -2.72, 0.01, 0.42, scene, false);
     rug.rotation.x = -Math.PI / 2;
 
     // AFAD Poster on West wall
     addMesh(new THREE.BoxGeometry(0.03, 0.92, 0.68), new THREE.MeshStandardMaterial({ map: makeAfadPosterTexture(), roughness: 0.4 }), -HALF_W + 0.08, 1.65, -0.2, scene, false);
 
     // Sturdy Desk + Monitor + Chair (NW corner — Earthquake Safe Zone)
-    const deskGroup = new THREE.Group(); deskGroup.position.set(-1.95, 0, -1.75); scene.add(deskGroup);
+    const deskGroup = new THREE.Group(); deskGroup.position.copy(locationOf('desk')); scene.add(deskGroup);
     const deskWood = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#6b4226', '#4a2c16', false), roughness: 0.5 });
     const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.35 });
     addMesh(new THREE.BoxGeometry(1.5, 0.06, 0.78), deskWood, 0, 0.76, 0, deskGroup);
     for (const lx of [-0.68, 0.68]) for (const lz of [-0.33, 0.33]) addMesh(new THREE.BoxGeometry(0.055, 0.76, 0.055), darkMetal, lx, 0.38, lz, deskGroup);
     const monitorGroup = new THREE.Group(); monitorGroup.position.set(-0.05, 0.79, -0.15); deskGroup.add(monitorGroup);
     addMesh(new THREE.BoxGeometry(0.58, 0.35, 0.03), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 }), 0, 0.24, 0, monitorGroup);
-    addMesh(new THREE.PlaneGeometry(0.54, 0.31), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55 }), 0, 0.24, 0.018, monitorGroup, false);
+    addMesh(new THREE.PlaneGeometry(0.54, 0.31), new THREE.MeshBasicMaterial({map: skyline, toneMapped:false}), 0, 0.24, 0.018, monitorGroup, false);
     addMesh(new THREE.BoxGeometry(0.045, 0.1, 0.045), darkMetal, 0, 0.05, 0, monitorGroup);
     addMesh(new THREE.BoxGeometry(0.22, 0.015, 0.14), darkMetal, 0, 0.008, 0, monitorGroup);
 
     // Modern Sofa + Standing Floor Lamp (West Wall)
-    const sofaGroup = new THREE.Group(); sofaGroup.position.set(-2.4, 0, 0.45); scene.add(sofaGroup);
-    const sofaMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
-    addMesh(new THREE.BoxGeometry(0.85, 0.4, 1.85), sofaMat, 0, 0.2, 0, sofaGroup);
-    addMesh(new THREE.BoxGeometry(0.2, 0.55, 1.85), sofaMat, -0.33, 0.62, 0, sofaGroup);
-    addMesh(new THREE.BoxGeometry(0.85, 0.3, 0.18), sofaMat, 0, 0.5, -0.84, sofaGroup);
-    addMesh(new THREE.BoxGeometry(0.85, 0.3, 0.18), sofaMat, 0, 0.5, 0.84, sofaGroup);
+    const sofaGroup = new THREE.Group(); sofaGroup.position.copy(locationOf('sofa')); scene.add(sofaGroup);
+    const fabric = new THREE.MeshStandardMaterial({ color: 0x31525b, roughness: 0.94 });
+    addMesh(new RoundedBoxGeometry(0.88, 0.23, 1.88, 3, 0.045), fabric, 0, 0.21, 0, sofaGroup);
+    for (const side of [-1, 1]) {
+      addMesh(new RoundedBoxGeometry(0.87, 0.38, 0.15, 3, 0.055), fabric, 0, 0.45, side * 0.86, sofaGroup);
+      addMesh(new RoundedBoxGeometry(0.69, 0.16, 0.78, 3, 0.065), fabric, 0.085, 0.385, side * 0.395, sofaGroup);
+      const back = addMesh(new RoundedBoxGeometry(0.21, 0.6, 0.81, 3, 0.08), fabric, -0.32, 0.61, side * 0.399, sofaGroup);
+      back.rotation.z = 0.13;
+      const linen = new THREE.MeshStandardMaterial({color: side > 0 ? 0xc26836 : 0xd9be8c});
+      const cushion = addMesh(new RoundedBoxGeometry(0.17, 0.39, 0.42, 4, 0.08), linen, -0.07, 0.62, side * 0.51, sofaGroup);
+      cushion.rotation.set(side * 0.23, side * 0.27, 0.45);
+      for (const x of [-0.32, 0.32]) addMesh(new THREE.CylinderGeometry(0.04, 0.03, 0.13), deskWood, x, 0.065, side * 0.78, sofaGroup);
+    }
     // Floor lamp next to sofa
-    addMesh(new THREE.CylinderGeometry(0.025, 0.025, 1.65, 10), darkMetal, -2.5, 0.825, 1.55);
-    addMesh(new THREE.CylinderGeometry(0.16, 0.22, 0.26, 16), new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0.65 }), -2.5, 1.65, 1.55, scene, false);
+    addMesh(new THREE.CylinderGeometry(0.025, 0.025, 1.65, 10), darkMetal, furniture.lamp.x, 0.825, furniture.lamp.z);
+    addMesh(new THREE.CylinderGeometry(0.16, 0.22, 0.26, 16), new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0.65 }), furniture.lamp.x, 1.65, furniture.lamp.z, scene, false);
 
     // Tall Bookshelf (East Wall — rattles during earthquake!)
-    const shelfGroup = new THREE.Group(); shelfGroup.position.set(HALF_W - 0.28, 0, -0.45); scene.add(shelfGroup);
-    addMesh(new THREE.BoxGeometry(0.38, 2.0, 1.05), deskWood, 0, 1.0, 0, shelfGroup);
-    const bookColors = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xa855f7];
-    for (let r = 0; r < 3; r++) for (let b = 0; b < 5; b++) {
-      addMesh(new THREE.BoxGeometry(0.24, 0.26, 0.13), new THREE.MeshStandardMaterial({ color: bookColors[(r + b) % 5] }), -0.05, 0.5 + r * 0.48, -0.32 + b * 0.16, shelfGroup);
+    const shelfGroup = new THREE.Group(); shelfGroup.position.copy(locationOf('shelf')); scene.add(shelfGroup);
+    const looseBooks = [];
+    addMesh(new THREE.BoxGeometry(0.035, 2.0, 1.05), deskWood, 0.17, 1.0, 0, shelfGroup);
+    for (const z of [-0.51, 0.51]) addMesh(new THREE.BoxGeometry(0.38, 2, 0.035), deskWood, 0, 1, z, shelfGroup);
+    const covers = [0x183c4b, 0x98482b, 0x33594e, 0xc09852, 0xe0ccb4].map(color => new THREE.MeshStandardMaterial({color}));
+    for (let row = 0; row <= 4; row++) {
+      const level = 0.06 + row * 0.48;
+      addMesh(new THREE.BoxGeometry(0.38, 0.04, 1.02), deskWood, 0, level, 0, shelfGroup);
+      if (row === 4) break;
+      for (let b = 0; b < 8; b++) {
+        const h = 0.23 + 0.12 * Math.random();
+        const book = addMesh(new THREE.BoxGeometry(0.24, h, 0.074), covers[(row + b) % 5], -0.03, level + 0.02 + h/2, -0.43 + b * 0.08, shelfGroup);
+        if (row > 0 && b === 7) looseBooks.push({book, row, origin:book.position.clone()});
+      }
     }
 
-    // Potted Plant (NE corner)
-    const plantGroup = new THREE.Group(); plantGroup.position.set(2.45, 0, -2.05); scene.add(plantGroup);
+    function updateBooks(time) {
+      for (const {book, row, origin} of looseBooks) {
+        const t = time - (8.7 - row * 2.1);
+        if (t <= 0) {
+          if (book.parent !== shelfGroup) shelfGroup.add(book);
+          book.position.copy(origin);
+          book.rotation.set(0,0,0);
+          continue;
+        }
+        if (book.parent === shelfGroup) scene.add(book);
+        const slide = Math.min(1, t / 0.36);
+        const fall = Math.max(0,t - 0.36);
+        const flight = Math.sqrt(2 * (origin.y - 0.037) / 9.81);
+        const phase = Math.min(1, fall / flight);
+        const bounce = THREE.MathUtils.clamp(fall - flight,0,0.21);
+        const y = Math.max(0.037,origin.y - 4.905 * fall * fall) + 4.905*bounce*(0.21-bounce);
+        book.position.set(shelfGroup.position.x + origin.x - 0.3*slide*slide - 0.56*phase,
+          y, shelfGroup.position.z + origin.z + (row-2)*0.42*phase);
+        book.rotation.set(phase*Math.PI/2, phase*(row-2)*0.5, 0, 'YXZ');
+      }
+    }
+
+    const plantGroup = new THREE.Group(); plantGroup.position.copy(locationOf('plant')); scene.add(plantGroup);
+    plantGroup.scale.setScalar(0.74);
     addMesh(new THREE.CylinderGeometry(0.18, 0.13, 0.36, 16), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 }), 0, 0.18, 0, plantGroup);
-    addMesh(new THREE.DodecahedronGeometry(0.32, 1), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 }), 0, 0.58, 0, plantGroup);
+    const curtains = dressRoom({ layout, furniture, scene, addMesh, deskGroup, plantGroup, darkMetal, trimMat, deskWood });
+
+    const pendant = furnish({ scene, addMesh, furniture, deskWood, darkMetal, trimMat, height: WALL_H });
 
     // === 5. SAFETY INTERACTABLES ===
     // Breaker Box (East Wall)
@@ -654,7 +754,7 @@
     addMesh(new THREE.BoxGeometry(0.02, 0.045, 0.045), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.0 }), -0.05, 0.12, 0.08, breakerGroup, false);
 
     // AFAD Emergency Go-Bag (SW near exit)
-    const kitGroup = new THREE.Group(); kitGroup.position.set(-1.35, 0, 2.05); scene.add(kitGroup);
+    const kitGroup = new THREE.Group(); kitGroup.position.copy(locationOf('kit')); scene.add(kitGroup);
     addMesh(new THREE.BoxGeometry(0.38, 0.46, 0.24), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65 }), 0, 0.23, 0, kitGroup);
     const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.25 });
     addMesh(new THREE.BoxGeometry(0.16, 0.045, 0.02), whiteMat, 0, 0.26, -0.125, kitGroup, false);
@@ -666,7 +766,7 @@
     const alarmLed = addMesh(new THREE.SphereGeometry(0.028, 12, 12), new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff0000, emissiveIntensity: 0.4 }), 0, 0.06, -0.04, alarmGroup, false);
 
     // Fire Extinguisher (SE corner)
-    const extGroup = new THREE.Group(); extGroup.position.set(2.1, 0, 1.95); scene.add(extGroup);
+    const extGroup = new THREE.Group(); extGroup.position.copy(locationOf('ext')); scene.add(extGroup);
     const extRed = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.35, roughness: 0.25 });
     const extBlack = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4 });
     addMesh(new THREE.CylinderGeometry(0.1, 0.1, 0.54, 20), extRed, 0, 0.27, 0, extGroup);
@@ -683,25 +783,39 @@
     addMesh(new THREE.BoxGeometry(0.62, 0.2, 0.04), new THREE.MeshStandardMaterial({ map: exitSignTex, emissive: 0x16a34a, emissiveIntensity: 0.65 }), 0, DOOR_H + 0.3, HALF_D - 0.09, scene, false);
 
     // --- Fire & Smoke Particle Systems ---
-    const fireGroup = new THREE.Group(); fireGroup.position.set(1.95, 0, -1.55); scene.add(fireGroup);
+    const fireGroup = new THREE.Group(); fireGroup.position.copy(locationOf('fire')); scene.add(fireGroup);
     addMesh(new THREE.CylinderGeometry(0.2, 0.15, 0.34, 16), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.7 }), 0, 0.17, 0, fireGroup);
-    const fireLight = new THREE.PointLight(0xff6a00, 4.5, 9); fireLight.position.set(0, 0.7, 0); fireGroup.add(fireLight);
+    // Keep the light count stable so changing scenarios reuses the same shaders.
+    const fireLight = new THREE.PointLight(0xff6a00, 0, 9);
+    fireLight.position.copy(fireGroup.position);
+    fireLight.position.y += 0.7;
+    scene.add(fireLight);
 
     const flameParticles = [];
-    for (let i = 0; i < 30; i++) {
-      const m = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.09 + Math.random() * 0.08, 0),
-        new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xfef08a : (i % 2 === 0 ? 0xf97316 : 0xef4444), transparent: true, opacity: 0.88 })
-      );
+    const flameMap = particleTexture(true);
+    const flameMaterial = new THREE.SpriteMaterial({
+      map: flameMap, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.65
+    });
+    for (let i = 0; i < 24; i++) {
+      const m = new THREE.Sprite(flameMaterial);
       m.userData = { phase: Math.random() * Math.PI * 2, speed: 1.2 + Math.random() * 1.5, ox: (Math.random() - 0.5) * 0.28, oz: (Math.random() - 0.5) * 0.28 };
       fireGroup.add(m); flameParticles.push(m);
     }
 
     const smokeGroup = new THREE.Group(); scene.add(smokeGroup);
     const smokePuffs = [];
-    const smokeMat = new THREE.MeshStandardMaterial({ color: 0x262d3a, transparent: true, opacity: 0.36, roughness: 1.0, depthWrite: false });
-    for (let i = 0; i < 36; i++) {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.45 + Math.random() * 0.32, 10, 10), smokeMat);
+    const smokeMat = new THREE.SpriteMaterial({
+      map: particleTexture(false), transparent: true, opacity: 0.58, depthWrite: false
+    });
+    const plume = [];
+    for (let i = 0; i < 12; i++) {
+      const wisp = new THREE.Sprite(smokeMat);
+      fireGroup.add(wisp);
+      plume.push(wisp);
+    }
+    for (let i = 0; i < 32; i++) {
+      const puff = new THREE.Sprite(smokeMat);
+      puff.scale.setScalar(1.8 + Math.random() * 0.9);
       puff.position.set((Math.random() - 0.5) * 4.8, 2.2 + Math.random() * 0.7, (Math.random() - 0.5) * 4.2);
       puff.userData = { vx: (Math.random() - 0.5) * 0.2, vz: (Math.random() - 0.5) * 0.2 };
       smokeGroup.add(puff); smokePuffs.push(puff);
@@ -717,19 +831,14 @@
     // === 6. SOLID COLLISION SYSTEM (AABB + Stairwell Bounds) ===
     const PLAYER_RADIUS = 0.26;
     const STATIC_COLLIDERS = [
-      { id: 'desk', minX: -2.72, maxX: -1.18, minZ: -2.16, maxZ: -1.34 },
-      { id: 'sofa', minX: -2.84, maxX: -1.96, minZ: -0.49, maxZ: 1.39 },
-      { id: 'lamp', minX: -2.68, maxX: -2.32, minZ: 1.37, maxZ: 1.73 },
-      { id: 'shelf', minX: 2.52, maxX: 2.95, minZ: -0.99, maxZ: 0.09 },
-      { id: 'plant', minX: 2.20, maxX: 2.70, minZ: -2.30, maxZ: -1.80 },
-      { id: 'kit', minX: -1.55, maxX: -1.15, minZ: 1.92, maxZ: 2.18 },
-      { id: 'ext', minX: 1.96, maxX: 2.24, minZ: 1.81, maxZ: 2.09 },
+      ...layout.furniture.map(({id,x,z,width,depth}) => ({
+        id, minX:x-width/2, maxX:x+width/2, minZ:z-depth/2, maxZ:z+depth/2
+      })),
+      { id:'hall_right', minX:STAIR_MAX_X, maxX:HALF_W+0.2, minZ:HALL_END_Z-0.08, maxZ:LANDING_END_Z+0.2 },
       // South Wall left & right of doorway
       { id: 'wall_s_l', minX: -HALF_W - 0.2, maxX: -DOOR_W / 2, minZ: HALF_D - 0.08, maxZ: HALF_D + 0.08 },
       { id: 'wall_s_r', minX: DOOR_W / 2, maxX: HALF_W + 0.2, minZ: HALF_D - 0.08, maxZ: HALF_D + 0.08 },
-      // Hallway back wall (left of stairwell opening x: -3.0..+1.1)
       { id: 'hall_back', minX: -HALF_W - 0.2, maxX: STAIR_MIN_X, minZ: HALL_END_Z - 0.08, maxZ: HALL_END_Z + 0.12 },
-      // Stairwell left wall (x = 1.1, z: 5.4..10.6)
       { id: 'stair_l', minX: STAIR_MIN_X - 0.14, maxX: STAIR_MIN_X, minZ: STAIR_START_Z, maxZ: LANDING_END_Z + 0.2 }
     ];
 
@@ -741,12 +850,9 @@
       if (!state.doorOpened) {
         boxes.push({ id: 'closed_door', minX: -DOOR_W / 2, maxX: DOOR_W / 2, minZ: HALF_D - 0.08, maxZ: HALF_D + 0.08 });
       }
-      if (state.scenario === 'fire') {
-        boxes.push({ id: 'fire_bin', minX: 1.70, maxX: 2.20, minZ: -1.80, maxZ: -1.30 });
-      }
-
       for (let pass = 0; pass < 2; pass++) {
         for (const b of boxes) {
+          if (b.id === 'fire' && state.scenario !== 'fire') continue;
           if (b.id === 'kit' && !kitGroup.visible) continue;
           const cx = Math.max(b.minX, Math.min(rx, b.maxX));
           const cz = Math.max(b.minZ, Math.min(rz, b.maxZ));
@@ -781,11 +887,11 @@
     }
 
     const interactables = [
-      { id: 'DROP_COVER_HOLD', name: 'Sağlam Masa (Çök-Kapan-Tutun)', zone: 'desk_safe_zone', pos: new THREE.Vector3(-1.95, 0, -1.75), scenarios: ['earthquake'] },
+      { id: 'DROP_COVER_HOLD', name: 'Sağlam Masa (Çök-Kapan-Tutun)', zone: 'desk_safe_zone', pos: locationOf('desk'), scenarios: ['earthquake'] },
       { id: 'CHECK_HAZARDS', name: 'Sigorta Kutusu (Tehlike Kontrol)', zone: 'east_wall', pos: new THREE.Vector3(HALF_W - 0.25, 0, 1.05), scenarios: ['earthquake'] },
-      { id: 'GRAB_EMERGENCY_BAG', name: 'AFAD Afet Çantası', zone: 'door_side', pos: new THREE.Vector3(-1.35, 0, 2.05), scenarios: ['earthquake'] },
+      { id: 'GRAB_EMERGENCY_BAG', name: 'AFAD Afet Çantası', zone: 'door_side', pos: locationOf('kit'), scenarios: ['earthquake'] },
       { id: 'TRIGGER_FIRE_ALARM', name: 'Yangın Alarm Butonu', zone: 'door_side', pos: new THREE.Vector3(1.1, 0, HALF_D - 0.22), scenarios: ['fire'] },
-      { id: 'USE_EXTINGUISHER', name: 'Yangın Söndürücü (PASS)', zone: 'fire_corner', pos: new THREE.Vector3(2.1, 0, 1.95), scenarios: ['fire'] },
+      { id: 'USE_EXTINGUISHER', name: 'Yangın Söndürücü (PASS)', zone: 'fire_corner', pos: locationOf('ext'), scenarios: ['fire'] },
       { id: 'CHECK_DOOR_TEMP', name: 'Çıkış Kapısı Sıcaklık Kontrol', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.22), scenarios: ['fire'] },
       { id: 'OPEN_EXIT_DOOR', name: 'Çıkış Kapısını Aç (Koridora Çık)', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.22), scenarios: ['earthquake', 'fire'] },
       { id: 'USE_ELEVATOR', name: 'Asansör Çağır (TEHLİKELİ!)', zone: 'hallway_elevator', pos: new THREE.Vector3(-1.65, 0, HALL_END_Z - 0.25), scenarios: ['earthquake', 'fire'] }
@@ -809,37 +915,55 @@
       ]
     };
 
+    const player = document.getElementById('player');
+    player.value = localStorage.getItem('lunaPlayer') || 'vscode_demo_user';
+    if (!player.value) player.selectedIndex = 0;
+    let hintDelay = 6;
     const state = {
       scenario: 'earthquake', sessionId: '', startMs: 0,
       shakingActive: true, shakingStoppedLogged: false, windowClearedLogged: false,
       crouchSmokeLogged: false, alarmTriggered: false, fireExtinguished: false,
       doorChecked: false, doorOpened: false, doorOpenAngle: 0, completed: false,
       x: 0.45, z: -0.9, yaw: 0.15, pitch: -0.04, curCamY: 1.65,
-      crouching: false, keys: new Set(), events: [], poseSamples: [], lastPoseAt: 0, nearby: null, ragChunks: []
+      crouching: false, keys: new Set(), events: [], poseSamples: [], lastPoseAt: 0, nearby: null
     };
 
-    function tSec() { return Number(((performance.now() - state.startMs) / 1000).toFixed(2)); }
+    const summary = document.getElementById('summary');
+    const hint = document.getElementById('hint');
+    let pausedAt = null;
+    let lastProgress = 0;
+    let hintRequested = false;
+    let lastHud = 0;
+    let scoreVersion = 0;
+    function tSec() {
+      return Number((((pausedAt ?? performance.now()) - state.startMs) / 1000).toFixed(2));
+    }
 
     function buildSessionPayload() {
       return {
-        schema_version: '1.0.0', session_id: state.sessionId, user_id: 'vscode_demo_user',
-        scenario: state.scenario, control_mode: 'wasd_walk',
+        schema_version: '1.0.0', session_id: state.sessionId, user_id: player.value,
+        scenario: state.scenario, control_mode: state.controlMode,
         room_size_m: { width: ROOM_W, depth: ROOM_D, height: WALL_H },
-        started_at_utc: new Date(Date.now() - (performance.now() - state.startMs)).toISOString(),
+        started_at_utc: state.startedAt,
         duration_sec: tSec(), events: state.events, pose_samples: state.poseSamples
       };
     }
 
     async function refreshScore() {
+      const version = ++scoreVersion;
       try {
-        const res = await fetch('/api/score', {
+        const res = await fetch('/api/live', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(buildSessionPayload())
+          body: JSON.stringify({session_id: state.sessionId, scenario: state.scenario, events: state.events})
         });
         const report = await res.json();
+        if (version !== scoreVersion) return;
+        if (!res.ok) throw new Error(report.error);
+        document.getElementById('apiStatus').textContent = 'Python API Bağlı';
+        document.getElementById('apiStatus').className = 'badge ok';
         document.getElementById('scoreVal').textContent = report.final_score;
         document.getElementById('penaltyVal').textContent = report.total_penalty;
-                const gate = document.getElementById('criticalGate');
+        const gate = document.getElementById('criticalGate');
         const count = report.penalized_error_count;
         const limit = report.critical_error_limit;
 
@@ -855,6 +979,7 @@
           : 'badge err';
         renderChecklist(new Set(report.completed_actions || []));
       } catch (e) {
+        if (version !== scoreVersion) return;
         document.getElementById('apiStatus').textContent = 'API Hatası';
         document.getElementById('apiStatus').className = 'badge err';
       }
@@ -864,11 +989,14 @@
       if (!isError && state.events.some(e => e.action_id === actionId && !e.is_error)) return;
       const ev = { t_sec: tSec(), action_id: actionId, zone, is_error: isError, target_object: target, details };
       state.events.push(ev);
+      if (!isError) lastProgress = ev.t_sec;
+      hintRequested = isError;
       if (actionId !== 'SIM_START') playBeep(isError ? 190 : 780, isError ? 0.3 : 0.12, isError ? 'sawtooth' : 'triangle', 0.08);
       const log = document.getElementById('eventLog');
       const div = document.createElement('div');
       div.className = 'ev-item' + (isError ? ' err' : '');
-      div.textContent = `[${ev.t_sec.toFixed(1)}s] ${actionId} — ${details}`;
+      div.textContent = `${ev.t_sec.toFixed(1)} sn · ${details}`;
+      div.title = actionId;
       log.prepend(div);
       refreshScore();
     }
@@ -879,28 +1007,62 @@
         const li = document.createElement('li');
         const done = doneSet.has(id);
         li.className = done ? 'done' : '';
-        li.innerHTML = `<span>${done ? '✓' : '○'} ${label}</span><span style="opacity:.6;font-size:10.5px">${id}</span>`;
+        li.textContent = (done ? '✓  ' : '○  ') + label;
+        li.title = id;
         ul.appendChild(li);
       }
     }
 
-    function renderRag() {
-      const boxEl = document.getElementById('ragBox'); boxEl.innerHTML = '';
-      state.ragChunks.filter(c => c.scenario === state.scenario).forEach(c => {
-        const d = document.createElement('div'); d.className = 'rag-item';
-        d.innerHTML = `<strong>${c.section}</strong>${c.text}`;
-        boxEl.appendChild(d);
-      });
+    const sources = new Map();
+    async function renderRag() {
+      const scenario = state.scenario;
+      const box = document.getElementById('ragBox');
+      box.textContent = 'Kaynaklar yükleniyor…';
+      try {
+        if (!sources.has(scenario)) {
+          const response = await fetch('/api/references?scenario=' + scenario);
+          if (!response.ok) throw new Error();
+          sources.set(scenario, (await response.json()).chunks);
+        }
+        if (state.scenario !== scenario) return;
+        box.replaceChildren();
+        for (const item of sources.get(scenario)) {
+          const row = document.createElement('details');
+          row.className = 'rag-item';
+          const title = document.createElement('summary');
+          title.textContent = item.source_pdf.replaceAll('_', ' ') + ' · s. ' + item.page_start;
+          row.append(title, item.text);
+          box.append(row);
+        }
+        if (!box.childElementCount) box.textContent = 'Kaynak bulunamadı.';
+      } catch {
+        if (state.scenario === scenario) box.textContent = 'Kaynaklara erişilemedi.';
+      }
     }
 
     function startScenario(sc) {
+      pausedAt = null;
+      state.startedAt = new Date().toISOString();
+      state.keys.clear();
+      state.nearby = null;
+      fireLight.intensity = 0;
+      monitorGroup.rotation.z = shelfGroup.rotation.z = 0;
+      alarmLed.material.emissiveIntensity = 0;
+      const banner = document.getElementById('statusBanner');
+      banner.style.display = 'none';
+      document.getElementById('sampleCount').textContent = '0 pose';
       state.scenario = sc; state.sessionId = `${sc}_${Date.now()}`; state.startMs = performance.now();
       state.shakingActive = sc === 'earthquake'; state.shakingStoppedLogged = false;
       state.windowClearedLogged = false; state.crouchSmokeLogged = false;
       state.alarmTriggered = false; state.fireExtinguished = false;
       state.doorChecked = false; state.doorOpened = false; state.doorOpenAngle = 0;
       doorPivot.rotation.y = 0; state.completed = false;
-      state.x = 0.45; state.z = -0.9; state.yaw = 0.15; state.pitch = -0.04; state.curCamY = 1.65;
+      const spawn = layout.spawn[sc];
+      state.x = spawn.x;
+      state.z = spawn.z;
+      state.yaw = spawn.yaw;
+      state.controlMode = renderer.xr.isPresenting ? 'vr_xr' : 'wasd_walk';
+      state.pitch = -0.22; state.curCamY = 1.65;
       state.crouching = false; state.events = []; state.poseSamples = []; state.lastPoseAt = 0;
 
       fireGroup.visible = sc === 'fire'; smokeGroup.visible = sc === 'fire';
@@ -911,9 +1073,159 @@
       document.getElementById('eventLog').innerHTML = '';
       document.getElementById('saveNote').textContent = '';
 
-      recordEvent('SIM_START', 'center', false, 'Room', `${sc.toUpperCase()} senaryosu başladı`);
+      recordEvent('SIM_START', 'center', false, 'Room', sc === 'fire' ? 'Yangın senaryosu başladı' : 'Deprem senaryosu başladı');
       renderRag();
     }
+
+    const guidance = {
+      MOVE_AWAY_FROM_WINDOW: 'WASD ile pencerenin önünden masaya doğru ilerle.',
+      DROP_COVER_HOLD: 'Ahşap masaya yaklaş ve E tuşuna bas.',
+      SHAKING_STOPPED: 'Geri sayımı izle. Sarsıntı bitince sonraki adım açılacak.',
+      CHECK_HAZARDS: 'Kitaplığın yanındaki kontrol kutusuna yaklaş ve E tuşuna bas.',
+      GRAB_EMERGENCY_BAG: 'Kapının yanındaki çantaya yaklaş ve E tuşuna bas.',
+      TRIGGER_FIRE_ALARM: 'Kapının yanındaki alarm düğmesine yaklaş ve E tuşuna bas.',
+      CROUCH_BELOW_SMOKE: 'Bu adım için C tuşuyla çömel.',
+      USE_EXTINGUISHER: 'Simülasyonda tüple etkileşmek için yanına yaklaş ve E tuşuna bas.',
+      CHECK_DOOR_TEMP: 'Kapıya yaklaş ve E ile kapı kontrolünü yap.',
+      EVACUATE_EXIT: 'Kapıyı E ile aç ve koridordaki merdivenlerden aşağı in.'
+    };
+
+    function updateHint(elapsed) {
+      const done = new Set(state.events.filter(e => !e.is_error).map(e => e.action_id));
+      const next = EXPECTED_STEPS[state.scenario].find(([id]) => !done.has(id) &&
+        !(state.scenario === 'earthquake' && !state.shakingActive &&
+          ['MOVE_AWAY_FROM_WINDOW','DROP_COVER_HOLD'].includes(id)));
+      let message = 'Tahliye tamamlandı. R ile raporu açabilirsin.';
+      if (!state.completed && state.doorOpened) {
+        message = 'Koridordan merdivenlere gir. Yeşil alana kadar ilerle.';
+      } else if (!state.completed && next) {
+        const expand = !renderer.xr.isPresenting && (hintRequested || elapsed - lastProgress >= hintDelay);
+        message = expand ? guidance[next[0]] : next[1];
+      }
+      if (hint.textContent !== message) hint.textContent = message;
+    }
+
+    function requestHint() {
+      hintRequested = true;
+      updateHint(tSec());
+    }
+    document.getElementById('btnHint').onclick = requestHint;
+
+    function recommendation(plan) {
+      const name = plan.next_scenario === 'fire' ? 'Yangın' : 'Deprem';
+      if (plan.focus) {
+        const label = new Map(EXPECTED_STEPS[plan.next_scenario]).get(plan.focus.action);
+        return name + ' · ' + label + ' becerisini tekrar çalış.';
+      }
+      return name + ' · ' + (plan.attempts[plan.next_scenario] ? 'Bir tekrar daha yap.' : 'İlk denemeni tamamla.');
+    }
+
+    function displayPlan(plan) {
+      const profiles = {guided: 'Destekli', standard: 'Standart', independent: 'Bağımsız'};
+      hintDelay = plan.hint_delay;
+      const stats = document.getElementById('profileStats');
+      stats.textContent = `${plan.completed} tahliye · ${profiles[plan.profile]} · ${hintDelay} sn sonra ipucu`;
+      if (plan.completed) {
+        stats.textContent += ` · Elo puanı: Deprem ${plan.ratings.earthquake}, Yangın ${plan.ratings.fire}`;
+      }
+      document.getElementById('planText').textContent = recommendation(plan);
+      const next = document.getElementById('nextPractice');
+      next.hidden = false;
+      next.onclick = () => startScenario(plan.next_scenario);
+    }
+
+    player.onchange = () => {
+      localStorage.setItem('lunaPlayer', player.value);
+      hintDelay = 6;
+      document.getElementById('nextPractice').hidden = true;
+      for (const id of ['masteryBars','profileStats','planText']) document.getElementById(id).replaceChildren();
+      startScenario(state.scenario);
+      loadBackendData();
+      player.blur();
+    };
+
+    function describeReport(report) {
+      const metrics = report.metrics;
+      const labels = new Map(EXPECTED_STEPS[report.scenario]);
+      const body = document.getElementById('summaryBody');
+      body.replaceChildren();
+      function section(label, value) {
+        const heading = document.createElement('h3');
+        heading.textContent = label;
+        const text = document.createElement('p');
+        text.textContent = value;
+        body.append(heading, text);
+      }
+      document.getElementById('summaryScore').textContent = report.final_score + ' / 100';
+      const distance = metrics.distance_m === null ? 'Ölçüm bekleniyor' : metrics.distance_m + ' m';
+      const reaction = metrics.first_action_sec === null ? 'Henüz yok' : metrics.first_action_sec + ' sn';
+      section('Oturum analizi', `Süre ${metrics.duration_sec} sn · Yaklaşık yol ${distance} · İlk eylem ${reaction}`);
+      const completed = report.completed_actions.filter(id => id !== 'SHAKING_STOPPED');
+      section('Tamamlanan adımlar', completed.map(id => labels.get(id)).join(' · ') || 'Henüz adım tamamlanmadı.');
+      const missing = report.missing_actions.map(id => labels.get(id));
+      section('Eksik adımlar', missing.join(' · ') || 'Tüm adımlar tamamlandı.');
+      section('Kritik hatalar', `${report.penalized_error_count} / ${report.critical_error_limit} · ${report.critical_error_gate_passed ? 'Barajın altında' : 'Baraj aşıldı'}`);
+      for (const text of new Set(report.critical_errors)) section('Olay', text);
+      const mistakes = [...report.order_violations, ...report.time_penalties];
+      for (const message of mistakes) {
+        const action = message.split(' ')[0];
+        const reason = message.includes('delayed') ? 'Hedef süre aşıldı' : 'Ön koşul tamamlanmadı';
+        section(reason, labels.get(action) || action);
+      }
+      section('Puan hesabı', `Adımlardan ${report.raw_dag_score} puan · Süre ve hata kesintisi ${report.total_penalty} puan`);
+      const priority = mistakes[0]?.split(' ')[0] || report.missing_actions[0];
+      if (priority) section('Tekrar çalış', guidance[priority]);
+      if (report.plan) {
+        section('Sonraki alıştırma', recommendation(report.plan));
+        section('Kayıt', 'Tamamlanan oturum bu bilgisayara kaydedildi.');
+      }
+    }
+
+    let reportVersion = 0;
+    async function showReport() {
+      if (summary.open) return;
+      if (renderer.xr.isPresenting) await renderer.xr.getSession().end();
+      const version = ++reportVersion;
+      pausedAt ??= performance.now();
+      state.keys.clear();
+      document.exitPointerLock?.();
+      setRumble(false);
+      const name = state.scenario === 'fire' ? 'Yangın' : 'Deprem';
+      document.getElementById('summaryTitle').textContent = name + (state.completed ? ' · Oturum sonu' : ' · Ara rapor');
+      document.getElementById('resume').textContent = state.completed ? 'Kapat' : 'Devam et';
+      document.getElementById('summaryScore').textContent = '';
+      const body = document.getElementById('summaryBody');
+      body.textContent = 'Hesaplanıyor…';
+      summary.showModal();
+      try {
+        const user = player.value;
+        const response = await fetch(state.completed ? '/api/complete' : '/api/summary', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(buildSessionPayload())
+        });
+        if (!response.ok) throw new Error();
+        const report = await response.json();
+        if (version === reportVersion) describeReport(report);
+        if (report.plan && user === player.value) loadBackendData();
+      } catch {
+        if (version === reportVersion) body.textContent = 'Rapor alınamadı. Sunucuyu kontrol edip R ile yeniden dene.';
+      }
+    }
+    document.getElementById('btnReport').onclick = showReport;
+    document.getElementById('resume').onclick = () => summary.close();
+    document.getElementById('printReport').onclick = () => window.print();
+    document.getElementById('restart').onclick = () => summary.close('restart');
+    summary.onclose = () => {
+      reportVersion++;
+      prevTime = performance.now();
+      const restart = summary.returnValue === 'restart';
+      summary.returnValue = '';
+      if (restart) startScenario(state.scenario);
+      else if (!state.completed) {
+        state.startMs += prevTime - pausedAt;
+        pausedAt = null;
+      }
+    };
 
     function interactNearby() {
       if (!state.nearby || state.completed) return;
@@ -929,6 +1241,7 @@
       }
       if (item.id === 'USE_EXTINGUISHER') {
         state.fireExtinguished = true; playSpraySound(); fireGroup.visible = false;
+        fireLight.intensity = 0;
         recordEvent('USE_EXTINGUISHER', item.zone, false, item.name, 'PASS yöntemiyle başlangıç yangını söndürüldü');
         return;
       }
@@ -959,13 +1272,19 @@
       }
     });
     window.addEventListener('keydown', e => {
-      const k = e.key.toLowerCase(); state.keys.add(k);
+      if (summary.open || e.target === player || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (state.completed && !['1', '2', 'r'].includes(k)) return;
+      state.keys.add(k);
+      if (k === 'h') requestHint();
+      if (k === 'r') showReport();
       if (k === 'c') state.crouching = !state.crouching;
       if (k === '1') startScenario('earthquake');
       if (k === '2') startScenario('fire');
       if (k === 'e') interactNearby();
     });
     window.addEventListener('keyup', e => state.keys.delete(e.key.toLowerCase()));
+    window.addEventListener('blur', () => state.keys.clear());
 
     document.getElementById('btnEq').onclick = () => { ensureAudio(); startScenario('earthquake'); };
     document.getElementById('btnFire').onclick = () => { ensureAudio(); startScenario('fire'); };
@@ -977,25 +1296,35 @@
       if (!audioEnabled) setRumble(false);
     };
     document.getElementById('btnExport').onclick = async () => {
-      const res = await fetch('/api/export', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildSessionPayload())
-      });
-      const out = await res.json();
-      document.getElementById('saveNote').textContent = `Kaydedildi: ${out.saved_to}`;
-            await loadBackendData();
+      const session = buildSessionPayload();
+      const note = document.getElementById('saveNote');
+      try {
+        const res = await fetch('/api/export', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(session)
+        });
+        if (!res.ok) throw new Error();
+        if (state.sessionId === session.session_id) note.textContent = 'JSON kaydedildi';
+      } catch {
+        if (state.sessionId === session.session_id) note.textContent = 'Kayıt başarısız';
+        return;
+      }
+      await loadBackendData();
     };
 
+    let profileVersion = 0;
     async function loadBackendData() {
-      const [mRes, rRes] = await Promise.all([
-        fetch('/api/mastery'),
-        fetch('/api/rag')
-      ]);
-
-      const mData = await mRes.json();
-      const rData = await rRes.json();
-
-      state.ragChunks = rData.chunks || [];
+      const version = ++profileVersion;
+      let mData;
+      try {
+        const response = await fetch('/api/mastery?user_id=' + encodeURIComponent(player.value));
+        if (!response.ok) throw new Error();
+        mData = await response.json();
+      } catch {
+        if (version === profileVersion) document.getElementById('planText').textContent = 'Profil yüklenemedi.';
+        return;
+      }
+      if (version !== profileVersion) return;
 
       const personal = mData.personal_mastery;
       const bars = document.getElementById('masteryBars');
@@ -1004,6 +1333,7 @@
         `Mock AUC: ${mData.test_metrics?.roc_auc ?? '--'}`;
 
       if (personal) {
+        if (personal.plan) displayPlan(personal.plan);
         bars.innerHTML = `
           <div class="bar-head">
             <span>Kişisel BKT Tahmini</span>
@@ -1034,7 +1364,6 @@
         }
       }
 
-      renderRag();
     }
 
     // Minimap (Main Room + Hallway + Elevator + Descending Stairs)
@@ -1062,10 +1391,12 @@
       mm.fillStyle = '#60a5fa'; mm.fillRect(mx(WIN_X1), mz(-HALF_D) - 2, mx(WIN_X2) - mx(WIN_X1), 4);
       mm.fillStyle = state.doorOpened ? '#22c55e' : '#f59e0b';
       mm.fillRect(mx(-DOOR_W / 2), mz(HALF_D) - 2, mx(DOOR_W / 2) - mx(-DOOR_W / 2), 4);
-      // Desk & Fire
-      mm.fillStyle = '#92400e'; mm.fillRect(mx(-2.7), mz(-2.14), 30, 14);
-      if (state.scenario === 'fire' && !state.fireExtinguished) {
-        mm.fillStyle = '#f97316'; mm.beginPath(); mm.arc(mx(1.95), mz(-1.55), 5.5, 0, Math.PI * 2); mm.fill();
+      for (const item of layout.furniture) {
+        if (item.id === 'kit' && !kitGroup.visible) continue;
+        if (item.id === 'fire' && (state.scenario !== 'fire' || state.fireExtinguished)) continue;
+        mm.fillStyle = item.id === 'fire' ? '#ff7628' : '#72849c';
+        mm.fillRect(mx(item.x-item.width/2), mz(item.z-item.depth/2),
+          item.width*124/ROOM_W, item.depth*170/totalZ);
       }
       const px = mx(state.x), pz = mz(state.z);
       mm.fillStyle = '#38bdf8'; mm.beginPath(); mm.arc(px, pz, 4.2, 0, Math.PI * 2); mm.fill();
@@ -1074,19 +1405,27 @@
     }
 
     function resize() {
+      if (renderer.xr.isPresenting) return;
+      updateGraphics();
       const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
       renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     }
     window.addEventListener('resize', resize); resize();
 
     let prevTime = performance.now();
-    function animate(now) {
-      requestAnimationFrame(animate);
+    function setBanner(element, message) {
+      if (element.textContent !== message) element.textContent = message;
+    }
+
+    const vr = createVR({renderer, scene, camera, state, startScenario, interact:interactNearby, resize});
+    function animate(now, frame) {
+      if (pausedAt !== null) return;
       const dt = Math.min(0.05, (now - prevTime) / 1000);
       prevTime = now;
 
-      if (state.keys.has('arrowleft')) state.yaw += 1.9 * dt;
-      if (state.keys.has('arrowright')) state.yaw -= 1.9 * dt;
+      const inVR = renderer.xr.isPresenting;
+      if (!inVR && state.keys.has('arrowleft')) state.yaw += 1.9 * dt;
+      if (!inVR && state.keys.has('arrowright')) state.yaw -= 1.9 * dt;
 
       let fwd = 0, right = 0;
       if (state.keys.has('w') || state.keys.has('arrowup')) fwd += 1;
@@ -1094,10 +1433,15 @@
       if (state.keys.has('d')) right += 1;
       if (state.keys.has('a')) right -= 1;
 
-      const speed = state.crouching ? 1.2 : 2.55;
+      if (inVR) {
+        const input = vr.read(frame, resolveCollisions);
+        fwd = input.forward;
+        right = input.right;
+      }
+      const speed = state.crouching ? 1.2 : (inVR ? 1.65 : 2.55);
       let speedMps = 0;
       if (fwd !== 0 || right !== 0) {
-        const len = Math.hypot(fwd, right); fwd /= len; right /= len;
+        const len = Math.max(1, Math.hypot(fwd, right)); fwd /= len; right /= len;
         const nx = state.x + (-Math.sin(state.yaw) * fwd + Math.cos(state.yaw) * right) * speed * dt;
         const nz = state.z + (-Math.cos(state.yaw) * fwd - Math.sin(state.yaw) * right) * speed * dt;
         const [rx, rz] = resolveCollisions(nx, nz);
@@ -1106,26 +1450,33 @@
       }
 
       // Complete evacuation when walking DOWN the stairs onto the green safe landing!
-      if (state.doorOpened && !state.completed && state.z > STAIR_END_Z - 0.1) {
+      if (state.doorOpened && !state.completed && state.z > STAIR_END_Z && state.x >= STAIR_MIN_X && state.x <= STAIR_MAX_X) {
         state.completed = true;
         recordEvent('EVACUATE_EXIT', 'evacuation_stairs_bottom', false, 'SafeLanding', 'Tahliye merdivenlerinden inilerek güvenli çıkışa ulaşıldı!');
+        showReport();
       }
 
       const elapsed = tSec();
+      const active = state.shakingActive && elapsed < layout.shakingSeconds;
+      updateStreet(elapsed, active);
+      updateBooks(state.scenario === 'earthquake' ? elapsed : 0);
+      const swing = active ? Math.min(1, elapsed*2, layout.shakingSeconds-elapsed) : 0;
+      pendant.rotation.z = swing * Math.sin(elapsed*3.7) * 0.19;
+      for (const curtain of curtains) curtain.rotation.z = swing * Math.sin(elapsed*5.4) * 0.045;
       const banner = document.getElementById('statusBanner');
       const smokeVig = document.getElementById('smokeVignette');
 
       if (state.scenario === 'earthquake') {
         smokeVig.style.opacity = '0';
-        if (state.shakingActive && elapsed < 12) {
+        if (state.shakingActive && elapsed < layout.shakingSeconds) {
           setRumble(true);
           banner.style.display = 'block'; banner.className = 'status-banner';
-          banner.textContent = `DEPREM SARSINTISI (${(12 - elapsed).toFixed(0)}s) — PENCEREDEN UZAKLAŞ & MASAYA ÇÖMEL!`;
+          setBanner(banner, `DEPREM SARSINTISI (${(layout.shakingSeconds - elapsed).toFixed(0)}s) — PENCEREDEN UZAKLAŞ & MASAYA ÇÖMEL!`);
           monitorGroup.rotation.z = Math.sin(now * 0.045) * 0.08;
           shelfGroup.rotation.z = Math.sin(now * 0.038) * 0.035;
-          roomLight1.intensity = 2.6 + (Math.random() > 0.9 ? -1.4 : 0);
+          roomLight1.intensity = 2.6 + (shakeEnabled ? Math.sin(now * 0.009) * 0.14 : 0);
 
-          const dWin = Math.hypot(state.x - winCX, state.z - (-HALF_D));
+          const dWin = Math.hypot(state.x - THREE.MathUtils.clamp(state.x, WIN_X1, WIN_X2), state.z + HALF_D);
           if (!state.windowClearedLogged && dWin > 2.2) {
             state.windowClearedLogged = true;
             recordEvent('MOVE_AWAY_FROM_WINDOW', 'safe_inner', false, 'Window', 'Pencere cam riskinden uzaklaşıldı');
@@ -1139,29 +1490,29 @@
           setRumble(false); monitorGroup.rotation.z = 0; shelfGroup.rotation.z = 0; roomLight1.intensity = 3.0;
           recordEvent('SHAKING_STOPPED', 'room', false, 'Room', 'Sarsıntı durdu; kontrol sonrası merdivenlerden tahliye olun');
           banner.style.display = 'block'; banner.className = 'status-banner safe';
-          banner.textContent = 'SARSINTI DURDU — SİGORTA/ÇANTA KONTROLÜ YAP & MERDİVENLERDEN TAHLİYE OL!';
+          setBanner(banner, 'SARSINTI DURDU — SİGORTA/ÇANTA KONTROLÜ YAP & MERDİVENLERDEN TAHLİYE OL!');
         } else if (state.completed) {
           banner.style.display = 'block'; banner.className = 'status-banner safe';
-          banner.textContent = 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!';
+          setBanner(banner, 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!');
         } else if (state.doorOpened) {
           banner.style.display = 'block'; banner.className = 'status-banner safe';
-          banner.textContent = 'ASANSÖR KULLANMA! SAĞDAKİ TAHLİYE MERDİVENİNDEN AŞAĞI İNİN →';
+          setBanner(banner, 'ASANSÖR KULLANMA! SAĞDAKİ TAHLİYE MERDİVENİNDEN AŞAĞI İNİN →');
         }
       } else {
         setRumble(false); roomLight1.intensity = 2.2;
         banner.style.display = 'block';
         if (state.completed) {
           banner.className = 'status-banner safe';
-          banner.textContent = 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!';
+          setBanner(banner, 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!');
         } else if (state.doorOpened) {
           banner.className = 'status-banner safe';
-          banner.textContent = 'ASANSÖR KULLANMA! SAĞDAKİ TAHLİYE MERDİVENİNDEN AŞAĞI İNİN →';
+          setBanner(banner, 'ASANSÖR KULLANMA! SAĞDAKİ TAHLİYE MERDİVENİNDEN AŞAĞI İNİN →');
         } else if (state.fireExtinguished) {
           banner.className = 'status-banner safe';
-          banner.textContent = 'YANGIN KONTROL ALTINDA — KAPIYI KONTROL EDİP MERDİVENLERE YÖNELİN';
+          setBanner(banner, 'YANGIN KONTROL ALTINDA — KAPIYI KONTROL EDİP MERDİVENLERE YÖNELİN');
         } else {
           banner.className = 'status-banner';
-          banner.textContent = 'YANGIN ALARMI — ALARMA BAS, DUMAN ALTINDA ÇÖMEL, PASS UYGULA!';
+          setBanner(banner, 'YANGIN ALARMI — ALARMA BAS, DUMAN ALTINDA ÇÖMEL, PASS UYGULA!');
         }
 
         const inMainRoom = state.z < HALF_D;
@@ -1173,16 +1524,22 @@
         }
         if (!state.fireExtinguished) {
           fireLight.intensity = 3.8 + Math.sin(now * 0.025) * 1.3;
+          for (let i = 0; i < plume.length; i++) {
+            const rise = (now * 0.00052 + i / plume.length) % 1;
+            const drift = now * 0.002 + rise * 6;
+            plume[i].position.set(Math.sin(drift) * rise * 0.25, 0.86 + rise * 1.96, rise * 0.24);
+            plume[i].scale.setScalar(0.25 + rise * 1.25);
+          }
           for (const p of flameParticles) {
             const cyc = ((now * 0.001 * p.userData.speed + p.userData.phase) % 1);
             p.position.set(p.userData.ox * (1 - cyc * 0.5), 0.24 + cyc * 0.78, p.userData.oz * (1 - cyc * 0.5));
-            const s = (1 - cyc) * 1.2 + 0.15; p.scale.set(s, s * 1.45, s);
+            const s = (1 - cyc) * 1.2 + 0.15; p.scale.set(s * 0.25, s * 0.60, 1);
           }
         }
         for (const puff of smokePuffs) {
           puff.position.x += puff.userData.vx * dt; puff.position.z += puff.userData.vz * dt;
-          if (Math.abs(puff.position.x) > 2.5) puff.userData.vx *= -1;
-          if (Math.abs(puff.position.z) > 2.2) puff.userData.vz *= -1;
+          if (Math.abs(puff.position.x) > HALF_W - 0.4) puff.userData.vx *= -1;
+          if (Math.abs(puff.position.z) > HALF_D - 0.4) puff.userData.vz *= -1;
         }
         if (state.alarmTriggered) {
           const pulse = Math.sin(now * 0.015) > 0 ? 2.8 : 0.1;
@@ -1196,14 +1553,18 @@
       const floorY = getFloorHeightAt(state.x, state.z);
       const targetCamY = floorY + (state.crouching ? 0.92 : 1.66);
       state.curCamY += (targetCamY - state.curCamY) * Math.min(1, dt * 10);
-      const shakeX = state.shakingActive ? (Math.random() - 0.5) * 0.055 : 0;
-      const shakeY = state.shakingActive ? (Math.random() - 0.5) * 0.055 : 0;
-      camera.position.set(state.x + shakeX, state.curCamY + shakeY, state.z);
-      camera.rotation.order = 'YXZ'; camera.rotation.y = state.yaw; camera.rotation.x = state.pitch;
+      const amplitude = state.shakingActive && shakeEnabled ? 0.009 * Math.min(1, Math.max(0, layout.shakingSeconds - elapsed)) : 0;
+      const shakeX = amplitude * Math.sin(now * 0.023);
+      const shakeY = amplitude * Math.sin(now * 0.031);
+      if (!inVR) {
+        camera.position.set(state.x + shakeX, state.curCamY + shakeY, state.z);
+        camera.rotation.order = 'YXZ'; camera.rotation.y = state.yaw; camera.rotation.x = state.pitch;
+      }
 
       // Nearest interactable
-      state.nearby = null; let best = 1.55;
+      state.nearby = null; let best = layout.interactionRadius;
       for (const item of interactables) {
+        if (state.z > HALF_D && item.id !== 'USE_ELEVATOR') continue;
         if (!item.scenarios.includes(state.scenario)) continue;
         if (item.id === 'CHECK_DOOR_TEMP' && state.doorChecked) continue;
         if (item.id === 'OPEN_EXIT_DOOR' && (state.doorOpened || (state.scenario === 'fire' && !state.doorChecked))) continue;
@@ -1214,18 +1575,21 @@
       const promptEl = document.getElementById('interactPrompt'), chEl = document.getElementById('crosshair');
       if (state.nearby && !state.completed) {
         promptEl.style.display = 'block';
-        promptEl.textContent = `[E] Etkileşim: ${state.nearby.name}`;
+        const prompt = `[E] Etkileşim: ${state.nearby.name}`;
+        if (promptEl.textContent !== prompt) promptEl.textContent = prompt;
         chEl.classList.add('target');
         highlightRing.visible = true;
         highlightRing.position.set(state.nearby.pos.x, 0.025, state.nearby.pos.z);
         const s = 1 + Math.sin(now * 0.008) * 0.12; highlightRing.scale.set(s, s, 1);
       } else {
         promptEl.style.display = 'none'; chEl.classList.remove('target'); highlightRing.visible = false;
+        if (promptEl.textContent) promptEl.textContent = '';
       }
 
+      if (inVR) vr.place(floorY, hint.textContent);
       if (!state.completed && elapsed - state.lastPoseAt >= 0.2) {
         state.lastPoseAt = elapsed;
-        const hAnchor = state.scenario === 'fire' ? fireGroup.position : new THREE.Vector3(winCX, 1.5, -HALF_D);
+        const hAnchor = state.scenario === 'fire' ? fireGroup.position : new THREE.Vector3(THREE.MathUtils.clamp(state.x, WIN_X1, WIN_X2), 1.5, -HALF_D);
         state.poseSamples.push({
           t_sec: elapsed, x: Number(state.x.toFixed(3)), y: Number(state.curCamY.toFixed(2)), z: Number(state.z.toFixed(3)),
           yaw_deg: Number(((state.yaw * 180) / Math.PI).toFixed(1)), pitch_deg: Number(((state.pitch * 180) / Math.PI).toFixed(1)),
@@ -1235,17 +1599,23 @@
         document.getElementById('sampleCount').textContent = `${state.poseSamples.length} pose`;
       }
 
-      const zoneLabel = state.z >= STAIR_START_Z ? 'TAHLİYE MERDİVENİ' : (state.z > HALF_D ? 'KORİDOR' : 'ANA ODA');
-      document.getElementById('hudMeta').textContent =
-        `Senaryo: ${state.scenario.toUpperCase()} | Konum: ${zoneLabel} | Süre: ${elapsed.toFixed(1)}s | Duruş: ${state.crouching ? 'ÇÖMELİK' : 'AYAKTA'}`;
+      if (now - lastHud >= 100) {
+        lastHud = now;
+        updateHint(elapsed);
+        const zoneLabel = state.z >= STAIR_START_Z ? 'TAHLİYE MERDİVENİ' : (state.z > HALF_D ? 'KORİDOR' : 'ANA ODA');
+        const scenarioName = state.scenario === 'fire' ? 'YANGIN' : 'DEPREM';
+        document.getElementById('hudMeta').textContent =
+          `${scenarioName} · ${zoneLabel} · ${elapsed.toFixed(1)} sn · ${state.crouching ? 'ÇÖMELİK' : 'AYAKTA'}`;
 
-      drawMinimap();
+        drawMinimap();
+      }
       renderer.render(scene, camera);
     }
 
     loadBackendData();
+    renderer.compile(scene, camera);
     startScenario('earthquake');
-    requestAnimationFrame(animate);
+    renderer.setAnimationLoop(animate);
   </script>
 </body>
 </html>
