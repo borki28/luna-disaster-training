@@ -1,55 +1,69 @@
 {
   "project": "LUNA VR Disaster Training",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "official_rag_sources": [
     {
-      "id": "afad_deprem_rehberi",
-      "title": "AFAD Afet Farkındalık & Deprem Anı Davranış Rehberi",
-      "scenario": "earthquake",
-      "official_portal": "https://www.afad.gov.tr/egitim-dokumanlari",
-      "local_sample_pdf": "data/afad-pdfs/AFAD_Deprem_Egitim_Rehberi_Sample.pdf",
-      "target_components": ["Debrief Agent", "Agentic AI (Grounded Validation)", "Scoring Engine"]
-    },
-    {
-      "id": "afad_yangin_rehberi",
-      "title": "AFAD & Binaların Yangından Korunması — Yangın Müdahale ve Tahliye Rehberi",
-      "scenario": "fire",
-      "official_portal": "https://www.afad.gov.tr/brosurler",
-      "local_sample_pdf": "data/afad-pdfs/AFAD_Yangin_Egitim_Rehberi_Sample.pdf",
+      "id": "afad_official_pool",
+      "title": "AFAD Resmi Eğitim Kitapları, Broşürler ve Temel Eğitim Kılavuzları (9 PDF + 2 Rubrik Örneği)",
+      "scenarios": ["earthquake", "fire"],
+      "topics": ["earthquake", "fire", "evacuation", "first_aid", "preparedness"],
+      "official_portals": [
+        "https://www.afad.gov.tr/egitim-dokumanlari",
+        "https://www.afad.gov.tr/brosurler",
+        "https://www.afad.gov.tr/kitaplar",
+        "https://www.afad.gov.tr/temel-egitim-kitaplari",
+        "https://www.afad.gov.tr/ilk-yardim"
+      ],
+      "provenance_manifest": "data/afad-pdfs/sources.json",
+      "processed_chunks": "data/processed/afad_rag_chunks.jsonl",
+      "faiss_index": "data/processed/afad_faiss.index",
+      "chroma_store": "data/processed/afad_chroma",
+      "search_script": "data/scripts/rag_search.py",
       "target_components": ["Debrief Agent", "Agentic AI (Grounded Validation)", "Scoring Engine"]
     }
   ],
   "external_datasets": [
     {
       "name": "EdNet-KT1",
-      "platform": "Kaggle",
-      "url": "https://www.kaggle.com/datasets/terenceshin/ednet-kt1",
+      "platform": "Hugging Face / Kaggle",
+      "url": "https://huggingface.co/datasets/mgor/EDNet",
+      "kaggle_url": "https://www.kaggle.com/datasets/terenceshin/ednet-kt1",
       "components": ["Mastery Tracker", "Calibration Service", "Weakness Predictor"],
+      "local_sample_csv": "data/samples/ednet_kt1_sample.csv",
+      "local_sample_parquet": "data/samples/ednet_kt1_sample.parquet",
       "local_mock_equivalent": "data/samples/mock_kt_interactions.csv"
     },
     {
       "name": "ASSISTments 2012-2013",
       "platform": "Kaggle",
-      "url": "https://www.kaggle.com/datasets/new-world/assistments-data-set-2012-2013",
-      "components": ["Mastery Tracker", "Calibration Service"]
+      "url": "https://www.kaggle.com/datasets/nicolaswattiez/skillbuilder-data-2009-2010",
+      "alt_url": "https://www.kaggle.com/datasets/new-world/assistments-data-set-2012-2013",
+      "components": ["Mastery Tracker", "Calibration Service", "Hint Policy Compiler"],
+      "local_sample_csv": "data/samples/assistments_2012_sample.csv",
+      "local_sample_parquet": "data/samples/assistments_2012_sample.parquet"
     },
     {
       "name": "VREED (VR Eye-Tracking + ECG/GSR)",
       "platform": "Kaggle",
-      "url": "https://www.kaggle.com/datasets/1662971",
-      "components": ["Feature Extraction", "Persona Encoder"]
+      "url": "https://www.kaggle.com/datasets/lumaatabbaa/vr-eyes-emotions-dataset-vreed",
+      "components": ["Feature Extraction", "Persona Encoder"],
+      "local_sample_csv": "data/samples/vreed_multimodal_sample.csv",
+      "local_sample_parquet": "data/samples/vreed_multimodal_sample.parquet"
+    },
+    {
+      "name": "google/fleurs (tr_tr)",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/datasets/google/fleurs",
+      "components": ["Voice Gateway"],
+      "local_sample_csv": "data/samples/fleurs_tr_sample.csv",
+      "local_sample_parquet": "data/samples/fleurs_tr_sample.parquet"
     },
     {
       "name": "OULAD (Open University Learning Analytics)",
-      "platform": "Kaggle",
+      "platform": "Kaggle / UCI",
       "url": "https://www.kaggle.com/datasets/sikukira/open-university-learning-analytics-dataset",
       "components": ["Persona Encoder", "Weakness Predictor"]
-    },
-    {
-      "name": "google/fleurs (tr_tr) & BuzzASR/turkish",
-      "platform": "Hugging Face",
-      "url": "https://huggingface.co/datasets/google/fleurs",
-      "components": ["Voice Gateway"]
     }
-  ]
+  ],
+  "data_cards": "data/DATA_CARDS.md"
 }

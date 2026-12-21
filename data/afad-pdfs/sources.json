@@ -1,0 +1,141 @@
+[
+  {
+    "filename": "AFAD_Deprem_Nedir_Brosuru.pdf",
+    "title": "AFAD — Deprem Nedir? Broşürü",
+    "url": "https://www.afad.gov.tr/kurumlar/afad.gov.tr/39500/xfiles/deprem_nedir.pdf",
+    "source_page": "https://www.afad.gov.tr/brosurler",
+    "primary_scenario": "earthquake",
+    "topics": [
+      "earthquake",
+      "hazard_awareness"
+    ],
+    "size_bytes": 2440352,
+    "pages": 2,
+    "sha256": "a55171490660196ce8feb32e87a826dc216de37d36e2fb00d5339b4fe6fe9350"
+  },
+  {
+    "filename": "AFAD_Toplanma_Alanlari_Brosuru.pdf",
+    "title": "AFAD — Afet ve Acil Durum Toplanma Alanları Broşürü",
+    "url": "https://www.afad.gov.tr/kurumlar/afad.gov.tr/39521/xfiles/toplanma_alanlari.pdf",
+    "source_page": "https://www.afad.gov.tr/brosurler",
+    "primary_scenario": "earthquake",
+    "topics": [
+      "evacuation",
+      "assembly_area",
+      "earthquake",
+      "fire"
+    ],
+    "size_bytes": 3408518,
+    "pages": 2,
+    "sha256": "10fe988d91486c4f90d8b764a2f81c5272f7b052ceca03fa3a3a87ae1831335b"
+  },
+  {
+    "filename": "AFAD_Yonetmelik_Deprem_Brosuru.pdf",
+    "title": "AFAD — Türkiye Bina Deprem Yönetmeliği Broşürü",
+    "url": "https://www.afad.gov.tr/kurumlar/afad.gov.tr/39505/xfiles/yonetmelik_brosur.pdf",
+    "source_page": "https://www.afad.gov.tr/brosurler",
+    "primary_scenario": "earthquake",
+    "topics": [
+      "earthquake",
+      "structural_safety"
+    ],
+    "size_bytes": 820566,
+    "pages": 2,
+    "sha256": "e7fcfc3cc31bdd1d4d668c1f277477935fb42862c83925f5553bc6e946a24bb0"
+  },
+  {
+    "filename": "AFAD_Yapisal_Olmayan_Riskler_Kitabi.pdf",
+    "title": "AFAD — Yapısal Olmayan Risklerin Azaltılması",
+    "url": "https://www.afad.gov.tr/kurumlar/afad.gov.tr/3478/xfiles/yapisalolmayanriskler.pdf",
+    "source_page": "https://www.afad.gov.tr/kitaplar",
+    "primary_scenario": "earthquake",
+    "topics": [
+      "earthquake",
+      "non_structural_safety",
+      "preparedness"
+    ],
+    "size_bytes": 3657859,
+    "pages": 48,
+    "sha256": "915497478767b7f20551b809a06bcdb36cd824ea2492326ec3182a0d372f23e9"
+  },
+  {
+    "filename": "AFAD_Ilk_72_Saat_Rehberi.pdf",
+    "title": "AFAD — Afete Hazırlık ve İlk 72 Saat Rehberi",
+    "url": "https://www.afad.gov.tr/kurumlar/afad.gov.tr/3473/xfiles/ilk72saat1.pdf",
+    "source_page": "https://www.afad.gov.tr/kitaplar",
+    "primary_scenario": "earthquake",
+    "topics": [
+      "earthquake",
+      "fire",
+      "evacuation",
+      "preparedness",
+      "first_aid"
+    ],
+    "size_bytes": 4504596,
+    "pages": 68,
+    "sha256": "73aef269074cc25797a68589574ef05af2d28479effc0b6614343bd7fb132144"
+  },
+  {
+    "filename": "AFAD_Olagandisi_Durumlarda_Hayatta_Kalma.pdf",
+    "title": "AFAD — Olağandışı Durumlarda Hayatta Kalma",
+    "url": "https://www.afad.gov.tr/kurumlar/afad.gov.tr/3475/xfiles/olagandisi.pdf",
+    "source_page": "https://www.afad.gov.tr/kitaplar",
+    "primary_scenario": "earthquake",
+    "topics": [
+      "earthquake",
+      "fire",
+      "evacuation",
+      "first_aid"
+    ],
+    "size_bytes": 3253126,
+    "pages": 52,
+    "sha256": "1611b6a5b620b3537deb9804419a3a3fcf707a6a773c16b714b9c7eaa2def737"
+  },
+  {
+    "filename": "AFAD_Olay_Yeri_Yonetimi_2025.pdf",
+    "title": "AFAD — Olay Yeri Yönetimi Temel Eğitimi (2025)",
+    "url": "https://www.afad.gov.tr/kurumlar/afad.gov.tr/e_Kutuphane/Egitim_Dokumanalari/Temel-Egitim-Kitaplari/OLAY-YERİ-YÖNETİMİ-TEMEL-EĞİTİMİ-220925.pdf",
+    "source_page": "https://www.afad.gov.tr/temel-egitim-kitaplari",
+    "primary_scenario": "earthquake",
+    "topics": [
+      "evacuation",
+      "first_aid",
+      "incident_command"
+    ],
+    "size_bytes": 1575870,
+    "pages": 86,
+    "sha256": "6899b06fe54772cf47133024fb5c4ee1c8e79e07ab2efa00d2c901ce133626dc"
+  },
+  {
+    "filename": "AFAD_Yangin_Temel_Egitimi_2025.pdf",
+    "title": "AFAD — Yangın Temel Eğitimi (2025)",
+    "url": "https://www.afad.gov.tr/kurumlar/afad.gov.tr/e_Kutuphane/Egitim_Dokumanalari/Temel-Egitim-Kitaplari/YANGIN-TEMEL-EĞİTİMİ.pdf",
+    "source_page": "https://www.afad.gov.tr/temel-egitim-kitaplari",
+    "primary_scenario": "fire",
+    "topics": [
+      "fire",
+      "evacuation",
+      "extinguisher",
+      "first_aid"
+    ],
+    "size_bytes": 19996216,
+    "pages": 207,
+    "sha256": "cd5b86f3ae26cf8288c9f51ab17b1bdabc434e0e9ed1f3d25c8968b8ade5c771"
+  },
+  {
+    "filename": "AFAD_Enkazda_Arama_Kurtarma_2025.pdf",
+    "title": "AFAD — Enkazda Arama ve Kurtarma Temel Eğitimi (2025)",
+    "url": "https://www.afad.gov.tr/kurumlar/afad.gov.tr/e_Kutuphane/Egitim_Dokumanalari/Temel-Egitim-Kitaplari/ENKAZDA-ARAMA-VE-KURTARMA-TEMEL-EĞİTİMİ-2025-.pdf",
+    "source_page": "https://www.afad.gov.tr/temel-egitim-kitaplari",
+    "primary_scenario": "earthquake",
+    "topics": [
+      "earthquake",
+      "first_aid",
+      "evacuation",
+      "search_rescue"
+    ],
+    "size_bytes": 19682454,
+    "pages": 186,
+    "sha256": "ec854b55dcb0e10cff71072984d42b77a4219d83695b48b3cb26caec1d21b2a0"
+  }
+]
