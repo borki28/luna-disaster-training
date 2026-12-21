@@ -403,6 +403,8 @@
     import { createVoiceAssistant } from './voice.js';
     import { createRealismEffects } from './realism.js';
     import { SCENARIO_VARIATIONS, pickVariation } from './scenarios.js';
+    import { createFirstPersonArms } from './arms.js';
+    import { applyVisualTheme } from './themes.js';
 
     const layout = await (await fetch('./apartment.json')).json();
     const {width: ROOM_W, depth: ROOM_D, height: WALL_H} = layout.room;
@@ -603,7 +605,7 @@
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     const quality = document.getElementById('btnQuality');
     const motion = document.getElementById('btnMotion');
-    let detailed = localStorage.getItem('lunaQuality') === 'high';
+    let detailed = localStorage.getItem('lunaQuality') !== 'fast';
     let shakeEnabled = localStorage.getItem('lunaShake') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     function updateGraphics() {
       renderer.setPixelRatio(detailed ? Math.min(devicePixelRatio, 1.5) : Math.min(1, 1600 / canvas.parentElement.clientWidth));
@@ -631,7 +633,8 @@
     scene.environment = createRoomEnvMap(renderer);
 
     const camera = new THREE.PerspectiveCamera(76, 1, 0.05, 80);
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x3b3026, 0.58));
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3b3026, 0.58);
+    scene.add(hemiLight);
 
     // Room lighting
     const roomLight1 = new THREE.PointLight(0xffdaac, 3.0, 14, 1.35);
@@ -650,9 +653,18 @@
     sofaLampLight.position.set(furniture.lamp.x, 1.55, furniture.lamp.z);
     scene.add(sofaLampLight);
 
-    // Moonlight streaming through the real open window!
-    const moonLight = new THREE.DirectionalLight(0x96bcff, 0.48);
+    // Sun / Moonlight streaming through the real open window with soft furniture shadows!
+    const moonLight = new THREE.DirectionalLight(0x96bcff, 0.95);
     moonLight.position.set(4, 9, -16);
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.set(1024, 1024);
+    moonLight.shadow.camera.near = 2;
+    moonLight.shadow.camera.far = 36;
+    moonLight.shadow.camera.left = -7;
+    moonLight.shadow.camera.right = 7;
+    moonLight.shadow.camera.top = 7;
+    moonLight.shadow.camera.bottom = -7;
+    moonLight.shadow.bias = -0.0005;
     scene.add(moonLight);
 
     // Hallway & Stairwell lighting
@@ -668,12 +680,13 @@
     alarmLight.position.set(1.15, 1.8, HALF_D - 0.25);
     scene.add(alarmLight);
 
-    // Player emergency flashlight (SpotLight attached to camera for blackout / night cases)
+    // Player emergency flashlight (SpotLight aligned to right hand 3D torch)
     const flashlight = new THREE.SpotLight(0xfff4d6, 0, 14, Math.PI / 5.2, 0.45, 1.2);
-    flashlight.position.set(0, -0.06, 0);
-    flashlight.target.position.set(0, -0.15, -3);
+    flashlight.position.set(0.21, -0.15, -0.46);
+    flashlight.target.position.set(0.05, -0.18, -3.5);
     camera.add(flashlight);
     camera.add(flashlight.target);
+    const arms = createFirstPersonArms(camera);
     let flashlightOn = false;
     let realism = null;
     function setFlashlight(on) {
@@ -1315,6 +1328,10 @@
       setPosture('stand');
       setFlashlight(false);
       const lightMul = activeVariation.ambientLight ?? 1.0;
+      applyVisualTheme(activeVariation.theme, {
+        scene, renderer, hemiLight, sunLight: moonLight,
+        roomLight1, roomLight2, wallMat, accentWallMat, cityMaterial
+      });
       roomLight1.intensity = 3.0 * lightMul;
       roomLight2.intensity = 2.1 * lightMul;
       sofaLampLight.intensity = 2.4;
@@ -1572,6 +1589,7 @@
 
     function interactNearby() {
       if (!state.nearby || state.completed) return;
+      arms.triggerInteract();
       const item = state.nearby;
       if (item.id === 'USE_ELEVATOR') {
         recordEvent('USE_ELEVATOR', item.zone, true, 'Elevator', 'KRİTİK HATA (-25): Afette asansör kullanılmaz! Tahliye merdivenini kullanın.');
@@ -2077,6 +2095,12 @@
         camera.position.set(state.x + shakeX, state.curCamY + shakeY + headBob, state.z);
         camera.rotation.order = 'YXZ'; camera.rotation.y = state.yaw; camera.rotation.x = state.pitch;
       }
+      const dDeskNow = Math.hypot(state.x - deskGroup.position.x, state.z - deskGroup.position.z);
+      const dropCoverActive = state.scenario === 'earthquake' && state.shakingActive && state.crouching && dDeskNow < 1.65;
+      arms.update({
+        dt, now, posture: state.posture, sprinting: state.sprinting,
+        speedMps, walkPhase: state.walkPhase, flashlightOn, dropCoverActive, inVR
+      });
 
       // Nearest interactable
       state.nearby = null; let best = layout.interactionRadius;

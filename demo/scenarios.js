@@ -7,6 +7,7 @@ export const SCENARIO_VARIATIONS = {
     {
       id: 'eq_night_blackout',
       label: 'Gece · Elektrik Kesintisi',
+      theme: 'night_storm',
       brief: 'Pencere yakınında yakalandın; S-dalgası zirvesinde elektrikler kesilecek.',
       shakingSeconds: 13,
       pWaveSec: 2.2,
@@ -19,6 +20,7 @@ export const SCENARIO_VARIATIONS = {
     {
       id: 'eq_strong_aftershock',
       label: 'Şiddetli Sarsıntı + Artçı',
+      theme: 'dusk_amber',
       brief: 'Yemek alanında yakalandın; tahliye hazırlığında kısa bir artçı sarsıntı gelecek.',
       shakingSeconds: 11,
       pWaveSec: 1.6,
@@ -31,6 +33,7 @@ export const SCENARIO_VARIATIONS = {
     {
       id: 'eq_daylight_long',
       label: 'Uzun Süreli Şiddetli Deprem',
+      theme: 'daylight_bright',
       brief: 'Salon ortasında uzun süreli güçlü yanal sarsıntı; kırık cam ve devrilen eşyalara dikkat.',
       shakingSeconds: 15,
       pWaveSec: 2.5,
@@ -43,6 +46,7 @@ export const SCENARIO_VARIATIONS = {
     {
       id: 'eq_sudden_jolt',
       label: 'Ön Uyarısız Ani S-Dalgası',
+      theme: 'sunset_home',
       brief: 'P-dalgası neredeyse yok; ilk saniyede şiddetli sarsıntı ve erken elektrik kesintisi.',
       shakingSeconds: 12,
       pWaveSec: 0.5,
@@ -57,6 +61,7 @@ export const SCENARIO_VARIATIONS = {
     {
       id: 'fire_dense_smoke',
       label: 'Yoğun Duman · Sürünme',
+      theme: 'dusk_amber',
       brief: 'Duman hızla tavanı kaplıyor; çömelerek [C] veya sürünerek [X] görüşü aç.',
       shakingSeconds: 0,
       blackoutAt: null,
@@ -68,6 +73,7 @@ export const SCENARIO_VARIATIONS = {
     {
       id: 'fire_night_blackout',
       label: 'Gece Yangını · Elektrik Kesintisi',
+      theme: 'night_storm',
       brief: 'Kısa süre sonra elektrikler kesilecek; el feneri [F] ve alev ışığıyla tahliye ol.',
       shakingSeconds: 0,
       blackoutAt: 4.5,
@@ -79,6 +85,7 @@ export const SCENARIO_VARIATIONS = {
     {
       id: 'fire_rapid_spread',
       label: 'Hızlı Büyüyen Başlangıç Yangını',
+      theme: 'daylight_bright',
       brief: 'Alevler hızla büyüyor; vakit kaybetmeden alarm + PASS söndürücü uygula.',
       shakingSeconds: 0,
       blackoutAt: null,

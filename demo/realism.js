@@ -137,7 +137,7 @@ export function createRealismEffects({
     side: THREE.DoubleSide,
   });
   const flashlightCone = new THREE.Mesh(coneGeo, coneMat);
-  flashlightCone.position.set(0, -0.07, -0.15);
+  flashlightCone.position.set(0.21, -0.15, -0.52);
   flashlightCone.visible = false;
   camera.add(flashlightCone);
 
