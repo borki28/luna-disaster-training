@@ -25,6 +25,7 @@ export function neighborhood(scene, layout) {
   }
   block(street, metal, 0, -0.12, -12, 60, 0.22, 27);
   const buildings = [];
+  const wallMaterials = [];
   for (const [x,z,height,angle,tint] of [
     [-11.8,-14.8,15,0.12,0xe4e9ff], [11.2,-16.5,14,-0.17,0xbacfff],
     [0.3,-22.5,8.5,-0.08,0xffd6c4]
@@ -41,6 +42,8 @@ export function neighborhood(scene, layout) {
     map.offset.y = 1 - map.repeat.y;
     faces.push(map);
     const wall = new THREE.MeshBasicMaterial({map, color:tint, toneMapped:false});
+    wall.userData.baseTint = new THREE.Color(tint);
+    wallMaterials.push(wall);
     block(body, wall, 0,height/2,0, 13,height,9);
     block(body, concrete, 0,height,0, 13.35,0.24,9.35);
     block(body, metal, 1,height+0.55,-1, 3,1,3);
@@ -78,7 +81,7 @@ export function neighborhood(scene, layout) {
     return puff;
   });
   let atRest = false;
-  return function update(time, active) {
+  function update(time, active) {
     if (!active && atRest) return;
     atRest = !active;
     const remaining = layout.shakingSeconds - time;
@@ -110,5 +113,13 @@ export function neighborhood(scene, layout) {
       puff.scale.setScalar(0.4 + 5*age);
       puff.material.opacity = 0.65*envelope*Math.sin(age*Math.PI);
     });
+  }
+  update.setTheme = theme => {
+    const tint = new THREE.Color(theme.facadeTint ?? 0xffffff);
+    for (const wall of wallMaterials) {
+      wall.color.copy(wall.userData.baseTint).multiply(tint);
+    }
+    glow.color.setHex(theme.streetLampOn === false ? 0x6b7280 : 0xffdb99);
   };
+  return update;
 }

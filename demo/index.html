@@ -404,7 +404,12 @@
     import { createRealismEffects } from './realism.js';
     import { SCENARIO_VARIATIONS, pickVariation } from './scenarios.js';
     import { createFirstPersonArms } from './arms.js';
-    import { applyVisualTheme } from './themes.js';
+    import { applyVisualTheme, createBosphorusSkyMaterial } from './themes.js';
+    import { upgradeSceneWithGLB } from './models.js';
+    import { EffectComposer } from './vendor/postprocessing/EffectComposer.js';
+    import { RenderPass } from './vendor/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from './vendor/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from './vendor/postprocessing/OutputPass.js';
 
     const layout = await (await fetch('./apartment.json')).json();
     const {width: ROOM_W, depth: ROOM_D, height: WALL_H} = layout.room;
@@ -633,6 +638,11 @@
     scene.environment = createRoomEnvMap(renderer);
 
     const camera = new THREE.PerspectiveCamera(76, 1, 0.05, 80);
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(1280, 720), 0.22, 0.35, 0.9);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
     const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3b3026, 0.58);
     scene.add(hemiLight);
 
@@ -720,9 +730,7 @@
 
     const skyline = new THREE.TextureLoader().load('./bosphorus.png');
     skyline.colorSpace = THREE.SRGBColorSpace;
-    const cityMaterial = new THREE.MeshBasicMaterial({
-      map: skyline, fog: false, toneMapped: false, side: THREE.DoubleSide
-    });
+    const cityMaterial = createBosphorusSkyMaterial(skyline);
     const city = new THREE.CylinderGeometry(30, 30, 29, 96, 1, true, Math.PI * 0.5, Math.PI);
     const cityUV = city.attributes.uv;
     for (let i = 0; i < cityUV.count; i++) cityUV.setX(i, 1 - cityUV.getX(i));
@@ -849,10 +857,11 @@
 
     // Sturdy Desk + Monitor + Chair (NW corner — Earthquake Safe Zone)
     const deskGroup = new THREE.Group(); deskGroup.position.copy(locationOf('desk')); scene.add(deskGroup);
+    const deskFallback = new THREE.Group(); deskGroup.add(deskFallback);
     const deskWood = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#6b4226', '#4a2c16', false), roughness: 0.5 });
     const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.35 });
-    addMesh(new THREE.BoxGeometry(1.5, 0.06, 0.78), deskWood, 0, 0.76, 0, deskGroup);
-    for (const lx of [-0.68, 0.68]) for (const lz of [-0.33, 0.33]) addMesh(new THREE.BoxGeometry(0.055, 0.76, 0.055), darkMetal, lx, 0.38, lz, deskGroup);
+    addMesh(new THREE.BoxGeometry(1.5, 0.06, 0.78), deskWood, 0, 0.76, 0, deskFallback);
+    for (const lx of [-0.68, 0.68]) for (const lz of [-0.33, 0.33]) addMesh(new THREE.BoxGeometry(0.055, 0.76, 0.055), darkMetal, lx, 0.38, lz, deskFallback);
     const monitorGroup = new THREE.Group(); monitorGroup.position.set(-0.05, 0.79, -0.15); deskGroup.add(monitorGroup);
     addMesh(new THREE.BoxGeometry(0.58, 0.35, 0.03), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 }), 0, 0.24, 0, monitorGroup);
     addMesh(new THREE.PlaneGeometry(0.54, 0.31), new THREE.MeshBasicMaterial({map: skyline, toneMapped:false}), 0, 0.24, 0.018, monitorGroup, false);
@@ -861,17 +870,18 @@
 
     // Modern Sofa + Standing Floor Lamp (West Wall)
     const sofaGroup = new THREE.Group(); sofaGroup.position.copy(locationOf('sofa')); scene.add(sofaGroup);
+    const sofaFallback = new THREE.Group(); sofaGroup.add(sofaFallback);
     const fabric = new THREE.MeshStandardMaterial({ color: 0x31525b, roughness: 0.94 });
-    addMesh(new RoundedBoxGeometry(0.88, 0.23, 1.88, 3, 0.045), fabric, 0, 0.21, 0, sofaGroup);
+    addMesh(new RoundedBoxGeometry(0.88, 0.23, 1.88, 3, 0.045), fabric, 0, 0.21, 0, sofaFallback);
     for (const side of [-1, 1]) {
-      addMesh(new RoundedBoxGeometry(0.87, 0.38, 0.15, 3, 0.055), fabric, 0, 0.45, side * 0.86, sofaGroup);
-      addMesh(new RoundedBoxGeometry(0.69, 0.16, 0.78, 3, 0.065), fabric, 0.085, 0.385, side * 0.395, sofaGroup);
-      const back = addMesh(new RoundedBoxGeometry(0.21, 0.6, 0.81, 3, 0.08), fabric, -0.32, 0.61, side * 0.399, sofaGroup);
+      addMesh(new RoundedBoxGeometry(0.87, 0.38, 0.15, 3, 0.055), fabric, 0, 0.45, side * 0.86, sofaFallback);
+      addMesh(new RoundedBoxGeometry(0.69, 0.16, 0.78, 3, 0.065), fabric, 0.085, 0.385, side * 0.395, sofaFallback);
+      const back = addMesh(new RoundedBoxGeometry(0.21, 0.6, 0.81, 3, 0.08), fabric, -0.32, 0.61, side * 0.399, sofaFallback);
       back.rotation.z = 0.13;
       const linen = new THREE.MeshStandardMaterial({color: side > 0 ? 0xc26836 : 0xd9be8c});
-      const cushion = addMesh(new RoundedBoxGeometry(0.17, 0.39, 0.42, 4, 0.08), linen, -0.07, 0.62, side * 0.51, sofaGroup);
+      const cushion = addMesh(new RoundedBoxGeometry(0.17, 0.39, 0.42, 4, 0.08), linen, -0.07, 0.62, side * 0.51, sofaFallback);
       cushion.rotation.set(side * 0.23, side * 0.27, 0.45);
-      for (const x of [-0.32, 0.32]) addMesh(new THREE.CylinderGeometry(0.04, 0.03, 0.13), deskWood, x, 0.065, side * 0.78, sofaGroup);
+      for (const x of [-0.32, 0.32]) addMesh(new THREE.CylinderGeometry(0.04, 0.03, 0.13), deskWood, x, 0.065, side * 0.78, sofaFallback);
     }
     // Floor lamp next to sofa (grouped for spring-damper seismic sway)
     const lampGroup = new THREE.Group();
@@ -883,13 +893,14 @@
 
     // Tall Bookshelf (East Wall — rattles and drops books via rigid-body physics!)
     const shelfGroup = new THREE.Group(); shelfGroup.position.copy(locationOf('shelf')); scene.add(shelfGroup);
+    const shelfFallback = new THREE.Group(); shelfGroup.add(shelfFallback);
     const looseBooks = [];
-    addMesh(new THREE.BoxGeometry(0.035, 2.0, 1.05), deskWood, 0.17, 1.0, 0, shelfGroup);
-    for (const z of [-0.51, 0.51]) addMesh(new THREE.BoxGeometry(0.38, 2, 0.035), deskWood, 0, 1, z, shelfGroup);
+    addMesh(new THREE.BoxGeometry(0.035, 2.0, 1.05), deskWood, 0.17, 1.0, 0, shelfFallback);
+    for (const z of [-0.51, 0.51]) addMesh(new THREE.BoxGeometry(0.38, 2, 0.035), deskWood, 0, 1, z, shelfFallback);
     const covers = [0x183c4b, 0x98482b, 0x33594e, 0xc09852, 0xe0ccb4].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.65 }));
     for (let row = 0; row <= 4; row++) {
       const level = 0.06 + row * 0.48;
-      addMesh(new THREE.BoxGeometry(0.38, 0.04, 1.02), deskWood, 0, level, 0, shelfGroup);
+      addMesh(new THREE.BoxGeometry(0.38, 0.04, 1.02), deskWood, 0, level, 0, shelfFallback);
       if (row === 4) break;
       for (let b = 0; b < 8; b++) {
         const h = 0.23 + 0.11 * ((row * 3 + b * 7) % 5) / 4;
@@ -901,11 +912,14 @@
     }
 
     const plantGroup = new THREE.Group(); plantGroup.position.copy(locationOf('plant')); scene.add(plantGroup);
-    plantGroup.scale.setScalar(0.74);
-    addMesh(new THREE.CylinderGeometry(0.18, 0.13, 0.36, 16), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 }), 0, 0.18, 0, plantGroup);
-    const { curtains, wallFrames, deskProps } = dressRoom({ layout, furniture, scene, addMesh, deskGroup, plantGroup, darkMetal, trimMat, deskWood });
+    const plantFallback = new THREE.Group(); plantFallback.scale.setScalar(0.74); plantGroup.add(plantFallback);
+    addMesh(new THREE.CylinderGeometry(0.18, 0.13, 0.36, 16), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 }), 0, 0.18, 0, plantFallback);
+    const { curtains, wallFrames, deskProps } = dressRoom({ layout, furniture, scene, addMesh, deskGroup, plantGroup, plantFallback, darkMetal, trimMat, deskWood });
 
-    const { pendant, cabinetHinges, diningProps, coffeeProps, kitchenProps } = furnish({ scene, addMesh, furniture, deskWood, darkMetal, trimMat, height: WALL_H });
+    const {
+      pendant, pendantFallback, cabinetHinges, diningProps, coffeeProps, kitchenProps,
+      coffeeGroup, coffeeFallback, diningChairs, vaseGroup, vaseFallback
+    } = furnish({ scene, addMesh, furniture, deskWood, darkMetal, trimMat, height: WALL_H });
 
     // === 4B. RIGID-BODY & PENDULUM EARTHQUAKE PHYSICS WORLD ===
     const physics = createPhysicsWorld({ scene, layout, onImpact: playImpactSound });
@@ -1008,12 +1022,26 @@
 
     // Fire Extinguisher (SE corner)
     const extGroup = new THREE.Group(); extGroup.position.copy(locationOf('ext')); scene.add(extGroup);
+    const extFallback = new THREE.Group(); extGroup.add(extFallback);
     const extRed = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.35, roughness: 0.25 });
     const extBlack = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4 });
-    addMesh(new THREE.CylinderGeometry(0.1, 0.1, 0.54, 20), extRed, 0, 0.27, 0, extGroup);
-    addMesh(new THREE.SphereGeometry(0.1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), extRed, 0, 0.54, 0, extGroup);
-    addMesh(new THREE.CylinderGeometry(0.025, 0.025, 0.09, 12), extBlack, 0, 0.63, 0, extGroup);
-    addMesh(new THREE.BoxGeometry(0.15, 0.03, 0.032), extBlack, -0.06, 0.65, 0, extGroup);
+    addMesh(new THREE.CylinderGeometry(0.1, 0.1, 0.54, 20), extRed, 0, 0.27, 0, extFallback);
+    addMesh(new THREE.SphereGeometry(0.1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), extRed, 0, 0.54, 0, extFallback);
+    addMesh(new THREE.CylinderGeometry(0.025, 0.025, 0.09, 12), extBlack, 0, 0.63, 0, extFallback);
+    addMesh(new THREE.BoxGeometry(0.15, 0.03, 0.032), extBlack, -0.06, 0.65, 0, extFallback);
+
+    // Async upgrade of apartment furniture & props with CC0 GLB 3D PBR models
+    upgradeSceneWithGLB({
+      sofaGroup, sofaFallback,
+      deskGroup, deskFallback,
+      shelfGroup, shelfFallback,
+      plantGroup, plantFallback,
+      extGroup, extFallback,
+      coffeeGroup, coffeeFallback,
+      diningChairs,
+      vaseGroup, vaseFallback,
+      pendantGroup: pendant, pendantFallback,
+    });
 
     // Exit Door (Swings outward into the hallway!)
     const doorPivot = new THREE.Group(); doorPivot.position.set(-DOOR_W / 2, 0, HALF_D); scene.add(doorPivot);
@@ -1330,7 +1358,8 @@
       const lightMul = activeVariation.ambientLight ?? 1.0;
       applyVisualTheme(activeVariation.theme, {
         scene, renderer, hemiLight, sunLight: moonLight,
-        roomLight1, roomLight2, wallMat, accentWallMat, cityMaterial
+        roomLight1, roomLight2, wallMat, accentWallMat, cityMaterial,
+        setStreetTheme: updateStreet.setTheme,
       });
       roomLight1.intensity = 3.0 * lightMul;
       roomLight2.intensity = 2.1 * lightMul;
@@ -1835,7 +1864,10 @@
       if (renderer.xr.isPresenting) return;
       updateGraphics();
       const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
-      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      composer.setSize(w, h);
+      bloomPass.resolution.set(w, h);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
     }
     window.addEventListener('resize', resize); resize();
 
@@ -2152,7 +2184,8 @@
 
         drawMinimap();
       }
-      renderer.render(scene, camera);
+      if (detailed && !inVR) composer.render();
+      else renderer.render(scene, camera);
     }
 
     loadBackendData();

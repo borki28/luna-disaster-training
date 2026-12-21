@@ -81,19 +81,29 @@ export function furnish({ scene, addMesh, furniture, deskWood, darkMetal, trimMa
   // Dining table + chairs + dynamic plates & centerpiece vase
   const dining = group('dining');
   const coffee = group('coffee');
-  for (const [parent, w, d, h] of [[dining, 1.86, 0.87, 0.76], [coffee, 0.7, 1.26, 0.41]]) {
+  const coffeeFallback = new THREE.Group();
+  coffee.add(coffeeFallback);
+  for (const [parent, w, d, h] of [[dining, 1.86, 0.87, 0.76], [coffeeFallback, 0.7, 1.26, 0.41]]) {
     addMesh(new RoundedBoxGeometry(w, 0.068, d, 3, 0.029), wood, 0, h, 0, parent);
     for (const x of [-1, 1]) for (const z of [-1, 1]) {
       box(parent, darkMetal, x * (w / 2 - 0.1), h / 2, z * (d / 2 - 0.1), 0.05, h, 0.05);
     }
   }
+  const diningChairs = [];
   let plateIdx = 0;
   for (const side of [-1, 1]) for (const x of [-0.47, 0.47]) {
-    box(dining, sage, x, 0.46, side * 0.58, 0.42, 0.09, 0.43);
-    box(dining, sage, x, 0.7, side * 0.79, 0.42, 0.48, 0.054);
+    const chairGroup = new THREE.Group();
+    chairGroup.position.set(x, 0, side * 0.62);
+    dining.add(chairGroup);
+    const chairFallback = new THREE.Group();
+    chairGroup.add(chairFallback);
+    box(chairFallback, sage, 0, 0.46, -side * 0.04, 0.42, 0.09, 0.43);
+    box(chairFallback, sage, 0, 0.7, side * 0.17, 0.42, 0.48, 0.054);
     for (const dx of [-0.17, 0.17]) for (const dz of [-0.16, 0.16]) {
-      box(dining, wood, x + dx, 0.21, side * 0.58 + dz, 0.036, 0.43, 0.036);
+      box(chairFallback, wood, dx, 0.21, -side * 0.04 + dz, 0.036, 0.43, 0.036);
     }
+    diningChairs.push({ group: chairGroup, fallback: chairFallback, rotY: side > 0 ? Math.PI : 0 });
+
     const plate = addMesh(new THREE.CylinderGeometry(0.122, 0.092, 0.023, 32), porcelain, x, 0.806, side * 0.24, dining);
     diningProps.push({
       mesh: plate, halfHeight: 0.012, radius: 0.11, friction: 0.2 + plateIdx * 0.03, restitution: 0.26,
@@ -102,9 +112,12 @@ export function furnish({ scene, addMesh, furniture, deskWood, darkMetal, trimMa
     plateIdx++;
   }
 
-  const vase = addMesh(new THREE.CylinderGeometry(0.07, 0.115, 0.27, 32), sage, 0, 0.93, 0, dining);
+  const vaseGroup = new THREE.Group();
+  vaseGroup.position.set(0, 0.93, 0);
+  dining.add(vaseGroup);
+  const vaseFallback = addMesh(new THREE.CylinderGeometry(0.07, 0.115, 0.27, 32), sage, 0, 0, 0, vaseGroup);
   diningProps.push({
-    mesh: vase, halfHeight: 0.135, radius: 0.09, friction: 0.22, restitution: 0.25,
+    mesh: vaseGroup, halfHeight: 0.135, radius: 0.09, friction: 0.22, restitution: 0.25,
     material: 'ceramic', tippable: true, releaseDelay: 1.1
   });
 
@@ -121,12 +134,26 @@ export function furnish({ scene, addMesh, furniture, deskWood, darkMetal, trimMa
   const pendant = new THREE.Group();
   dining.add(pendant);
   pendant.position.y = height;
-  box(pendant, darkMetal, 0, -0.51, 0, 0.014, 1.02, 0.014);
-  addMesh(new THREE.CylinderGeometry(0.085, 0.32, 0.23, 36), brass, 0, -1.06, 0, pendant);
-  addMesh(new THREE.CylinderGeometry(0.29, 0.29, 0.014, 36), light, 0, -1.18, 0, pendant);
+  const pendantFallback = new THREE.Group();
+  pendant.add(pendantFallback);
+  box(pendantFallback, darkMetal, 0, -0.51, 0, 0.014, 1.02, 0.014);
+  addMesh(new THREE.CylinderGeometry(0.085, 0.32, 0.23, 36), brass, 0, -1.06, 0, pendantFallback);
+  addMesh(new THREE.CylinderGeometry(0.29, 0.29, 0.014, 36), light, 0, -1.18, 0, pendantFallback);
   const bulb = new THREE.PointLight(0xffbf76, 2.8, 5, 1.5);
   bulb.position.y = -1.22;
   pendant.add(bulb);
 
-  return { pendant, cabinetHinges, diningProps, coffeeProps, kitchenProps };
+  return {
+    pendant,
+    pendantFallback,
+    cabinetHinges,
+    diningProps,
+    coffeeProps,
+    kitchenProps,
+    coffeeGroup: coffee,
+    coffeeFallback,
+    diningChairs,
+    vaseGroup,
+    vaseFallback,
+  };
 }

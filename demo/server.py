@@ -121,6 +121,12 @@ def get_saved_mastery(user_id):
 
     return result
 class LunaDemoHandler(SimpleHTTPRequestHandler):
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".glb": "model/gltf-binary",
+        ".gltf": "model/gltf+json",
+    }
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(DEMO_DIR), **kwargs)
 

@@ -142,7 +142,7 @@ function makeArtworkTexture(palette) {
   });
 }
 
-export function dressRoom({ layout, furniture, scene, addMesh, deskGroup, plantGroup, darkMetal, trimMat, deskWood }) {
+export function dressRoom({ layout, furniture, scene, addMesh, deskGroup, plantGroup, plantFallback = plantGroup, darkMetal, trimMat, deskWood }) {
   const shade = paintedTexture(128, ctx => {
     const gradient = ctx.createRadialGradient(64, 64, 8, 64, 64, 64);
     gradient.addColorStop(0, '#140c06cf');
@@ -284,7 +284,7 @@ export function dressRoom({ layout, furniture, scene, addMesh, deskGroup, plantG
   for (let i = 0; i < 18; i++) {
     const angle = 2.4 * i;
     const length = 0.23 + 0.1 * (i % 4);
-    const leaf = addMesh(blade, leaves[i % 3], 0, 0.34, 0, plantGroup);
+    const leaf = addMesh(blade, leaves[i % 3], 0, 0.34, 0, plantFallback);
     leaf.rotation.set(0, angle, 0.28 + (i % 5) * 0.2, 'YXZ');
     leaf.translateY(length);
     leaf.scale.set(0.055, length, 0.016);
