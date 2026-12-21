@@ -375,5 +375,57 @@ class TestLunaPipeline(unittest.TestCase):
         elev = handle_voice_query("Depremde asansöre binebilir miyim?", state={"scenario": "earthquake"})
         self.assertIn("asansör", elev["speech_text"].lower())
         self.assertGreater(len(elev["citations"]), 0)
+        self.assertTrue(elev["guardian"]["passed"])
+
+    def test_guardian_blocks_unsafe_advice_and_hallucinations(self):
+        from components.guardian.validator import validate_text
+
+        unsafe = validate_text("Depremde hızlı çıkmak için asansörü kullan ve balkondan atla.")
+        self.assertFalse(unsafe.passed)
+        self.assertEqual(unsafe.status, "CORRECTED")
+        rule_ids = {v["rule_id"] for v in unsafe.violations}
+        self.assertIn("NO_ELEVATOR_IN_DISASTER", rule_ids)
+        self.assertIn("NO_JUMPING_BALCONY_WINDOW", rule_ids)
+        self.assertIn("asansör kesinlikle kullanılmaz", unsafe.sanitized_text.lower())
+
+        fake_cite = validate_text(
+            "Merdivenlerden in.",
+            citations=[{"chunk_id": "FAKE_CHUNK_999", "source_pdf": "Fake.pdf"}],
+            allowed_chunk_ids={"REAL_CHUNK_1"},
+        )
+        self.assertFalse(fake_cite.passed)
+        self.assertEqual(fake_cite.violations[0]["rule_id"], "UNGROUNDED_CITATION")
+
+        inconsistent = validate_text("Mükemmel, hatasız bir tahliye oldu!", critical_gate_passed=False)
+        self.assertFalse(inconsistent.passed)
+        self.assertEqual(inconsistent.violations[0]["rule_id"], "INCONSISTENT_PRAISE")
+
+        safe = validate_text(
+            "Afet sırasında asansör kesinlikle kullanılmaz; merdiven kullan.",
+            citations=[{"chunk_id": "REAL_CHUNK_1", "source_pdf": "AFAD.pdf"}],
+            allowed_chunk_ids={"REAL_CHUNK_1"},
+        )
+        self.assertTrue(safe.passed)
+        self.assertEqual(safe.grounded_citation_count, 1)
+
+    def test_debrief_agent_reverse_and_guardian_grounded(self):
+        from components.debrief_agent.debrief import generate_debrief
+
+        bad_session = {
+            "session_id": "debrief_err_001",
+            "user_id": "test_u",
+            "scenario": "earthquake",
+            "events": [
+                {"t_sec": 0.0, "action_id": "SIM_START", "zone": "center", "is_error": False},
+                {"t_sec": 3.0, "action_id": "USE_ELEVATOR", "zone": "hallway_elevator", "is_error": True, "details": "Asansör kullanıldı"},
+            ],
+        }
+        report = score_telemetry_session(bad_session)
+        debrief = generate_debrief(report, use_llm=False)
+        self.assertTrue(debrief["guardian"]["passed"])
+        self.assertGreater(debrief["guardian"]["grounded_citation_count"], 0)
+        self.assertGreater(len(debrief["coaching_items"]), 0)
+        self.assertTrue(debrief["reflective_question"])
+        self.assertTrue(debrief["coaching_items"][0]["citation"]["source_pdf"])
 if __name__ == "__main__":
     unittest.main()

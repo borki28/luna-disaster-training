@@ -196,6 +196,22 @@
     #summary p { line-height: 1.55; font-size: 14px; }
     #summary .scenario-btns { margin-top: 20px; }
     #summaryScore { font-size: 32px; color: var(--ok); padding: 12px 0; }
+    .guardian-pill {
+      display: inline-block; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; background: rgba(34,197,94,0.16); color: #4ade80;
+      border: 1px solid rgba(34,197,94,0.35);
+    }
+    .guardian-pill.warn { background: rgba(245,158,11,0.16); color: #fbbf24; border-color: rgba(245,158,11,0.35); }
+    .debrief-card {
+      margin-top: 8px; padding: 9px 11px; border-radius: 8px;
+      background: rgba(8,13,23,0.65); border-left: 3px solid var(--accent);
+    }
+    .debrief-cite { font-size: 11.5px; color: #fde68a; margin-top: 4px; }
+    .reflect-box {
+      margin-top: 8px; padding: 10px 12px; border-radius: 8px;
+      background: rgba(14,165,233,0.12); border: 1px solid rgba(56,189,248,0.32);
+      font-style: italic; color: #dff3ff;
+    }
     @media(max-width: 1300px) {
       body { grid-template-columns: minmax(0,1fr) 330px; }
       .status-banner { top: 165px; }
@@ -335,6 +351,7 @@
     <section id="summaryBody"></section>
     <div class="scenario-btns">
       <button id="resume" class="active">Devam et</button>
+      <button id="speakReport">Sesli Dinle</button>
       <button id="printReport">Yazdır / PDF</button>
       <button id="restart">Yeniden dene</button>
     </div>
@@ -1285,6 +1302,7 @@
       player.blur();
     };
 
+    let lastDebriefSpeech = '';
     function describeReport(report) {
       const metrics = report.metrics;
       const labels = new Map(EXPECTED_STEPS[report.scenario]);
@@ -1298,6 +1316,51 @@
         body.append(heading, text);
       }
       document.getElementById('summaryScore').textContent = report.final_score + ' / 100';
+
+      // S11 Debrief Agent + S13 Guardian Verification Block
+      const debrief = report.debrief;
+      lastDebriefSpeech = '';
+      if (debrief) {
+        const g = debrief.guardian || {};
+        const pill = document.createElement('div');
+        pill.className = 'guardian-pill' + (g.passed === false ? ' warn' : '');
+        const citeCount = g.grounded_citation_count || 0;
+        pill.textContent = g.passed === false
+          ? `S13 Guardian Düzeltildi · ${citeCount} AFAD kaynağı`
+          : `✓ S13 Guardian Doğrulandı · ${citeCount} AFAD kaynağı`;
+        body.append(pill);
+
+        section('Kişiselleştirilmiş AFAD değerlendirmesi (S11)', debrief.summary_text);
+        lastDebriefSpeech = debrief.summary_text;
+
+        for (const item of debrief.coaching_items || []) {
+          const card = document.createElement('div');
+          card.className = 'debrief-card';
+          const title = document.createElement('strong');
+          title.textContent = `${item.category} · ${item.title}`;
+          const adv = document.createElement('p');
+          adv.textContent = item.advice;
+          card.append(title, adv);
+          if (item.citation) {
+            const cite = document.createElement('div');
+            cite.className = 'debrief-cite';
+            cite.textContent = `AFAD Kaynak: ${item.citation.source_pdf.replaceAll('_', ' ')} · s. ${item.citation.page_start}`;
+            card.append(cite);
+          }
+          body.append(card);
+        }
+
+        if (debrief.reflective_question) {
+          const rHead = document.createElement('h3');
+          rHead.textContent = 'Yansıtıcı koçluk sorusu (ReVeRse)';
+          const rBox = document.createElement('div');
+          rBox.className = 'reflect-box';
+          rBox.textContent = debrief.reflective_question;
+          body.append(rHead, rBox);
+          lastDebriefSpeech += ' ' + debrief.reflective_question;
+        }
+      }
+
       const distance = metrics.distance_m === null ? 'Ölçüm bekleniyor' : metrics.distance_m + ' m';
       const reaction = metrics.first_action_sec === null ? 'Henüz yok' : metrics.first_action_sec + ' sn';
       section('Oturum analizi', `Süre ${metrics.duration_sec} sn · Yaklaşık yol ${distance} · İlk eylem ${reaction}`);
@@ -1354,6 +1417,9 @@
     }
     document.getElementById('btnReport').onclick = showReport;
     document.getElementById('resume').onclick = () => summary.close();
+    document.getElementById('speakReport').onclick = () => {
+      if (lastDebriefSpeech) voice.announce(lastDebriefSpeech, { urgent: true });
+    };
     document.getElementById('printReport').onclick = () => window.print();
     document.getElementById('restart').onclick = () => summary.close('restart');
     summary.onclose = () => {

@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 from typing import Optional
 
+from components.guardian.validator import validate_text
 from components.voice_gateway.asr import normalize_turkish_speech
 from data.scripts.rag_search import CHUNKS_PATH, search_afad_rules
 
@@ -112,6 +113,7 @@ def _rag_citations(query: str, scenario: Optional[str], chunks_path: Path = CHUN
     chosen = official[:2] if official else hits[:2]
     return [
         {
+            "chunk_id": h["chunk_id"],
             "source_pdf": h["source_pdf"],
             "page_start": h["page_start"],
             "section": h["section"],
@@ -119,6 +121,19 @@ def _rag_citations(query: str, scenario: Optional[str], chunks_path: Path = CHUN
         }
         for h in chosen
     ]
+
+
+def _guarded_response(intent: str, speech_text: str, client_action: Optional[str], citations: list[dict], t0: float) -> dict:
+    allowed = {c["chunk_id"] for c in citations if c.get("chunk_id")}
+    guard = validate_text(speech_text, citations=citations, allowed_chunk_ids=allowed) if speech_text else None
+    return {
+        "intent": intent,
+        "speech_text": guard.sanitized_text if guard else speech_text,
+        "client_action": client_action,
+        "citations": citations,
+        "guardian": guard.to_dict() if guard else {"passed": True, "status": "VERIFIED", "checks_run": [], "violations": [], "grounded_citation_count": 0},
+        "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+    }
 
 
 def handle_voice_query(
@@ -217,13 +232,7 @@ def handle_voice_query(
     for keywords, direct_answer, rule_scenario, rag_query in SAFETY_RULES:
         if any(k in norm for k in keywords):
             citations = _rag_citations(rag_query, scenario=rule_scenario, chunks_path=chunks_path)
-            return {
-                "intent": "afad_safety_qa",
-                "speech_text": direct_answer,
-                "client_action": None,
-                "citations": citations,
-                "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
-            }
+            return _guarded_response("afad_safety_qa", direct_answer, None, citations, t0)
 
     # 6. General AFAD RAG Q&A fallback
     citations = _rag_citations(transcript, scenario=scenario if scenario in ("earthquake", "fire") else None, chunks_path=chunks_path)
@@ -237,10 +246,4 @@ def handle_voice_query(
         step = _next_step_for_state(state)
         speech = STEP_SPEECH.get(step, "Şu anki senaryoda sakin kal ve güvenli tahliye adımlarını izle.")
 
-    return {
-        "intent": "afad_rag_qa",
-        "speech_text": speech,
-        "client_action": None,
-        "citations": citations,
-        "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
-    }
+    return _guarded_response("afad_rag_qa", speech, None, citations, t0)

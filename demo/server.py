@@ -32,6 +32,7 @@ sys.path.insert(
 )
 
 sys.path.insert(0, str(REPO_ROOT))
+from components.debrief_agent.debrief import generate_debrief
 from components.session_analysis import learning_plan, summarize
 from components.voice_gateway.asr import detect_asr_backends, load_fleurs_tr_summary
 from components.voice_gateway.assistant import handle_voice_query
@@ -190,7 +191,7 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
             self._send_json({"error": f"Invalid JSON: {exc}"}, status=400)
             return
 
-        if self.path in ("/api/live", "/api/summary", "/api/complete"):
+        if self.path in ("/api/live", "/api/summary", "/api/complete", "/api/debrief"):
             try:
                 report = score_telemetry_session(data)
                 if self.path != "/api/live":
@@ -198,6 +199,13 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
                 if self.path == "/api/complete":
                     save_completion(data, report)
                     report["plan"] = get_saved_mastery(data["user_id"])["plan"]
+                if self.path in ("/api/summary", "/api/complete", "/api/debrief"):
+                    report["debrief"] = generate_debrief(
+                        report,
+                        metrics=report.get("metrics"),
+                        plan=report.get("plan"),
+                        chunks_path=RAG_CHUNKS,
+                    )
                 self._send_json(report)
             except (KeyError, TypeError, ValueError) as exc:
                 self._send_json({"error": str(exc)}, 400)
