@@ -258,6 +258,10 @@ def handle_voice_query(
             speech = "Tahliyeyi tamamladın. Raporu açarak performans özetini inceleyebilirsin."
         elif state.get("aftershock_active"):
             speech = "Artçı sarsıntı sürüyor! Hemen C tuşuyla çömel, başını koru ve sarsıntı bitene kadar sabit kal."
+        elif state.get("hot_door_detected") and not state.get("door_sealed"):
+            speech = "Çıkış kapısı aşırı sıcak, kesinlikle açma! Kapı altını E tuşuyla ıslak havluyla kapatıp pencereden yardım sinyali ver."
+        elif state.get("hot_door_detected") and state.get("door_sealed"):
+            speech = "Kapı altı ıslak havluyla izole edildi. Şimdi kuzeydeki pencereye yaklaşıp E tuşuyla 112 ve itfaiyeye sinyal ver."
         elif state.get("door_opened"):
             speech = "Çıkış kapısı açık. Asansörü kullanmadan sağdaki tahliye merdivenlerinden yeşil alana in."
         else:

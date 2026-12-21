@@ -43,6 +43,17 @@ CRITICAL_ERROR_LIMITS = {
     "earthquake": 2,
     "fire": 2,
 }
+
+# Branching AFAD-valid crisis equivalents:
+# - Empty/faulty extinguisher recognized & bypassed -> satisfies USE_EXTINGUISHER
+# - Hot exit door -> Shelter-in-Place (SEAL_DOOR_GAP + SIGNAL_AT_WINDOW) satisfies EVACUATE_EXIT
+BRANCH_EQUIVALENTS = {
+    "fire": {
+        "USE_EXTINGUISHER": (("EXTINGUISHER_EMPTY_BYPASS",),),
+        "EVACUATE_EXIT": (("SEAL_DOOR_GAP", "SIGNAL_AT_WINDOW"),),
+    },
+    "earthquake": {},
+}
 SKILL_ACTIONS = {
     "earthquake": {
         "eq_drop_cover_hold": ("DROP_COVER_HOLD",),
@@ -123,6 +134,21 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
         elif aid not in first_seen_time:
             first_seen_time[aid] = float(ev["t_sec"])
 
+    # Resolve AFAD-valid branching crisis paths (e.g., Hot-Door Shelter-in-Place, Empty Extinguisher Bypass)
+    branch_path = "standard_evacuation"
+    effective_seen = dict(first_seen_time)
+    for target_action, alt_groups in BRANCH_EQUIVALENTS.get(scenario, {}).items():
+        if target_action in effective_seen:
+            continue
+        for group in alt_groups:
+            if all(act in first_seen_time for act in group):
+                effective_seen[target_action] = max(first_seen_time[act] for act in group)
+                if "SIGNAL_AT_WINDOW" in group:
+                    branch_path = "shelter_in_place_hot_door"
+                elif "EXTINGUISHER_EMPTY_BYPASS" in group and branch_path == "standard_evacuation":
+                    branch_path = "empty_extinguisher_evacuation"
+                break
+
     completed: Set[str] = set()
     missing_steps: List[str] = []
     order_violations: List[str] = []
@@ -133,17 +159,17 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
 
     for node in dag:
         if node.action_id == "SHAKING_STOPPED":
-            if node.action_id in first_seen_time:
+            if node.action_id in effective_seen:
                 completed.add(node.action_id)
             continue
 
-        if node.action_id not in first_seen_time:
+        if node.action_id not in effective_seen:
             missing_steps.append(node.action_id)
             continue
 
-        t_act = first_seen_time[node.action_id]
+        t_act = effective_seen[node.action_id]
         prereq_ok = all(
-            (p in first_seen_time and first_seen_time[p] <= t_act)
+            (p in effective_seen and effective_seen[p] <= t_act)
             for p in node.prerequisites
         )
 
@@ -230,8 +256,13 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
         "suppressed_repeat_count": len(error_events) - len(independent_error_events),
         "critical_error_limit": critical_error_limit,
         "critical_error_gate_passed": critical_gate_passed,
-                "skill_observations": build_skill_observations(
-            scenario, first_seen_time, error_events
+        "branch_path": branch_path,
+        "positive_reflexes": [
+            aid for aid in ("AFTERSHOCK_PROTECTED", "SEAL_DOOR_GAP", "SIGNAL_AT_WINDOW", "EXTINGUISHER_EMPTY_BYPASS")
+            if aid in first_seen_time
+        ],
+        "skill_observations": build_skill_observations(
+            scenario, effective_seen, error_events
         ),
         "rag_grounding_refs": rag_references,
     }

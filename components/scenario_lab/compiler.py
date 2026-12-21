@@ -140,6 +140,9 @@ def compile_real_case_scenario(
     dense_smoke = any(k in blob for k in ("duman", "otel", "kartalkaya", "otopark", "yurt", "koridor", "zehirli"))
     has_aftershock = any(k in blob for k in ("artçı", "ikinci", "tekrar", "7.6", "uzun"))
     sudden_jolt = any(k in blob for k in ("10 saniye", "aniden", "bir anda", "üşüme", "gecikmiş"))
+    empty_extinguisher = scenario == "fire" and any(k in blob for k in ("boş çıkan", "boş tüp", "empty_extinguisher", "tüp boş"))
+    hot_door = scenario == "fire" and any(k in blob for k in ("ıslak havlu", "kapı sıcak", "otel", "kartalkaya", "mahsur", "koridor duman"))
+    gas_leak_risk = scenario == "earthquake" and any(k in blob for k in ("gaz", "sigorta", "yangın", "6 şubat", "gölcük"))
 
     if is_night:
         theme = "night_storm"
@@ -167,6 +170,11 @@ def compile_real_case_scenario(
             "aftershockAt": (shaking_sec + 4.5) if has_aftershock else None,
             "spawn": base_spec["spawn"],
             "ambientLight": 0.88 if is_night else (1.12 if is_daylight else 1.0),
+            "crisisTwists": {
+                "hotDoor": False,
+                "emptyExtinguisher": False,
+                "gasLeakRisk": gas_leak_risk,
+            },
         }
     else:
         variation_3d = {
@@ -180,6 +188,11 @@ def compile_real_case_scenario(
             "fireGrowthRate": 0.03 if dense_smoke else 0.02,
             "spawn": base_spec["spawn"],
             "ambientLight": 0.82 if is_night else 0.96,
+            "crisisTwists": {
+                "hotDoor": hot_door,
+                "emptyExtinguisher": empty_extinguisher,
+                "gasLeakRisk": False,
+            },
         }
 
     base_spec["scenario_id"] = scenario_id

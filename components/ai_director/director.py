@@ -111,6 +111,8 @@ class AIDisasterDirector:
         blackout_active = bool(payload.get("blackout_active", False))
         fire_extinguished = bool(payload.get("fire_extinguished", False))
         door_opened = bool(payload.get("door_opened", False))
+        hot_door_detected = bool(payload.get("hot_door_detected", False))
+        door_sealed = bool(payload.get("door_sealed", False))
         posture = str(payload.get("posture", "stand"))
         completed = set(payload.get("completed_actions", []))
         fired_injects = set(payload.get("fired_injects", []))
@@ -184,7 +186,13 @@ class AIDisasterDirector:
         reason_tr = "Oyuncu akışı izleniyor; ek müdahale gerekmedi."
 
         # --- 1. SAFETY-FIRST COACHING INTERVENTIONS (when player is at risk / frozen / panicking) ---
-        if door_opened and dist_elevator < 2.0 and "COACH_ELEVATOR_WARN" not in fired_injects:
+        if hot_door_detected and not door_sealed and "COACH_HOT_DOOR_BRANCH" not in fired_injects:
+            inject_event = "COACH_CALM_INTERVENTION"
+            inject_payload = {"tag": "COACH_HOT_DOOR_BRANCH", "urgency": "high"}
+            coach_message = "Kapı aşırı sıcak! Kapıyı kesinlikle açma — kapı altını ıslak havluyla kapat (E) ve pencereden kurtarma sinyali ver."
+            reason_tr = "Sıcak kapı tespit edildi; AFAD Oda İzolasyonu (Shelter-in-Place) alternatif kararına yönlendirildi."
+
+        elif door_opened and dist_elevator < 2.0 and "COACH_ELEVATOR_WARN" not in fired_injects:
             inject_event = "COACH_CALM_INTERVENTION"
             inject_payload = {"tag": "COACH_ELEVATOR_WARN", "urgency": "high"}
             coach_message = "Dur! Asansör afet anında ölümcül tuzaktır; hemen sağdaki yeşil tahliye merdivenine yönel."

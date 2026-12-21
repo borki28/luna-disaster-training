@@ -79,6 +79,24 @@ ACTION_META = {
         "rag_query": "deprem yangın asansör kullanılmamalı merdiven tahliye",
         "reflection": "Afet anında asansör kabininde mahsur kalmanın yaratacağı riskleri göz önüne alarak bir sonraki denemede hangi rotayı izleyeceksin?",
     },
+    "HOT_DOOR_OPENED": {
+        "label": "Sıcak Kapıyı Açmama (Oda İzolasyonu)",
+        "advice": "Elinin tersiyle kontrol ettiğin çıkış kapısı aşırı sıcaksa koridorda yoğun duman/alev vardır; kapıyı asla açma, altını ıslak havluyla kapatıp pencereden 112'ye sinyal ver.",
+        "rag_query": "yangın kapı sıcaksa açma ıslak havlu pencere yardım bekle",
+        "reflection": "Çıkış kapısının aşırı sıcak olduğunu fark ettiğinde alternatif oda izolasyonu kararına nasıl geçebilirsin?",
+    },
+    "SEAL_DOOR_GAP": {
+        "label": "Kapı Altını Islak Havluyla İzole Etme",
+        "advice": "Koridor dumanlı veya kapı sıcaksa kapı altındaki boşluğu ıslak havluyla kapatarak zehirli dumanın odaya sızmasını geciktir.",
+        "rag_query": "yangın kapı altı ıslak havlu duman sızması engelleme",
+        "reflection": "Oda izolasyonu sırasında kapı altını kapatmak sana kurtarma ekibi gelene kadar ne kadar kritik süre kazandırır?",
+    },
+    "SIGNAL_AT_WINDOW": {
+        "label": "Pencereden Kurtarma Sinyali Verme",
+        "advice": "Tahliye yolu kapandığında balkondan atlamadan pencereden el feneri veya bez sallayarak 112 ve itfaiye ekiplerine konumunu bildir.",
+        "rag_query": "yangın mahsur kalma pencereden yardım çağırma 112 itfaiye",
+        "reflection": "Tahliye yolu kapalıyken panikle atlamak yerine pencereden görünür sinyal vermek neden hayati önem taşır?",
+    },
 }
 
 

@@ -689,6 +689,57 @@ class TestLunaPipeline(unittest.TestCase):
         )
         self.assertIn("artçı", v_aftershock["speech_text"].lower())
 
+    def test_branching_crisis_dag_paths_and_real_case_twists(self) -> None:
+        from components.scenario_lab.compiler import compile_real_case_scenario
+
+        # 1) Hot-door Shelter-in-Place branch completes Fire DAG at 100/100!
+        shelter_session = {
+            "session_id": "fire_branch_hot_door",
+            "user_id": "test_user",
+            "scenario": "fire",
+            "duration_sec": 34.0,
+            "events": [
+                {"t_sec": 0.0, "action_id": "SIM_START", "is_error": False},
+                {"t_sec": 4.0, "action_id": "TRIGGER_FIRE_ALARM", "is_error": False},
+                {"t_sec": 6.0, "action_id": "CROUCH_BELOW_SMOKE", "is_error": False},
+                {"t_sec": 12.0, "action_id": "EXTINGUISHER_EMPTY_BYPASS", "is_error": False},
+                {"t_sec": 18.0, "action_id": "CHECK_DOOR_TEMP", "is_error": False},
+                {"t_sec": 22.0, "action_id": "SEAL_DOOR_GAP", "is_error": False},
+                {"t_sec": 30.0, "action_id": "SIGNAL_AT_WINDOW", "is_error": False},
+            ],
+        }
+        report = score_telemetry_session(shelter_session)
+        self.assertEqual(report["final_score"], 100.0)
+        self.assertEqual(report["branch_path"], "shelter_in_place_hot_door")
+        self.assertIn("EVACUATE_EXIT", report["completed_actions"])
+        self.assertIn("USE_EXTINGUISHER", report["completed_actions"])
+        self.assertIn("SEAL_DOOR_GAP", report["positive_reflexes"])
+        self.assertIn("SIGNAL_AT_WINDOW", report["positive_reflexes"])
+
+        # 2) Opening a hot door anyway triggers a -25 critical error penalty
+        bad_hot_door = {
+            "session_id": "fire_branch_hot_door_fail",
+            "user_id": "test_user",
+            "scenario": "fire",
+            "duration_sec": 25.0,
+            "events": [
+                {"t_sec": 0.0, "action_id": "SIM_START", "is_error": False},
+                {"t_sec": 4.0, "action_id": "TRIGGER_FIRE_ALARM", "is_error": False},
+                {"t_sec": 12.0, "action_id": "CHECK_DOOR_TEMP", "is_error": False},
+                {"t_sec": 14.0, "action_id": "HOT_DOOR_OPENED", "is_error": True, "details": "Sıcak kapı açıldı"},
+            ],
+        }
+        bad_report = score_telemetry_session(bad_hot_door)
+        self.assertEqual(bad_report["penalized_error_count"], 1)
+        self.assertGreaterEqual(bad_report["total_penalty"], 25.0)
+
+        # 3) Compiled real-life cases activate authentic crisis twists
+        esenyurt = compile_real_case_scenario("fire_real_06_orhan_coban")
+        self.assertTrue(esenyurt["variation_3d"]["crisisTwists"]["emptyExtinguisher"])
+
+        kartalkaya = compile_real_case_scenario("fire_real_04_alper_erken_nama")
+        self.assertTrue(kartalkaya["variation_3d"]["crisisTwists"]["hotDoor"])
+
 
 if __name__ == "__main__":
     unittest.main()

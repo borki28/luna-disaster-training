@@ -1085,6 +1085,19 @@
     const exitSignTex = makeSignTexture('ÇIKIŞ / EXIT', '#15803d', '#ffffff', 32);
     addMesh(new THREE.BoxGeometry(0.62, 0.2, 0.04), new THREE.MeshStandardMaterial({ map: exitSignTex, emissive: 0x16a34a, emissiveIntensity: 0.65 }), 0, DOOR_H + 0.3, HALF_D - 0.09, scene, false);
 
+    // Branching Fire Crisis Visuals: Hot-Door thermal seam glow & 3D Wet Towel door-gap seal
+    const hotDoorGlowMat = new THREE.MeshBasicMaterial({ color: 0xff3b1f, transparent: true, opacity: 0.0 });
+    const hotDoorSeam = addMesh(new THREE.BoxGeometry(DOOR_W, 0.05, 0.04), hotDoorGlowMat, 0, 0.03, HALF_D - 0.07, scene, false);
+    const hotDoorLight = new THREE.PointLight(0xff3300, 0, 3.2);
+    hotDoorLight.position.set(0, 1.0, HALF_D - 0.25);
+    scene.add(hotDoorLight);
+    const wetTowelMesh = addMesh(
+      new RoundedBoxGeometry(DOOR_W - 0.06, 0.085, 0.14, 3, 0.032),
+      new THREE.MeshStandardMaterial({ color: 0x3b6e8c, roughness: 0.92 }),
+      0, 0.045, HALF_D - 0.11, scene, true
+    );
+    wetTowelMesh.visible = false;
+
     // --- Fire & Smoke Particle Systems ---
     const fireGroup = new THREE.Group(); fireGroup.position.copy(locationOf('fire')); scene.add(fireGroup);
     addMesh(new THREE.CylinderGeometry(0.2, 0.15, 0.34, 16), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.7 }), 0, 0.17, 0, fireGroup);
@@ -1196,6 +1209,8 @@
       { id: 'TRIGGER_FIRE_ALARM', name: 'Yangın Alarm Butonu', zone: 'door_side', pos: new THREE.Vector3(1.1, 0, HALF_D - 0.22), scenarios: ['fire'] },
       { id: 'USE_EXTINGUISHER', name: 'Yangın Söndürücü (PASS)', zone: 'fire_corner', pos: locationOf('ext'), scenarios: ['fire'] },
       { id: 'CHECK_DOOR_TEMP', name: 'Çıkış Kapısı Sıcaklık Kontrol', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.22), scenarios: ['fire'] },
+      { id: 'SEAL_DOOR_GAP', name: 'Kapı Altını Islak Havluyla Kapat (Oda İzolasyonu)', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.22), scenarios: ['fire'] },
+      { id: 'SIGNAL_AT_WINDOW', name: 'Pencereden 112 / İtfaiyeye Sinyal Ver', zone: 'window_rescue', pos: new THREE.Vector3(layout.window.center, 0, -HALF_D + 0.55), scenarios: ['fire'] },
       { id: 'OPEN_EXIT_DOOR', name: 'Çıkış Kapısını Aç (Koridora Çık)', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.22), scenarios: ['earthquake', 'fire'] },
       { id: 'USE_ELEVATOR', name: 'Asansör Çağır (TEHLİKELİ!)', zone: 'hallway_elevator', pos: new THREE.Vector3(-1.65, 0, HALL_END_Z - 0.25), scenarios: ['earthquake', 'fire'] }
     ];
@@ -1440,6 +1455,9 @@
       state.shakingActive = sc === 'earthquake'; state.shakingStoppedLogged = false;
       state.windowClearedLogged = false; state.crouchSmokeLogged = false;
       state.alarmTriggered = false; state.fireExtinguished = false;
+      state.extinguisherEmptyBypass = false; state.hotDoorDetected = false;
+      state.doorSealed = false; state.aftershockProtectedLogged = false;
+      wetTowelMesh.visible = false; hotDoorGlowMat.opacity = 0; hotDoorLight.intensity = 0;
       state.doorChecked = false; state.doorOpened = false; state.doorOpenAngle = 0;
       doorPivot.rotation.y = 0; state.completed = false;
       const spawn = activeVariation.spawn || layout.spawn[sc];
@@ -1472,6 +1490,8 @@
       CROUCH_BELOW_SMOKE: 'Bu adım için C tuşuyla çömel.',
       USE_EXTINGUISHER: 'Simülasyonda tüple etkileşmek için yanına yaklaş ve E tuşuna bas.',
       CHECK_DOOR_TEMP: 'Kapıya yaklaş ve E ile kapı kontrolünü yap.',
+      SEAL_DOOR_GAP: 'Kapı aşırı sıcak! Kapı altını E tuşuyla ıslak havluyla kapat.',
+      SIGNAL_AT_WINDOW: 'Kuzey penceresine yaklaş ve E tuşuyla 112/itfaiyeye sinyal ver.',
       EVACUATE_EXIT: 'Kapıyı E ile aç ve koridordaki merdivenlerden aşağı in.'
     };
 
@@ -1481,7 +1501,11 @@
         !(state.scenario === 'earthquake' && !state.shakingActive &&
           ['MOVE_AWAY_FROM_WINDOW','DROP_COVER_HOLD'].includes(id)));
       let message = 'Tahliye tamamlandı. R ile raporu açabilirsin.';
-      if (!state.completed && state.doorOpened) {
+      if (!state.completed && state.hotDoorDetected && !state.doorSealed) {
+        message = guidance.SEAL_DOOR_GAP;
+      } else if (!state.completed && state.hotDoorDetected && state.doorSealed) {
+        message = guidance.SIGNAL_AT_WINDOW;
+      } else if (!state.completed && state.doorOpened) {
         message = 'Koridordan merdivenlere gir. Yeşil alana kadar ilerle.';
       } else if (!state.completed && next) {
         const expand = !renderer.xr.isPresenting && (hintRequested || elapsed - lastProgress >= hintDelay);
@@ -1696,6 +1720,19 @@
         return;
       }
       if (item.id === 'USE_EXTINGUISHER') {
+        if (activeVariation?.crisisTwists?.emptyExtinguisher && !state.extinguisherEmptyBypass) {
+          state.extinguisherEmptyBypass = true;
+          playBeep(240, 0.16, 'square', 0.08);
+          recordEvent(
+            'EXTINGUISHER_EMPTY_BYPASS',
+            item.zone,
+            false,
+            item.name,
+            'SÜRPRİZ KRİZ: Yangın tüpü basınçsız/boş çıktı! Müdahaleyi bırakıp hemen tahliyeye geç.'
+          );
+          voice?.announce('Dikkat! Yangın tüpü boş çıktı! Zaman kaybetmeden eşyasız tahliyeye geç ve kapı sıcaklığını kontrol et.', { urgent: true });
+          return;
+        }
         state.fireExtinguished = true; playSpraySound(); fireGroup.visible = false;
         fireLight.intensity = 0;
         sprayTimer = 1.35;
@@ -1705,12 +1742,50 @@
       }
       if (item.id === 'CHECK_DOOR_TEMP') {
         state.doorChecked = true;
-        recordEvent('CHECK_DOOR_TEMP', item.zone, false, item.name, 'Kapı yüzeyi sıcaklığı kontrol edildi — güvenli');
+        if (activeVariation?.crisisTwists?.hotDoor) {
+          state.hotDoorDetected = true;
+          hotDoorGlowMat.opacity = 0.85;
+          hotDoorLight.intensity = 2.6;
+          playBeep(175, 0.28, 'sawtooth', 0.09);
+          recordEvent(
+            'CHECK_DOOR_TEMP',
+            item.zone,
+            false,
+            item.name,
+            'KAPI AŞIRI SICAK! Koridorda yoğun duman/alev var — KAPIYI AÇMA, Oda İzolasyonu uygula!'
+          );
+          voice?.announce('Kapı aşırı sıcak! Kapıyı kesinlikle açma. Kapı altını E ile ıslak havluyla kapatıp pencereden yardım sinyali ver.', { urgent: true });
+        } else {
+          recordEvent('CHECK_DOOR_TEMP', item.zone, false, item.name, 'Kapı yüzeyi sıcaklığı kontrol edildi — güvenli');
+        }
+        return;
+      }
+      if (item.id === 'SEAL_DOOR_GAP') {
+        state.doorSealed = true;
+        wetTowelMesh.visible = true;
+        directorSmokeBoost = Math.max(-0.04, directorSmokeBoost - 0.035);
+        playBeep(680, 0.14, 'triangle', 0.08);
+        recordEvent('SEAL_DOOR_GAP', item.zone, false, 'WetTowel', 'Kapı altı ıslak havluyla izole edildi — duman sızması yavaşlatıldı');
+        voice?.announce('Kapı altı ıslak havluyla izole edildi. Şimdi pencereye yaklaşıp E tuşuyla 112 ve itfaiyeye sinyal ver.');
+        return;
+      }
+      if (item.id === 'SIGNAL_AT_WINDOW') {
+        state.completed = true;
+        setFlashlight(true);
+        playBeep(880, 0.22, 'sine', 0.09);
+        recordEvent('SIGNAL_AT_WINDOW', item.zone, false, 'WindowSignal', 'Pencereden 112/itfaiyeye görünür sinyal verildi — AFAD Oda İzolasyonu başarıyla tamamlandı!');
+        voice?.announce('Tebrikler! Sıcak kapıyı açmadan oda izolasyonu yapıp pencereden kurtarma ekiplerine konumunu bildirdin.');
+        showReport();
         return;
       }
       if (item.id === 'OPEN_EXIT_DOOR') {
         if (state.scenario === 'earthquake' && state.shakingActive) {
           recordEvent('EVACUATE_EXIT', item.zone, true, item.name, 'KRİTİK HATA (-25): Sarsıntı bitmeden çıkış kapısı açıldı!');
+          return;
+        }
+        if (state.scenario === 'fire' && state.hotDoorDetected) {
+          directorSmokeBoost += 0.08;
+          recordEvent('HOT_DOOR_OPENED', item.zone, true, item.name, 'KRİTİK HATA (-25): Aşırı sıcak kapı açıldı — koridor dumanı odaya doldu!');
           return;
         }
         state.doorOpened = true; state.doorOpenAngle = -1.48;
@@ -1954,6 +2029,8 @@
         blackout_active: state.blackoutActive,
         flashlight_on: flashlightOn,
         aftershock_active: tSec() < directorAftershockUntil,
+        hot_door_detected: state.hotDoorDetected,
+        door_sealed: state.doorSealed,
         cognitive_state: directorCognitiveState,
       }),
       onAction: action => {
@@ -2042,6 +2119,8 @@
             blackout_active: state.blackoutActive,
             fire_extinguished: state.fireExtinguished,
             door_opened: state.doorOpened,
+            hot_door_detected: state.hotDoorDetected,
+            door_sealed: state.doorSealed,
             posture: state.posture,
             completed_actions: state.events.filter(e => !e.is_error).map(e => e.action_id),
             fired_injects: [...directorInjects],
@@ -2259,6 +2338,16 @@
           setRumble(true);
           banner.style.display = 'block'; banner.className = 'status-banner';
           setBanner(banner, 'ARTÇI SARSINTI! SABİT KAL, ÇÖMEL & EŞYALARA DİKKAT ET!');
+          if (state.crouching && !state.aftershockProtectedLogged) {
+            state.aftershockProtectedLogged = true;
+            recordEvent('AFTERSHOCK_PROTECTED', 'room', false, 'Posture', 'Artçı sarsıntıda anında Çök-Kapan pozisyonu alındı!');
+          }
+        } else if (state.hotDoorDetected && !state.doorSealed) {
+          banner.className = 'status-banner';
+          setBanner(banner, 'KAPI AŞIRI SICAK! AÇMA — KAPI ALTINI ISLAK HAVLUYLA KAPAT [E]!');
+        } else if (state.hotDoorDetected && state.doorSealed) {
+          banner.className = 'status-banner safe';
+          setBanner(banner, 'KAPI İZOLE EDİLDİ — PENCEREYE GİDİP 112 / İTFAİYEYE SİNYAL VER [E]!');
         } else if (state.doorOpened) {
           setRumble(false);
           banner.style.display = 'block'; banner.className = 'status-banner safe';
@@ -2272,6 +2361,12 @@
         if (state.completed) {
           banner.className = 'status-banner safe';
           setBanner(banner, 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!');
+        } else if (state.hotDoorDetected && !state.doorSealed) {
+          banner.className = 'status-banner';
+          setBanner(banner, 'KAPI AŞIRI SICAK! AÇMA — KAPI ALTINI ISLAK HAVLUYLA KAPAT [E]!');
+        } else if (state.hotDoorDetected && state.doorSealed) {
+          banner.className = 'status-banner safe';
+          setBanner(banner, 'KAPI İZOLE EDİLDİ — PENCEREYE GİDİP 112 / İTFAİYEYE SİNYAL VER [E]!');
         } else if (state.doorOpened) {
           banner.className = 'status-banner safe';
           setBanner(banner, 'ASANSÖR KULLANMA! SAĞDAKİ TAHLİYE MERDİVENİNDEN AŞAĞI İNİN →');
@@ -2345,7 +2440,10 @@
         if (state.z > HALF_D && item.id !== 'USE_ELEVATOR') continue;
         if (!item.scenarios.includes(state.scenario)) continue;
         if (item.id === 'CHECK_DOOR_TEMP' && state.doorChecked) continue;
-        if (item.id === 'OPEN_EXIT_DOOR' && (state.doorOpened || (state.scenario === 'fire' && !state.doorChecked))) continue;
+        if (item.id === 'SEAL_DOOR_GAP' && (!state.hotDoorDetected || state.doorSealed)) continue;
+        if (item.id === 'SIGNAL_AT_WINDOW' && (!state.hotDoorDetected || !state.doorSealed)) continue;
+        if (item.id === 'OPEN_EXIT_DOOR' && (state.doorOpened || (state.scenario === 'fire' && (!state.doorChecked || state.hotDoorDetected)))) continue;
+        if (item.id === 'USE_EXTINGUISHER' && (state.fireExtinguished || state.extinguisherEmptyBypass)) continue;
         if (item.id === 'GRAB_EMERGENCY_BAG' && !kitGroup.visible) continue;
         const d = Math.hypot(state.x - item.pos.x, state.z - item.pos.z);
         if (d < best) { best = d; state.nearby = item; }
