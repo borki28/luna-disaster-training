@@ -97,7 +97,7 @@ def _optional_gemini_voice_reply(transcript: str, state: dict, citations: list[d
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or not citations:
         return None
-    model = os.environ.get("LUNA_VOICE_MODEL", "gemini-2.5-flash")
+    model = os.environ.get("LUNA_VOICE_MODEL", "gemini-3.5-flash-lite")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     prompt = (
         "Sen LUNA afet eğitim simülasyonunun AFAD kaynaklı canlı sesli koçusun. "
@@ -110,7 +110,7 @@ def _optional_gemini_voice_reply(transcript: str, state: dict, citations: list[d
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=3.5) as resp:
+        with urllib.request.urlopen(req, timeout=6.0) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
         text = payload["candidates"][0]["content"]["parts"][0]["text"].strip()
         return re.sub(r"\s+", " ", text) if text else None
@@ -165,11 +165,21 @@ def _rag_citations(query: str, scenario: Optional[str], chunks_path: Path = CHUN
     ]
 
 
-def _guarded_response(intent: str, speech_text: str, client_action: Optional[str], citations: list[dict], t0: float) -> dict:
+def _guarded_response(
+    intent: str,
+    speech_text: str,
+    client_action: Optional[str],
+    citations: list[dict],
+    t0: float,
+    fsm_state: str = "deterministic_rag",
+    generation_mode: str = "afad_rag_deterministic",
+) -> dict:
     allowed = {c["chunk_id"] for c in citations if c.get("chunk_id")}
     guard = validate_text(speech_text, citations=citations, allowed_chunk_ids=allowed) if speech_text else None
     return {
         "intent": intent,
+        "fsm_state": fsm_state,
+        "generation_mode": generation_mode,
         "speech_text": guard.sanitized_text if guard else speech_text,
         "client_action": client_action,
         "citations": citations,
@@ -252,15 +262,19 @@ def handle_voice_query(
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
         }
 
-    # 4. Contextual next-step / hint request
+    # 4. Contextual next-step / hint request (Hybrid FSM-LLM: hard crisis override first)
     if any(k in norm for k in ("ne yapmalıyım", "ne yapmaliyim", "ne yapayım", "ne yapayim", "ipucu", "yardım", "yardim", "sıradaki", "siradaki")):
+        fsm_state = "contextual_fsm"
         if state.get("completed"):
             speech = "Tahliyeyi tamamladın. Raporu açarak performans özetini inceleyebilirsin."
         elif state.get("aftershock_active"):
+            fsm_state = "crisis_override"
             speech = "Artçı sarsıntı sürüyor! Hemen C tuşuyla çömel, başını koru ve sarsıntı bitene kadar sabit kal."
         elif state.get("hot_door_detected") and not state.get("door_sealed"):
+            fsm_state = "crisis_override"
             speech = "Çıkış kapısı aşırı sıcak, kesinlikle açma! Kapı altını E tuşuyla ıslak havluyla kapatıp pencereden yardım sinyali ver."
         elif state.get("hot_door_detected") and state.get("door_sealed"):
+            fsm_state = "crisis_override"
             speech = "Kapı altı ıslak havluyla izole edildi. Şimdi kuzeydeki pencereye yaklaşıp E tuşuyla 112 ve itfaiyeye sinyal ver."
         elif state.get("door_opened"):
             speech = "Çıkış kapısı açık. Asansörü kullanmadan sağdaki tahliye merdivenlerinden yeşil alana in."
@@ -270,13 +284,15 @@ def handle_voice_query(
             if state.get("blackout_active") and not state.get("flashlight_on"):
                 speech = f"Elektrik kesik — önce F ile el fenerini aç. {speech}"
         citations = _rag_citations(speech, scenario=scenario, chunks_path=chunks_path)
-        return {
-            "intent": "contextual_hint",
-            "speech_text": speech,
-            "client_action": "hint",
-            "citations": citations,
-            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
-        }
+        return _guarded_response(
+            "contextual_hint",
+            speech,
+            "hint",
+            citations,
+            t0,
+            fsm_state=fsm_state,
+            generation_mode="fsm_deterministic",
+        )
 
     # 4B. Real-life survivor case queries (Demir's 18 verified real-life scenarios)
     if SCENARIO_CHUNKS_PATH.exists() and any(
@@ -296,24 +312,31 @@ def handle_voice_query(
                 "section": narrator,
                 "snippet": snippet,
             }]
-            return _guarded_response("real_life_case_qa", speech, None, cites, t0)
+            return _guarded_response("real_life_case_qa", speech, None, cites, t0, fsm_state="real_life_case_rag")
 
     # 5. Critical AFAD safety guardrails + RAG grounding
     for keywords, direct_answer, rule_scenario, rag_query in SAFETY_RULES:
         if any(k in norm for k in keywords):
             citations = _rag_citations(rag_query, scenario=rule_scenario, chunks_path=chunks_path)
-            return _guarded_response("afad_safety_qa", direct_answer, None, citations, t0)
+            return _guarded_response("afad_safety_qa", direct_answer, None, citations, t0, fsm_state="safety_guardrail")
 
-    # 6. General AFAD RAG Q&A fallback
+    # 6. General AFAD RAG Q&A fallback (Hybrid FSM-LLM when GEMINI_API_KEY is configured)
     citations = _rag_citations(transcript, scenario=scenario if scenario in ("earthquake", "fire") else None, chunks_path=chunks_path)
     if not citations:
         citations = _rag_citations(transcript, scenario=None, chunks_path=chunks_path)
 
+    gen_mode = "afad_rag_deterministic"
+    fsm_state = "deterministic_rag"
     if citations:
         llm_speech = _optional_gemini_voice_reply(transcript, state, citations)
-        speech = llm_speech or f"AFAD rehberine göre: {citations[0]['snippet']}"
+        if llm_speech:
+            speech = llm_speech
+            gen_mode = "gemini_fsm_hybrid"
+            fsm_state = "hybrid_fsm_llm"
+        else:
+            speech = f"AFAD rehberine göre: {citations[0]['snippet']}"
     else:
         step = _next_step_for_state(state)
         speech = STEP_SPEECH.get(step, "Şu anki senaryoda sakin kal ve güvenli tahliye adımlarını izle.")
 
-    return _guarded_response("afad_rag_qa", speech, None, citations, t0)
+    return _guarded_response("afad_rag_qa", speech, None, citations, t0, fsm_state=fsm_state, generation_mode=gen_mode)

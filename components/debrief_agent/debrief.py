@@ -129,18 +129,19 @@ def _optional_gemini_summary(prompt_context: dict) -> Optional[str]:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return None
-    model = os.environ.get("LUNA_DEBRIEF_MODEL", "gemini-2.5-flash")
+    model = os.environ.get("LUNA_DEBRIEF_MODEL", "gemini-3.5-flash-lite")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     prompt = (
         "Sen LUNA afet eğitim platformunun AFAD kaynaklı Türkçe koçusun. "
         "Sadece verilen oturum özetine ve AFAD alıntılarına dayanarak en fazla 3 kısa cümlelik, "
-        "doğrudan ve öğretici bir Türkçe değerlendirme yaz. Asla asansör kullanmayı veya güvensiz bir eylemi önerme.\n"
+        "doğrudan ve öğretici bir Türkçe değerlendirme yaz. 'failed_or_missed_items' listesindeki her madde oyuncunun "
+        "İHLAL ETTİĞİ veya EKSİK BIRAKTIĞI bir kuraldır (başarı gibi övme). Asla asansör kullanmayı veya güvensiz bir eylemi önerme.\n"
         f"Veri: {json.dumps(prompt_context, ensure_ascii=False)}"
     )
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=4.5) as resp:
+        with urllib.request.urlopen(req, timeout=6.5) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
         text = payload["candidates"][0]["content"]["parts"][0]["text"].strip()
         return re.sub(r"\s+", " ", text) if text else None
@@ -252,7 +253,7 @@ def generate_debrief(
             "score": score,
             "critical_gate_passed": gate_passed,
             "completed_count": len(completed),
-            "issues": [{"category": i["category"], "title": i["title"]} for i in coaching_items],
+            "failed_or_missed_items": [{"category": i["category"], "violated_or_missed_rule": i["title"]} for i in coaching_items],
         })
         if llm_text:
             summary_text = llm_text

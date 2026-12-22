@@ -1,6 +1,6 @@
 # LUNA — Akademik Doğrulama ve Fiziksel VR Test Raporu
 
-> **Oluşturulma Tarihi:** 2026-12-21 13:28 UTC  
+> **Oluşturulma Tarihi:** 2026-12-22 19:41 UTC  
 > **Kapsam:** 20/20 Mimari Bileşen (`S1–S20`), 80 m² 3B WebXR + Fizik Simülasyonu, AFAD RAG (1.658 chunk), S12 Sesli Asistan, S13 Guardian
 
 ---
@@ -25,15 +25,27 @@
 | ASSISTments 2012 (Kaggle) | 48 / 12 | 94 | **0.5599** | 72.1% | 0.2073 | 0.4553 |
 | S18 Synthetic AI Cohort | 16 / 16 | 6 | **0.7019** | 76.5% | 0.1821 | 0.4267 |
 
-## 3. Güvenlik, Halüsinasyon Engelleme & AFAD Kaynak Doğrulaması (S11, S12, S13)
+## 3. SLR Temelli Psikometrik & Bilişsel AI Doğrulaması (S4–S10)
+
+| Bileşen | Yöntem / Formül | Doğrulama Çıktısı | Durum |
+|---|---|---|---|
+| **S3 Branching DAG** | Sıcak Kapı İzolasyonu (`shelter_in_place_hot_door`) | Puan: `100.0/100`, Yol: `shelter_in_place_hot_door` | ✅ |
+| **S4 Forgetting BKT** | Ebbinghaus aralıklı tekrar unutma eğrisi (15 gün) | Ustalık düşüşü: `-0.1109`, Unutma riski: `0.111` | ✅ |
+| **S5 2PL-IRT + Dyn-Elo** | Sürpriz-orantılı $K_{\text{dyn}} \in [16, 48]$ & $\theta_u$ | Global $\theta_u$: `0.091`, $P(Y=1\mid\theta_u, \beta=0.15)$: `0.482`, Son $K$: `{'earthquake': 29.4, 'fire': 41.3}` | ✅ |
+| **S6 Persona Encoder** | 4 Çapalı Soft-GMM + Shannon Entropisi | Kanonik arketip ayrımı: `4/4` (`%100`), Örnek entropi (`thorough`): `0.109` | ✅ |
+| **S7 Weakness Predictor** | Önkoşul Grafı + Yan-Bilgili MF | En zayıf beceri: `fire_pass_extinguisher` (skor: `0.623`) | ✅ |
+| **S8 Curriculum Planner** | Akış (Flow) + Bağlamsal UCB (18 gerçek vaka) | Önerilen vaka: `Trenton Konut Yangını (American Red Cross Belgelenmiş Vaka)` (IRT tahmin: `%50`, UCB: `1.6121`) | ✅ |
+| **S9/S10 AdaptiveCoPilot** | Gecikmeli İpucu + Assistance Fading + L3 Override | İlk ipucu gecikmesi (`hesitant`): `3.19 sn`, Fading (`m=0.90`): `L1`, Cooldown engel: `✅`, L3 Override: `L3` | ✅ |
+
+## 4. Güvenlik, Halüsinasyon Engelleme & AFAD Kaynak Doğrulaması (S11, S12, S13)
 
 - **S13 Guardian Adversarial Engelleme Oranı:** `5/5` (`%100`) tehlikeli öneri / sahte kaynak engellendi.
 - **S11 Debrief Agent Kaynak Doğrulaması:** `status=VERIFIED`, doğrulanmış AFAD PDF alıntı sayısı: `3`.
-- **S12 Voice Gateway:** VAD konuşma/sessizlik algılama: `✅`, Barge-in kesme: `✅`, Türkçe WER normalizasyon: `0.0`, FLEURS-TR veri seti: `600` kayıt (`7189.5 sn`), sesli yanıt gecikmesi: `3.6 ms`, AFAD lexical RAG top-3 sonuç: `3`.
+- **S12 Voice Gateway:** VAD konuşma/sessizlik algılama: `✅`, Barge-in kesme: `✅`, Türkçe WER normalizasyon: `0.0`, FLEURS-TR veri seti: `600` kayıt (`7189.5 sn`), sesli yanıt gecikmesi: `4.1 ms`, AFAD lexical RAG top-3 sonuç: `3`.
 
 ---
 
-## 4. Fiziksel VR Gözlük Test Protokolü (WebXR & Unity)
+## 5. Fiziksel VR Gözlük Test Protokolü (WebXR & Unity)
 
 Fiziksel VR başlık (Meta Quest 2/3, Pico 4 veya PCVR OpenXR) ile doğrulama yapılırken aşağıdaki kontrol listesi uygulanır:
 

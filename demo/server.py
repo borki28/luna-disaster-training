@@ -12,6 +12,7 @@ from __future__ import annotations
 from functools import lru_cache
 from urllib.parse import urlparse, parse_qs
 import json
+import os
 import sqlite3
 from contextlib import closing
 from datetime import datetime
@@ -19,7 +20,14 @@ import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    load_dotenv = None
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
+if load_dotenv is not None:
+    load_dotenv(REPO_ROOT / ".env")
 DEMO_DIR = Path(__file__).resolve().parent
 EXPORTS_DIR = DEMO_DIR / "exports"
 RAG_CHUNKS = REPO_ROOT / "data" / "processed" / "afad_rag_chunks.jsonl"
@@ -197,12 +205,16 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
             return
 
         if parsed.path == "/api/voice/status":
+            llm_ready = bool(os.environ.get("GEMINI_API_KEY", "").strip())
             self._send_json({
                 "status": "ok",
                 "component": "S12 Voice Gateway",
                 "backends": detect_asr_backends(),
                 "fleurs_tr": load_fleurs_tr_summary(),
                 "rag_ready": RAG_CHUNKS.exists(),
+                "llm_ready": llm_ready,
+                "llm_model": os.environ.get("LUNA_VOICE_MODEL", "gemini-3.5-flash-lite"),
+                "orchestration_mode": "hybrid_fsm_llm" if llm_ready else "deterministic_fsm_rag",
             })
             return
 
