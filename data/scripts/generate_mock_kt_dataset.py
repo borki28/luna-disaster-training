@@ -7,6 +7,7 @@ implementation and unit testing before downloading full Kaggle datasets.
 import csv
 import math
 from pathlib import Path
+
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]

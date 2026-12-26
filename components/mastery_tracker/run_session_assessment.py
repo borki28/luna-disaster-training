@@ -3,20 +3,13 @@ import json
 import sys
 from pathlib import Path
 
-from session_tracker import (
-    SessionMasteryTracker,
-    fit_demo_model
-)
-
+from session_tracker import SessionMasteryTracker, fit_demo_model
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-sys.path.insert(
-    0, str(REPO_ROOT / "components" / "scoring_engine")
-)
+sys.path.insert(0, str(REPO_ROOT / "components" / "scoring_engine"))
 
 from dag_scorer import score_telemetry_session
-
 
 DEFAULT_SAMPLES = [
     REPO_ROOT / "data/samples/earthquake_session_sample.json",
@@ -40,10 +33,7 @@ def assess_sessions(sessions):
     for session in unique_sessions.values():
         report = score_telemetry_session(session)
 
-        tracker.record_session(
-            report,
-            session["started_at_utc"]
-        )
+        tracker.record_session(report, session["started_at_utc"])
 
         reports.append(report)
         users.add(session["user_id"])
@@ -52,10 +42,7 @@ def assess_sessions(sessions):
         "model": "DAG Scoring Engine + BKT Mastery Tracker",
         "training_source": "mock_kt_interactions.csv",
         "sessions": reports,
-        "personal_mastery": [
-            tracker.get_mastery(user_id)
-            for user_id in sorted(users)
-        ]
+        "personal_mastery": [tracker.get_mastery(user_id) for user_id in sorted(users)],
     }
 
 
@@ -68,16 +55,11 @@ def main():
     args = parser.parse_args()
     paths = args.files or DEFAULT_SAMPLES
 
-    sessions = [
-        json.loads(path.read_text(encoding="utf-8-sig"))
-        for path in paths
-    ]
+    sessions = [json.loads(path.read_text(encoding="utf-8-sig")) for path in paths]
 
     result = assess_sessions(sessions)
 
-    output = json.dumps(
-        result, indent=2, ensure_ascii=False
-    )
+    output = json.dumps(result, indent=2, ensure_ascii=False)
 
     if args.output:
         args.output.write_text(output, encoding="utf-8")

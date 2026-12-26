@@ -16,7 +16,6 @@ Flow channel with a transparent Explainable AI (XAI) rationale.
 from __future__ import annotations
 
 import math
-from typing import Optional
 
 from components.calibration_service.irt_elo import irt_2pl_probability
 from components.scenario_lab.compiler import REAL_SCENARIOS_JSON, _load_real_scenarios, compile_real_case_scenario
@@ -51,7 +50,9 @@ def _case_skills(case: dict) -> list[str]:
 
 def _estimate_case_beta(compiled_spec: dict) -> tuple[float, int]:
     """Estimate IRT item difficulty b_v in [-1.0, +1.5] from compiled 3D physics & twists."""
-    diff_base = {"beginner": -0.5, "standard": 0.15, "advanced": 0.85}.get(compiled_spec.get("difficulty", "standard"), 0.15)
+    diff_base = {"beginner": -0.5, "standard": 0.15, "advanced": 0.85}.get(
+        compiled_spec.get("difficulty", "standard"), 0.15
+    )
     twists = compiled_spec.get("variation_3d", {}).get("crisisTwists", {})
     twist_cnt = sum(1 for v in twists.values() if v)
     blackout = 0.25 if compiled_spec.get("real_case", {}).get("blackout_risk") else 0.0
@@ -67,7 +68,7 @@ def plan_adaptive_curriculum(
     persona_posteriors: dict | None = None,
     completed_case_counts: dict | None = None,
     total_sessions: int = 0,
-    scenario_filter: Optional[str] = None,
+    scenario_filter: str | None = None,
 ) -> dict:
     """Rank eligible real-life disaster cases using S8 Contextual UCB + Flow Alignment."""
     cases = _load_real_scenarios(REAL_SCENARIOS_JSON)
@@ -111,21 +112,23 @@ def plan_adaptive_curriculum(
         mu_hat = 1.0 - abs(irt_prob - 0.65)  # optimal ZPD success zone ~65%
         ucb_score = mu_hat + ucb_explore + alpha_w * weak_score - beta_flow * flow_gap
 
-        ranked.append({
-            "scenario_id": sid,
-            "scenario": sc,
-            "title": case["title"],
-            "event_name": case["event_name"],
-            "target_skills": skills,
-            "item_beta": b_v,
-            "theta_u": theta_u,
-            "irt_success_prob": round(irt_prob, 3),
-            "predicted_failure_risk": fail_risk,
-            "weakness_score": round(weak_score, 3),
-            "flow_gap": round(flow_gap, 3),
-            "ucb_score": round(ucb_score, 4),
-            "compiled_spec": compiled,
-        })
+        ranked.append(
+            {
+                "scenario_id": sid,
+                "scenario": sc,
+                "title": case["title"],
+                "event_name": case["event_name"],
+                "target_skills": skills,
+                "item_beta": b_v,
+                "theta_u": theta_u,
+                "irt_success_prob": round(irt_prob, 3),
+                "predicted_failure_risk": fail_risk,
+                "weakness_score": round(weak_score, 3),
+                "flow_gap": round(flow_gap, 3),
+                "ucb_score": round(ucb_score, 4),
+                "compiled_spec": compiled,
+            }
+        )
 
     ranked.sort(key=lambda r: r["ucb_score"], reverse=True)
     best = ranked[0]
@@ -142,8 +145,5 @@ def plan_adaptive_curriculum(
         "compiled_spec": best["compiled_spec"],
         "weakness_summary": weak_report,
         "rationale_tr": rationale_tr,
-        "top_3_candidates": [
-            {k: v for k, v in item.items() if k != "compiled_spec"}
-            for item in ranked[:3]
-        ],
+        "top_3_candidates": [{k: v for k, v in item.items() if k != "compiled_spec"} for item in ranked[:3]],
     }

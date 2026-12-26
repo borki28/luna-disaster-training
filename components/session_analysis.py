@@ -6,13 +6,13 @@ from statistics import mean
 
 def summarize(session):
     samples = session.get("pose_samples", [])
-    distance = sum(
-        hypot(b["x"] - a["x"], b["z"] - a["z"])
-        for a, b in zip(samples, samples[1:])
-    )
+    distance = sum(hypot(b["x"] - a["x"], b["z"] - a["z"]) for a, b in zip(samples, samples[1:]))
     first_action = min(
-        (event["t_sec"] for event in session["events"]
-         if event["action_id"] not in {"SIM_START", "SHAKING_STOPPED", "SIM_END"}),
+        (
+            event["t_sec"]
+            for event in session["events"]
+            if event["action_id"] not in {"SIM_START", "SHAKING_STOPPED", "SIM_END"}
+        ),
         default=None,
     )
 
@@ -34,8 +34,16 @@ def summarize(session):
             hazard_exposure_sec += dt
 
     n_pairs = max(1, len(samples) - 1)
-    panic_jitter = round(min(1.0, (yaw_reversals / max(4.0, n_pairs * 0.25)) * 0.55 + (total_abs_dyaw / (n_pairs * 55.0)) * 0.45), 3) if len(samples) >= 2 else 0.0
-    hesitation_sec = round(float(first_action), 2) if first_action is not None else round(float(session.get("duration_sec", 0.0)), 2)
+    panic_jitter = (
+        round(
+            min(1.0, (yaw_reversals / max(4.0, n_pairs * 0.25)) * 0.55 + (total_abs_dyaw / (n_pairs * 55.0)) * 0.45), 3
+        )
+        if len(samples) >= 2
+        else 0.0
+    )
+    hesitation_sec = (
+        round(float(first_action), 2) if first_action is not None else round(float(session.get("duration_sec", 0.0)), 2)
+    )
     hazard_exposure_sec = round(hazard_exposure_sec, 2)
 
     if hazard_exposure_sec >= 5.0:

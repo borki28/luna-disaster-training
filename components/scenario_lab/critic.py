@@ -17,10 +17,7 @@ def evaluate_scenario(scenario_spec: dict, chunks_path: Path = CHUNKS_PATH) -> d
     half_w = room["width"] / 2
     half_d = room["depth"] / 2
 
-    bounds_ok = (
-        abs(spawn["x"]) <= half_w - 0.35
-        and abs(spawn["z"]) <= half_d - 0.35
-    )
+    bounds_ok = abs(spawn["x"]) <= half_w - 0.35 and abs(spawn["z"]) <= half_d - 0.35
 
     persona_scores: dict[str, float] = {}
     persona_gates: dict[str, bool] = {}
@@ -42,10 +39,26 @@ def evaluate_scenario(scenario_spec: dict, chunks_path: Path = CHUNKS_PATH) -> d
     guardian_ok = bool(debrief["guardian"]["passed"]) and debrief["guardian"]["grounded_citation_count"] >= 1
 
     checks = [
-        {"name": "spawn_within_room_bounds", "passed": bounds_ok, "detail": f"Başlangıç ({spawn['x']}, {spawn['z']}) 80 m² sınır içinde"},
-        {"name": "expert_solvability", "passed": solvable_ok, "detail": f"Uzman ajan puanı: {persona_scores['expert']}/100"},
-        {"name": "persona_discrimination", "passed": discrimination_ok, "detail": f"Uzman-Panik farkı: {discrimination} puan"},
-        {"name": "guardian_afad_grounding", "passed": guardian_ok, "detail": f"S13 Guardian: {debrief['guardian']['status']} ({debrief['guardian']['grounded_citation_count']} kaynak)"},
+        {
+            "name": "spawn_within_room_bounds",
+            "passed": bounds_ok,
+            "detail": f"Başlangıç ({spawn['x']}, {spawn['z']}) 80 m² sınır içinde",
+        },
+        {
+            "name": "expert_solvability",
+            "passed": solvable_ok,
+            "detail": f"Uzman ajan puanı: {persona_scores['expert']}/100",
+        },
+        {
+            "name": "persona_discrimination",
+            "passed": discrimination_ok,
+            "detail": f"Uzman-Panik farkı: {discrimination} puan",
+        },
+        {
+            "name": "guardian_afad_grounding",
+            "passed": guardian_ok,
+            "detail": f"S13 Guardian: {debrief['guardian']['status']} ({debrief['guardian']['grounded_citation_count']} kaynak)",
+        },
     ]
 
     passed_count = sum(1 for c in checks if c["passed"])

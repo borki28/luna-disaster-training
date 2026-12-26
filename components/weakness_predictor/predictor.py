@@ -14,9 +14,8 @@ both observed and cold-start disaster scenarios.
 from __future__ import annotations
 
 import math
-from typing import Dict
 
-SKILL_PREREQUISITES: Dict[str, tuple[str, ...]] = {
+SKILL_PREREQUISITES: dict[str, tuple[str, ...]] = {
     "eq_drop_cover_hold": (),
     "eq_hazard_check": ("eq_drop_cover_hold",),
     "eq_safe_evacuation": ("eq_drop_cover_hold", "eq_hazard_check"),

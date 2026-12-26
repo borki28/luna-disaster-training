@@ -5,7 +5,6 @@ from __future__ import annotations
 import csv
 import re
 from pathlib import Path
-from typing import Optional
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FLEURS_SAMPLE_CSV = REPO_ROOT / "data" / "samples" / "fleurs_tr_sample.csv"
@@ -82,11 +81,13 @@ def detect_asr_backends() -> dict:
     has_torch = False
     try:
         import faster_whisper  # noqa: F401
+
         has_faster_whisper = True
     except ImportError:
         pass
     try:
         import torch  # noqa: F401
+
         has_torch = True
     except ImportError:
         pass

@@ -6,7 +6,8 @@ Uses `Xenova/multilingual-e5-small` (384-d quantized INT8 ONNX) with
 
 from __future__ import annotations
 
-from typing import List, Sequence
+from collections.abc import Sequence
+
 import numpy as np
 
 MODEL_REPO_ID = "Xenova/multilingual-e5-small"
@@ -61,9 +62,7 @@ class MultilingualE5Embedder:
 
         raw_tok = Tokenizer.from_file(tok_path)
         self._tokenizer = (
-            raw_tok.compile()
-            if hasattr(raw_tok, "compile") and not hasattr(raw_tok, "encode_batch")
-            else raw_tok
+            raw_tok.compile() if hasattr(raw_tok, "compile") and not hasattr(raw_tok, "encode_batch") else raw_tok
         )
         self._session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
         self._input_names = {inp.name for inp in self._session.get_inputs()}
@@ -77,7 +76,7 @@ class MultilingualE5Embedder:
         assert self._tokenizer is not None and self._session is not None
 
         prefixed = [f"{prefix}{t}" if prefix and not t.startswith(prefix) else t for t in texts]
-        batches: List[np.ndarray] = []
+        batches: list[np.ndarray] = []
 
         for start in range(0, len(prefixed), batch_size):
             batch = prefixed[start : start + batch_size]

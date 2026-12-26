@@ -12,9 +12,9 @@ import json
 import math
 import re
 from collections import Counter
+from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 
@@ -49,11 +49,11 @@ def _normalize_tr(text: str) -> str:
     return lowered.translate(TR_ASCII_FOLD)
 
 
-def _tokenize_tr(text: str) -> List[str]:
+def _tokenize_tr(text: str) -> list[str]:
     norm = _normalize_tr(text)
     tokens = TOKEN_RE.findall(norm)
     # Include light 5-char prefix stems for Turkish agglutinative matching
-    expanded: List[str] = []
+    expanded: list[str] = []
     for tok in tokens:
         expanded.append(tok)
         if len(tok) >= 6:
@@ -73,11 +73,11 @@ class _AFADRagStore:
         self.faiss_path = faiss_path
         self.chroma_dir = chroma_dir
         self.collection_name = collection_name
-        self.chunks: List[dict] = []
-        self.chunk_by_id: Dict[str, int] = {}
-        self.doc_tokens: List[Counter[str]] = []
-        self.doc_lengths: List[int] = []
-        self.idf: Dict[str, float] = {}
+        self.chunks: list[dict] = []
+        self.chunk_by_id: dict[str, int] = {}
+        self.doc_tokens: list[Counter[str]] = []
+        self.doc_lengths: list[int] = []
+        self.idf: dict[str, float] = {}
         self.avg_dl: float = 1.0
         self._faiss_index = None
         self._chroma_collection = None
@@ -104,10 +104,7 @@ class _AFADRagStore:
 
         n_docs = max(len(self.chunks), 1)
         self.avg_dl = sum(self.doc_lengths) / n_docs if self.doc_lengths else 1.0
-        self.idf = {
-            term: math.log((n_docs - freq + 0.5) / (freq + 0.5) + 1.0)
-            for term, freq in df.items()
-        }
+        self.idf = {term: math.log((n_docs - freq + 0.5) / (freq + 0.5) + 1.0) for term, freq in df.items()}
 
     def _get_faiss(self):
         if self._faiss_index is None and self.faiss_path.exists():
@@ -124,13 +121,13 @@ class _AFADRagStore:
             self._chroma_collection = client.get_collection(name=self.collection_name)
         return self._chroma_collection
 
-    def bm25_scores(self, query: str, indices: Sequence[int]) -> Dict[int, float]:
+    def bm25_scores(self, query: str, indices: Sequence[int]) -> dict[int, float]:
         q_tokens = _tokenize_tr(query)
         if not q_tokens:
             return {i: 0.0 for i in indices}
         k1 = 1.5
         b = 0.75
-        scores: Dict[int, float] = {}
+        scores: dict[int, float] = {}
         for idx in indices:
             counts = self.doc_tokens[idx]
             dl = max(self.doc_lengths[idx], 1)
@@ -145,8 +142,8 @@ class _AFADRagStore:
             scores[idx] = score
         return scores
 
-    def _filter_indices(self, scenario: Optional[str], topic: Optional[str]) -> List[int]:
-        out: List[int] = []
+    def _filter_indices(self, scenario: str | None, topic: str | None) -> list[int]:
+        out: list[int] = []
         for idx, ch in enumerate(self.chunks):
             if scenario and ch.get("scenario") != scenario:
                 continue
@@ -155,25 +152,21 @@ class _AFADRagStore:
             out.append(idx)
         return out
 
-    def _dense_scores_faiss(self, query_vec: np.ndarray, k: int) -> Dict[int, float]:
+    def _dense_scores_faiss(self, query_vec: np.ndarray, k: int) -> dict[int, float]:
         index = self._get_faiss()
         if index is None or index.ntotal == 0:
             return {}
         n_search = min(k, index.ntotal)
         sims, ids = index.search(query_vec, n_search)
-        return {
-            int(doc_idx): float(sim)
-            for doc_idx, sim in zip(ids[0], sims[0])
-            if doc_idx >= 0
-        }
+        return {int(doc_idx): float(sim) for doc_idx, sim in zip(ids[0], sims[0]) if doc_idx >= 0}
 
     def _dense_scores_chroma(
         self,
         query_vec: np.ndarray,
         k: int,
-        scenario: Optional[str],
-        topic: Optional[str],
-    ) -> Dict[int, float]:
+        scenario: str | None,
+        topic: str | None,
+    ) -> dict[int, float]:
         col = self._get_chroma()
         if col is None:
             return {}
@@ -182,7 +175,7 @@ class _AFADRagStore:
             where_clauses.append({"scenario": scenario})
         if topic:
             where_clauses.append({"topic": topic})
-        where: Optional[dict] = None
+        where: dict | None = None
         if len(where_clauses) == 1:
             where = where_clauses[0]
         elif len(where_clauses) > 1:
@@ -193,7 +186,7 @@ class _AFADRagStore:
             n_results=min(k, max(col.count(), 1)),
             where=where,
         )
-        out: Dict[int, float] = {}
+        out: dict[int, float] = {}
         for cid, dist in zip(res["ids"][0], res["distances"][0]):
             idx = self.chunk_by_id.get(str(cid))
             if idx is not None:
@@ -204,10 +197,10 @@ class _AFADRagStore:
         self,
         query: str,
         top_k: int = 3,
-        scenario: Optional[str] = None,
-        topic: Optional[str] = None,
+        scenario: str | None = None,
+        topic: str | None = None,
         backend: str = "hybrid",
-    ) -> List[dict]:
+    ) -> list[dict]:
         if top_k <= 0 or not query.strip():
             return []
 
@@ -217,7 +210,7 @@ class _AFADRagStore:
         eligible_set = set(eligible)
 
         bm25 = self.bm25_scores(query, eligible)
-        dense: Dict[int, float] = {}
+        dense: dict[int, float] = {}
 
         if backend in ("hybrid", "faiss", "chroma"):
             try:
@@ -250,7 +243,7 @@ class _AFADRagStore:
             b_max = max(b_vals) if b_vals else 0.0
             b_span = max(b_max, 1e-6)
 
-            combined: Dict[int, float] = {}
+            combined: dict[int, float] = {}
             for i in eligible:
                 d_norm = (filtered_dense[i] - d_min) / d_span
                 b_norm = bm25.get(i, 0.0) / b_span if b_max > 0 else 0.0
@@ -259,7 +252,7 @@ class _AFADRagStore:
             ranked_indices = sorted(eligible, key=lambda i: combined[i], reverse=True)[:top_k]
             final_scores = {i: round(combined[i], 4) for i in ranked_indices}
 
-        results: List[dict] = []
+        results: list[dict] = []
         for rank, idx in enumerate(ranked_indices, start=1):
             ch = self.chunks[idx]
             item = {
@@ -313,11 +306,11 @@ def _get_store(
 def search_afad_rules(
     query: str,
     top_k: int = 3,
-    scenario: Optional[str] = None,
-    topic: Optional[str] = None,
+    scenario: str | None = None,
+    topic: str | None = None,
     backend: str = "hybrid",
     chunks_path: Path = CHUNKS_PATH,
-) -> List[dict]:
+) -> list[dict]:
     """Return top-k AFAD rules matching a Turkish or English disaster query."""
     store = _get_store(
         str(chunks_path.resolve()),
@@ -331,11 +324,11 @@ def search_afad_rules(
 def search_real_scenarios(
     query: str,
     top_k: int = 3,
-    scenario: Optional[str] = None,
-    topic: Optional[str] = None,
+    scenario: str | None = None,
+    topic: str | None = None,
     backend: str = "hybrid",
     chunks_path: Path = SCENARIO_CHUNKS_PATH,
-) -> List[dict]:
+) -> list[dict]:
     """Return top-k real-life survivor earthquake/fire scenarios matching a query."""
     store = _get_store(
         str(chunks_path.resolve()),
@@ -349,11 +342,11 @@ def search_real_scenarios(
 def search_disaster_situations(
     query: str,
     top_k: int = 3,
-    scenario: Optional[str] = None,
-    topic: Optional[str] = None,
+    scenario: str | None = None,
+    topic: str | None = None,
     backend: str = "hybrid",
     chunks_path: Path = SITUATIONS_CHUNKS_PATH,
-) -> List[dict]:
+) -> list[dict]:
     """Return top-k realistic disaster situations (sleeping, home, kitchen, work, car, etc.)."""
     store = _get_store(
         str(chunks_path.resolve()),
@@ -367,10 +360,10 @@ def search_disaster_situations(
 def search_combined_knowledge(
     query: str,
     top_k: int = 6,
-    scenario: Optional[str] = None,
-    topic: Optional[str] = None,
+    scenario: str | None = None,
+    topic: str | None = None,
     backend: str = "hybrid",
-) -> List[dict]:
+) -> list[dict]:
     """Search across AFAD rules, real survivor scenarios, and situational disaster contexts."""
     per_source_k = max(top_k, 1)
     sources = (
@@ -378,7 +371,7 @@ def search_combined_knowledge(
         ("real_survivor_scenario", search_real_scenarios),
         ("disaster_situation", search_disaster_situations),
     )
-    merged: List[dict] = []
+    merged: list[dict] = []
     for source_type, search_fn in sources:
         hits = search_fn(query=query, top_k=per_source_k, scenario=scenario, topic=topic, backend=backend)
         merged.extend({**h, "source_type": source_type} for h in hits)

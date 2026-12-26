@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from collections import Counter
-from contextlib import closing
 import csv
 import io
 import json
-from pathlib import Path
 import sqlite3
-from statistics import mean
 import sys
+from collections import Counter
+from contextlib import closing
+from pathlib import Path
+from statistics import mean
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = REPO_ROOT / ".local" / "training.sqlite"
@@ -19,10 +19,11 @@ EXPORTS_DIR = REPO_ROOT / "demo" / "exports"
 if str(REPO_ROOT / "components" / "scoring_engine") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "components" / "scoring_engine"))
 from dag_scorer import score_telemetry_session  # noqa: E402
+
+from components.analytics.orchestrator import list_training_runs  # noqa: E402
 from components.calibration_service.irt_elo import calibrate_trainee_proficiency  # noqa: E402
 from components.persona_encoder.gmm_persona import PERSONA_ARCHETYPES, encode_behavioral_persona  # noqa: E402
 from components.session_analysis import summarize  # noqa: E402
-from components.analytics.orchestrator import list_training_runs  # noqa: E402
 
 BRANCH_LABELS_TR = {
     "standard": "Standart Tahliye Yolu",
@@ -102,7 +103,9 @@ def build_institutional_analytics(
         gate_ok = bool(report["critical_error_gate_passed"])
 
         samples = session.get("pose_samples") or []
-        speeds = [float(p.get("speed_mps", 0.0)) for p in samples if isinstance(p, dict) and p.get("speed_mps") is not None]
+        speeds = [
+            float(p.get("speed_mps", 0.0)) for p in samples if isinstance(p, dict) and p.get("speed_mps") is not None
+        ]
         mean_speed = mean(speeds) if speeds else 1.4
         persona = encode_behavioral_persona(
             mean_speed_mps=mean_speed,
@@ -140,16 +143,19 @@ def build_institutional_analytics(
         for err in report.get("critical_errors", []):
             critical_counter[err] += 1
 
-        st = per_student.setdefault(uid, {
-            "user_id": uid,
-            "sessions": 0,
-            "scores": [],
-            "critical_errors": 0,
-            "gate_failures": 0,
-            "scenarios": set(),
-            "history": [],
-            "personas": Counter(),
-        })
+        st = per_student.setdefault(
+            uid,
+            {
+                "user_id": uid,
+                "sessions": 0,
+                "scores": [],
+                "critical_errors": 0,
+                "gate_failures": 0,
+                "scenarios": set(),
+                "history": [],
+                "personas": Counter(),
+            },
+        )
         st["sessions"] += 1
         st["scores"].append(score)
         st["critical_errors"] += int(report.get("penalized_error_count", 0))
@@ -170,31 +176,35 @@ def build_institutional_analytics(
             risk = "Düşük Risk"
         cal = calibrate_trainee_proficiency(st["history"])
         top_p = st["personas"].most_common(1)[0][0] if st["personas"] else "thorough"
-        student_rows.append({
-            "user_id": st["user_id"],
-            "session_count": st["sessions"],
-            "avg_score": avg_s,
-            "critical_errors": st["critical_errors"],
-            "scenarios_covered": sorted(st["scenarios"]),
-            "risk_level": risk,
-            "theta_earthquake": cal["theta_by_scenario"]["earthquake"],
-            "theta_fire": cal["theta_by_scenario"]["fire"],
-            "global_theta": cal["global_theta"],
-            "dominant_persona": top_p,
-            "dominant_persona_tr": PERSONA_ARCHETYPES[top_p]["label_tr"],
-        })
+        student_rows.append(
+            {
+                "user_id": st["user_id"],
+                "session_count": st["sessions"],
+                "avg_score": avg_s,
+                "critical_errors": st["critical_errors"],
+                "scenarios_covered": sorted(st["scenarios"]),
+                "risk_level": risk,
+                "theta_earthquake": cal["theta_by_scenario"]["earthquake"],
+                "theta_fire": cal["theta_by_scenario"]["fire"],
+                "global_theta": cal["global_theta"],
+                "dominant_persona": top_p,
+                "dominant_persona_tr": PERSONA_ARCHETYPES[top_p]["label_tr"],
+            }
+        )
     student_rows.sort(key=lambda r: (r["avg_score"], -r["critical_errors"]))
 
     skill_breakdown = []
     for sk, label in SKILL_LABELS_TR.items():
         tot = skill_total.get(sk, 0)
         rate = round(skill_correct.get(sk, 0) / tot, 4) if tot else None
-        skill_breakdown.append({
-            "skill_id": sk,
-            "label": label,
-            "observations": tot,
-            "pass_rate": rate,
-        })
+        skill_breakdown.append(
+            {
+                "skill_id": sk,
+                "label": label,
+                "observations": tot,
+                "pass_rate": rate,
+            }
+        )
 
     observed_skills = [s for s in skill_breakdown if s["pass_rate"] is not None]
     weakest_skill = min(observed_skills, key=lambda s: s["pass_rate"]) if observed_skills else None
@@ -215,7 +225,9 @@ def build_institutional_analytics(
             "label_tr": label,
             "sessions": branch_totals.get(key, 0),
             "passes": branch_passes.get(key, 0),
-            "pass_rate": round(branch_passes.get(key, 0) / branch_totals[key], 4) if branch_totals.get(key, 0) else None,
+            "pass_rate": round(branch_passes.get(key, 0) / branch_totals[key], 4)
+            if branch_totals.get(key, 0)
+            else None,
         }
         for key, label in BRANCH_LABELS_TR.items()
     ]
@@ -227,7 +239,9 @@ def build_institutional_analytics(
             "total_students": len(student_rows),
             "total_sessions": total_sessions,
             "mean_score": round(mean(all_scores), 1) if all_scores else 0.0,
-            "earthquake_mean_score": round(mean(scenario_scores["earthquake"]), 1) if scenario_scores["earthquake"] else None,
+            "earthquake_mean_score": round(mean(scenario_scores["earthquake"]), 1)
+            if scenario_scores["earthquake"]
+            else None,
             "fire_mean_score": round(mean(scenario_scores["fire"]), 1) if scenario_scores["fire"] else None,
             "critical_gate_pass_rate": round(gate_passes / total_sessions, 4) if total_sessions else 1.0,
             "mean_first_action_sec": round(mean(reactions), 1) if reactions else None,
@@ -259,13 +273,24 @@ def export_students_csv(db_path: Path = DB_PATH, exports_dir: Path = EXPORTS_DIR
     buf = io.StringIO()
     writer = csv.DictWriter(
         buf,
-        fieldnames=["user_id", "session_count", "avg_score", "critical_errors", "scenarios_covered", "risk_level", "global_theta", "dominant_persona_tr"],
+        fieldnames=[
+            "user_id",
+            "session_count",
+            "avg_score",
+            "critical_errors",
+            "scenarios_covered",
+            "risk_level",
+            "global_theta",
+            "dominant_persona_tr",
+        ],
         extrasaction="ignore",
     )
     writer.writeheader()
     for row in analytics["students"]:
-        writer.writerow({
-            **row,
-            "scenarios_covered": "|".join(row["scenarios_covered"]),
-        })
+        writer.writerow(
+            {
+                **row,
+                "scenarios_covered": "|".join(row["scenarios_covered"]),
+            }
+        )
     return buf.getvalue()

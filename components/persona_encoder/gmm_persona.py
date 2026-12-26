@@ -23,9 +23,8 @@ Ethical Safeguard (S6 SLR Blueprint #4):
 from __future__ import annotations
 
 import math
-from typing import Dict
 
-PERSONA_ARCHETYPES: Dict[str, dict] = {
+PERSONA_ARCHETYPES: dict[str, dict] = {
     "thorough": {
         "label_tr": "Soğukkanlı & Sistemli",
         "prior": 0.30,

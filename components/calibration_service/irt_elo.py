@@ -13,7 +13,7 @@ QUESTA 2025; Alshaikh & Alhindi, 2026; Franke et al., 2026):
 from __future__ import annotations
 
 import math
-from typing import Iterable
+from collections.abc import Iterable
 
 
 def irt_2pl_probability(theta: float, beta: float, alpha: float = 1.25) -> float:
@@ -42,7 +42,9 @@ def calibrate_trainee_proficiency(
             continue
         item_elo = 1000.0 + (90.0 if report.get("branch_path") == "shelter_in_place_hot_door" else 0.0)
         expected = 1.0 / (1.0 + 10.0 ** ((item_elo - ratings[sc]) / 400.0))
-        outcome = (float(report.get("final_score", 0.0)) / 100.0) if report.get("critical_error_gate_passed", True) else 0.0
+        outcome = (
+            (float(report.get("final_score", 0.0)) / 100.0) if report.get("critical_error_gate_passed", True) else 0.0
+        )
         surprise = abs(outcome - expected)
         # Surprise-proportional dynamic K-factor (S5 SLR Axis 1)
         k_dyn = max(16.0, min(48.0, 24.0 * (1.0 + 1.15 * surprise)))

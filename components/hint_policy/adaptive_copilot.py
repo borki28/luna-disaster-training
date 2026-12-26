@@ -13,8 +13,6 @@ Implements the exact theoretical formulations synthesized in LUNA S9 & S10 SLRs:
 
 from __future__ import annotations
 
-from typing import Optional
-
 HINT_LEVEL_LABELS = {
     0: "L0 · Bağımsız Keşif (Sessiz)",
     1: "L1 · Mekânsal Görsel İşaret",
@@ -79,11 +77,11 @@ def compile_hint_policy(
 def evaluate_runtime_hint(
     *,
     policy: dict,
-    next_step_id: Optional[str],
+    next_step_id: str | None,
     hesitation_sec: float,
     hazard_exposure: float,
     seconds_since_last_hint: float,
-    safety_override_message: Optional[str] = None,
+    safety_override_message: str | None = None,
 ) -> dict:
     """S10 Runtime Hint Agent: selects graduated scaffolding level L0..L3."""
     target_id, concise_prompt = STEP_TARGETS.get(next_step_id or "", (None, None))

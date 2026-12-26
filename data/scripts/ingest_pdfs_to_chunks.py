@@ -11,8 +11,8 @@ import argparse
 import json
 import re
 import shutil
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Tuple
 
 from pypdf import PdfReader
 
@@ -64,7 +64,7 @@ SECTION_RE = re.compile(
 TOC_DOT_RE = re.compile(r"\.{5,}")
 
 
-def _load_sources_meta() -> Dict[str, dict]:
+def _load_sources_meta() -> dict[str, dict]:
     if not SOURCES_JSON.exists():
         return {}
     entries = json.loads(SOURCES_JSON.read_text(encoding="utf-8"))
@@ -85,7 +85,7 @@ def _clean_page_text(raw_text: str) -> str:
     # Join hyphenated line breaks inside Turkish words
     text = re.sub(r"([A-Za-zÇĞİÖŞÜçğıöşü])-\s*\n\s*([a-zçğıöşü])", r"\1\2", text)
 
-    cleaned_lines: List[str] = []
+    cleaned_lines: list[str] = []
     for raw_line in text.splitlines():
         line = re.sub(r"birey\s+aile\.indd\s+[\d.\s:]+", " ", raw_line, flags=re.I)
         line = re.sub(r"\s+", " ", line).strip()
@@ -115,17 +115,21 @@ def _is_noise_page(cleaned_text: str) -> bool:
         return True
     if lower.startswith("kaynakça") or lower.startswith("kaynaklar"):
         return True
-    citation_lines = sum(1 for ln in lines if re.match(r"^\d{1,3}\.\s+(?:\([^)]+\)|[A-ZÇĞİÖŞÜ])", ln) and re.search(r"\b(?:19|20)\d{2}\b", ln))
+    citation_lines = sum(
+        1
+        for ln in lines
+        if re.match(r"^\d{1,3}\.\s+(?:\([^)]+\)|[A-ZÇĞİÖŞÜ])", ln) and re.search(r"\b(?:19|20)\d{2}\b", ln)
+    )
     if citation_lines >= 4:
         return True
     return False
 
 
-def extract_pdf_pages(pdf_path: Path) -> List[Tuple[int, str]]:
+def extract_pdf_pages(pdf_path: Path) -> list[tuple[int, str]]:
     """Extract cleaned (1-based page_num, text) pairs from a PDF using pypdf."""
     try:
         reader = PdfReader(str(pdf_path))
-        pages: List[Tuple[int, str]] = []
+        pages: list[tuple[int, str]] = []
         in_bibliography = False
         for idx, page in enumerate(reader.pages, start=1):
             cleaned = _clean_page_text(page.extract_text() or "")
@@ -156,12 +160,14 @@ def extract_pdf_pages(pdf_path: Path) -> List[Tuple[int, str]]:
     return []
 
 
-def _classify_scenario_and_topic(text: str, doc_id: str, doc_meta: dict) -> Tuple[str, str]:
+def _classify_scenario_and_topic(text: str, doc_id: str, doc_meta: dict) -> tuple[str, str]:
     lower = text.lower()
     doc_lower = doc_id.lower()
     default_scenario = str(doc_meta.get("primary_scenario") or ("fire" if "yangin" in doc_lower else "earthquake"))
 
-    fire_hits = sum(lower.count(k) for k in ("yangın", "yangin", "alev", "söndür", "sondur", "duman", "itfaiye", "yanıcı"))
+    fire_hits = sum(
+        lower.count(k) for k in ("yangın", "yangin", "alev", "söndür", "sondur", "duman", "itfaiye", "yanıcı")
+    )
     eq_hits = sum(lower.count(k) for k in ("deprem", "sarsıntı", "sarsinti", "enkaz", "fay", "çök-kapan", "cok-kapan"))
 
     if default_scenario == "fire":
@@ -169,9 +175,18 @@ def _classify_scenario_and_topic(text: str, doc_id: str, doc_meta: dict) -> Tupl
     else:
         scenario = "fire" if fire_hits >= 3 and fire_hits > eq_hits * 2 else "earthquake"
 
-    first_aid_hits = sum(lower.count(k) for k in ("ilk yardım", "ilkyardım", "kanama", "kırık", "yanık", "solunum", "triyaj", "kalp masaj"))
-    evac_hits = sum(lower.count(k) for k in ("tahliye", "toplanma alan", "asansör", "asansor", "çıkış kapı", "cikis kapi", "merdiven"))
-    prep_hits = sum(lower.count(k) for k in ("afet çanta", "acil durum çanta", "sabitle", "l profil", "ilk 72 saat", "aile afet plan"))
+    first_aid_hits = sum(
+        lower.count(k)
+        for k in ("ilk yardım", "ilkyardım", "kanama", "kırık", "yanık", "solunum", "triyaj", "kalp masaj")
+    )
+    evac_hits = sum(
+        lower.count(k)
+        for k in ("tahliye", "toplanma alan", "asansör", "asansor", "çıkış kapı", "cikis kapi", "merdiven")
+    )
+    prep_hits = sum(
+        lower.count(k)
+        for k in ("afet çanta", "acil durum çanta", "sabitle", "l profil", "ilk 72 saat", "aile afet plan")
+    )
 
     scores = {
         "first_aid": first_aid_hits,
@@ -186,27 +201,27 @@ def _classify_scenario_and_topic(text: str, doc_id: str, doc_meta: dict) -> Tupl
     return scenario, topic
 
 
-def _split_sentences(text: str) -> List[str]:
+def _split_sentences(text: str) -> list[str]:
     parts = re.split(r"(?<=[.!?])\s+", text.strip())
     return [p.strip() for p in parts if p.strip()]
 
 
 def chunk_document(
     doc_id: str,
-    pages: Iterable[Tuple[int, str]],
+    pages: Iterable[tuple[int, str]],
     source_pdf: str,
-    doc_meta: Optional[dict] = None,
+    doc_meta: dict | None = None,
     target_chars: int = 650,
     max_chars: int = 900,
     overlap_chars: int = 120,
-) -> List[dict]:
+) -> list[dict]:
     """Chunk cleaned PDF pages into overlapping semantic units with metadata."""
     meta = doc_meta or {}
     is_official = bool(meta) or ("sample" not in doc_id.lower())
-    chunks: List[dict] = []
+    chunks: list[dict] = []
     current_section = str(meta.get("title") or "Genel")
-    buf_sentences: List[str] = []
-    buf_pages: List[int] = []
+    buf_sentences: list[str] = []
+    buf_pages: list[int] = []
 
     def flush(keep_overlap: bool = True) -> None:
         nonlocal buf_sentences, buf_pages
@@ -230,7 +245,7 @@ def chunk_document(
                 }
             )
         if keep_overlap and overlap_chars > 0:
-            tail: List[str] = []
+            tail: list[str] = []
             tail_len = 0
             for sent in reversed(buf_sentences):
                 if tail_len + len(sent) > overlap_chars and tail:
@@ -272,11 +287,11 @@ def chunk_document(
 
 
 def build_vector_indexes(
-    chunks: List[dict],
+    chunks: list[dict],
     faiss_path: Path = FAISS_PATH,
     chroma_dir: Path = CHROMA_DIR,
     collection_name: str = CHROMA_COLLECTION,
-    extra_metadata_keys: Tuple[str, ...] = (),
+    extra_metadata_keys: tuple[str, ...] = (),
 ) -> None:
     """Embed all chunks and persist both FAISS and ChromaDB vector indexes."""
     import chromadb
@@ -338,7 +353,7 @@ def build_vector_indexes(
 def build_rag_corpus(build_vectors: bool = True) -> Path:
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     sources_meta = _load_sources_meta()
-    all_chunks: List[dict] = []
+    all_chunks: list[dict] = []
 
     for pdf_path in sorted(PDF_DIR.glob("*.pdf")):
         pages = extract_pdf_pages(pdf_path)

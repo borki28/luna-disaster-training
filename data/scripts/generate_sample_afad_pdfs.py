@@ -5,6 +5,7 @@ for deterministic RAG chunking in Debrief Agent and Agentic AI validation.
 """
 
 from pathlib import Path
+
 from fpdf import FPDF
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -7,10 +7,9 @@ and Fire telemetry sessions exported by Unity.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Set
 
 
 @dataclass(frozen=True)
@@ -21,7 +20,7 @@ class ActionNode:
     target_max_sec: float | None = None
 
 
-SCENARIO_DAGS: Dict[str, List[ActionNode]] = {
+SCENARIO_DAGS: dict[str, list[ActionNode]] = {
     "earthquake": [
         ActionNode("MOVE_AWAY_FROM_WINDOW", weight=15.0, target_max_sec=8.0),
         ActionNode("DROP_COVER_HOLD", weight=30.0, target_max_sec=10.0),
@@ -63,21 +62,14 @@ SKILL_ACTIONS = {
     "fire": {
         "fire_alarm_alert": ("TRIGGER_FIRE_ALARM",),
         "fire_pass_extinguisher": ("USE_EXTINGUISHER",),
-        "fire_smoke_evacuation": (
-            "CROUCH_BELOW_SMOKE",
-            "EVACUATE_EXIT"
-        ),
+        "fire_smoke_evacuation": ("CROUCH_BELOW_SMOKE", "EVACUATE_EXIT"),
     },
 }
 
 
-def build_skill_observations(
-    scenario, first_seen_time, error_events
-):
+def build_skill_observations(scenario, first_seen_time, error_events):
     outcomes = {}
-    error_actions = {
-        ev["action_id"] for ev in error_events
-    }
+    error_actions = {ev["action_id"] for ev in error_events}
 
     for node in SCENARIO_DAGS[scenario]:
         aid = node.action_id
@@ -90,9 +82,7 @@ def build_skill_observations(
 
         elif aid in first_seen_time:
             outcomes[aid] = all(
-                p in first_seen_time
-                and first_seen_time[p] <= first_seen_time[aid]
-                for p in node.prerequisites
+                p in first_seen_time and first_seen_time[p] <= first_seen_time[aid] for p in node.prerequisites
             )
 
         else:
@@ -110,13 +100,11 @@ def build_skill_observations(
         else:
             continue
 
-        observations.append({
-            "skill_id": skill,
-            "correct": correct,
-            "source_actions": list(actions)
-        })
+        observations.append({"skill_id": skill, "correct": correct, "source_actions": list(actions)})
 
     return observations
+
+
 def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) -> dict:
     scenario = session["scenario"]
     if scenario not in SCENARIO_DAGS:
@@ -125,8 +113,8 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
     dag = SCENARIO_DAGS[scenario]
     events = sorted(session.get("events", []), key=lambda e: float(e["t_sec"]))
 
-    first_seen_time: Dict[str, float] = {}
-    error_events: List[dict] = []
+    first_seen_time: dict[str, float] = {}
+    error_events: list[dict] = []
     for ev in events:
         aid = ev["action_id"]
         if ev.get("is_error", False):
@@ -149,10 +137,10 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
                     branch_path = "empty_extinguisher_evacuation"
                 break
 
-    completed: Set[str] = set()
-    missing_steps: List[str] = []
-    order_violations: List[str] = []
-    time_penalties: List[str] = []
+    completed: set[str] = set()
+    missing_steps: list[str] = []
+    order_violations: list[str] = []
+    time_penalties: list[str] = []
 
     raw_score = 0.0
     penalty_total = 0.0
@@ -168,18 +156,13 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
             continue
 
         t_act = effective_seen[node.action_id]
-        prereq_ok = all(
-            (p in effective_seen and effective_seen[p] <= t_act)
-            for p in node.prerequisites
-        )
+        prereq_ok = all((p in effective_seen and effective_seen[p] <= t_act) for p in node.prerequisites)
 
         if prereq_ok:
             raw_score += node.weight
         else:
             raw_score += node.weight * 0.5
-            order_violations.append(
-                f"{node.action_id} performed before prerequisites {list(node.prerequisites)}"
-            )
+            order_violations.append(f"{node.action_id} performed before prerequisites {list(node.prerequisites)}")
 
         if node.target_max_sec is not None and t_act > node.target_max_sec:
             overtime_pen = min(5.0, round((t_act - node.target_max_sec) * 0.5, 2))
@@ -188,15 +171,9 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
                 f"{node.action_id} delayed ({t_act:.1f}s > {node.target_max_sec:.1f}s, -{overtime_pen})"
             )
         completed.add(node.action_id)
-    max_user_score = sum(
-        node.weight for node in dag
-        if node.action_id != "SHAKING_STOPPED"
-    )
+    max_user_score = sum(node.weight for node in dag if node.action_id != "SHAKING_STOPPED")
 
-    raw_score = (
-        raw_score * 100.0 / max_user_score
-        if max_user_score else 0.0
-    )
+    raw_score = raw_score * 100.0 / max_user_score if max_user_score else 0.0
     # Group likely repeated critical-error input events.
     independent_error_events = []
     previous_error = None
@@ -206,17 +183,10 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
             previous_error = None
             continue
 
-        signature = tuple(
-            ev.get(key) for key in
-            ("action_id", "zone", "target_object", "details")
-        )
+        signature = tuple(ev.get(key) for key in ("action_id", "zone", "target_object", "details"))
         event_time = float(ev["t_sec"])
 
-        if (
-            previous_error is None
-            or signature != previous_error[0]
-            or event_time - previous_error[1] > 0.75
-        ):
+        if previous_error is None or signature != previous_error[0] or event_time - previous_error[1] > 0.75:
             independent_error_events.append(ev)
 
         previous_error = (signature, event_time)
@@ -225,13 +195,11 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
     penalty_total += error_penalty
     critical_error_limit = CRITICAL_ERROR_LIMITS[scenario]
 
-    critical_gate_passed = (
-        len(independent_error_events) < critical_error_limit
-    )
+    critical_gate_passed = len(independent_error_events) < critical_error_limit
     final_score = round(max(0.0, min(100.0, raw_score - penalty_total)), 2)
 
     # Optional RAG grounding reference for Debrief Agent
-    rag_references: List[dict] = []
+    rag_references: list[dict] = []
     if rag_chunks_path and rag_chunks_path.exists():
         for line in rag_chunks_path.read_text(encoding="utf-8").splitlines():
             if not line.strip():
@@ -258,11 +226,10 @@ def score_telemetry_session(session: dict, rag_chunks_path: Path | None = None) 
         "critical_error_gate_passed": critical_gate_passed,
         "branch_path": branch_path,
         "positive_reflexes": [
-            aid for aid in ("AFTERSHOCK_PROTECTED", "SEAL_DOOR_GAP", "SIGNAL_AT_WINDOW", "EXTINGUISHER_EMPTY_BYPASS")
+            aid
+            for aid in ("AFTERSHOCK_PROTECTED", "SEAL_DOOR_GAP", "SIGNAL_AT_WINDOW", "EXTINGUISHER_EMPTY_BYPASS")
             if aid in first_seen_time
         ],
-        "skill_observations": build_skill_observations(
-            scenario, effective_seen, error_events
-        ),
+        "skill_observations": build_skill_observations(scenario, effective_seen, error_events),
         "rag_grounding_refs": rag_references,
     }

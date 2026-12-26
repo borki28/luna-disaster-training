@@ -6,16 +6,17 @@ mastery updates on EdNet-KT1 / ASSISTments-compatible interaction logs.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Dict, Iterable, List, Tuple
+
 import numpy as np
 
 
 @dataclass
 class BKTParams:
-    p_init: float = 0.25   # P(L_0)
+    p_init: float = 0.25  # P(L_0)
     p_learn: float = 0.25  # P(T)
-    p_slip: float = 0.12   # P(S)
+    p_slip: float = 0.12  # P(S)
     p_guess: float = 0.20  # P(G)
 
 
@@ -34,7 +35,7 @@ def update_mastery(p_mastery: float, correct: int, params: BKTParams) -> float:
     return p_given_obs + (1.0 - p_given_obs) * params.p_learn
 
 
-def _sequence_log_likelihood(sequences: List[List[int]], params: BKTParams) -> float:
+def _sequence_log_likelihood(sequences: list[list[int]], params: BKTParams) -> float:
     ll = 0.0
     for seq in sequences:
         p = params.p_init
@@ -74,10 +75,10 @@ class BKTMasteryTracker:
     """Fits per-skill BKT parameters and tracks student mastery trajectories."""
 
     def __init__(self) -> None:
-        self.skill_params: Dict[str, BKTParams] = {}
+        self.skill_params: dict[str, BKTParams] = {}
 
-    def fit(self, interactions: Iterable[dict]) -> "BKTMasteryTracker":
-        grouped: Dict[str, Dict[str, List[int]]] = {}
+    def fit(self, interactions: Iterable[dict]) -> BKTMasteryTracker:
+        grouped: dict[str, dict[str, list[int]]] = {}
         for row in interactions:
             skill = row["skill_id"]
             user = row["user_id"]
@@ -104,10 +105,10 @@ class BKTMasteryTracker:
             self.skill_params[skill] = best_params
         return self
 
-    def evaluate(self, interactions: Iterable[dict]) -> Tuple[dict, Dict[str, float]]:
-        user_skill_state: Dict[Tuple[str, str], float] = {}
-        y_true: List[int] = []
-        y_pred: List[float] = []
+    def evaluate(self, interactions: Iterable[dict]) -> tuple[dict, dict[str, float]]:
+        user_skill_state: dict[tuple[str, str], float] = {}
+        y_true: list[int] = []
+        y_pred: list[float] = []
 
         for row in interactions:
             key = (row["user_id"], row["skill_id"])
@@ -122,18 +123,15 @@ class BKTMasteryTracker:
         yt = np.asarray(y_true, dtype=int)
         yp = np.asarray(y_pred, dtype=float)
         metrics = {
-            "num_interactions": int(len(yt)),
+            "num_interactions": len(yt),
             "roc_auc": round(compute_roc_auc(yt, yp), 4),
             "accuracy": round(float(np.mean((yp >= 0.5) == yt)), 4),
             "brier_score": round(float(np.mean((yp - yt) ** 2)), 4),
             "rmse": round(float(np.sqrt(np.mean((yp - yt) ** 2))), 4),
         }
 
-        skill_final_mastery: Dict[str, List[float]] = {}
+        skill_final_mastery: dict[str, list[float]] = {}
         for (_, skill), val in user_skill_state.items():
             skill_final_mastery.setdefault(skill, []).append(val)
-        avg_mastery = {
-            skill: round(float(np.mean(vals)), 4)
-            for skill, vals in sorted(skill_final_mastery.items())
-        }
+        avg_mastery = {skill: round(float(np.mean(vals)), 4) for skill, vals in sorted(skill_final_mastery.items())}
         return metrics, avg_mastery

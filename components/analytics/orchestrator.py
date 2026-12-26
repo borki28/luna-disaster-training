@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import csv
-from datetime import datetime, timezone
 import json
-from pathlib import Path
 import sys
 import time
+from datetime import UTC, datetime
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SAMPLES_DIR = REPO_ROOT / "data" / "samples"
@@ -16,6 +16,7 @@ RUNS_FILE = REPO_ROOT / ".local" / "model_runs.json"
 if str(REPO_ROOT / "components" / "mastery_tracker") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "components" / "mastery_tracker"))
 from bkt_model import BKTMasteryTracker  # noqa: E402
+
 from components.scenario_lab.bootstrap import run_synthetic_bootstrap  # noqa: E402
 
 
@@ -86,20 +87,22 @@ def run_training_pipeline(
                 benchmarks.append(res)
 
     boot = run_synthetic_bootstrap(students_per_persona=students_per_persona, difficulty="standard")
-    benchmarks.append({
-        "dataset": "S18 Synthetic AI Cohort",
-        "source_file": "generated_in_memory",
-        "train_users": boot["total_students"],
-        "test_users": boot["total_students"],
-        "num_skills": len(boot.get("bkt_avg_mastery", {})),
-        "metrics": boot.get("bkt_bootstrap_metrics", {}),
-        "duration_ms": 0.0,
-    })
+    benchmarks.append(
+        {
+            "dataset": "S18 Synthetic AI Cohort",
+            "source_file": "generated_in_memory",
+            "train_users": boot["total_students"],
+            "test_users": boot["total_students"],
+            "num_skills": len(boot.get("bkt_avg_mastery", {})),
+            "metrics": boot.get("bkt_bootstrap_metrics", {}),
+            "duration_ms": 0.0,
+        }
+    )
 
     run_record = {
         "component": "S19 Training Orchestrator",
         "run_id": f"train_{int(time.time())}",
-        "completed_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "completed_at_utc": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         "total_duration_ms": round((time.perf_counter() - t0) * 1000, 1),
         "benchmarks": benchmarks,
     }

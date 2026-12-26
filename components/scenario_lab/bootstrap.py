@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from statistics import mean
 import sys
 from pathlib import Path
+from statistics import mean
 
 from components.scenario_lab.compiler import compile_scenario
 from components.scenario_lab.player_agent import PERSONAS, simulate_player_session
@@ -44,20 +44,24 @@ def run_synthetic_bootstrap(
                 scores_by_persona[persona].append(report["final_score"])
                 if not report["critical_error_gate_passed"]:
                     critical_fail_count += 1
-                sessions_summary.append({
-                    "session_id": session["session_id"],
-                    "user_id": uid,
-                    "persona": persona,
-                    "scenario": sc,
-                    "final_score": report["final_score"],
-                    "critical_gate_passed": report["critical_error_gate_passed"],
-                })
-                for obs in report["skill_observations"]:
-                    kt_rows.append({
+                sessions_summary.append(
+                    {
+                        "session_id": session["session_id"],
                         "user_id": uid,
-                        "skill_id": obs["skill_id"],
-                        "correct": obs["correct"],
-                    })
+                        "persona": persona,
+                        "scenario": sc,
+                        "final_score": report["final_score"],
+                        "critical_gate_passed": report["critical_error_gate_passed"],
+                    }
+                )
+                for obs in report["skill_observations"]:
+                    kt_rows.append(
+                        {
+                            "user_id": uid,
+                            "skill_id": obs["skill_id"],
+                            "correct": obs["correct"],
+                        }
+                    )
 
     bkt_metrics = {}
     avg_mastery = {}
@@ -73,9 +77,7 @@ def run_synthetic_bootstrap(
         "total_sessions": total_sessions,
         "total_skill_observations": len(kt_rows),
         "mean_score_overall": round(mean(s["final_score"] for s in sessions_summary), 2) if sessions_summary else 0.0,
-        "mean_score_by_persona": {
-            p: round(mean(vals), 2) for p, vals in scores_by_persona.items() if vals
-        },
+        "mean_score_by_persona": {p: round(mean(vals), 2) for p, vals in scores_by_persona.items() if vals},
         "critical_gate_pass_rate": round(1.0 - critical_fail_count / max(total_sessions, 1), 4),
         "bkt_bootstrap_metrics": bkt_metrics,
         "bkt_avg_mastery": avg_mastery,

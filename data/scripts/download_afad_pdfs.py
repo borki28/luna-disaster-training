@@ -11,7 +11,6 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Dict, List
 from urllib.parse import quote, urlsplit, urlunsplit
 
 import requests
@@ -22,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PDF_DIR = ROOT / "afad-pdfs"
 SOURCES_JSON = PDF_DIR / "sources.json"
 
-AFAD_OFFICIAL_SOURCES: List[Dict[str, object]] = [
+AFAD_OFFICIAL_SOURCES: list[dict[str, object]] = [
     {
         "filename": "AFAD_Deprem_Nedir_Brosuru.pdf",
         "title": "AFAD — Deprem Nedir? Broşürü",
@@ -112,13 +111,13 @@ def _encode_url(url: str) -> str:
     return urlunsplit((parts.scheme, parts.netloc, quote(parts.path, safe="/-_.~%"), parts.query, parts.fragment))
 
 
-def download_all(force: bool = False) -> List[dict]:
+def download_all(force: bool = False) -> list[dict]:
     truststore.inject_into_ssl()
     PDF_DIR.mkdir(parents=True, exist_ok=True)
     session = requests.Session()
     session.headers.update({"User-Agent": "Mozilla/5.0 (LUNA-Disaster-Training-DataPipeline)"})
 
-    manifest_entries: List[dict] = []
+    manifest_entries: list[dict] = []
     for item in AFAD_OFFICIAL_SOURCES:
         dest = PDF_DIR / str(item["filename"])
         if force or not dest.exists() or dest.stat().st_size == 0:

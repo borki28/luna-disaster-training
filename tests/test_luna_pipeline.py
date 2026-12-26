@@ -1,31 +1,31 @@
 """End-to-end verification tests for LUNA data pipeline and initial models."""
-import numpy as np
+
 import csv
 import json
 import sys
 import unittest
 from pathlib import Path
+
+import numpy as np
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "components" / "mastery_tracker"))
 sys.path.insert(0, str(REPO_ROOT / "components" / "scoring_engine"))
 
-from bkt_model import (
-    BKTMasteryTracker,
-    BKTParams,
-    compute_roc_auc
-)
+from bkt_model import BKTMasteryTracker, BKTParams, compute_roc_auc
+from dag_scorer import score_telemetry_session
 from session_tracker import SessionMasteryTracker
-from dag_scorer import score_telemetry_session  # noqa: E402
 
 sys.path.insert(0, str(REPO_ROOT))
-from data.scripts.rag_search import (  # noqa: E402
+from run_session_assessment import assess_sessions
+
+from data.scripts.rag_search import (
     search_afad_rules,
     search_combined_knowledge,
     search_disaster_situations,
     search_real_scenarios,
 )
 
-from run_session_assessment import assess_sessions
 
 class TestLunaPipeline(unittest.TestCase):
     def test_artifacts_and_afad_pdfs_exist(self) -> None:
@@ -113,12 +113,8 @@ class TestLunaPipeline(unittest.TestCase):
         metrics, avg_mastery = tracker.evaluate(test_rows)
         self.assertGreater(metrics["roc_auc"], 0.65)
         self.assertEqual(len(avg_mastery), 6)
-        self.assertTrue(
-            all(
-                p.p_guess <= 0.25 and p.p_slip <= 0.20
-                for p in tracker.skill_params.values()
-            )
-        )
+        self.assertTrue(all(p.p_guess <= 0.25 and p.p_slip <= 0.20 for p in tracker.skill_params.values()))
+
     def test_scoring_engine_earthquake_and_fire(self) -> None:
         rag_path = REPO_ROOT / "data" / "processed" / "afad_rag_chunks.jsonl"
         for fname in ("earthquake_session_sample.json", "fire_session_sample.json"):
@@ -135,7 +131,13 @@ class TestLunaPipeline(unittest.TestCase):
             "scenario": "earthquake",
             "events": [
                 {"t_sec": 0.0, "action_id": "SIM_START", "zone": "center", "is_error": False},
-                {"t_sec": 4.0, "action_id": "EVACUATE_EXIT", "zone": "exit_door", "is_error": True, "details": "Exited during shaking"},
+                {
+                    "t_sec": 4.0,
+                    "action_id": "EVACUATE_EXIT",
+                    "zone": "exit_door",
+                    "is_error": True,
+                    "details": "Exited during shaking",
+                },
             ],
         }
         report = score_telemetry_session(bad_eq)
@@ -145,31 +147,21 @@ class TestLunaPipeline(unittest.TestCase):
     def test_system_event_does_not_award_points(self):
         session = {
             "scenario": "earthquake",
-            "events": [
-                {
-                    "t_sec": 12.0,
-                    "action_id": "SHAKING_STOPPED",
-                    "is_error": False
-                }
-            ]
+            "events": [{"t_sec": 12.0, "action_id": "SHAKING_STOPPED", "is_error": False}],
         }
 
         report = score_telemetry_session(session)
 
         self.assertEqual(report["final_score"], 0.0)
         self.assertEqual(report["order_violations"], [])
+
     def test_repeated_critical_errors_are_grouped(self):
         session = {
             "scenario": "earthquake",
             "events": [
-                {
-                    "t_sec": t,
-                    "action_id": "EVACUATE_EXIT",
-                    "zone": "exit_door",
-                    "is_error": True
-                }
+                {"t_sec": t, "action_id": "EVACUATE_EXIT", "zone": "exit_door", "is_error": True}
                 for t in (1.0, 1.2, 1.5, 3.0)
-            ]
+            ],
         }
 
         report = score_telemetry_session(session)
@@ -178,6 +170,7 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertEqual(report["penalized_error_count"], 2)
         self.assertEqual(report["suppressed_repeat_count"], 2)
         self.assertEqual(report["total_penalty"], 50.0)
+
     def test_critical_error_gate(self):
         for scenario in ("earthquake", "fire"):
             for count, expected in [(0, True), (1, True), (2, False)]:
@@ -185,51 +178,33 @@ class TestLunaPipeline(unittest.TestCase):
                     session = {
                         "scenario": scenario,
                         "events": [
-                            {
-                                "t_sec": float(i * 2),
-                                "action_id": "EVACUATE_EXIT",
-                                "zone": "exit_door",
-                                "is_error": True
-                            }
+                            {"t_sec": float(i * 2), "action_id": "EVACUATE_EXIT", "zone": "exit_door", "is_error": True}
                             for i in range(count)
-                        ]
+                        ],
                     }
 
                     report = score_telemetry_session(session)
 
-                    self.assertEqual(
-                        report["critical_error_gate_passed"],
-                        expected
-                    )
+                    self.assertEqual(report["critical_error_gate_passed"], expected)
+
     def test_skill_observations(self):
         for scenario in ("earthquake", "fire"):
             with self.subTest(scenario=scenario):
-                path = (
-                    REPO_ROOT / "data" / "samples"
-                    / f"{scenario}_session_sample.json"
-                )
+                path = REPO_ROOT / "data" / "samples" / f"{scenario}_session_sample.json"
 
-                session = json.loads(
-                    path.read_text(encoding="utf-8")
-                )
+                session = json.loads(path.read_text(encoding="utf-8"))
 
                 report = score_telemetry_session(session)
                 observations = report["skill_observations"]
 
                 self.assertEqual(len(observations), 3)
 
-                self.assertTrue(
-                    all(o["correct"] == 1 for o in observations)
-                )
+                self.assertTrue(all(o["correct"] == 1 for o in observations))
 
-        empty_report = score_telemetry_session({
-            "scenario": "earthquake",
-            "events": []
-        })
+        empty_report = score_telemetry_session({"scenario": "earthquake", "events": []})
 
-        self.assertEqual(
-            empty_report["skill_observations"], []
-        )
+        self.assertEqual(empty_report["skill_observations"], [])
+
     def test_personal_mastery_updates(self):
         model = BKTMasteryTracker()
 
@@ -240,21 +215,12 @@ class TestLunaPipeline(unittest.TestCase):
         first = {
             "user_id": "user_1",
             "session_id": "session_1",
-            "skill_observations": [
-                {
-                    "skill_id": "eq_safe_evacuation",
-                    "correct": 0
-                }
-            ]
+            "skill_observations": [{"skill_id": "eq_safe_evacuation", "correct": 0}],
         }
 
-        result_1 = tracker.record_session(
-            first, "2026-12-19T12:00:00Z"
-        )
+        result_1 = tracker.record_session(first, "2026-12-19T12:00:00Z")
 
-        duplicate = tracker.record_session(
-            first, "2026-12-19T12:00:00Z"
-        )
+        duplicate = tracker.record_session(first, "2026-12-19T12:00:00Z")
 
         self.assertEqual(result_1, duplicate)
         self.assertEqual(duplicate["session_count"], 1)
@@ -262,44 +228,30 @@ class TestLunaPipeline(unittest.TestCase):
         second = {
             "user_id": "user_1",
             "session_id": "session_2",
-            "skill_observations": [
-                {
-                    "skill_id": "eq_safe_evacuation",
-                    "correct": 1
-                }
-            ]
+            "skill_observations": [{"skill_id": "eq_safe_evacuation", "correct": 1}],
         }
 
-        result_2 = tracker.record_session(
-            second, "2026-12-19T12:05:00Z"
-        )
+        result_2 = tracker.record_session(second, "2026-12-19T12:05:00Z")
 
         self.assertEqual(result_2["session_count"], 2)
 
         self.assertGreater(
-            result_2["mastery_by_skill"]["eq_safe_evacuation"],
-            result_1["mastery_by_skill"]["eq_safe_evacuation"]
+            result_2["mastery_by_skill"]["eq_safe_evacuation"], result_1["mastery_by_skill"]["eq_safe_evacuation"]
         )
 
         other_user = tracker.get_mastery("user_2")
 
         self.assertEqual(other_user["session_count"], 0)
+
     def test_end_to_end_assessment(self):
         sessions = []
 
         for scenario in ("earthquake", "fire"):
-            path = (
-                REPO_ROOT / "data" / "samples"
-                / f"{scenario}_session_sample.json"
-            )
+            path = REPO_ROOT / "data" / "samples" / f"{scenario}_session_sample.json"
 
-            sessions.append(
-                json.loads(path.read_text(encoding="utf-8"))
-            )
+            sessions.append(json.loads(path.read_text(encoding="utf-8")))
 
-        result = assess_sessions(
-            [sessions[1], sessions[0], sessions[0]]
-        )
+        result = assess_sessions([sessions[1], sessions[0], sessions[0]])
 
         self.assertEqual(len(result["sessions"]), 2)
 
@@ -311,20 +263,13 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertEqual(mastery["session_count"], 2)
         self.assertEqual(len(mastery["mastery_by_skill"]), 6)
 
-        self.assertTrue(
-            all(
-                count == 1
-                for count in mastery["observations_by_skill"].values()
-            )
-        )
+        self.assertTrue(all(count == 1 for count in mastery["observations_by_skill"].values()))
+
     def test_roc_auc_with_tied_predictions(self):
         y_true = np.array([0, 1, 0, 1])
         y_score = np.array([0.5, 0.5, 0.5, 0.5])
 
-        self.assertAlmostEqual(
-            compute_roc_auc(y_true, y_score),
-            0.5
-        )
+        self.assertAlmostEqual(compute_roc_auc(y_true, y_score), 0.5)
 
     def test_voice_gateway_vad_and_turn_taking(self):
         from components.voice_gateway.vad import TurnTakingTracker, VoiceActivityDetector
@@ -350,7 +295,12 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertTrue(tracker.update(False, frame_ms=30)["turn_complete"])
 
     def test_voice_gateway_turkish_asr_metrics_and_fleurs(self):
-        from components.voice_gateway.asr import compute_cer, compute_wer, load_fleurs_tr_summary, normalize_turkish_speech
+        from components.voice_gateway.asr import (
+            compute_cer,
+            compute_wer,
+            load_fleurs_tr_summary,
+            normalize_turkish_speech,
+        )
 
         self.assertEqual(normalize_turkish_speech("İSTANBUL IŞIK!"), "istanbul ışık")
         self.assertEqual(compute_wer("Çök kapan tutun.", "çök kapan tutun"), 0.0)
@@ -422,7 +372,13 @@ class TestLunaPipeline(unittest.TestCase):
             "scenario": "earthquake",
             "events": [
                 {"t_sec": 0.0, "action_id": "SIM_START", "zone": "center", "is_error": False},
-                {"t_sec": 3.0, "action_id": "USE_ELEVATOR", "zone": "hallway_elevator", "is_error": True, "details": "Asansör kullanıldı"},
+                {
+                    "t_sec": 3.0,
+                    "action_id": "USE_ELEVATOR",
+                    "zone": "hallway_elevator",
+                    "is_error": True,
+                    "details": "Asansör kullanıldı",
+                },
             ],
         }
         report = score_telemetry_session(bad_session)
@@ -461,6 +417,7 @@ class TestLunaPipeline(unittest.TestCase):
 
     def test_training_orchestrator_s19_and_institutional_analytics_s20(self):
         import tempfile
+
         from components.analytics.institutional import build_institutional_analytics, export_students_csv
         from components.analytics.orchestrator import list_training_runs, run_training_pipeline
 
@@ -581,9 +538,7 @@ class TestLunaPipeline(unittest.TestCase):
         faiss_index = faiss.read_index(str(REPO_ROOT / "data" / "processed" / "real_scenarios_faiss.index"))
         self.assertEqual(faiss_index.ntotal, len(chunks))
 
-        chroma_client = chromadb.PersistentClient(
-            path=str(REPO_ROOT / "data" / "processed" / "real_scenarios_chroma")
-        )
+        chroma_client = chromadb.PersistentClient(path=str(REPO_ROOT / "data" / "processed" / "real_scenarios_chroma"))
         col = chroma_client.get_collection("real_disaster_scenarios")
         self.assertEqual(col.count(), len(chunks))
 
@@ -620,7 +575,9 @@ class TestLunaPipeline(unittest.TestCase):
                 self.assertEqual(len(hits), 3, f"Expected top-3 situations for backend={backend}, query={query}")
                 self.assertTrue(all(h["text"] and h.get("situation_id") for h in hits))
 
-        combined = search_combined_knowledge("Depremde uyurken masanın veya yatağın yanında koruma", top_k=9, scenario="earthquake")
+        combined = search_combined_knowledge(
+            "Depremde uyurken masanın veya yatağın yanında koruma", top_k=9, scenario="earthquake"
+        )
         source_types = {item["source_type"] for item in combined}
         self.assertEqual(source_types, {"afad_rule", "real_survivor_scenario", "disaster_situation"})
 
@@ -628,59 +585,65 @@ class TestLunaPipeline(unittest.TestCase):
         from components.ai_director.director import evaluate_director_tick
 
         # 1) High-risk window exposure during shaking -> calm coaching intervention
-        risk_dec = evaluate_director_tick({
-            "scenario": "earthquake",
-            "elapsed_sec": 4.5,
-            "shaking_active": True,
-            "posture": "stand",
-            "dist_window": 0.9,
-            "dist_desk": 3.5,
-            "completed_actions": [],
-            "fired_injects": [],
-            "recent_poses": [
-                {"t_sec": 3.0, "yaw_deg": 0, "speed_mps": 0.0, "is_crouching": False},
-                {"t_sec": 4.5, "yaw_deg": 10, "speed_mps": 0.0, "is_crouching": False},
-            ],
-        })
+        risk_dec = evaluate_director_tick(
+            {
+                "scenario": "earthquake",
+                "elapsed_sec": 4.5,
+                "shaking_active": True,
+                "posture": "stand",
+                "dist_window": 0.9,
+                "dist_desk": 3.5,
+                "completed_actions": [],
+                "fired_injects": [],
+                "recent_poses": [
+                    {"t_sec": 3.0, "yaw_deg": 0, "speed_mps": 0.0, "is_crouching": False},
+                    {"t_sec": 4.5, "yaw_deg": 10, "speed_mps": 0.0, "is_crouching": False},
+                ],
+            }
+        )
         self.assertEqual(risk_dec["cognitive_state"], "HIGH_RISK_EXPOSURE")
         self.assertEqual(risk_dec["inject_event"], "COACH_CALM_INTERVENTION")
         self.assertIn("masa", risk_dec["coach_message"].lower())
 
         # 2) Capable/mastering player after shaking stops -> realistic unexpected aftershock inject
-        aftershock_dec = evaluate_director_tick({
-            "scenario": "earthquake",
-            "elapsed_sec": 16.5,
-            "shaking_active": False,
-            "door_opened": False,
-            "posture": "stand",
-            "dist_window": 4.2,
-            "dist_desk": 2.4,
-            "completed_actions": ["MOVE_AWAY_FROM_WINDOW", "DROP_COVER_HOLD", "SHAKING_STOPPED", "CHECK_HAZARDS"],
-            "fired_injects": ["INJECT_BLACKOUT"],
-            "mastery_by_skill": {"eq_drop_cover_hold": 0.88, "eq_hazard_check": 0.85, "eq_safe_evacuation": 0.82},
-            "recent_poses": [
-                {"t_sec": 15.0, "yaw_deg": 10, "speed_mps": 1.6, "is_crouching": False},
-                {"t_sec": 16.5, "yaw_deg": 15, "speed_mps": 1.5, "is_crouching": False},
-            ],
-        })
+        aftershock_dec = evaluate_director_tick(
+            {
+                "scenario": "earthquake",
+                "elapsed_sec": 16.5,
+                "shaking_active": False,
+                "door_opened": False,
+                "posture": "stand",
+                "dist_window": 4.2,
+                "dist_desk": 2.4,
+                "completed_actions": ["MOVE_AWAY_FROM_WINDOW", "DROP_COVER_HOLD", "SHAKING_STOPPED", "CHECK_HAZARDS"],
+                "fired_injects": ["INJECT_BLACKOUT"],
+                "mastery_by_skill": {"eq_drop_cover_hold": 0.88, "eq_hazard_check": 0.85, "eq_safe_evacuation": 0.82},
+                "recent_poses": [
+                    {"t_sec": 15.0, "yaw_deg": 10, "speed_mps": 1.6, "is_crouching": False},
+                    {"t_sec": 16.5, "yaw_deg": 15, "speed_mps": 1.5, "is_crouching": False},
+                ],
+            }
+        )
         self.assertEqual(aftershock_dec["inject_event"], "INJECT_AFTERSHOCK")
         self.assertGreater(aftershock_dec["inject_payload"]["duration_sec"], 2.0)
 
         # 3) Fire dense smoke escalation
-        fire_dec = evaluate_director_tick({
-            "scenario": "fire",
-            "elapsed_sec": 8.5,
-            "fire_extinguished": False,
-            "posture": "crouch",
-            "dist_fire": 2.8,
-            "completed_actions": ["TRIGGER_FIRE_ALARM", "CROUCH_BELOW_SMOKE"],
-            "fired_injects": [],
-            "real_case": {"dense_smoke": True},
-            "recent_poses": [
-                {"t_sec": 7.0, "yaw_deg": 20, "speed_mps": 1.1, "is_crouching": True},
-                {"t_sec": 8.5, "yaw_deg": 25, "speed_mps": 1.2, "is_crouching": True},
-            ],
-        })
+        fire_dec = evaluate_director_tick(
+            {
+                "scenario": "fire",
+                "elapsed_sec": 8.5,
+                "fire_extinguished": False,
+                "posture": "crouch",
+                "dist_fire": 2.8,
+                "completed_actions": ["TRIGGER_FIRE_ALARM", "CROUCH_BELOW_SMOKE"],
+                "fired_injects": [],
+                "real_case": {"dense_smoke": True},
+                "recent_poses": [
+                    {"t_sec": 7.0, "yaw_deg": 20, "speed_mps": 1.1, "is_crouching": True},
+                    {"t_sec": 8.5, "yaw_deg": 25, "speed_mps": 1.2, "is_crouching": True},
+                ],
+            }
+        )
         self.assertEqual(fire_dec["inject_event"], "INJECT_SMOKE_SURGE")
 
     def test_real_life_case_3d_compiler_and_bkt_recommender(self) -> None:
@@ -715,9 +678,33 @@ class TestLunaPipeline(unittest.TestCase):
                 {"t_sec": 6.5, "action_id": "DROP_COVER_HOLD", "is_error": False},
             ],
             "pose_samples": [
-                {"t_sec": 0.0, "x": 0.0, "z": -2.5, "yaw_deg": 0.0, "speed_mps": 0.0, "is_crouching": False, "hazard_distance_m": 1.5},
-                {"t_sec": 3.0, "x": 0.1, "z": -2.4, "yaw_deg": 45.0, "speed_mps": 0.1, "is_crouching": False, "hazard_distance_m": 1.6},
-                {"t_sec": 6.0, "x": -1.0, "z": -2.2, "yaw_deg": -35.0, "speed_mps": 1.2, "is_crouching": False, "hazard_distance_m": 1.8},
+                {
+                    "t_sec": 0.0,
+                    "x": 0.0,
+                    "z": -2.5,
+                    "yaw_deg": 0.0,
+                    "speed_mps": 0.0,
+                    "is_crouching": False,
+                    "hazard_distance_m": 1.5,
+                },
+                {
+                    "t_sec": 3.0,
+                    "x": 0.1,
+                    "z": -2.4,
+                    "yaw_deg": 45.0,
+                    "speed_mps": 0.1,
+                    "is_crouching": False,
+                    "hazard_distance_m": 1.6,
+                },
+                {
+                    "t_sec": 6.0,
+                    "x": -1.0,
+                    "z": -2.2,
+                    "yaw_deg": -35.0,
+                    "speed_mps": 1.2,
+                    "is_crouching": False,
+                    "hazard_distance_m": 1.8,
+                },
             ],
         }
         metrics = summarize(session)
@@ -726,7 +713,12 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertGreaterEqual(metrics["hazard_exposure_sec"], 5.0)
 
         debrief = generate_debrief(
-            {"scenario": "earthquake", "final_score": 78.0, "completed_actions": ["DROP_COVER_HOLD"], "missing_actions": ["EVACUATE_EXIT"]},
+            {
+                "scenario": "earthquake",
+                "final_score": 78.0,
+                "completed_actions": ["DROP_COVER_HOLD"],
+                "missing_actions": ["EVACUATE_EXIT"],
+            },
             metrics=metrics,
             use_llm=False,
         )
@@ -802,14 +794,20 @@ class TestLunaPipeline(unittest.TestCase):
         from components.persona_encoder.gmm_persona import encode_behavioral_persona
 
         # S6 Soft-GMM distinguishes hasty vs hesitant vs thorough operators
-        hesitant = encode_behavioral_persona(mean_speed_mps=0.2, hesitation_sec=5.5, panic_index=0.25, hazard_exposure=0.3)
+        hesitant = encode_behavioral_persona(
+            mean_speed_mps=0.2, hesitation_sec=5.5, panic_index=0.25, hazard_exposure=0.3
+        )
         self.assertEqual(hesitant["dominant_persona"], "hesitant")
         self.assertAlmostEqual(sum(hesitant["posteriors"].values()), 1.0, places=2)
 
-        hasty = encode_behavioral_persona(mean_speed_mps=3.2, hesitation_sec=0.3, panic_index=0.35, hazard_exposure=0.45)
+        hasty = encode_behavioral_persona(
+            mean_speed_mps=3.2, hesitation_sec=0.3, panic_index=0.35, hazard_exposure=0.45
+        )
         self.assertEqual(hasty["dominant_persona"], "hasty")
 
-        thorough = encode_behavioral_persona(mean_speed_mps=1.6, hesitation_sec=0.6, panic_index=0.1, hazard_exposure=0.05)
+        thorough = encode_behavioral_persona(
+            mean_speed_mps=1.6, hesitation_sec=0.6, panic_index=0.1, hazard_exposure=0.05
+        )
         self.assertEqual(thorough["dominant_persona"], "thorough")
 
         # S9 First-Hint Delay Equation: hasty gets longer delay than hesitant
@@ -823,34 +821,60 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertEqual(pol_master["max_unsolicited_level"], 1)
 
         # S10 Graduated Ladder L0 -> L1 -> L2 -> L3 + Cooldown
-        l0_cool = evaluate_runtime_hint(policy=pol_hesit, next_step_id="DROP_COVER_HOLD", hesitation_sec=6.0, hazard_exposure=0.2, seconds_since_last_hint=5.0)
+        l0_cool = evaluate_runtime_hint(
+            policy=pol_hesit,
+            next_step_id="DROP_COVER_HOLD",
+            hesitation_sec=6.0,
+            hazard_exposure=0.2,
+            seconds_since_last_hint=5.0,
+        )
         self.assertEqual(l0_cool["level"], 0)
         self.assertTrue(l0_cool["cooldown_blocked"])
 
-        l1 = evaluate_runtime_hint(policy=pol_hesit, next_step_id="DROP_COVER_HOLD", hesitation_sec=pol_hesit["first_hint_delay_sec"] * 0.7, hazard_exposure=0.2, seconds_since_last_hint=20.0)
+        l1 = evaluate_runtime_hint(
+            policy=pol_hesit,
+            next_step_id="DROP_COVER_HOLD",
+            hesitation_sec=pol_hesit["first_hint_delay_sec"] * 0.7,
+            hazard_exposure=0.2,
+            seconds_since_last_hint=20.0,
+        )
         self.assertEqual(l1["level"], 1)
         self.assertEqual(l1["target_object"], "desk")
 
-        l2 = evaluate_runtime_hint(policy=pol_hesit, next_step_id="DROP_COVER_HOLD", hesitation_sec=pol_hesit["first_hint_delay_sec"] + 1.0, hazard_exposure=0.2, seconds_since_last_hint=20.0)
+        l2 = evaluate_runtime_hint(
+            policy=pol_hesit,
+            next_step_id="DROP_COVER_HOLD",
+            hesitation_sec=pol_hesit["first_hint_delay_sec"] + 1.0,
+            hazard_exposure=0.2,
+            seconds_since_last_hint=20.0,
+        )
         self.assertEqual(l2["level"], 2)
 
-        l3 = evaluate_runtime_hint(policy=pol_master, next_step_id="DROP_COVER_HOLD", hesitation_sec=0.5, hazard_exposure=0.85, seconds_since_last_hint=2.0)
+        l3 = evaluate_runtime_hint(
+            policy=pol_master,
+            next_step_id="DROP_COVER_HOLD",
+            hesitation_sec=0.5,
+            hazard_exposure=0.85,
+            seconds_since_last_hint=2.0,
+        )
         self.assertEqual(l3["level"], 3)  # Hard safety override bypasses cooldown & fading!
 
         # End-to-end AI Director includes persona + hint_policy + runtime_hint
-        tick = evaluate_director_tick({
-            "scenario": "earthquake",
-            "elapsed_sec": 6.0,
-            "shaking_active": True,
-            "posture": "stand",
-            "dist_window": 3.0,
-            "completed_actions": [],
-            "fired_injects": [],
-            "recent_poses": [
-                {"t_sec": 1.0, "yaw_deg": 0, "speed_mps": 0.0, "is_crouching": False},
-                {"t_sec": 6.0, "yaw_deg": 5, "speed_mps": 0.0, "is_crouching": False},
-            ],
-        })
+        tick = evaluate_director_tick(
+            {
+                "scenario": "earthquake",
+                "elapsed_sec": 6.0,
+                "shaking_active": True,
+                "posture": "stand",
+                "dist_window": 3.0,
+                "completed_actions": [],
+                "fired_injects": [],
+                "recent_poses": [
+                    {"t_sec": 1.0, "yaw_deg": 0, "speed_mps": 0.0, "is_crouching": False},
+                    {"t_sec": 6.0, "yaw_deg": 5, "speed_mps": 0.0, "is_crouching": False},
+                ],
+            }
+        )
         self.assertIn("persona", tick)
         self.assertIn("hint_policy", tick)
         self.assertIn("runtime_hint", tick)
@@ -873,23 +897,33 @@ class TestLunaPipeline(unittest.TestCase):
         )
         fresh = tracker.get_mastery("decay_student", as_of_utc="2026-12-01T12:00:00Z")
         decayed = tracker.get_mastery("decay_student", as_of_utc="2026-12-20T12:00:00Z")
-        self.assertGreater(fresh["mastery_by_skill"]["eq_drop_cover_hold"], decayed["mastery_by_skill"]["eq_drop_cover_hold"])
+        self.assertGreater(
+            fresh["mastery_by_skill"]["eq_drop_cover_hold"], decayed["mastery_by_skill"]["eq_drop_cover_hold"]
+        )
         self.assertGreater(decayed["forgetting_risk_by_skill"]["eq_drop_cover_hold"], 0.0)
 
         # S5 Hybrid 2PL-IRT + Surprise-Proportional Dynamic Elo
         self.assertGreater(irt_2pl_probability(1.2, 0.2), 0.7)
         self.assertLess(irt_2pl_probability(-1.0, 0.5), 0.2)
-        cal = calibrate_trainee_proficiency([
-            ({"scenario": "earthquake", "final_score": 95.0, "critical_error_gate_passed": True}, {}),
-            ({"scenario": "fire", "final_score": 20.0, "critical_error_gate_passed": False}, {}),
-        ])
+        cal = calibrate_trainee_proficiency(
+            [
+                ({"scenario": "earthquake", "final_score": 95.0, "critical_error_gate_passed": True}, {}),
+                ({"scenario": "fire", "final_score": 20.0, "critical_error_gate_passed": False}, {}),
+            ]
+        )
         self.assertGreater(cal["theta_by_scenario"]["earthquake"], cal["theta_by_scenario"]["fire"])
         self.assertGreater(cal["last_dynamic_k"]["fire"], 24.0)
 
         # S7 Graph-Regularized Weakness Predictor
         weak = predict_skill_weaknesses(
-            {"eq_drop_cover_hold": 0.9, "eq_hazard_check": 0.85, "eq_safe_evacuation": 0.88,
-             "fire_alarm_alert": 0.25, "fire_pass_extinguisher": 0.30, "fire_smoke_evacuation": 0.55},
+            {
+                "eq_drop_cover_hold": 0.9,
+                "eq_hazard_check": 0.85,
+                "eq_safe_evacuation": 0.88,
+                "fire_alarm_alert": 0.25,
+                "fire_pass_extinguisher": 0.30,
+                "fire_smoke_evacuation": 0.55,
+            },
             forgetting_risk_by_skill={"fire_alarm_alert": 0.08},
         )
         self.assertEqual(weak["top_weakness_skill"], "fire_alarm_alert")
@@ -904,8 +938,14 @@ class TestLunaPipeline(unittest.TestCase):
 
         # S8 Prerequisite-Gated Flow + Contextual UCB Curriculum Planner
         plan = plan_adaptive_curriculum(
-            mastery_by_skill={"eq_drop_cover_hold": 0.9, "eq_hazard_check": 0.88, "eq_safe_evacuation": 0.9,
-                              "fire_alarm_alert": 0.25, "fire_pass_extinguisher": 0.30, "fire_smoke_evacuation": 0.45},
+            mastery_by_skill={
+                "eq_drop_cover_hold": 0.9,
+                "eq_hazard_check": 0.88,
+                "eq_safe_evacuation": 0.9,
+                "fire_alarm_alert": 0.25,
+                "fire_pass_extinguisher": 0.30,
+                "fire_smoke_evacuation": 0.45,
+            },
             theta_by_scenario=cal["theta_by_scenario"],
             total_sessions=3,
         )
