@@ -11,7 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 APARTMENT_JSON = REPO_ROOT / "demo" / "apartment.json"
 REAL_SCENARIOS_JSON = REPO_ROOT / "data" / "scenarios" / "real_life_scenarios.json"
 
-DIFFICULTY_PROFILES = {
+DIFFICULTY_PROFILES: dict[str, dict] = {
     "beginner": {
         "label": "Başlangıç",
         "shaking_seconds": 10.0,

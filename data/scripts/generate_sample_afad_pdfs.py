@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PDF_DIR = ROOT / "afad-pdfs"
 PDF_DIR.mkdir(parents=True, exist_ok=True)
 
-DOCUMENTS = {
+DOCUMENTS: dict[str, dict] = {
     "AFAD_Deprem_Egitim_Rehberi_Sample": {
         "title": "AFAD Protokolu - Deprem Oncesi, Ani ve Sonrasi Egitim Rehberi (Ornek)",
         "sections": [

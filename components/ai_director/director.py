@@ -15,6 +15,7 @@ validated against S13 Guardian safety rules.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 from components.guardian.validator import validate_text
 from components.hint_policy.adaptive_copilot import compile_hint_policy, evaluate_runtime_hint
@@ -71,7 +72,7 @@ def _estimate_panic_and_hesitation(
     stationary_sec = 0.0
     upright_smoke_samples = 0
 
-    for a, b in zip(recent_poses, recent_poses[1:]):
+    for a, b in pairwise(recent_poses):
         dt = max(0.05, float(b.get("t_sec", 0.0)) - float(a.get("t_sec", 0.0)))
         dyaw = float(b.get("yaw_deg", 0.0)) - float(a.get("yaw_deg", 0.0))
         # Wrap to [-180, 180]
@@ -129,10 +130,8 @@ class AIDisasterDirector:
         real_case = payload.get("real_case") or {}
 
         # Spatial telemetry
-        x = float(payload.get("x", 0.0))
         z = float(payload.get("z", 0.0))
         dist_window = float(payload.get("dist_window", 4.0))
-        dist_desk = float(payload.get("dist_desk", 3.0))
         dist_elevator = float(payload.get("dist_elevator", 6.0))
         dist_fire = float(payload.get("dist_fire", 4.0))
 

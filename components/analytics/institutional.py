@@ -165,7 +165,7 @@ def build_institutional_analytics(
         st["history"].append((report, metrics))
         st["personas"][dom_persona] += 1
 
-    student_rows = []
+    student_rows: list[dict] = []
     for st in per_student.values():
         avg_s = round(mean(st["scores"]), 1)
         if st["gate_failures"] > 0 or avg_s < 60:

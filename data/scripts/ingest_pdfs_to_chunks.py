@@ -120,9 +120,7 @@ def _is_noise_page(cleaned_text: str) -> bool:
         for ln in lines
         if re.match(r"^\d{1,3}\.\s+(?:\([^)]+\)|[A-ZÇĞİÖŞÜ])", ln) and re.search(r"\b(?:19|20)\d{2}\b", ln)
     )
-    if citation_lines >= 4:
-        return True
-    return False
+    return citation_lines >= 4
 
 
 def extract_pdf_pages(pdf_path: Path) -> list[tuple[int, str]]:

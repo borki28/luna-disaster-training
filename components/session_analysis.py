@@ -1,12 +1,13 @@
 """Extract metrics from either a browser or Unity telemetry session."""
 
+from itertools import pairwise
 from math import hypot
 from statistics import mean
 
 
 def summarize(session):
     samples = session.get("pose_samples", [])
-    distance = sum(hypot(b["x"] - a["x"], b["z"] - a["z"]) for a, b in zip(samples, samples[1:]))
+    distance = sum(hypot(b["x"] - a["x"], b["z"] - a["z"]) for a, b in pairwise(samples))
     first_action = min(
         (
             event["t_sec"]
@@ -21,7 +22,7 @@ def summarize(session):
     prev_dyaw = 0.0
     total_abs_dyaw = 0.0
     hazard_exposure_sec = 0.0
-    for a, b in zip(samples, samples[1:]):
+    for a, b in pairwise(samples):
         dt = max(0.05, float(b.get("t_sec", 0.0)) - float(a.get("t_sec", 0.0)))
         dyaw = ((float(b.get("yaw_deg", 0.0)) - float(a.get("yaw_deg", 0.0)) + 180.0) % 360.0) - 180.0
         total_abs_dyaw += abs(dyaw)
@@ -87,7 +88,7 @@ def learning_plan(history, mastery):
         if features["first_action_sec"] is not None:
             reactions.append(features["first_action_sec"])
 
-    gaps = []
+    gaps: list[dict] = []
     for scenario, skills in SKILL_ACTIONS.items():
         for skill, actions in skills.items():
             if mastery["observations_by_skill"].get(skill, 0):

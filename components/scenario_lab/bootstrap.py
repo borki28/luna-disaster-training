@@ -28,7 +28,7 @@ def run_synthetic_bootstrap(
         "fire": compile_scenario("fire", difficulty=difficulty),
     }
 
-    sessions_summary = []
+    sessions_summary: list[dict] = []
     kt_rows = []
     scores_by_persona: dict[str, list[float]] = {p: [] for p in PERSONAS}
     critical_fail_count = 0

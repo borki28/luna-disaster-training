@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import re
+from contextlib import suppress
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -63,10 +64,8 @@ def load_fleurs_tr_summary(csv_path: Path = FLEURS_SAMPLE_CSV) -> dict:
     with csv_path.open("r", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             count += 1
-            try:
+            with suppress(ValueError):
                 total_dur += float(row.get("duration_sec", 0.0))
-            except ValueError:
-                pass
     return {
         "available": True,
         "dataset": "google/fleurs (tr_tr)",

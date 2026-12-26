@@ -97,7 +97,7 @@ class MultilingualE5Embedder:
             if "token_type_ids" in self._input_names:
                 feeds["token_type_ids"] = np.zeros_like(input_ids, dtype=np.int64)
 
-            hidden = self._session.run(None, feeds)[0]
+            hidden = np.asarray(self._session.run(None, feeds)[0])
             mask_f = attention_mask[..., None].astype(np.float32)
             pooled = (hidden * mask_f).sum(axis=1) / np.clip(mask_f.sum(axis=1), 1e-9, None)
             norms = np.linalg.norm(pooled, axis=1, keepdims=True)

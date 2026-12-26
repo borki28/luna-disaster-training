@@ -56,7 +56,7 @@ def predict_skill_weaknesses(
             val = min(1.0, 0.78 * base_weak[skill] + 0.22 * parent_mean)
             propagated[skill] = round(val, 4)
 
-    top_weakness = max(propagated, key=propagated.get)
+    top_weakness = max(propagated, key=lambda k: propagated[k])
     return {
         "component": "S7 Weakness Predictor (Graph-Reg MF)",
         "weakness_by_skill": propagated,

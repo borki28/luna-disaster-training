@@ -158,7 +158,7 @@ class _AFADRagStore:
             return {}
         n_search = min(k, index.ntotal)
         sims, ids = index.search(query_vec, n_search)
-        return {int(doc_idx): float(sim) for doc_idx, sim in zip(ids[0], sims[0]) if doc_idx >= 0}
+        return {int(doc_idx): float(sim) for doc_idx, sim in zip(ids[0], sims[0], strict=True) if doc_idx >= 0}
 
     def _dense_scores_chroma(
         self,
@@ -187,7 +187,7 @@ class _AFADRagStore:
             where=where,
         )
         out: dict[int, float] = {}
-        for cid, dist in zip(res["ids"][0], res["distances"][0]):
+        for cid, dist in zip(res["ids"][0], res["distances"][0], strict=True):
             idx = self.chunk_by_id.get(str(cid))
             if idx is not None:
                 out[idx] = float(1.0 - dist)

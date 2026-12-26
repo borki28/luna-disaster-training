@@ -300,7 +300,7 @@ def generate_debrief(
         hesit = metrics.get("hesitation_sec")
         exposure = float(metrics.get("hazard_exposure_sec", 0.0) or 0.0)
         label_tr = metrics.get("behavioral_profile_tr") or "Soğukkanlı & Kontrollü Tepki"
-        stability_pct = int(round((1.0 - min(1.0, panic_idx)) * 100))
+        stability_pct = round((1.0 - min(1.0, panic_idx)) * 100)
         behavioral_profile = {
             "label_tr": label_tr,
             "stability_pct": stability_pct,

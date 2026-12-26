@@ -21,7 +21,7 @@ def evaluate_scenario(scenario_spec: dict, chunks_path: Path = CHUNKS_PATH) -> d
 
     persona_scores: dict[str, float] = {}
     persona_gates: dict[str, bool] = {}
-    panicked_report = None
+    panicked_report: dict = {}
 
     for idx, persona in enumerate(PERSONAS):
         session = simulate_player_session(scenario_spec, persona=persona, seed=100 + idx)

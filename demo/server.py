@@ -144,7 +144,7 @@ def get_saved_mastery(user_id):
 
 
 class LunaDemoHandler(SimpleHTTPRequestHandler):
-    extensions_map = {
+    extensions_map = {  # noqa: RUF012
         **SimpleHTTPRequestHandler.extensions_map,
         ".glb": "model/gltf-binary",
         ".gltf": "model/gltf+json",

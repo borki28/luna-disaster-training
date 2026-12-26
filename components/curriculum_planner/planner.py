@@ -86,7 +86,7 @@ def plan_adaptive_curriculum(
     counts = completed_case_counts or {}
 
     c_ucb, alpha_w, beta_flow = 0.35, 0.95, 0.45
-    ranked = []
+    ranked: list[dict] = []
     for case in cases:
         sid = case["scenario_id"]
         compiled = compile_real_case_scenario(sid)
