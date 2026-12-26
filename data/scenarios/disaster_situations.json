@@ -1,0 +1,893 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_name": "LUNA Realistic Disaster Situations & Environmental Contexts",
+  "description": "Structured knowledge base of 20 realistic situational contexts (10 Earthquake, 10 Fire) in which people are caught during disasters — sleeping, awake at home, cooking in the kitchen, at work/office, at school/dorm, in malls/supermarkets, driving in traffic, inside elevators/stairwells, outdoors, in bathrooms/with mobility aids, in underground parking, or crowded venues — aligned with AFAD, Ready.gov, Great ShakeOut, NFPA, and American Red Cross protocols.",
+  "generated_at": "2026-12-21",
+  "summary": {
+    "total_situations": 20,
+    "earthquake_situations": 10,
+    "fire_situations": 10
+  },
+  "situations": [
+    {
+      "situation_id": "eq_sit_01_sleeping_in_bed",
+      "scenario": "earthquake",
+      "topic": "earthquake",
+      "situation_category": "uyurken_yatakta",
+      "title": "Gece Uykudayken / Yatak Odasında Depreme Yakalanma",
+      "environment": {
+        "setting": "yatak_odasi",
+        "occupant_state": "uykuda_veya_yeni_uyanmis",
+        "visibility": "karanlik_elektrik_kesintisi_riski"
+      },
+      "initial_cues_and_perception": "Derin uykuda P dalgasının ilk hafif titremesi üşüme veya rüya sanılabilir (normalleşme yanlılığı); ardından uğultu, cam sesi ve yatağın şiddetle savrulmasıyla ani şok yaşanır.",
+      "key_physical_hazards": [
+        "Yatağın üstündeki veya yanındaki sabitlenmemiş gardırop, ayna, tablo, TV ve tavan avizelerinin devrilmesi/düşmesi",
+        "Karanlıkta yataktan fırlayıp çıplak ayakla yürümeye çalışırken kırık cam ve döküntülere basma veya savrularak düşme",
+        "Deprem anında koridora ve apartman merdivenine koşma dürtüsü"
+      ],
+      "correct_actions_step_by_step": [
+        "Yataktaysanız ve kalkmak tehlikeli/imkânsızsa yatakta kalın; yüzüstü dönerek başınızı ve ensenizi yastık ve kollarınızla koruyun (Ready.gov / AFAD).",
+        "Yataktan hemen yanındaki sağlam baza/komodin kenarına inmek mümkünse, düşebilecek yüksek dolaplardan uzak tarafta cenin pozisyonunda Çök-Kapan-Tutun uygulayın.",
+        "Sarsıntı tamamen durana kadar bekleyin; ardından yatak başında bulundurulan sağlam terlik/ayakkabı ve el fenerini alın.",
+        "Kibrit/çakmak yakmadan ve elektrik anahtarlarına dokunmadan gaz/tehlike kontrolü yapın, afet çantasını alıp merdivenlerden tahliye olun."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Sarsıntı sürerken panikle yataktan fırlayıp koridor, merdiven veya çıkış kapısına koşmak",
+        "Çıplak ayakla karanlıkta cam kırıklarının üzerine basmak",
+        "Yatak başı üstüne ağır ayna, raf veya sabitlenmemiş televizyon/dolap koymak"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["MOVE_AWAY_FROM_WINDOW", "DROP_COVER_HOLD", "SHAKING_STOPPED", "CHECK_HAZARDS", "GRAB_EMERGENCY_BAG", "EVACUATE_EXIT"],
+        "vr_extension_note": "Gece aydınlatmasız başlangıç, yatak başı terlik/fener etkileşimi ve sabitlenmemiş TV/gardırop devrilmesi simüle edilebilir."
+      },
+      "related_real_cases": ["eq_real_02_adnan_korkut", "eq_real_04_mete_deniz", "eq_real_05_ertan_ozdemir", "eq_real_06_yalcin_tore"],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "Deprem Öncesi, Anı ve Sonrası Alabileceğiniz Önlemleri Biliyor Musunuz?",
+          "url": "https://www.afad.gov.tr/deprem-oncesi-ani-ve-sonrasi-alabileceginiz-onlemleri-biliyor-musunuz",
+          "local_pdf": "AFAD_Ilk_72_Saat_Rehberi.pdf"
+        },
+        {
+          "organization": "Ready.gov / FEMA",
+          "title": "Earthquakes — In Bed Safety Guidance",
+          "url": "https://www.ready.gov/earthquakes"
+        }
+      ]
+    },
+    {
+      "situation_id": "eq_sit_02_home_living_room",
+      "scenario": "earthquake",
+      "topic": "earthquake",
+      "situation_category": "evde_oturma_odasi",
+      "title": "Evde Oturma Odasında / Salonda Uyanıkken Depreme Yakalanma",
+      "environment": {
+        "setting": "oturma_odasi_salon",
+        "occupant_state": "uyanik_dinlenme",
+        "visibility": "normal_veya_elektrik_kesintisi"
+      },
+      "initial_cues_and_perception": "Avizenin sallanması, kitapların/bardakların şıngırdaması ve zeminin beşik gibi dalgalanmasıyla fark edilir; ilk 1-3 saniyede 'hemen geçer' yanılgısına düşülebilir.",
+      "key_physical_hazards": [
+        "Büyük salon pencereleri ve cam balkon kapılarının patlaması",
+        "Sabitlenmemiş vitrin, kitaplık, TV ünitesi ve yüksek saksıların devrilmesi",
+        "Kapı eşiğinde durma veya balkona çıkıp atlama yanılgısı"
+      ],
+      "correct_actions_step_by_step": [
+        "İlk 3 saniyede pencere, ayna ve yüksek kitaplıklardan hızla uzaklaşın.",
+        "Sağlam bir yemek/çalışma masası veya kanepe yanında Çök-Kapan-Tutun pozisyonu alıp sırtınızı pencereye dönün.",
+        "Sarsıntı tamamen durana kadar yerinizden kalkmayın ve sağlam mobilyayla birlikte hareket edebilmek için ayağından tutunun.",
+        "Sarsıntı bitince doğalgaz vanası/elektrik sigortasını kontrol edip afet çantasını alarak merdivenden inin."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Kapı eşiğinin güvenli olduğu yanılgısıyla eşikte beklemek (modern yapılarda duvar ve kapı çarpması riski)",
+        "Balkona çıkmak veya merdivene koşmak",
+        "Kısa sürede geçer düşüncesiyle kımıldamadan beklemek"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["MOVE_AWAY_FROM_WINDOW", "DROP_COVER_HOLD", "SHAKING_STOPPED", "CHECK_HAZARDS", "GRAB_EMERGENCY_BAG", "EVACUATE_EXIT"],
+        "vr_extension_note": "Mevcut LUNA 3D ana oda senaryosu doğrudan bu durumu modeller."
+      },
+      "related_real_cases": ["eq_real_01_rumeysa_yalcinkaya", "eq_real_03_huseyin_berber", "eq_real_07_inci_okan"],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "AFAD İlk 72 Saat ve Yapısal Olmayan Riskler Rehberleri",
+          "url": "https://www.afad.gov.tr/deprem-oncesi-ani-ve-sonrasi-alabileceginiz-onlemleri-biliyor-musunuz",
+          "local_pdf": "AFAD_Yapisal_Olmayan_Riskler_Kitabi.pdf"
+        },
+        {
+          "organization": "Great ShakeOut",
+          "title": "Drop, Cover, and Hold On",
+          "url": "https://www.shakeout.org/dropcoverholdon/"
+        }
+      ]
+    },
+    {
+      "situation_id": "eq_sit_03_home_kitchen_cooking",
+      "scenario": "earthquake",
+      "topic": "preparedness",
+      "situation_category": "mutfakta",
+      "title": "Mutfakta Yemek Pişirirken Depreme Yakalanma",
+      "environment": {
+        "setting": "mutfak",
+        "occupant_state": "uyanik_ocak_basinda",
+        "visibility": "normal"
+      },
+      "initial_cues_and_perception": "Ocaktaki tencere ve tavaların titremesi, üst dolap kapaklarının açılıp tabak-bardakların dökülmesiyle ani gürültü oluşur.",
+      "key_physical_hazards": [
+        "Yanan ocak, fırın ve kaynar tencerelerin devrilmesiyle ciddi yanık ve deprem sonrası yangın riski",
+        "Sabitlenmemiş buzdolabı/bulaşık makinesinin kayması ve üst dolaplardan cam/porselen yağması",
+        "Mutfak tezgahındaki bıçak ve kesici aletlerin savrulması"
+      ],
+      "correct_actions_step_by_step": [
+        "AFAD İlk 72 Saat Rehberi: Sarsıntı hissedilir hissedilmez hemen yanınızdaki yanan ocak ve fırın düğmelerini kapatın.",
+        "Üst cam/porselen dolaplardan, pencereden ve sabitlenmemiş buzdolabından uzaklaşın.",
+        "Mutfak masası veya sağlam duvar/tezgah alt boşluğu yanında Çök-Kapan-Tutun uygulayın.",
+        "Sarsıntı bitince gaz kokusu varsa vanayı kapatın, kibrit/ışık düğmesi kullanmadan pencere açıp binayı terk edin."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Kaynar tencereyi elleriyle tutup mutfaktan dışarı taşımaya çalışmak",
+        "Yanan ocağı kapatmadan ortamdan ayrılmak veya sarsıntı sonrası gaz kokusuna rağmen elektrik düğmesine basmak",
+        "Mutfak dolaplarına kapak kilidi takmamak"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["MOVE_AWAY_FROM_WINDOW", "DROP_COVER_HOLD", "SHAKING_STOPPED", "CHECK_HAZARDS", "EVACUATE_EXIT"],
+        "vr_extension_note": "Mutfak modülünde ocak kapatma etkileşimi ve dolap kapaklarının sarsıntıda açılması eklenebilir."
+      },
+      "related_real_cases": ["eq_real_03_huseyin_berber"],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "AFAD İlk 72 Saat Rehberi (Mutfak ve Ocak Kuralı s.30)",
+          "url": "https://www.afad.gov.tr/deprem-oncesi-ani-ve-sonrasi-alabileceginiz-onlemleri-biliyor-musunuz",
+          "local_pdf": "AFAD_Ilk_72_Saat_Rehberi.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "eq_sit_04_workplace_office",
+      "scenario": "earthquake",
+      "topic": "evacuation",
+      "situation_category": "is_yerinde_ofiste",
+      "title": "İş Yerinde / Yüksek Katlı Ofiste Çalışırken Depreme Yakalanma",
+      "environment": {
+        "setting": "ofis_yuksek_kat",
+        "occupant_state": "masa_basinda_calisma",
+        "visibility": "ofis_aydinlatmasi_kesilebilir"
+      },
+      "initial_cues_and_perception": "Yüksek katlarda ilk dalgalar baş dönmesi gibi yavaş salınım şeklinde hissedilebilir; ardından monitörler, dosya dolapları ve cam cepheler şiddetle sarsılır.",
+      "key_physical_hazards": [
+        "Yalnızca zemine sabitlenmiş veya hiç sabitlenmemiş arşiv/dosya dolaplarının devrilmesi",
+        "Tekerlekli ofis koltuklarının kontrolsüz kayması ve asma tavan panellerinin/aydınlatmaların düşmesi",
+        "Geniş cam giydirme cephelerin patlaması ve deprem sonrası asansörlerin durması"
+      ],
+      "correct_actions_step_by_step": [
+        "Baş dönmesi sanıp beklemek yerine sallantıyı fark eder etmez çalışma masanızın altına sürünerek Çök-Kapan-Tutun yapın ve masa ayağına tutunun.",
+        "Dış cam cephelerden, yazıcı/sunucu raflarından ve ağır dosya dolaplarından uzak durun.",
+        "Sarsıntı durunca asla asansör kullanmayın; acil durum sorumlularının yönlendirmesiyle yangın/tahliye merdiveninden inin.",
+        "Cep telefonu hatları yoğunluktan kilitlenebileceğinden yakınlarınıza SMS veya sabit hat üzerinden bilgi verin ve artçılara karşı yüksek eşyaları kontrol edin."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Yavaş salınımı önemsemeyip monitör başında çalışmaya devam etmek",
+        "Yüksek kattan asansörle inmeye çalışmak veya sarsıntı bitmeden merdivene doluşmak",
+        "Ofis dolaplarını duvara/tavana sabitlememek"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["MOVE_AWAY_FROM_WINDOW", "DROP_COVER_HOLD", "SHAKING_STOPPED", "CHECK_HAZARDS", "GRAB_EMERGENCY_BAG", "EVACUATE_EXIT"],
+        "vr_extension_note": "Kazuko Maruyama ve Laura McCamy vakaları yüksek kat ofis dinamiklerini doğrudan yansıtır."
+      },
+      "related_real_cases": ["eq_real_08_kazuko_maruyama", "eq_real_09_laura_mccamy"],
+      "official_references": [
+        {
+          "organization": "Ready.gov / FEMA",
+          "title": "Earthquakes — High-Rise Building Guidance",
+          "url": "https://www.ready.gov/earthquakes"
+        },
+        {
+          "organization": "AFAD",
+          "title": "AFAD Yapısal Olmayan Risklerin Azaltılması",
+          "url": "https://www.afad.gov.tr/deprem-oncesi-ani-ve-sonrasi-alabileceginiz-onlemleri-biliyor-musunuz",
+          "local_pdf": "AFAD_Yapisal_Olmayan_Riskler_Kitabi.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "eq_sit_05_school_classroom_dorm",
+      "scenario": "earthquake",
+      "topic": "evacuation",
+      "situation_category": "okulda_sinifta",
+      "title": "Okulda, Sınıfta Ders Sırasında veya Öğrenci Yurdunda Depreme Yakalanma",
+      "environment": {
+        "setting": "sinif_veya_yurt",
+        "occupant_state": "toplu_egitim_ortami",
+        "visibility": "normal"
+      },
+      "initial_cues_and_perception": "Sıra ve yazı tahtalarının sarsılması, öğrencilerin aynı anda korkuyla bağırması veya çıkış kapısına yönelme refleksi.",
+      "key_physical_hazards": [
+        "Koridor ve merdivenlerde yüzlerce öğrencinin aynı anda çıkışa koşmasıyla oluşan izdiham ve ezilme riski",
+        "Pencere kenarı sıralarda cam kırılması, laboratuvar kimyasallarının veya projeksiyon/kitaplıkların düşmesi"
+      ],
+      "correct_actions_step_by_step": [
+        "Öğretmen ve öğrenciler kapılara koşmadan hemen kendi sıralarının altında veya yanında Çök-Kapan-Tutun pozisyonu almalıdır.",
+        "Sırt pencerelere dönük tutulmalı, bir el baş/enseyi korurken diğer el sıranın ayağını kavramalıdır.",
+        "Sarsıntı durduğunda öğretmen liderliğinde, koşmadan ve itişmeden önceden planlanan merdivenle okul bahçesi toplanma alanına çıkılmalıdır."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Sarsıntı sırasında sınıf kapısına veya okul merdivenlerine koşarak izdihama yol açmak",
+        "Öğrencilerin çantalarını toplamak için oyalanması veya binaya geri girmesi"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["MOVE_AWAY_FROM_WINDOW", "DROP_COVER_HOLD", "SHAKING_STOPPED", "EVACUATE_EXIT"],
+        "vr_extension_note": "Çok kişili sınıf senaryosu ve merdiven izdihamı engelleme simülasyonu için referans."
+      },
+      "related_real_cases": ["eq_real_01_rumeysa_yalcinkaya"],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "Deprem Öncesi, Anı ve Sonrası — Okulda Davranış Kuralları",
+          "url": "https://www.afad.gov.tr/deprem-oncesi-ani-ve-sonrasi-alabileceginiz-onlemleri-biliyor-musunuz",
+          "local_pdf": "AFAD_Ilk_72_Saat_Rehberi.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "eq_sit_06_mall_market_crowded",
+      "scenario": "earthquake",
+      "topic": "evacuation",
+      "situation_category": "avm_market_kalabalik",
+      "title": "Markette, AVM'de veya Kalabalık Halka Açık Mekânda Depreme Yakalanma",
+      "environment": {
+        "setting": "market_avm_sinema",
+        "occupant_state": "alisveris_veya_etkinlik",
+        "visibility": "elektrik_kesintisi_ve_toz"
+      },
+      "initial_cues_and_perception": "Yüksek market raflarından ürünlerin yağmaya başlaması, tavan aydınlatmalarının sallanması ve kalabalığın çıkış kapılarına doğru panik hareketi.",
+      "key_physical_hazards": [
+        "Yüksek market reyonlarının ve ağır ürün kolilerinin koridora devrilmesi",
+        "Büyük cam vitrinlerin, asma tavanların ve yürüyen merdivenlerin tehlike oluşturması",
+        "Çıkış kapılarında panik nedeniyle oluşan kalabalık sıkışması ve ezilme (AFAD uyarısı)"
+      ],
+      "correct_actions_step_by_step": [
+        "Asla çıkış kapılarına, yürüyen merdivenlere veya asansörlere doğru kalabalıkla birlikte koşmayın.",
+        "Yüksek ve devrilebilecek cam/ürün raflarından birkaç adım uzaklaşıp sağlam kasa tezgahı, taşıyıcı kolon veya alt raf seviyesi yanında Çök-Kapan-Tutun yapın.",
+        "Baş ve boynunuzu kollarınızla veya alışveriş sepeti/çantayla koruyun.",
+        "Sarsıntı durduktan sonra acil çıkış yönlendirmelerini izleyerek düzenli şekilde açık alana çıkın."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Dar çıkış kapılarına panikle koşup izdihamda kalmak",
+        "Yürüyen merdiven veya asansör kullanmak",
+        "Cam vitrin ve ağır teşhir reyonlarının dibinde durmak"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["MOVE_AWAY_FROM_WINDOW", "DROP_COVER_HOLD", "SHAKING_STOPPED", "EVACUATE_EXIT"],
+        "vr_extension_note": "Fadimana Tolu'nun İzmir'de markette yakalandığı gerçek vaka ile doğrudan bağlantılıdır."
+      },
+      "related_real_cases": ["eq_real_10_fadimana_tolu"],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "AFAD İlk 72 Saat Rehberi (Kalabalık Alanlar s.33)",
+          "url": "https://www.afad.gov.tr/deprem-oncesi-ani-ve-sonrasi-alabileceginiz-onlemleri-biliyor-musunuz",
+          "local_pdf": "AFAD_Ilk_72_Saat_Rehberi.pdf"
+        },
+        {
+          "organization": "Ready.gov / FEMA",
+          "title": "Earthquakes — In a Store Guidance",
+          "url": "https://www.ready.gov/earthquakes"
+        }
+      ]
+    },
+    {
+      "situation_id": "eq_sit_07_driving_vehicle",
+      "scenario": "earthquake",
+      "topic": "evacuation",
+      "situation_category": "arac_trafikte",
+      "title": "Araç Kullanırken / Trafikte Seyir Halinde Depreme Yakalanma",
+      "environment": {
+        "setting": "arac_ici_karayolu",
+        "occupant_state": "arac_surusu",
+        "visibility": "yol_ve_cevre_tozu"
+      },
+      "initial_cues_and_perception": "Sürücüler ilk saniyelerde sarsıntıyı genellikle lastik patlaması, süspansiyon arızası veya sert yan rüzgar sanır; ardından asfaltın dalgalandığı ve çevredeki direk/binaların sallandığı görülür.",
+      "key_physical_hazards": [
+        "Köprü, viyadük, üst geçit ve tünellerin çökme riski",
+        "Yol kenarındaki binalardan kopan cephe parçaları, ağaçlar ve enerji nakil hatlarının aracın üzerine düşmesi",
+        "Panikle ani şerit değiştirme veya sert fren nedeniyle zincirleme trafik kazası"
+      ],
+      "correct_actions_step_by_step": [
+        "Trafik akışını tehlikeye atmadan hızınızı azaltın; binalardan, ağaçlardan, elektrik direklerinden, köprü ve üst geçit altlarından uzak açık bir noktada sağa yanaşıp durun.",
+        "El frenini çekin, emniyet kemerinizi takılı tutun ve kontak anahtarını üzerinde bırakarak camlar kapalı şekilde sarsıntı bitene kadar aracın içinde bekleyin.",
+        "Aracın üzerine enerji hattı düştüyse kesinlikle dışarı çıkmayın, yardım bekleyin.",
+        "Kapalı otopark veya tünel gibi riskli alanda durduysanız ve çıkış yoksa aracı terk edip aracın yanına cenin pozisyonunda uzanın; sarsıntı sonrası hasarlı köprü ve rampalardan geçmeyin."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Üst geçit altında, köprü üzerinde veya yüksek binaların tam dibinde durmak",
+        "Sarsıntı sürerken araçtan fırlayıp açık yola/düşen enkazın altına koşmak",
+        "Deprem sonrası acil araçların geçiş yolunu kapatacak şekilde yolu bloke etmek"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["SHAKING_STOPPED", "CHECK_HAZARDS", "EVACUATE_EXIT"],
+        "vr_extension_note": "Gelecek VR genişlemesinde 'araç içi / trafik senaryosu' için temel davranış kurallarını içerir."
+      },
+      "related_real_cases": [],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "Deprem Anında Araç İçinde Yapılması Gerekenler",
+          "url": "https://www.afad.gov.tr/deprem-oncesi-ani-ve-sonrasi-alabileceginiz-onlemleri-biliyor-musunuz"
+        },
+        {
+          "organization": "Ready.gov / FEMA",
+          "title": "Earthquakes — Driving Safety Guidance",
+          "url": "https://www.ready.gov/earthquakes"
+        }
+      ]
+    },
+    {
+      "situation_id": "eq_sit_08_elevator_or_stairwell",
+      "scenario": "earthquake",
+      "topic": "evacuation",
+      "situation_category": "asansor_merdiven",
+      "title": "Asansörde veya Merdiven Boşluğunda Depreme Yakalanma",
+      "environment": {
+        "setting": "asansor_kabini_veya_merdiven_sahanligi",
+        "occupant_state": "katlar_arasi_gecis",
+        "visibility": "karanlik_riski"
+      },
+      "initial_cues_and_perception": "Asansör kabininin duvarlara çarparak sarsılması ve elektrik kesilmesi; merdivenlerde ise basamakların ayak altından kayması ve sıvaların dökülmesi.",
+      "key_physical_hazards": [
+        "Asansör halatlarının hasar görmesi, karşı ağırlığın yerinden çıkması veya elektrik kesintisiyle kabinde mahsur kalma",
+        "Merdiven boşluklarının binanın en rijit ve ilk çatlayan/çöken bölgelerinden biri olması",
+        "Karanlıkta basamaklardan düşerek ağır travma geçirme"
+      ],
+      "correct_actions_step_by_step": [
+        "Deprem anında asla asansöre binmeyin; zaten asansörde yakalandıysanız mümkün olan en kısa katta durdurmak için kat düğmelerine basın ve durunca hemen asansörü terk edin.",
+        "Asansörde mahsur kaldıysanız kabin içinde yere çöküp başınızı koruyun, acil çağrı/interkom butonuna basıp yardım bekleyin; kapıları zorlayıp şafta çıkmaya çalışmayın.",
+        "Merdiven boşluğundaysanız koşarak inmeye çalışmayın; sahanlıkta camdan uzak iç duvara yaslanarak Çök-Kapan-Tutun yapın ve sarsıntı bitince dikkatlice inin."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Deprem olurken veya hemen sonrasında kaçmak için asansör çağırmak (LUNA kritik hata: USE_ELEVATOR)",
+        "Katlar arasında kalan asansör kapısını zorlayıp boşluğa atlamaya çalışmak",
+        "Sallanan merdiven basamaklarından koşarak inmeye çalışmak"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["DROP_COVER_HOLD", "SHAKING_STOPPED", "EVACUATE_EXIT"],
+        "vr_extension_note": "LUNA 3D demosundaki koridor sonu asansör tuzağı (USE_ELEVATOR = -25 puan) doğrudan bu durumu test eder."
+      },
+      "related_real_cases": ["eq_real_04_mete_deniz", "eq_real_08_kazuko_maruyama"],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "AFAD Deprem Anı — Asansör ve Merdiven Uyarıları",
+          "url": "https://www.afad.gov.tr/deprem-oncesi-ani-ve-sonrasi-alabileceginiz-onlemleri-biliyor-musunuz",
+          "local_pdf": "AFAD_Ilk_72_Saat_Rehberi.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "eq_sit_09_outdoors_street",
+      "scenario": "earthquake",
+      "topic": "evacuation",
+      "situation_category": "dis_mekan_sokak",
+      "title": "Dış Mekânda, Sokakta veya Bina Önünde Yürürken Depreme Yakalanma",
+      "environment": {
+        "setting": "sokak_acik_alan",
+        "occupant_state": "yuruyus",
+        "visibility": "toz_bulutu_olabilir"
+      },
+      "initial_cues_and_perception": "Ayak altındaki kaldırımın dalgalanması, park halindeki araçların sallanması, sokak lambalarının titremesi ve binalardan cam/sıva düşme sesleri.",
+      "key_physical_hazards": [
+        "Bina cephelerinden düşen sıva, tuğla, mermer kaplama, tabela, saksı, klima dış ünitesi ve kırılan camlar (AFAD İlk 72 Saat s.25)",
+        "Kopup sarkan yüksek gerilim ve elektrik telleri",
+        "Panikle bir binanın girişine/saçağına sığınmaya çalışmak (en tehlikeli bölge dış duvar dibidir)"
+      ],
+      "correct_actions_step_by_step": [
+        "Bina duvarlarından, balkon altlarından, enerji nakil hatlarından, sokak direklerinden ve ağaçlardan hemen uzaklaşarak en yakın açık alana geçin.",
+        "Açık alanda yere çökerek başınızı ve ensenizi kollarınızla veya çantanızla koruyup sarsıntı bitene kadar bekleyin.",
+        "Sarsıntı durduktan sonra hasarlı binalara girmeyin ve toplanma alanına yönelin."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Sarsıntı başladığında korunmak için bina girişine veya duvar dibine koşmak",
+        "Kopan elektrik tellerine veya hasarlı binalara yaklaşmak"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["DROP_COVER_HOLD", "SHAKING_STOPPED"],
+        "vr_extension_note": "Tahliye sonrası dış toplanma alanındaki artçı sarsıntı senaryosu için temel kurallar."
+      },
+      "related_real_cases": ["eq_real_09_laura_mccamy"],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "AFAD İlk 72 Saat Rehberi (Bina Dışı Düşen Cisimler s.25)",
+          "url": "https://www.afad.gov.tr/deprem-oncesi-ani-ve-sonrasi-alabileceginiz-onlemleri-biliyor-musunuz",
+          "local_pdf": "AFAD_Ilk_72_Saat_Rehberi.pdf"
+        },
+        {
+          "organization": "American Red Cross",
+          "title": "Earthquake Safety — Outdoors",
+          "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/earthquake.html"
+        }
+      ]
+    },
+    {
+      "situation_id": "eq_sit_10_bathroom_or_mobility_aid",
+      "scenario": "earthquake",
+      "topic": "first_aid",
+      "situation_category": "banyo_ve_ozel_gereksinim",
+      "title": "Banyoda / Duşta veya Tekerlekli Sandalye / Hareket Kısıtlılığıyla Depreme Yakalanma",
+      "environment": {
+        "setting": "banyo_veya_ozel_gereksinim_ortami",
+        "occupant_state": "kaygan_zemin_veya_hareket_kisitli",
+        "visibility": "buhar_veya_karanlik"
+      },
+      "initial_cues_and_perception": "Banyoda su ve sabun nedeniyle ayakta denge kaybının hızlanması, ayna/duşakabin camlarının sarsılması; tekerlekli sandalyede ise tekerlerin kontrolsüz kayması.",
+      "key_physical_hazards": [
+        "Banyoda ıslak fayans üzerinde kayarak düşme, duşakabin ve ayna camlarının patlaması, şofben/boyler devrilmesi",
+        "Hareket kısıtlılığı olan bireylerin yere çökememesi veya tekerlekli sandalyenin savrulması",
+        "Sarsıntı sonrası asansörsüz binalarda tahliye zorluğu"
+      ],
+      "correct_actions_step_by_step": [
+        "Banyodaysanız ayakta çıkmaya çalışmayın; duşakabin camı ve aynadan uzağa çöküp başınızı kollarınız ve kalın bir havluyla koruyun.",
+        "Tekerlekli sandalye veya yürüteç kullanıyorsanız yere inemiyorsanız koltukta kalın, tekerlek frenlerini mutlaka kilitleyin ve başınızı/boynunuzu kollarınız, yastık veya kitapla koruyun (Ready.gov / CDC).",
+        "Sarsıntı durduktan sonra aile/komşu destek planı doğrultusunda güvenli biçimde (örneğin Ertan Özdemir vakasındaki gibi ekip/çarşaf desteğiyle) binadan tahliye olun."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Banyodan çıplak ayakla ve ıslak halde koridora koşmaya çalışmak",
+        "Tekerlekli sandalyenin frenlerini kilitlemeden beklemek",
+        "Özel gereksinimli bireyler için önceden tahliye/yardım planı oluşturmamak"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["MOVE_AWAY_FROM_WINDOW", "DROP_COVER_HOLD", "SHAKING_STOPPED", "EVACUATE_EXIT"],
+        "vr_extension_note": "Erişilebilirlik (WCAG / kapsayıcı afet eğitimi) modülü için Ertan Özdemir vakasıyla birlikte temel teşkil eder."
+      },
+      "related_real_cases": ["eq_real_05_ertan_ozdemir"],
+      "official_references": [
+        {
+          "organization": "Ready.gov / FEMA",
+          "title": "Earthquakes — Individuals with Disabilities and Access/Functional Needs",
+          "url": "https://www.ready.gov/earthquakes"
+        },
+        {
+          "organization": "AFAD",
+          "title": "AFAD İlk 72 Saat Rehberi (Engelliler ve Yaşlılar)",
+          "url": "https://www.afad.gov.tr/deprem-oncesi-ani-ve-sonrasi-alabileceginiz-onlemleri-biliyor-musunuz",
+          "local_pdf": "AFAD_Ilk_72_Saat_Rehberi.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "fire_sit_01_sleeping_night",
+      "scenario": "fire",
+      "topic": "fire",
+      "situation_category": "uyurken_yatakta",
+      "title": "Gece Uykudayken Evde veya Yatak Odasında Yangına Yakalanma",
+      "environment": {
+        "setting": "yatak_odasi_gece",
+        "occupant_state": "derin_uyku",
+        "visibility": "zifiri_karanlik_duman"
+      },
+      "initial_cues_and_perception": "Derin uykuda koku alma duyusu baskılandığı için zehirli duman ve karbonmonoksit tek başına kişiyi uyandıramaz; hayat kurtaran ana uyarı çalışan duman alarmıdır (NFPA verilerine göre ölümcül ev yangınlarının çoğu 00:00–06:00 arası gerçekleşir).",
+      "key_physical_hazards": [
+        "Çalışmayan veya pili bitmiş duman alarmı nedeniyle uykuda karbonmonoksit zehirlenmesi (NFPA: ölümlerin yaklaşık %60'ı alarm olmayan/çalışmayan evlerde)",
+        "Yatak odası kapısının gece açık bırakılması halinde koridordaki duman ve ısının hızla odaya dolması",
+        "Karanlıkta sıcak kapıyı kontrol etmeden açıp ani alev patlamasına (flashover) maruz kalma"
+      ],
+      "correct_actions_step_by_step": [
+        "Duman alarmı veya bağrışlarla uyandığınızda yataktan yere alçalarak inin ve duman altından sürünün.",
+        "Yatak odası kapısını açmadan önce elinizin tersiyle kapı yüzeyini ve kolunu kontrol edin.",
+        "Kapı sıcaksa veya kenarlardan yoğun duman sızıyorsa ASLA açmayın; kapı altını ıslak havlu/çarşafla tıkayıp pencereden 112'ye ve itfaiyeye işaret verin.",
+        "Kapı soğuksa yavaşça aralayın, çıkış temizse sürünerek çıkın ve kapıyı arkanızdan kapatın."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Sıcak kapıyı kontrol etmeden açmak",
+        "Korkup yatak altına veya dolap içine saklanmak (AFAD İlk 72 Saat s.34)",
+        "Yatak odası kapısını uyurken açık bırakmak veya duman dedektörünün pilini çıkarmak"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["TRIGGER_FIRE_ALARM", "CROUCH_BELOW_SMOKE", "CHECK_DOOR_TEMP", "EVACUATE_EXIT"],
+        "vr_extension_note": "Silverdale ve Carla Dobbs vakalarının doğrudan temel senaryosudur."
+      },
+      "related_real_cases": ["fire_real_02_silverdale_resident", "fire_real_08_carla_dobbs"],
+      "official_references": [
+        {
+          "organization": "NFPA",
+          "title": "Smoke Alarms in US Home Fires",
+          "url": "https://www.nfpa.org/education-and-research/research/nfpa-research/fire-statistical-reports/smoke-alarms-in-us-home-fires"
+        },
+        {
+          "organization": "AFAD",
+          "title": "AFAD İlk 72 Saat Rehberi (Yangın Anı ve Kapı Kontrolü s.34)",
+          "url": "https://kirikkale.afad.gov.tr/yangin-tedbirlerini-al-ki-canin-sag-olsun",
+          "local_pdf": "AFAD_Ilk_72_Saat_Rehberi.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "fire_sit_02_kitchen_grease_stove",
+      "scenario": "fire",
+      "topic": "fire",
+      "situation_category": "mutfakta",
+      "title": "Mutfakta Yemek Pişirirken veya Kızgın Yağ Tutuştuğunda Yangına Yakalanma",
+      "environment": {
+        "setting": "mutfak_ocak",
+        "occupant_state": "uyanik_yemek_pisirme",
+        "visibility": "duman_ve_alev"
+      },
+      "initial_cues_and_perception": "NFPA verilerine göre ev yangınlarının %44–49'unun birincil nedeni mutfak/pişirme kazalarıdır; kızgın yağın 300–400°C üzerinde kendi kendine parlaması ve yoğun keskin dumanla başlar.",
+      "key_physical_hazards": [
+        "KRİTİK HATA: Yanan kızgın yağa SU DÖKMEK (su anında buharlaşarak hacmi 1000+ kat genişler ve yanan yağı bomba etkisiyle tavana/davlumbaza püskürtür)",
+        "Alev alan tavayı eline alıp yürütmeye çalışmak (yaralanmaların yarısından fazlası müdahale/taşıma sırasında olur)",
+        "Ocak başında yemek unutup uykuya dalmak (pişirme ölümlerinin dörtte birinden fazlası uykuda yakalananlardan oluşur)"
+      ],
+      "correct_actions_step_by_step": [
+        "Asla su dökmeyin ve yanan tavayı elinizle taşımaya çalışmayın.",
+        "Güvenli erişilebiliyorsa derhal ocağın gaz/elektrik düğmesini kapatın.",
+        "Tavanın üzerini metal bir kapakla veya ıslatılıp iyice sıkılmış nemli bir yangın battaniyesi/bezle kaydırarak tamamen kapatıp oksijeni kesin.",
+        "Alevler sönse bile soğuyana kadar kapağı açmayın; ateş dolaplara veya davlumbaza sıçradıysa hemen evi terk edip 112'yi arayın."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Yanan yağ tavasına su atmak veya ıslak damlayan bez koymak",
+        "Alevli tavayı lavaboya ya da balkona taşımaya çalışmak",
+        "Alevler mutfak dolaplarına sıçradığı halde söndürmeye devam etmek"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["TRIGGER_FIRE_ALARM", "USE_EXTINGUISHER", "CROUCH_BELOW_SMOKE", "EVACUATE_EXIT"],
+        "vr_extension_note": "Mutfak senaryosu eklendiğinde 'su dökme vs kapakla boğma' kritik hata kapısı olarak modellenebilir."
+      },
+      "related_real_cases": [],
+      "official_references": [
+        {
+          "organization": "NFPA",
+          "title": "Home Cooking Fires Statistical Report",
+          "url": "https://www.nfpa.org/education-and-research/research/nfpa-research/fire-statistical-reports/home-cooking-fires"
+        },
+        {
+          "organization": "AFAD Kırıkkale",
+          "title": "Yangın Tedbirlerini Al ki Canın Sağ Olsun",
+          "url": "https://kirikkale.afad.gov.tr/yangin-tedbirlerini-al-ki-canin-sag-olsun",
+          "local_pdf": "AFAD_Yangin_Temel_Egitimi_2025.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "fire_sit_03_electrical_charger_heater",
+      "scenario": "fire",
+      "topic": "fire",
+      "situation_category": "evde_elektrik_priz_isitici",
+      "title": "Evde Elektrik Prizi, Şarj Cihazı veya Isıtıcı Kaynaklı Yangına Yakalanma",
+      "environment": {
+        "setting": "ev_oda_priz_alani",
+        "occupant_state": "evde_veya_dinlenme",
+        "visibility": "plastik_yanigi_ve_kesilen_elektrik"
+      },
+      "initial_cues_and_perception": "Aşırı yüklenmiş uzatma kablosu, prizde unutulan şarj adaptörü veya perde/yorgana yakın elektrikli ısıtıcıdan gelen keskin plastik kokusu, çıtırtı sesi ve kıvılcım.",
+      "key_physical_hazards": [
+        "KRİTİK HATA: Elektrik akımı kesilmeden yangına SU ile müdahale etmek (elektrik çarpması riski)",
+        "Sentetik kablo ve plastik yanıklarının hızla zehirli gaz (CO, HCN) yayması",
+        "Kısa devre sonucu sigortanın atmasıyla ortamın aniden karanlığa gömülmesi"
+      ],
+      "correct_actions_step_by_step": [
+        "Çevredekilere 'Yangın var!' uyarısı verin ve 112'yi arayın / alarm butonuna basın.",
+        "Güvenliyse elektrik ana şalterini (sigorta kutusunu) kapatarak enerjiyi kesin.",
+        "Yangın henüz çok küçük başlangıç aşamasındaysa ve elektrik yangınlarına uygun (ABC Kuru Kimyevi Toz veya CO2) söndürücü varsa PASS yöntemini uygulayın; KESİNLİKLE su dökmeyin.",
+        "Duman yoğunlaşıyorsa veya alev büyüyorsa kapıyı kapatıp eğilerek binayı terk edin."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Enerji altındaki priz veya cihaz yangınına su dökmek",
+        "Tek çoklu prize birden fazla yüksek güçlü ısıtıcı/cihaz bağlamak",
+        "Boş veya basıncı düşmüş yangın tüpüyle vakit kaybetmek"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["TRIGGER_FIRE_ALARM", "CROUCH_BELOW_SMOKE", "USE_EXTINGUISHER", "CHECK_DOOR_TEMP", "EVACUATE_EXIT"],
+        "vr_extension_note": "Mevcut LUNA 3D sahnesindeki köşe elektrik/çöp yangını ve sigorta kutusuyla birebir örtüşür."
+      },
+      "related_real_cases": ["fire_real_02_silverdale_resident", "fire_real_06_orhan_coban", "fire_real_07_mehmet_donmekli"],
+      "official_references": [
+        {
+          "organization": "NFPA",
+          "title": "Electrical Safety in the Home",
+          "url": "https://www.nfpa.org/education-and-research/home-fire-safety/electrical-safety-in-the-home"
+        },
+        {
+          "organization": "AFAD",
+          "title": "AFAD Yangın Temel Eğitimi (2025)",
+          "url": "https://kirikkale.afad.gov.tr/yangin-tedbirlerini-al-ki-canin-sag-olsun",
+          "local_pdf": "AFAD_Yangin_Temel_Egitimi_2025.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "fire_sit_04_home_awake_rapid_spread",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "situation_category": "evde_uyanik",
+      "title": "Evde Uyanıkken Başka Bir Bölümden (Garaj/Komşu/Salon) Hızla Yayılan Yangın",
+      "environment": {
+        "setting": "ev_oturma_odasi",
+        "occupant_state": "uyanik",
+        "visibility": "hizla_dusen_gorus"
+      },
+      "initial_cues_and_perception": "Duman alarmı çaldığında veya dışarıdan koku geldiğinde önce 'ocakta bir şey mi yandı / dışarıda ateş mi yakıldı' şeklinde küçümseme (normalleşme yanlılığı); ardından dakikalar içinde salonu saran kara duman.",
+      "key_physical_hazards": [
+        "Modern sentetik mobilyalar nedeniyle kaçış süresinin yaklaşık 2 dakikaya kadar düşmesi (Red Cross / FSRI)",
+        "Cüzdan, telefon, evrak veya araç anahtarı aramak için geçirilen ölümcül saniyeler",
+        "Doğalgaz vanasını kapatmadan veya komşuları uyarmadan çıkılması halinde büyüme riski"
+      ],
+      "correct_actions_step_by_step": [
+        "Alarm veya yanık kokusu duyulduğunda 'küçük bir şeydir' varsayımıyla oyalanmadan derhal kaynağı kontrol edin (sıcak kapı testini unutmayın).",
+        "Duman yayılıyorsa eşya/değerli belge toplamadan ev halkıyla birlikte en yakın güvenli çıkışa eğilerek ilerleyin.",
+        "Güvenliyse çıkışta doğalgaz vanasını kapatın ve tüm iç kapıları arkanızdan kapatarak oksijen beslemesini yavaşlatın.",
+        "Dışarıda belirlenen buluşma noktasında toplanıp 112'yi arayın ve asla içeri geri girmeyin."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Telefon, para, kimlik veya eşya almak için yanan eve dönmek",
+        "Alarm sesini yanlış alarm sanıp ihmal etmek"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["TRIGGER_FIRE_ALARM", "CROUCH_BELOW_SMOKE", "CHECK_DOOR_TEMP", "EVACUATE_EXIT"],
+        "vr_extension_note": "Carla Dobbs ve Mehmet Dönmekli vakalarındaki erken tahliye ve doğalgaz vanası davranışını modeller."
+      },
+      "related_real_cases": ["fire_real_07_mehmet_donmekli", "fire_real_08_carla_dobbs"],
+      "official_references": [
+        {
+          "organization": "American Red Cross",
+          "title": "Home Fire Safety — 2-Minute Escape Window",
+          "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/fire.html"
+        }
+      ]
+    },
+    {
+      "situation_id": "fire_sit_05_highrise_smoke_stairwell",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "situation_category": "yuksek_kat_dumanli_merdiven",
+      "title": "Çok Katlı Apartman veya Otelde Koridor ve Merdiven Dumanla Doluyken Yakalanma",
+      "environment": {
+        "setting": "yuksek_katli_apartman_veya_otel",
+        "occupant_state": "gece_veya_gunduz",
+        "visibility": "yogun_siyah_duman_elektrik_yok"
+      },
+      "initial_cues_and_perception": "Koridora çıkıldığında veya daire kapısı açıldığında merdiven boşluğunun ve asansör çevresinin baca etkisiyle yoğun zehirli dumanla dolduğunun görülmesi.",
+      "key_physical_hazards": [
+        "İç merdiven boşlukları ve asansör şaftlarının baca gibi davranıp zehirli gazları üst katlara taşıması",
+        "Yoğun dumanlı merdivene girerek birkaç kat inildikten sonra boğulma riski",
+        "Panikle üst kat pencere veya balkonlarından atlama (Kartalkaya'da ölümlere yol açan trajik hata)"
+      ],
+      "correct_actions_step_by_step": [
+        "Asansörleri kesinlikle kullanmayın; çıkış merdivenleri de yoğun siyah dumanla kaplıysa içine girmeyip güvenli odaya/daireye geri dönün.",
+        "Kapıyı sıkıca kapatın (kilitlemeyin), kapı altını ve hava menfezlerini ıslak havlu/çarşaflarla tıkayın (AFAD Yerinde Sığınak & Burdur/Kartalkaya vakaları).",
+        "Çatı katına doğru yukarı kaçmayın; duman en çok yukarıda birikir.",
+        "Pencereye veya balkona çıkarak ıslak bezle ağzınızı koruyup 112'ye oda/kat numaranızı bildirin, renkli bezle itfaiyeye işaret verin."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Siyah duman dolu merdiven boşluğunda 'birkaç kat inerim' diyerek ilerlemeye zorlamak",
+        "Çatıya çıkmaya çalışmak veya yüksek kattan atlamak",
+        "Asansör kullanmak"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["TRIGGER_FIRE_ALARM", "CHECK_DOOR_TEMP", "CROUCH_BELOW_SMOKE"],
+        "vr_extension_note": "Güzide Dönmez, Alper Erken ve Mehmet Tahir Nama tanıklıklarıyla birebir doğrulanmıştır."
+      },
+      "related_real_cases": ["fire_real_01_guzide_donmez", "fire_real_03_fatih_guller", "fire_real_04_alper_erken", "fire_real_10_mehmet_tahir_nama"],
+      "official_references": [
+        {
+          "organization": "NFPA",
+          "title": "High-Rise Building Fires Statistical Report",
+          "url": "https://www.nfpa.org/education-and-research/research/nfpa-research/fire-statistical-reports/high-rise-building-fires"
+        },
+        {
+          "organization": "AFAD",
+          "title": "AFAD İlk 72 Saat Rehberi (Yerinde Sığınak & Duman s.34–36)",
+          "url": "https://kirikkale.afad.gov.tr/yangin-tedbirlerini-al-ki-canin-sag-olsun",
+          "local_pdf": "AFAD_Ilk_72_Saat_Rehberi.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "fire_sit_06_workplace_office_workshop",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "situation_category": "is_yerinde_ofiste",
+      "title": "İş Yerinde, Ofiste, Şantiyede veya Atölyede Yangına Yakalanma",
+      "environment": {
+        "setting": "is_yeri_ofis_atolye",
+        "occupant_state": "calisma_saati",
+        "visibility": "normal_veya_dumanli"
+      },
+      "initial_cues_and_perception": "Yan odadaki kapı altından duman sızması, kaynak/elektrik kıvılcımı veya tesis yangın alarmının çalması.",
+      "key_physical_hazards": [
+        "Bakımsız veya basıncı boşalmış yangın söndürme tüpüyle müdahaleye çalışırken kritik zaman kaybı (Esenyurt vakası)",
+        "Telefon, cüzdan, çanta veya iş evraklarını toplamak için oyalanma",
+        "Kilitli veya malzeme yığılmış acil çıkış kapıları"
+      ],
+      "correct_actions_step_by_step": [
+        "İlk olarak en yakın yangın ihbar butonuna basın ve çalışma arkadaşlarınızı sesle uyarın.",
+        "Yangın henüz çok küçükse söndürücünün basınç göstergesini kontrol edip çıkış yolunuzu arkanıza alarak PASS yöntemini uygulayın.",
+        "Tüp boşsa, çalışmıyorsa veya alev büyüyorsa müdahaleyi anında bırakıp kişisel eşya/dosya almadan tahliyeye geçin.",
+        "Acil çıkış merdiveninden toplanma alanına inip yoklama/sayım verin ve kayıp çalışan varsa itfaiyeye bildirin."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Büyüyen yangında boş/yetersiz tüple ısrar etmek veya tek başına söndürmeye çalışmak",
+        "Kişisel eşya veya şirket ekipmanı kurtarmak için tahliyeyi geciktirmek"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["TRIGGER_FIRE_ALARM", "CROUCH_BELOW_SMOKE", "USE_EXTINGUISHER", "CHECK_DOOR_TEMP", "EVACUATE_EXIT"],
+        "vr_extension_note": "Orhan Çoban Esenyurt vakası ile LUNA PASS söndürücü akışının gerçek iş yeri uyarlamasıdır."
+      },
+      "related_real_cases": ["fire_real_06_orhan_coban"],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "AFAD Yangın Temel Eğitimi (2025)",
+          "url": "https://kirikkale.afad.gov.tr/yangin-tedbirlerini-al-ki-canin-sag-olsun",
+          "local_pdf": "AFAD_Yangin_Temel_Egitimi_2025.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "fire_sit_07_school_dorm_blackout",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "situation_category": "okulda_yurtta",
+      "title": "Okulda veya Öğrenci Yurdunda Elektrik Kesintisiyle Birlikte Yangına Yakalanma",
+      "environment": {
+        "setting": "okul_yurt_binasi",
+        "occupant_state": "ogrenciler_toplu_halde",
+        "visibility": "elektrik_kesik_karanlik"
+      },
+      "initial_cues_and_perception": "Giriş katta veya elektrik panosunda çıkan yangın nedeniyle sigortaların atması, tüm koridorların karanlığa gömülmesi ve bağrışmalar.",
+      "key_physical_hazards": [
+        "Yangın merdiveni veya acil çıkış kapılarının kilitli/engellenmiş olması (Aladağ faciasındaki ölümcül ihmal)",
+        "Karanlıkta yönünü kaybedip dumanlı üst katlara veya çıkmaz odalara yönelmek",
+        "Arkadaşını kurtarmak için dumanlı üst katlara geri dönmek"
+      ],
+      "correct_actions_step_by_step": [
+        "Elektrik kesildiğinde cep telefonu ışığını veya acil feneri açın ve sorumluların yönlendirmesiyle sakin kalın.",
+        "Duman yoğunsa ağız ve burnunuzu bez/yazma/giysi parçasıyla kapatıp zemine yakın eğilerek ilerleyin.",
+        "Çıkış yolu tamamen dumanla kesilmişse dumanın olmadığı dış cephe pencereli bir odaya girip kapıyı kapatın, pencereden nefes alıp 112'ye ve çevreye yerinizi bildirin.",
+        "Okul/yurt yöneticileri acil çıkış kapılarını her zaman kilitsiz ve engelsiz tutmalıdır."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Acil çıkış / yangın merdiveni kapılarını kilitlemek",
+        "Duman içindeki üst katlara geri çıkmak",
+        "Dolaplara veya yatak altlarına saklanmak"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["TRIGGER_FIRE_ALARM", "CROUCH_BELOW_SMOKE", "CHECK_DOOR_TEMP", "EVACUATE_EXIT"],
+        "vr_extension_note": "Aladağ yurt yangınından sağ kurtulan öğrencilerin savcılık ifadelerindeki gerçek derslere dayanır."
+      },
+      "related_real_cases": ["fire_real_09_aladag_students"],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "AFAD Yangın Temel Eğitimi ve İlk 72 Saat Rehberi",
+          "url": "https://kirikkale.afad.gov.tr/yangin-tedbirlerini-al-ki-canin-sag-olsun",
+          "local_pdf": "AFAD_Yangin_Temel_Egitimi_2025.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "fire_sit_08_underground_garage_basement",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "situation_category": "kapali_otopark_bodrum",
+      "title": "Kapalı Otoparkta veya Bodrum Katında Yangın ve Yoğun Dumanla Karşılaşma",
+      "environment": {
+        "setting": "kapali_otopark_bodrum",
+        "occupant_state": "arac_veya_yaya",
+        "visibility": "sifir_gorus_siyah_duman"
+      },
+      "initial_cues_and_perception": "Bitişik alandan veya bir araçtan yükselen aşırı yoğun siyah dumanın saniyeler içinde tavanı ve tüm görüş mesafesini kapatması.",
+      "key_physical_hazards": [
+        "Lastik, akaryakıt, batarya ve araç plastiklerinin ürettiği son derece zehirli ve boğucu siyah duman",
+        "Aracı kurtarmak için kapalı otoparka girmek veya araç içinde kalarak yönü kaybetmek",
+        "Ters yöne/çıkmaz rampa veya asansöre yönelmek"
+      ],
+      "correct_actions_step_by_step": [
+        "Aracı, eşyayı veya malzemeyi kurtarmak için ASLA dumanlı kapalı otoparka girmeyin.",
+        "İçeride yakalandıysanız aracı terk edip derhal dizlerinize/yere alçalarak sürünün (duman tabakasının altında temiz hava katmanı kalır).",
+        "Duvarı ve acil çıkış ışıklarını takip ederek en yakın yaya çıkış kapısına ilerleyin, asansör kullanmayın ve dışarı çıkınca 112'yi arayın."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Aracı dışarı çıkarmaya çalışırken duman altında mahsur kalmak (Gayrettepe tanıklığı)",
+        "Yoğun dumanda ayakta yürüyerek zehirli gaz solumak"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["CROUCH_BELOW_SMOKE", "CHECK_DOOR_TEMP", "EVACUATE_EXIT"],
+        "vr_extension_note": "Ümit Gültekin'in öksürerek ve sürünerek otoparktan çıkış deneyimiyle doğrudan eşleşir."
+      },
+      "related_real_cases": ["fire_real_05_umit_gultekin"],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "AFAD Yangın Temel Eğitimi (2025) — Duman ve Tahliye",
+          "url": "https://kirikkale.afad.gov.tr/yangin-tedbirlerini-al-ki-canin-sag-olsun",
+          "local_pdf": "AFAD_Yangin_Temel_Egitimi_2025.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "fire_sit_09_crowded_venue_restaurant",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "situation_category": "kalabalik_mekan_restoran",
+      "title": "Kalabalık Restoran, Sinema veya Eğlence Mekânında Yangına Yakalanma",
+      "environment": {
+        "setting": "kalabalik_kapali_mekan",
+        "occupant_state": "sosyal_etkinlik",
+        "visibility": "karanlik_ve_duman"
+      },
+      "initial_cues_and_perception": "Yüksek müzik veya kalabalık gürültüsü arasında duman kokusunun/alevlerin geç fark edilmesi, ardından aydınlatmanın kesilmesi ve kalabalığın tek kapıya yığılması.",
+      "key_physical_hazards": [
+        "Akustik sünger, perde ve dekor malzemelerinin tavanda saniyeler içinde alevlenip zehirli duman üretmesi",
+        "Tek bilinen giriş kapısında oluşan izdiham ve kilitli/gizli arka çıkışlar",
+        "Yüksek ses nedeniyle ilk uyarıların duyulmaması"
+      ],
+      "correct_actions_step_by_step": [
+        "Kalabalık bir mekâna girdiğiniz anda yalnızca girişi değil en yakın alternatif acil çıkışı da zihninizde işaretleyin.",
+        "Yangın veya duman fark edildiğinde şova/olaya bakmak için beklemeyin; hemen çıkışa yönelin ve çevrenizi uyarın.",
+        "Duman tavandan çökmeye başlarsa çömelerek/eğilerek ilerleyin; ana kapıda yığılma varsa işaretli ikincil acil çıkışı kullanın."
+      ],
+      "critical_mistakes_to_avoid": [
+        "İlk alevleri küçük sanıp video çekerek veya bekleyerek kaçış penceresini kaybetmek",
+        "Yalnızca girdiğiniz kapıya yığılıp alternatif acil çıkışları göz ardı etmek"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["TRIGGER_FIRE_ALARM", "CROUCH_BELOW_SMOKE", "EVACUATE_EXIT"],
+        "vr_extension_note": "Kalabalık mekânlarda çıkış yönü ve duman altında alçak tahliye eğitimleri için referans."
+      },
+      "related_real_cases": ["fire_real_05_umit_gultekin"],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "AFAD İlk 72 Saat Rehberi (Kalabalık Alanlar ve Tahliye)",
+          "url": "https://kirikkale.afad.gov.tr/yangin-tedbirlerini-al-ki-canin-sag-olsun",
+          "local_pdf": "AFAD_Ilk_72_Saat_Rehberi.pdf"
+        }
+      ]
+    },
+    {
+      "situation_id": "fire_sit_10_clothing_or_post_quake_fire",
+      "scenario": "fire",
+      "topic": "first_aid",
+      "situation_category": "deprem_sonrasi_ve_giysi_tutusmasi",
+      "title": "Deprem Sonrası İkincil Yangın veya Giysi Tutuşması Durumunda Hayatta Kalma",
+      "environment": {
+        "setting": "deprem_sonrasi_bina_veya_ic_mekan",
+        "occupant_state": "acil_mudahale_ve_ilkyardim",
+        "visibility": "toz_ve_duman"
+      },
+      "initial_cues_and_perception": "Deprem sonrası kırılan gaz borusu, devrilen ısıtıcı veya elektrik kontağından duman çıkması; yolların ve itfaiye erişiminin kapalı olabileceği ikincil afet ortamı (ör. 1999 Marmara Tüpraş yangını).",
+      "key_physical_hazards": [
+        "Gaz sızıntısı varken elektrik düğmesine basma veya çakmak yakma sonucu patlama",
+        "Giysileri tutuşan kişinin panikle koşmasının alevi körüklemesi",
+        "Yanık bölgesine yoğurt, diş macunu veya yağ gibi zararlı maddeler sürülmesi"
+      ],
+      "correct_actions_step_by_step": [
+        "Deprem sonrası yangında AFAD K.A.O.S. (Kurtar – Alarm ver – Oksijensiz bırak – Söndür ya da terk et) adımlarını uygulayın; başlangıç yangınını söndürmek mümkünse söndürün, büyüyorsa hemen tahliye olun.",
+        "Gaz kokusu varsa kıvılcım çıkaracak hiçbir anahtara dokunmadan vanayı kapatıp pencereleri açın.",
+        "Giysiniz tutuşursa ASLA koşmayın: DURUN, YERE YATIN ve alevler sönene kadar YUVARLANIN (Stop, Drop, and Roll / AFAD s.34).",
+        "Yanığa hiçbir yabancı madde sürmeyin; yanık bölgeyi 10–15 dakika temiz su altında soğutun ve 112'den destek isteyin."
+      ],
+      "critical_mistakes_to_avoid": [
+        "Giysi tutuşunca panikle koşmak (oksijeni artırarak yanıkları ağırlaştırır)",
+        "Yanığa diş macunu, salça, yoğurt veya krem sürmek",
+        "Deprem sonrası gaz kokusu varken ışığı açıp kapatmak"
+      ],
+      "luna_dag_relevance": {
+        "mapped_actions": ["CHECK_HAZARDS", "TRIGGER_FIRE_ALARM", "USE_EXTINGUISHER", "CROUCH_BELOW_SMOKE", "EVACUATE_EXIT"],
+        "vr_extension_note": "Deprem sonrası ikincil yangın birleşik senaryosu (multi-hazard) için doğrudan köprü sağlar."
+      },
+      "related_real_cases": ["fire_real_07_mehmet_donmekli"],
+      "official_references": [
+        {
+          "organization": "AFAD",
+          "title": "AFAD İlk 72 Saat Rehberi (Deprem Sonrası Yangın ve K.A.O.S. s.34, 36)",
+          "url": "https://kirikkale.afad.gov.tr/yangin-tedbirlerini-al-ki-canin-sag-olsun",
+          "local_pdf": "AFAD_Ilk_72_Saat_Rehberi.pdf"
+        }
+      ]
+    }
+  ]
+}

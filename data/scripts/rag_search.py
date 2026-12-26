@@ -35,6 +35,11 @@ SCENARIO_FAISS_PATH = PROCESSED_DIR / "real_scenarios_faiss.index"
 SCENARIO_CHROMA_DIR = PROCESSED_DIR / "real_scenarios_chroma"
 SCENARIO_CHROMA_COLLECTION = "real_disaster_scenarios"
 
+SITUATIONS_CHUNKS_PATH = PROCESSED_DIR / "disaster_situations_rag_chunks.jsonl"
+SITUATIONS_FAISS_PATH = PROCESSED_DIR / "disaster_situations_faiss.index"
+SITUATIONS_CHROMA_DIR = PROCESSED_DIR / "disaster_situations_chroma"
+SITUATIONS_CHROMA_COLLECTION = "disaster_situations"
+
 TR_ASCII_FOLD = str.maketrans("çğıöşüâîû", "cgiosuaiu")
 TOKEN_RE = re.compile(r"[a-z0-9çğıöşüâîû]+")
 
@@ -272,6 +277,8 @@ class _AFADRagStore:
             }
             for opt_key in (
                 "scenario_id",
+                "situation_id",
+                "situation_category",
                 "narrator",
                 "event_name",
                 "event_date",
@@ -280,6 +287,7 @@ class _AFADRagStore:
                 "source_publisher",
                 "chunk_role",
                 "is_real_survivor_account",
+                "is_situational_context",
             ):
                 if opt_key in ch:
                     item[opt_key] = ch[opt_key]
@@ -287,7 +295,7 @@ class _AFADRagStore:
         return results
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=6)
 def _get_store(
     chunks_path_str: str,
     faiss_path_str: str = str(FAISS_PATH.resolve()),
@@ -338,35 +346,54 @@ def search_real_scenarios(
     return store.search(query=query, top_k=top_k, scenario=scenario, topic=topic, backend=backend)
 
 
+def search_disaster_situations(
+    query: str,
+    top_k: int = 3,
+    scenario: Optional[str] = None,
+    topic: Optional[str] = None,
+    backend: str = "hybrid",
+    chunks_path: Path = SITUATIONS_CHUNKS_PATH,
+) -> List[dict]:
+    """Return top-k realistic disaster situations (sleeping, home, kitchen, work, car, etc.)."""
+    store = _get_store(
+        str(chunks_path.resolve()),
+        str(SITUATIONS_FAISS_PATH.resolve()),
+        str(SITUATIONS_CHROMA_DIR.resolve()),
+        SITUATIONS_CHROMA_COLLECTION,
+    )
+    return store.search(query=query, top_k=top_k, scenario=scenario, topic=topic, backend=backend)
+
+
 def search_combined_knowledge(
     query: str,
-    top_k: int = 4,
+    top_k: int = 6,
     scenario: Optional[str] = None,
     topic: Optional[str] = None,
     backend: str = "hybrid",
 ) -> List[dict]:
-    """Search both official AFAD rules and real-life survivor scenarios."""
+    """Search across AFAD rules, real survivor scenarios, and situational disaster contexts."""
     per_source_k = max(top_k, 1)
-    afad_hits = [
-        {**h, "source_type": "afad_rule"}
-        for h in search_afad_rules(
-            query=query, top_k=per_source_k, scenario=scenario, topic=topic, backend=backend
-        )
-    ]
-    scenario_hits = [
-        {**h, "source_type": "real_survivor_scenario"}
-        for h in search_real_scenarios(
-            query=query, top_k=per_source_k, scenario=scenario, topic=topic, backend=backend
-        )
-    ]
-    merged = sorted(afad_hits + scenario_hits, key=lambda item: item["score"], reverse=True)[:top_k]
+    sources = (
+        ("afad_rule", search_afad_rules),
+        ("real_survivor_scenario", search_real_scenarios),
+        ("disaster_situation", search_disaster_situations),
+    )
+    merged: List[dict] = []
+    for source_type, search_fn in sources:
+        hits = search_fn(query=query, top_k=per_source_k, scenario=scenario, topic=topic, backend=backend)
+        merged.extend({**h, "source_type": source_type} for h in hits)
+
+    merged.sort(key=lambda item: item["score"], reverse=True)
+    merged = merged[:top_k]
     for rank, item in enumerate(merged, start=1):
         item["rank"] = rank
     return merged
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Query LUNA AFAD & real-life scenario RAG vector databases.")
+    parser = argparse.ArgumentParser(
+        description="Query LUNA AFAD, real-life scenario, and situational RAG vector databases."
+    )
     parser.add_argument("query", type=str, help="Query text (Turkish or English)")
     parser.add_argument("--top-k", type=int, default=3, help="Number of results to return")
     parser.add_argument("--scenario", choices=["earthquake", "fire"], default=None)
@@ -374,24 +401,25 @@ def main() -> None:
     parser.add_argument("--backend", choices=["hybrid", "faiss", "chroma", "lexical"], default="hybrid")
     parser.add_argument(
         "--corpus",
-        choices=["afad", "scenarios", "all"],
+        choices=["afad", "scenarios", "situations", "all"],
         default="afad",
         help="Which RAG corpus to search (default: afad)",
     )
     args = parser.parse_args()
 
-    if args.corpus == "scenarios":
-        hits = search_real_scenarios(
-            query=args.query, top_k=args.top_k, scenario=args.scenario, topic=args.topic, backend=args.backend
-        )
-    elif args.corpus == "all":
-        hits = search_combined_knowledge(
-            query=args.query, top_k=args.top_k, scenario=args.scenario, topic=args.topic, backend=args.backend
-        )
-    else:
-        hits = search_afad_rules(
-            query=args.query, top_k=args.top_k, scenario=args.scenario, topic=args.topic, backend=args.backend
-        )
+    dispatch = {
+        "afad": search_afad_rules,
+        "scenarios": search_real_scenarios,
+        "situations": search_disaster_situations,
+        "all": search_combined_knowledge,
+    }
+    hits = dispatch[args.corpus](
+        query=args.query,
+        top_k=args.top_k,
+        scenario=args.scenario,
+        topic=args.topic,
+        backend=args.backend,
+    )
     print(json.dumps(hits, indent=2, ensure_ascii=False))
 
 

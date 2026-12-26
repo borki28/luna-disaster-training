@@ -1,6 +1,6 @@
 {
   "project": "LUNA VR Disaster Training",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "official_rag_sources": [
     {
       "id": "afad_official_pool",
@@ -26,9 +26,10 @@
     "id": "real_life_survivor_scenarios",
     "title": "Gerçek Yaşanmış Deprem ve Yangın Senaryoları (Doğrulanmış Tanıklıklar & Telemetri Rekonstrüksiyonları)",
     "scenarios": ["earthquake", "fire"],
-    "total_cases": 18,
-    "earthquake_cases": 9,
-    "fire_cases": 9,
+    "total_cases": 20,
+    "earthquake_cases": 10,
+    "fire_cases": 10,
+    "reconstructed_telemetry_sessions": 12,
     "scenarios_json": "data/scenarios/real_life_scenarios.json",
     "telemetry_sessions_dir": "data/scenarios/telemetry_sessions",
     "processed_chunks": "data/processed/real_scenarios_rag_chunks.jsonl",
@@ -37,6 +38,21 @@
     "ingest_script": "data/scripts/ingest_real_scenarios.py",
     "search_script": "data/scripts/rag_search.py",
     "target_components": ["Debrief Agent", "Agentic AI (Grounded Validation)", "Scoring Engine", "Mastery Tracker", "Curriculum Planner"]
+  },
+  "disaster_situations": {
+    "id": "realistic_disaster_situations",
+    "title": "Deprem ve Yangına Yakalanma Durumları (Uyurken, Evde, Mutfakta, İşte, Okulda, Markette, Araçta, Asansörde vb.)",
+    "scenarios": ["earthquake", "fire"],
+    "total_situations": 20,
+    "earthquake_situations": 10,
+    "fire_situations": 10,
+    "situations_json": "data/scenarios/disaster_situations.json",
+    "processed_chunks": "data/processed/disaster_situations_rag_chunks.jsonl",
+    "faiss_index": "data/processed/disaster_situations_faiss.index",
+    "chroma_store": "data/processed/disaster_situations_chroma",
+    "ingest_script": "data/scripts/ingest_real_scenarios.py",
+    "search_script": "data/scripts/rag_search.py",
+    "target_components": ["Debrief Agent", "Hint Policy Compiler", "Runtime Hint Agent", "Curriculum Planner", "Agentic AI"]
   },
   "external_datasets": [
     {

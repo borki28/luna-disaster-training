@@ -21,6 +21,7 @@ sys.path.insert(0, str(REPO_ROOT))
 from data.scripts.rag_search import (  # noqa: E402
     search_afad_rules,
     search_combined_knowledge,
+    search_disaster_situations,
     search_real_scenarios,
 )
 
@@ -481,12 +482,12 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertTrue(scenarios_path.exists())
         dataset = json.loads(scenarios_path.read_text(encoding="utf-8"))
         items = dataset.get("scenarios", [])
-        self.assertEqual(len(items), 18)
+        self.assertEqual(len(items), 20)
 
         eq_items = [s for s in items if s["scenario"] == "earthquake"]
         fire_items = [s for s in items if s["scenario"] == "fire"]
-        self.assertEqual(len(eq_items), 9)
-        self.assertEqual(len(fire_items), 9)
+        self.assertEqual(len(eq_items), 10)
+        self.assertEqual(len(fire_items), 10)
 
         for item in items:
             self.assertTrue(item["narrator"])
@@ -505,6 +506,36 @@ class TestLunaPipeline(unittest.TestCase):
             if ref:
                 self.assertTrue((REPO_ROOT / ref).exists(), f"Missing telemetry ref: {ref}")
 
+    def test_disaster_situations_dataset_and_cross_references(self) -> None:
+        situations_path = REPO_ROOT / "data" / "scenarios" / "disaster_situations.json"
+        self.assertTrue(situations_path.exists())
+        dataset = json.loads(situations_path.read_text(encoding="utf-8"))
+        situations = dataset.get("situations", [])
+        self.assertEqual(len(situations), 20)
+        self.assertEqual(len([s for s in situations if s["scenario"] == "earthquake"]), 10)
+        self.assertEqual(len([s for s in situations if s["scenario"] == "fire"]), 10)
+
+        scenario_ids = {
+            s["scenario_id"]
+            for s in json.loads(
+                (REPO_ROOT / "data" / "scenarios" / "real_life_scenarios.json").read_text(encoding="utf-8")
+            )["scenarios"]
+        }
+        categories = {s["situation_category"] for s in situations}
+        self.assertTrue({"uyurken_yatakta", "mutfakta", "arac_trafikte"}.issubset(categories))
+
+        for sit in situations:
+            self.assertTrue(sit["initial_cues_and_perception"])
+            self.assertGreaterEqual(len(sit["key_physical_hazards"]), 2)
+            self.assertGreaterEqual(len(sit["correct_actions_step_by_step"]), 3)
+            self.assertGreaterEqual(len(sit["critical_mistakes_to_avoid"]), 2)
+            self.assertGreaterEqual(len(sit["official_references"]), 1)
+            for ref in sit["official_references"]:
+                self.assertTrue(ref["url"].startswith("https://"))
+                self.assertNotIn("vertexaisearch.cloud.google.com", ref["url"])
+            for rel_id in sit.get("related_real_cases", []):
+                self.assertIn(rel_id, scenario_ids)
+
     def test_real_life_telemetry_sessions_schema_and_scoring(self) -> None:
         import jsonschema
 
@@ -512,7 +543,7 @@ class TestLunaPipeline(unittest.TestCase):
             (REPO_ROOT / "data" / "schemas" / "telemetry_session.schema.json").read_text(encoding="utf-8")
         )
         session_files = sorted((REPO_ROOT / "data" / "scenarios" / "telemetry_sessions").glob("*.json"))
-        self.assertEqual(len(session_files), 8)
+        self.assertEqual(len(session_files), 12)
 
         sessions = []
         reports_by_id = {}
@@ -530,11 +561,13 @@ class TestLunaPipeline(unittest.TestCase):
         self.assertEqual(len(reports_by_id["eq_real_mete_deniz_premature_exit"]["critical_errors"]), 1)
         self.assertLess(reports_by_id["eq_real_mete_deniz_premature_exit"]["final_score"], 50.0)
         self.assertEqual(reports_by_id["eq_real_kazuko_office_evac"]["final_score"], 100.0)
+        self.assertEqual(reports_by_id["eq_sit_sleeping_night_cover"]["final_score"], 100.0)
+        self.assertEqual(reports_by_id["fire_sit_sleeping_closed_door_check"]["final_score"], 100.0)
         self.assertGreater(reports_by_id["fire_real_orhan_empty_extinguisher"]["final_score"], 80.0)
 
         assessed = assess_sessions(sessions)
-        self.assertEqual(len(assessed["sessions"]), 8)
-        self.assertEqual(assessed["personal_mastery"][0]["session_count"], 8)
+        self.assertEqual(len(assessed["sessions"]), 12)
+        self.assertEqual(assessed["personal_mastery"][0]["session_count"], 12)
 
     def test_real_scenarios_rag_indexes_and_search(self) -> None:
         import chromadb
@@ -542,7 +575,7 @@ class TestLunaPipeline(unittest.TestCase):
 
         chunks_path = REPO_ROOT / "data" / "processed" / "real_scenarios_rag_chunks.jsonl"
         chunks = [json.loads(ln) for ln in chunks_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        self.assertEqual(len(chunks), 36)
+        self.assertEqual(len(chunks), 40)
         self.assertEqual({c["scenario"] for c in chunks}, {"earthquake", "fire"})
 
         faiss_index = faiss.read_index(str(REPO_ROOT / "data" / "processed" / "real_scenarios_faiss.index"))
@@ -554,6 +587,19 @@ class TestLunaPipeline(unittest.TestCase):
         col = chroma_client.get_collection("real_disaster_scenarios")
         self.assertEqual(col.count(), len(chunks))
 
+        sit_chunks_path = REPO_ROOT / "data" / "processed" / "disaster_situations_rag_chunks.jsonl"
+        sit_chunks = [json.loads(ln) for ln in sit_chunks_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        self.assertEqual(len(sit_chunks), 40)
+        self.assertEqual({c["scenario"] for c in sit_chunks}, {"earthquake", "fire"})
+
+        sit_faiss = faiss.read_index(str(REPO_ROOT / "data" / "processed" / "disaster_situations_faiss.index"))
+        self.assertEqual(sit_faiss.ntotal, len(sit_chunks))
+
+        sit_chroma = chromadb.PersistentClient(
+            path=str(REPO_ROOT / "data" / "processed" / "disaster_situations_chroma")
+        ).get_collection("disaster_situations")
+        self.assertEqual(sit_chroma.count(), len(sit_chunks))
+
         queries = [
             ("Deprem anında dışarı kaçmaya çalışan kişinin başına ne geldi?", "earthquake"),
             ("Kapı sıcaksa ve merdiven dumanlıysa ıslak havlu ile ne yapıldı?", "fire"),
@@ -564,9 +610,19 @@ class TestLunaPipeline(unittest.TestCase):
                 self.assertEqual(len(hits), 3, f"Expected top-3 for backend={backend}, query={query}")
                 self.assertTrue(all(h["text"] and h.get("narrator") and h.get("source_url") for h in hits))
 
-        combined = search_combined_knowledge("Depremde masanın altına girme ve AFAD kuralları", top_k=6, scenario="earthquake")
+        sit_queries = [
+            ("Gece uyurken yatakta depreme yakalanırsam ne yapmalıyım?", "earthquake"),
+            ("Mutfakta kızgın yağ yangını çıkarsa su dökülür mü?", "fire"),
+        ]
+        for query, scenario in sit_queries:
+            for backend in ("hybrid", "faiss", "chroma", "lexical"):
+                hits = search_disaster_situations(query, top_k=3, scenario=scenario, backend=backend)
+                self.assertEqual(len(hits), 3, f"Expected top-3 situations for backend={backend}, query={query}")
+                self.assertTrue(all(h["text"] and h.get("situation_id") for h in hits))
+
+        combined = search_combined_knowledge("Depremde uyurken masanın veya yatağın yanında koruma", top_k=9, scenario="earthquake")
         source_types = {item["source_type"] for item in combined}
-        self.assertEqual(source_types, {"afad_rule", "real_survivor_scenario"})
+        self.assertEqual(source_types, {"afad_rule", "real_survivor_scenario", "disaster_situation"})
 
     def test_ai_director_adaptive_coaching_and_realism_injects(self) -> None:
         from components.ai_director.director import evaluate_director_tick
