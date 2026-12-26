@@ -1,0 +1,19 @@
+dotenv_if_exists
+
+# Reload automatically once `uv sync` creates (or removes) the venv — direnv
+# happily watches paths that do not exist yet and treats creation as a change.
+watch_file .venv/pyvenv.cfg
+
+# Activate the uv-managed venv without sourcing `bin/activate`: that script
+# only exists to define `deactivate` and mangle PS1, both of which direnv
+# already handles. PATH_add does no existence check of its own, so an absent
+# venv would otherwise export a VIRTUAL_ENV pointing at nothing — and uv, pip
+# and ty all trust that variable.
+if [[ -x .venv/bin/python ]]; then
+	unset PYTHONHOME
+	export VIRTUAL_ENV="$PWD/.venv"
+	export VIRTUAL_ENV_PROMPT="${PWD##*/}"
+	PATH_add "$PWD/.venv/bin"
+else
+	log_status "no .venv found — run 'uv sync' (direnv will reload on its own)"
+fi

@@ -1,21 +1,35 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
+# Environments (never commit real values)
+.env*
+!.env.example
+!.envrc.example
 .venv/
 venv/
 ENV/
 env/
-.pytest_cache/
-.mypy_cache/
+
+# Python
+__pycache__/
+*.py[codz]
+*$py.class
+*.so
+.Python
 *.egg-info/
-dist/
 build/
+dist/
+
+# Tests, linters, type checkers
+.coverage*
+coverage.xml
+htmlcov/
+.cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Jupyter (notebooks are committed WITH outputs)
 .ipynb_checkpoints/
 
-# Data (large raw datasets; keep schemas, manifests, and small sample files)
+# Data: large raw datasets and model weights
 data/raw/*.csv
 data/raw/*.parquet
 data/raw/*.zip
@@ -24,6 +38,10 @@ data/raw/*.tar.gz
 *.pt
 *.pth
 *.onnx
+
+# Demo session exports and local training records (training.sqlite, model_runs.json)
+/demo/exports/
+/.local/
 
 # Unity (unity-sim/)
 unity-sim/[Ll]ibrary/
@@ -65,6 +83,3 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
-.env
-/.local/
-/demo/exports/
