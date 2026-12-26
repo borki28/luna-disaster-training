@@ -793,7 +793,7 @@ class TestLunaPipeline(unittest.TestCase):
         esenyurt = compile_real_case_scenario("fire_real_06_orhan_coban")
         self.assertTrue(esenyurt["variation_3d"]["crisisTwists"]["emptyExtinguisher"])
 
-        kartalkaya = compile_real_case_scenario("fire_real_04_alper_erken_nama")
+        kartalkaya = compile_real_case_scenario("fire_real_04_alper_erken")
         self.assertTrue(kartalkaya["variation_3d"]["crisisTwists"]["hotDoor"])
 
     def test_s6_gmm_persona_encoder_and_s9_s10_adaptive_copilot(self) -> None:
