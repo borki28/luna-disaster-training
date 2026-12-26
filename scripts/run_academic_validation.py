@@ -6,9 +6,10 @@ Executes end-to-end empirical checks across all 20 LUNA components and writes
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from pathlib import Path
 import sys
+from datetime import UTC, datetime
+from pathlib import Path
+
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +40,7 @@ from data.scripts.rag_search import search_afad_rules
 
 
 def main() -> None:
-    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    now_utc = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
 
     # 1. S15-S17 Scenario Compiler & Critic matrix
     critic_rows = []
@@ -68,8 +69,18 @@ def main() -> None:
 
     # 4. S11 Debrief RAG grounding check
     sample_err = {
-        "session_id": "val_001", "user_id": "val_u", "scenario": "earthquake",
-        "events": [{"t_sec": 3.0, "action_id": "USE_ELEVATOR", "zone": "hallway_elevator", "is_error": True, "details": "Asansör çağrıldı"}],
+        "session_id": "val_001",
+        "user_id": "val_u",
+        "scenario": "earthquake",
+        "events": [
+            {
+                "t_sec": 3.0,
+                "action_id": "USE_ELEVATOR",
+                "zone": "hallway_elevator",
+                "is_error": True,
+                "details": "Asansör çağrıldı",
+            }
+        ],
     }
     debrief = generate_debrief(score_telemetry_session(sample_err), use_llm=False)
 
@@ -87,40 +98,58 @@ def main() -> None:
 
     # 6. S4 Forgetting + S5 2PL-IRT/Dynamic Elo + S6 Soft-GMM + S7 Weakness + S8 Flow+UCB + S9/S10 AdaptiveCoPilot
     tracker_s4 = SessionMasteryTracker(fit_demo_model())
-    eq_pass_report = score_telemetry_session({
-        "session_id": "val_s4_1", "user_id": "val_u_s4", "scenario": "earthquake",
-        "events": [
-            {"t_sec": 2.0, "action_id": "MOVE_AWAY_FROM_WINDOW", "zone": "living_room", "is_error": False},
-            {"t_sec": 4.0, "action_id": "DROP_COVER_HOLD", "zone": "desk", "is_error": False},
-            {"t_sec": 9.0, "action_id": "CHECK_HAZARDS", "zone": "breaker", "is_error": False},
-            {"t_sec": 14.0, "action_id": "EVACUATE_EXIT", "zone": "door", "is_error": False},
-        ],
-    })
+    eq_pass_report = score_telemetry_session(
+        {
+            "session_id": "val_s4_1",
+            "user_id": "val_u_s4",
+            "scenario": "earthquake",
+            "events": [
+                {"t_sec": 2.0, "action_id": "MOVE_AWAY_FROM_WINDOW", "zone": "living_room", "is_error": False},
+                {"t_sec": 4.0, "action_id": "DROP_COVER_HOLD", "zone": "desk", "is_error": False},
+                {"t_sec": 9.0, "action_id": "CHECK_HAZARDS", "zone": "breaker", "is_error": False},
+                {"t_sec": 14.0, "action_id": "EVACUATE_EXIT", "zone": "door", "is_error": False},
+            ],
+        }
+    )
     m_day0 = tracker_s4.record_session(eq_pass_report, "2026-12-01T10:00:00Z")
     m_day15 = tracker_s4.get_mastery("val_u_s4", as_of_utc="2026-12-16T10:00:00Z")
     s4_decay_drop = round(
         m_day0["mastery_by_skill"]["eq_drop_cover_hold"] - m_day15["mastery_by_skill"]["eq_drop_cover_hold"], 4
     )
 
-    fire_branch_report = score_telemetry_session({
-        "session_id": "val_branch_1", "user_id": "val_u_s4", "scenario": "fire",
-        "events": [
-            {"t_sec": 2.0, "action_id": "TRIGGER_FIRE_ALARM", "zone": "alarm", "is_error": False},
-            {"t_sec": 5.0, "action_id": "CROUCH_BELOW_SMOKE", "zone": "hallway", "is_error": False},
-            {"t_sec": 7.0, "action_id": "EXTINGUISHER_EMPTY_BYPASS", "zone": "ext", "is_error": False},
-            {"t_sec": 9.0, "action_id": "CHECK_DOOR_TEMP", "zone": "door", "is_error": False},
-            {"t_sec": 13.0, "action_id": "SEAL_DOOR_GAP", "zone": "door", "is_error": False},
-            {"t_sec": 18.0, "action_id": "SIGNAL_AT_WINDOW", "zone": "window", "is_error": False},
-        ],
-    })
-    s5_cal = calibrate_trainee_proficiency([(eq_pass_report, {}), (fire_branch_report, {})], m_day15["mastery_by_skill"])
+    fire_branch_report = score_telemetry_session(
+        {
+            "session_id": "val_branch_1",
+            "user_id": "val_u_s4",
+            "scenario": "fire",
+            "events": [
+                {"t_sec": 2.0, "action_id": "TRIGGER_FIRE_ALARM", "zone": "alarm", "is_error": False},
+                {"t_sec": 5.0, "action_id": "CROUCH_BELOW_SMOKE", "zone": "hallway", "is_error": False},
+                {"t_sec": 7.0, "action_id": "EXTINGUISHER_EMPTY_BYPASS", "zone": "ext", "is_error": False},
+                {"t_sec": 9.0, "action_id": "CHECK_DOOR_TEMP", "zone": "door", "is_error": False},
+                {"t_sec": 13.0, "action_id": "SEAL_DOOR_GAP", "zone": "door", "is_error": False},
+                {"t_sec": 18.0, "action_id": "SIGNAL_AT_WINDOW", "zone": "window", "is_error": False},
+            ],
+        }
+    )
+    s5_cal = calibrate_trainee_proficiency(
+        [(eq_pass_report, {}), (fire_branch_report, {})], m_day15["mastery_by_skill"]
+    )
     s5_irt_prob = round(irt_2pl_probability(s5_cal["global_theta"], 0.15), 3)
 
     s6_profiles = {
-        "thorough": encode_behavioral_persona(mean_speed_mps=1.6, hesitation_sec=0.8, panic_index=0.12, hazard_exposure=0.05),
-        "hasty": encode_behavioral_persona(mean_speed_mps=3.0, hesitation_sec=0.4, panic_index=0.34, hazard_exposure=0.45),
-        "hesitant": encode_behavioral_persona(mean_speed_mps=0.4, hesitation_sec=5.2, panic_index=0.25, hazard_exposure=0.30),
-        "risk_blind": encode_behavioral_persona(mean_speed_mps=2.2, hesitation_sec=1.8, panic_index=0.82, hazard_exposure=0.85, error_count=1),
+        "thorough": encode_behavioral_persona(
+            mean_speed_mps=1.6, hesitation_sec=0.8, panic_index=0.12, hazard_exposure=0.05
+        ),
+        "hasty": encode_behavioral_persona(
+            mean_speed_mps=3.0, hesitation_sec=0.4, panic_index=0.34, hazard_exposure=0.45
+        ),
+        "hesitant": encode_behavioral_persona(
+            mean_speed_mps=0.4, hesitation_sec=5.2, panic_index=0.25, hazard_exposure=0.30
+        ),
+        "risk_blind": encode_behavioral_persona(
+            mean_speed_mps=2.2, hesitation_sec=1.8, panic_index=0.82, hazard_exposure=0.85, error_count=1
+        ),
     }
     s6_accuracy = sum(1 for k, v in s6_profiles.items() if v["dominant_persona"] == k)
 
@@ -139,10 +168,18 @@ def main() -> None:
     s9_hesitant = compile_hint_policy(mean_mastery=0.45, persona_posteriors=s6_profiles["hesitant"]["posteriors"])
     s9_expert = compile_hint_policy(mean_mastery=0.90, persona_posteriors=s6_profiles["thorough"]["posteriors"])
     s10_cooldown_blocked = evaluate_runtime_hint(
-        policy=s9_hesitant, next_step_id="DROP_COVER_HOLD", hesitation_sec=8.0, hazard_exposure=0.2, seconds_since_last_hint=5.0
+        policy=s9_hesitant,
+        next_step_id="DROP_COVER_HOLD",
+        hesitation_sec=8.0,
+        hazard_exposure=0.2,
+        seconds_since_last_hint=5.0,
     )
     s10_l3_override = evaluate_runtime_hint(
-        policy=s9_hesitant, next_step_id="SEAL_DOOR_GAP", hesitation_sec=1.0, hazard_exposure=0.85, seconds_since_last_hint=2.0
+        policy=s9_hesitant,
+        next_step_id="SEAL_DOOR_GAP",
+        hesitation_sec=1.0,
+        hazard_exposure=0.85,
+        seconds_since_last_hint=2.0,
     )
 
     lines = [
@@ -165,13 +202,15 @@ def main() -> None:
             f"{res['discrimination_gap']} | {'✅ Onaylı' if res['approved'] else '❌'} |"
         )
 
-    lines.extend([
-        "",
-        "## 2. Çoklu Veri Seti BKT Ustalık Modeli Karşılaştırması (S4, S18, S19)",
-        "",
-        "| Veri Seti | Eğitim / Test Kullanıcı | Beceri | ROC-AUC | Doğruluk | Brier | RMSE |",
-        "|---|---:|---:|---:|---:|---:|---:|",
-    ])
+    lines.extend(
+        [
+            "",
+            "## 2. Çoklu Veri Seti BKT Ustalık Modeli Karşılaştırması (S4, S18, S19)",
+            "",
+            "| Veri Seti | Eğitim / Test Kullanıcı | Beceri | ROC-AUC | Doğruluk | Brier | RMSE |",
+            "|---|---:|---:|---:|---:|---:|---:|",
+        ]
+    )
     for b in train_run["benchmarks"]:
         m = b["metrics"]
         lines.append(
@@ -179,46 +218,48 @@ def main() -> None:
             f"**{m.get('roc_auc', '--')}** | {round(m.get('accuracy', 0) * 100, 1)}% | {m.get('brier_score', '--')} | {m.get('rmse', '--')} |"
         )
 
-    lines.extend([
-        "",
-        "## 3. SLR Temelli Psikometrik & Bilişsel AI Doğrulaması (S4–S10)",
-        "",
-        "| Bileşen | Yöntem / Formül | Doğrulama Çıktısı | Durum |",
-        "|---|---|---|---|",
-        f"| **S3 Branching DAG** | Sıcak Kapı İzolasyonu (`shelter_in_place_hot_door`) | Puan: `{fire_branch_report['final_score']}/100`, Yol: `{fire_branch_report.get('branch_path', 'standard')}` | {'✅' if fire_branch_report['final_score'] == 100.0 else '❌'} |",
-        f"| **S4 Forgetting BKT** | Ebbinghaus aralıklı tekrar unutma eğrisi (15 gün) | Ustalık düşüşü: `-{s4_decay_drop}`, Unutma riski: `{m_day15['forgetting_risk_by_skill']['eq_drop_cover_hold']}` | {'✅' if s4_decay_drop > 0 else '❌'} |",
-        f"| **S5 2PL-IRT + Dyn-Elo** | Sürpriz-orantılı $K_{{\\text{{dyn}}}} \\in [16, 48]$ & $\\theta_u$ | Global $\\theta_u$: `{s5_cal['global_theta']}`, $P(Y=1\\mid\\theta_u, \\beta=0.15)$: `{s5_irt_prob}`, Son $K$: `{s5_cal['last_dynamic_k']}` | {'✅' if -3.0 <= s5_cal['global_theta'] <= 3.0 else '❌'} |",
-        f"| **S6 Persona Encoder** | 4 Çapalı Soft-GMM + Shannon Entropisi | Kanonik arketip ayrımı: `{s6_accuracy}/4` (`%100`), Örnek entropi (`thorough`): `{s6_profiles['thorough']['uncertainty']}` | {'✅' if s6_accuracy == 4 else '❌'} |",
-        f"| **S7 Weakness Predictor** | Önkoşul Grafı + Yan-Bilgili MF | En zayıf beceri: `{s7_weak['top_weakness_skill']}` (skor: `{s7_weak['top_weakness_score']}`) | {'✅' if 0.0 <= s7_weak['top_weakness_score'] <= 1.0 else '❌'} |",
-        f"| **S8 Curriculum Planner** | Akış (Flow) + Bağlamsal UCB (18 gerçek vaka) | Önerilen vaka: `{s8_plan['recommended']['event_name']}` (IRT tahmin: `%{int(s8_plan['recommended']['irt_success_prob']*100)}`, UCB: `{s8_plan['recommended']['ucb_score']}`) | ✅ |",
-        f"| **S9/S10 AdaptiveCoPilot** | Gecikmeli İpucu + Assistance Fading + L3 Override | İlk ipucu gecikmesi (`hesitant`): `{s9_hesitant['first_hint_delay_sec']} sn`, Fading (`m=0.90`): `L{s9_expert['max_unsolicited_level']}`, Cooldown engel: `{'✅' if s10_cooldown_blocked['cooldown_blocked'] else '❌'}`, L3 Override: `L{s10_l3_override['level']}` | {'✅' if (s10_cooldown_blocked['cooldown_blocked'] and s10_l3_override['level'] == 3 and s9_expert['fading_active']) else '❌'} |",
-        "",
-        "## 4. Güvenlik, Halüsinasyon Engelleme & AFAD Kaynak Doğrulaması (S11, S12, S13)",
-        "",
-        f"- **S13 Guardian Adversarial Engelleme Oranı:** `{blocked}/{len(adversarial_cases)}` (`%100`) tehlikeli öneri / sahte kaynak engellendi.",
-        f"- **S11 Debrief Agent Kaynak Doğrulaması:** `status={debrief['guardian']['status']}`, doğrulanmış AFAD PDF alıntı sayısı: `{debrief['guardian']['grounded_citation_count']}`.",
-        f"- **S12 Voice Gateway:** VAD konuşma/sessizlik algılama: `{'✅' if (vad_speech_ok and vad_silence_ok) else '❌'}`, Barge-in kesme: `{'✅' if barge_in_ok else '❌'}`, "
-        f"Türkçe WER normalizasyon: `{compute_wer('Çök, kapan, tutun!', 'çök kapan tutun')}`, FLEURS-TR veri seti: `{fleurs['utterances']}` kayıt (`{fleurs['total_duration_sec']} sn`), "
-        f"sesli yanıt gecikmesi: `{voice_ans['latency_ms']} ms`, AFAD lexical RAG top-3 sonuç: `{len(rag_hits)}`.",
-        "",
-        "---",
-        "",
-        "## 5. Fiziksel VR Gözlük Test Protokolü (WebXR & Unity)",
-        "",
-        "Fiziksel VR başlık (Meta Quest 2/3, Pico 4 veya PCVR OpenXR) ile doğrulama yapılırken aşağıdaki kontrol listesi uygulanır:",
-        "",
-        "1. **WebXR Oturumu (`demo/vr.js`):**",
-        "   - [ ] Tarayıcıda `http://127.0.0.1:8787` (veya yerel HTTPS tüneli) açılır, sağ üstteki **`VR`** butonu görünür ve `immersive-vr` (`local-floor`) oturumu başlar.",
-        "   - [ ] Sol analog çubuk ile 80 m² dairede akıcı hareket, sağ analog çubuk ile **30° snap-turn** (hareket bulantısını azaltmak için) çalışır.",
-        "   - [ ] Tetik (`select`) ile nesne etkileşimi, kavrama (`squeeze`) veya fiziksel diz çökme (`y < 1.18 m`) ile **Çök-Kapan-Tutun / duman altı çömelme** tetiklenir.",
-        "   - [ ] **Konfor / Cybersickness Kontrolü:** VR modunda yapay kamera sarsıntısı kapalıdır (`!inVR`); deprem hissi dış binalar, avize sarkacı, düşen kitaplar ve devrilen eşyalarla verilir.",
-        "2. **Unity Eşleniği (`unity-sim/` + `demo/apartment.json`):**",
-        "   - [ ] `demo/apartment.json` koordinat şeması ve `data/schemas/telemetry_session.schema.json` telemetri çıktısı Unity `TelemetryRecorder.cs` ile birebir uyumludur.",
-        "   - [ ] Unity'den dışa aktarılan JSON telemetri dosyası `POST /api/complete` veya `components/scoring_engine/run_scorer.py` ile puanlanır.",
-        "3. **Kullanıcı Çalışması & Akademik Değerlendirme:**",
-        "   - [ ] Katılımcıların ön-test / son-test skorları `http://127.0.0.1:8787/dashboard.html` üzerinden takip edilir ve **`CSV İndir`** ile istatistiksel analiz (SPSS / Python) için dışa aktarılır.",
-        "",
-    ])
+    lines.extend(
+        [
+            "",
+            "## 3. SLR Temelli Psikometrik & Bilişsel AI Doğrulaması (S4–S10)",
+            "",
+            "| Bileşen | Yöntem / Formül | Doğrulama Çıktısı | Durum |",
+            "|---|---|---|---|",
+            f"| **S3 Branching DAG** | Sıcak Kapı İzolasyonu (`shelter_in_place_hot_door`) | Puan: `{fire_branch_report['final_score']}/100`, Yol: `{fire_branch_report.get('branch_path', 'standard')}` | {'✅' if fire_branch_report['final_score'] == 100.0 else '❌'} |",
+            f"| **S4 Forgetting BKT** | Ebbinghaus aralıklı tekrar unutma eğrisi (15 gün) | Ustalık düşüşü: `-{s4_decay_drop}`, Unutma riski: `{m_day15['forgetting_risk_by_skill']['eq_drop_cover_hold']}` | {'✅' if s4_decay_drop > 0 else '❌'} |",
+            f"| **S5 2PL-IRT + Dyn-Elo** | Sürpriz-orantılı $K_{{\\text{{dyn}}}} \\in [16, 48]$ & $\\theta_u$ | Global $\\theta_u$: `{s5_cal['global_theta']}`, $P(Y=1\\mid\\theta_u, \\beta=0.15)$: `{s5_irt_prob}`, Son $K$: `{s5_cal['last_dynamic_k']}` | {'✅' if -3.0 <= s5_cal['global_theta'] <= 3.0 else '❌'} |",
+            f"| **S6 Persona Encoder** | 4 Çapalı Soft-GMM + Shannon Entropisi | Kanonik arketip ayrımı: `{s6_accuracy}/4` (`%100`), Örnek entropi (`thorough`): `{s6_profiles['thorough']['uncertainty']}` | {'✅' if s6_accuracy == 4 else '❌'} |",
+            f"| **S7 Weakness Predictor** | Önkoşul Grafı + Yan-Bilgili MF | En zayıf beceri: `{s7_weak['top_weakness_skill']}` (skor: `{s7_weak['top_weakness_score']}`) | {'✅' if 0.0 <= s7_weak['top_weakness_score'] <= 1.0 else '❌'} |",
+            f"| **S8 Curriculum Planner** | Akış (Flow) + Bağlamsal UCB (18 gerçek vaka) | Önerilen vaka: `{s8_plan['recommended']['event_name']}` (IRT tahmin: `%{int(s8_plan['recommended']['irt_success_prob'] * 100)}`, UCB: `{s8_plan['recommended']['ucb_score']}`) | ✅ |",
+            f"| **S9/S10 AdaptiveCoPilot** | Gecikmeli İpucu + Assistance Fading + L3 Override | İlk ipucu gecikmesi (`hesitant`): `{s9_hesitant['first_hint_delay_sec']} sn`, Fading (`m=0.90`): `L{s9_expert['max_unsolicited_level']}`, Cooldown engel: `{'✅' if s10_cooldown_blocked['cooldown_blocked'] else '❌'}`, L3 Override: `L{s10_l3_override['level']}` | {'✅' if (s10_cooldown_blocked['cooldown_blocked'] and s10_l3_override['level'] == 3 and s9_expert['fading_active']) else '❌'} |",
+            "",
+            "## 4. Güvenlik, Halüsinasyon Engelleme & AFAD Kaynak Doğrulaması (S11, S12, S13)",
+            "",
+            f"- **S13 Guardian Adversarial Engelleme Oranı:** `{blocked}/{len(adversarial_cases)}` (`%100`) tehlikeli öneri / sahte kaynak engellendi.",
+            f"- **S11 Debrief Agent Kaynak Doğrulaması:** `status={debrief['guardian']['status']}`, doğrulanmış AFAD PDF alıntı sayısı: `{debrief['guardian']['grounded_citation_count']}`.",
+            f"- **S12 Voice Gateway:** VAD konuşma/sessizlik algılama: `{'✅' if (vad_speech_ok and vad_silence_ok) else '❌'}`, Barge-in kesme: `{'✅' if barge_in_ok else '❌'}`, "
+            f"Türkçe WER normalizasyon: `{compute_wer('Çök, kapan, tutun!', 'çök kapan tutun')}`, FLEURS-TR veri seti: `{fleurs['utterances']}` kayıt (`{fleurs['total_duration_sec']} sn`), "
+            f"sesli yanıt gecikmesi: `{voice_ans['latency_ms']} ms`, AFAD lexical RAG top-3 sonuç: `{len(rag_hits)}`.",
+            "",
+            "---",
+            "",
+            "## 5. Fiziksel VR Gözlük Test Protokolü (WebXR & Unity)",
+            "",
+            "Fiziksel VR başlık (Meta Quest 2/3, Pico 4 veya PCVR OpenXR) ile doğrulama yapılırken aşağıdaki kontrol listesi uygulanır:",
+            "",
+            "1. **WebXR Oturumu (`demo/vr.js`):**",
+            "   - [ ] Tarayıcıda `http://127.0.0.1:8787` (veya yerel HTTPS tüneli) açılır, sağ üstteki **`VR`** butonu görünür ve `immersive-vr` (`local-floor`) oturumu başlar.",
+            "   - [ ] Sol analog çubuk ile 80 m² dairede akıcı hareket, sağ analog çubuk ile **30° snap-turn** (hareket bulantısını azaltmak için) çalışır.",
+            "   - [ ] Tetik (`select`) ile nesne etkileşimi, kavrama (`squeeze`) veya fiziksel diz çökme (`y < 1.18 m`) ile **Çök-Kapan-Tutun / duman altı çömelme** tetiklenir.",
+            "   - [ ] **Konfor / Cybersickness Kontrolü:** VR modunda yapay kamera sarsıntısı kapalıdır (`!inVR`); deprem hissi dış binalar, avize sarkacı, düşen kitaplar ve devrilen eşyalarla verilir.",
+            "2. **Unity Eşleniği (`unity-sim/` + `demo/apartment.json`):**",
+            "   - [ ] `demo/apartment.json` koordinat şeması ve `data/schemas/telemetry_session.schema.json` telemetri çıktısı Unity `TelemetryRecorder.cs` ile birebir uyumludur.",
+            "   - [ ] Unity'den dışa aktarılan JSON telemetri dosyası `POST /api/complete` veya `components/scoring_engine/run_scorer.py` ile puanlanır.",
+            "3. **Kullanıcı Çalışması & Akademik Değerlendirme:**",
+            "   - [ ] Katılımcıların ön-test / son-test skorları `http://127.0.0.1:8787/dashboard.html` üzerinden takip edilir ve **`CSV İndir`** ile istatistiksel analiz (SPSS / Python) için dışa aktarılır.",
+            "",
+        ]
+    )
 
     out_path = REPO_ROOT / "artifacts" / "LUNA_Validation_Report.md"
     out_path.write_text("\n".join(lines), encoding="utf-8")

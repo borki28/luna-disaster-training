@@ -12,7 +12,6 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from typing import List, Tuple
 
 import jsonschema
 
@@ -39,10 +38,10 @@ SITUATIONS_CHROMA_DIR = PROCESSED_DIR / "disaster_situations_chroma"
 SITUATIONS_CHROMA_COLLECTION = "disaster_situations"
 
 
-def validate_telemetry_sessions() -> List[Path]:
+def validate_telemetry_sessions() -> list[Path]:
     """Validate all reconstructed telemetry JSON sessions against the schema."""
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-    validated: List[Path] = []
+    validated: list[Path] = []
     for path in sorted(TELEMETRY_DIR.glob("*.json")):
         payload = json.loads(path.read_text(encoding="utf-8"))
         jsonschema.validate(instance=payload, schema=schema)
@@ -50,10 +49,10 @@ def validate_telemetry_sessions() -> List[Path]:
     return validated
 
 
-def build_scenario_chunks(scenarios_path: Path = SCENARIOS_JSON) -> List[dict]:
+def build_scenario_chunks(scenarios_path: Path = SCENARIOS_JSON) -> list[dict]:
     """Convert real-life survivor scenario records into semantic RAG chunks."""
     dataset = json.loads(scenarios_path.read_text(encoding="utf-8"))
-    chunks: List[dict] = []
+    chunks: list[dict] = []
 
     for idx, item in enumerate(dataset.get("scenarios", []), start=1):
         sid = str(item["scenario_id"])
@@ -133,10 +132,10 @@ def build_scenario_chunks(scenarios_path: Path = SCENARIOS_JSON) -> List[dict]:
     return chunks
 
 
-def build_situation_chunks(situations_path: Path = SITUATIONS_JSON) -> List[dict]:
+def build_situation_chunks(situations_path: Path = SITUATIONS_JSON) -> list[dict]:
     """Convert realistic situational disaster contexts into semantic RAG chunks."""
     dataset = json.loads(situations_path.read_text(encoding="utf-8"))
-    chunks: List[dict] = []
+    chunks: list[dict] = []
 
     for idx, item in enumerate(dataset.get("situations", []), start=1):
         sit_id = str(item["situation_id"])
@@ -209,12 +208,12 @@ def build_situation_chunks(situations_path: Path = SITUATIONS_JSON) -> List[dict
 
 
 def _persist_corpus(
-    chunks: List[dict],
+    chunks: list[dict],
     chunks_path: Path,
     faiss_path: Path,
     chroma_dir: Path,
     collection_name: str,
-    extra_metadata_keys: Tuple[str, ...],
+    extra_metadata_keys: tuple[str, ...],
     build_vectors: bool,
 ) -> Path:
     chunks_path.parent.mkdir(parents=True, exist_ok=True)
@@ -236,7 +235,7 @@ def _persist_corpus(
     return chunks_path
 
 
-def ingest_real_scenarios(build_vectors: bool = True) -> Tuple[Path, Path]:
+def ingest_real_scenarios(build_vectors: bool = True) -> tuple[Path, Path]:
     validated_sessions = validate_telemetry_sessions()
     print(f"Validated {len(validated_sessions)} reconstructed telemetry sessions against schema.")
 

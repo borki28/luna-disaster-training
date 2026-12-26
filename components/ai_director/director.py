@@ -14,9 +14,8 @@ validated against S13 Guardian safety rules.
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
-from typing import Optional
+from itertools import pairwise
 
 from components.guardian.validator import validate_text
 from components.hint_policy.adaptive_copilot import compile_hint_policy, evaluate_runtime_hint
@@ -31,9 +30,9 @@ class DirectorDecision:
     hesitation_sec: float
     hazard_exposure_score: float
     difficulty_pressure: float
-    inject_event: Optional[str]
+    inject_event: str | None
     inject_payload: dict
-    coach_message: Optional[str]
+    coach_message: str | None
     reason_tr: str
     xai_factors: list[str] = field(default_factory=list)
     persona: dict = field(default_factory=dict)
@@ -59,7 +58,9 @@ class DirectorDecision:
         }
 
 
-def _estimate_panic_and_hesitation(recent_poses: list[dict], scenario: str, shaking_active: bool) -> tuple[float, float]:
+def _estimate_panic_and_hesitation(
+    recent_poses: list[dict], scenario: str, shaking_active: bool
+) -> tuple[float, float]:
     """Compute panic_index (0..1) and hesitation_sec from recent pose samples."""
     if len(recent_poses) < 2:
         return 0.0, 0.0
@@ -71,7 +72,7 @@ def _estimate_panic_and_hesitation(recent_poses: list[dict], scenario: str, shak
     stationary_sec = 0.0
     upright_smoke_samples = 0
 
-    for a, b in zip(recent_poses, recent_poses[1:]):
+    for a, b in pairwise(recent_poses):
         dt = max(0.05, float(b.get("t_sec", 0.0)) - float(a.get("t_sec", 0.0)))
         dyaw = float(b.get("yaw_deg", 0.0)) - float(a.get("yaw_deg", 0.0))
         # Wrap to [-180, 180]
@@ -129,10 +130,8 @@ class AIDisasterDirector:
         real_case = payload.get("real_case") or {}
 
         # Spatial telemetry
-        x = float(payload.get("x", 0.0))
         z = float(payload.get("z", 0.0))
         dist_window = float(payload.get("dist_window", 4.0))
-        dist_desk = float(payload.get("dist_desk", 3.0))
         dist_elevator = float(payload.get("dist_elevator", 6.0))
         dist_fire = float(payload.get("dist_fire", 4.0))
 
@@ -183,14 +182,19 @@ class AIDisasterDirector:
             cog_label = "Sakin & İlerliyor"
 
         # Adaptive difficulty pressure (0.2 = supportive .. 1.0 = intense realism)
-        pressure = 0.5 + (mean_mastery - 0.5) * 0.55 - (panic_index * 0.25) - (0.2 if cog_state == "HESITATING_FREEZE" else 0.0)
+        pressure = (
+            0.5
+            + (mean_mastery - 0.5) * 0.55
+            - (panic_index * 0.25)
+            - (0.2 if cog_state == "HESITATING_FREEZE" else 0.0)
+        )
         if real_case.get("blackout_risk") or real_case.get("dense_smoke"):
             pressure += 0.12
         pressure = max(0.2, min(1.0, pressure))
 
-        inject_event: Optional[str] = None
+        inject_event: str | None = None
         inject_payload: dict = {}
-        coach_message: Optional[str] = None
+        coach_message: str | None = None
         reason_tr = "Oyuncu akışı izleniyor; ek müdahale gerekmedi."
 
         # --- 1. SAFETY-FIRST COACHING INTERVENTIONS (when player is at risk / frozen / panicking) ---
@@ -198,7 +202,9 @@ class AIDisasterDirector:
             inject_event = "COACH_CALM_INTERVENTION"
             inject_payload = {"tag": "COACH_HOT_DOOR_BRANCH", "urgency": "high"}
             coach_message = "Kapı aşırı sıcak! Kapıyı kesinlikle açma — kapı altını ıslak havluyla kapat (E) ve pencereden kurtarma sinyali ver."
-            reason_tr = "Sıcak kapı tespit edildi; AFAD Oda İzolasyonu (Shelter-in-Place) alternatif kararına yönlendirildi."
+            reason_tr = (
+                "Sıcak kapı tespit edildi; AFAD Oda İzolasyonu (Shelter-in-Place) alternatif kararına yönlendirildi."
+            )
 
         elif door_opened and dist_elevator < 2.0 and "COACH_ELEVATOR_WARN" not in fired_injects:
             inject_event = "COACH_CALM_INTERVENTION"
@@ -206,19 +212,35 @@ class AIDisasterDirector:
             coach_message = "Dur! Asansör afet anında ölümcül tuzaktır; hemen sağdaki yeşil tahliye merdivenine yönel."
             reason_tr = "Koridorda asansör bölgesine yaklaşım algılandı; kritik hata öncesi uyarı verildi."
 
-        elif cog_state == "HIGH_RISK_EXPOSURE" and scenario == "earthquake" and shaking_active and "COACH_WINDOW_COVER" not in fired_injects:
+        elif (
+            cog_state == "HIGH_RISK_EXPOSURE"
+            and scenario == "earthquake"
+            and shaking_active
+            and "COACH_WINDOW_COVER" not in fired_injects
+        ):
             inject_event = "COACH_CALM_INTERVENTION"
             inject_payload = {"tag": "COACH_WINDOW_COVER", "urgency": "high"}
             if dist_window < 2.2:
-                coach_message = "Pencere camına çok yakınsın! Hemen iç tarafa, sol köşedeki sağlam ahşap masanın yanına çömel."
+                coach_message = (
+                    "Pencere camına çok yakınsın! Hemen iç tarafa, sol köşedeki sağlam ahşap masanın yanına çömel."
+                )
             else:
-                coach_message = "Sarsıntı sürüyor! Ayakta bekleme, sağlam masanın yanında C tuşuyla Çök-Kapan-Tutun yap."
+                coach_message = (
+                    "Sarsıntı sürüyor! Ayakta bekleme, sağlam masanın yanında C tuşuyla Çök-Kapan-Tutun yap."
+                )
             reason_tr = "Sarsıntı sırasında yüksek riskli konum/duruş algılandı; yönlendirici koçluk devreye alındı."
 
-        elif cog_state == "HIGH_RISK_EXPOSURE" and scenario == "fire" and not fire_extinguished and "COACH_SMOKE_LOW" not in fired_injects:
+        elif (
+            cog_state == "HIGH_RISK_EXPOSURE"
+            and scenario == "fire"
+            and not fire_extinguished
+            and "COACH_SMOKE_LOW" not in fired_injects
+        ):
             inject_event = "COACH_CALM_INTERVENTION"
             inject_payload = {"tag": "COACH_SMOKE_LOW", "urgency": "high"}
-            coach_message = "Zehirli duman yukarıda birikiyor! Hemen C ile çömel veya X ile sürünerek temiz hava tabakasına in."
+            coach_message = (
+                "Zehirli duman yukarıda birikiyor! Hemen C ile çömel veya X ile sürünerek temiz hava tabakasına in."
+            )
             reason_tr = "Dumanlı ortamda ayakta kalma tespit edildi; solunum güvenliği uyarısı gönderildi."
 
         elif cog_state == "HESITATING_FREEZE" and "COACH_FREEZE_NUDGE" not in fired_injects:
@@ -228,17 +250,23 @@ class AIDisasterDirector:
                 if shaking_active:
                     coach_message = "Sakin ol, donup kalma. Pencereden uzaklaşıp sağlam ahşap masanın yanına çömel."
                 elif "CHECK_HAZARDS" not in completed:
-                    coach_message = "Sarsıntı durdu. Doğu duvarındaki sigorta kutusunu kontrol edip kırmızı afet çantanı al."
+                    coach_message = (
+                        "Sarsıntı durdu. Doğu duvarındaki sigorta kutusunu kontrol edip kırmızı afet çantanı al."
+                    )
                 else:
                     coach_message = "Çıkış kapısına ilerleyip E ile aç ve sağdaki tahliye merdivenlerinden in."
             else:
                 if "TRIGGER_FIRE_ALARM" not in completed:
                     coach_message = "Vakit kaybetme! Kapının sağındaki kırmızı yangın alarm butonuna bas ve çömel."
                 elif not fire_extinguished:
-                    coach_message = "Duman altında çömelerek güneydoğu köşedeki kırmızı yangın tüpüne ulaşıp PASS uygula."
+                    coach_message = (
+                        "Duman altında çömelerek güneydoğu köşedeki kırmızı yangın tüpüne ulaşıp PASS uygula."
+                    )
                 else:
                     coach_message = "Çıkış kapısının sıcaklığını E ile kontrol et, ardından merdivenlerden tahliye ol."
-            reason_tr = f"Normalcy bias / tereddüt ({hesitation_sec:.1f} sn) algılandı; sakin adım yönlendirmesi yapıldı."
+            reason_tr = (
+                f"Normalcy bias / tereddüt ({hesitation_sec:.1f} sn) algılandı; sakin adım yönlendirmesi yapıldı."
+            )
 
         # --- 2. ADAPTIVE REALISM ESCALATIONS (when player is capable & progressing) ---
         elif scenario == "earthquake":
@@ -251,7 +279,9 @@ class AIDisasterDirector:
             ):
                 inject_event = "INJECT_BLACKOUT"
                 inject_payload = {"tag": "INJECT_BLACKOUT", "auto_flashlight_delay": 1.1}
-                coach_message = "Şebeke elektriği kesildi! Panik yapma, F tuşuyla el fenerini kullanıp güvenli pozisyonunu koru."
+                coach_message = (
+                    "Şebeke elektriği kesildi! Panik yapma, F tuşuyla el fenerini kullanıp güvenli pozisyonunu koru."
+                )
                 reason_tr = "Yüksek gerçekçilik uyarlaması: sarsıntı yükü altında gerçek afetlerdeki ani elektrik kesintisi simüle edildi."
 
             # B) Unexpected Aftershock after shaking stops when player is preparing to evacuate!
@@ -266,7 +296,9 @@ class AIDisasterDirector:
             ):
                 inject_event = "INJECT_AFTERSHOCK"
                 inject_payload = {"tag": "INJECT_AFTERSHOCK", "duration_sec": 3.8, "intensity": 0.72}
-                coach_message = "Dikkat, artçı sarsıntı başladı! Olduğun yerde hemen çömel ve düşebilecek eşyalardan uzak dur."
+                coach_message = (
+                    "Dikkat, artçı sarsıntı başladı! Olduğun yerde hemen çömel ve düşebilecek eşyalardan uzak dur."
+                )
                 reason_tr = "Tahliye hazırlığı sırasında gerçekçi artçı sarsıntı (aftershock) enjekte edildi; refleks test ediliyor."
 
         else:  # Fire scenario escalations
@@ -280,7 +312,9 @@ class AIDisasterDirector:
                 inject_event = "INJECT_SMOKE_SURGE"
                 inject_payload = {"tag": "INJECT_SMOKE_SURGE", "fog_boost": 0.045, "growth_boost": 0.015}
                 coach_message = "Duman tabakası hızla aşağı iniyor! X tuşuyla sürünerek görüşünü aç ve yangına tabandan müdahale et."
-                reason_tr = "Yangın büyüme dinamiği: tavan dumanı yoğunlaştı, alçak görüş ve sürünme disiplini test ediliyor."
+                reason_tr = (
+                    "Yangın büyüme dinamiği: tavan dumanı yoğunlaştı, alçak görüş ve sürünme disiplini test ediliyor."
+                )
 
             # B) Electrical trip / blackout during fire when moving to exit
             elif (
@@ -291,7 +325,9 @@ class AIDisasterDirector:
             ):
                 inject_event = "INJECT_BLACKOUT"
                 inject_payload = {"tag": "INJECT_BLACKOUT", "auto_flashlight_delay": 1.0}
-                coach_message = "Yangın elektrik hattını etkiledi, ışıklar kesildi! Fenerle yeşil çıkış tabelasını takip et."
+                coach_message = (
+                    "Yangın elektrik hattını etkiledi, ışıklar kesildi! Fenerle yeşil çıkış tabelasını takip et."
+                )
                 reason_tr = "Gerçek yangın dinamikleri (Kartalkaya/bina yangınları): karanlıkta duman altı tahliye koşulu oluşturuldu."
 
         # Guardian safety check on any generated coach message
@@ -326,7 +362,13 @@ class AIDisasterDirector:
             )
             next_step_id = next((s for s in eq_order if s not in completed), "EVACUATE_EXIT")
         else:
-            fire_order = ["TRIGGER_FIRE_ALARM", "CROUCH_BELOW_SMOKE", "USE_EXTINGUISHER", "CHECK_DOOR_TEMP", "EVACUATE_EXIT"]
+            fire_order = [
+                "TRIGGER_FIRE_ALARM",
+                "CROUCH_BELOW_SMOKE",
+                "USE_EXTINGUISHER",
+                "CHECK_DOOR_TEMP",
+                "EVACUATE_EXIT",
+            ]
             next_step_id = next((s for s in fire_order if s not in completed), "EVACUATE_EXIT")
 
         seconds_since_hint = float(payload.get("seconds_since_last_hint", 99.0))

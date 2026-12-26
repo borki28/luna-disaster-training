@@ -13,7 +13,6 @@ import re
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Optional
 
 from components.guardian.validator import validate_debrief
 from data.scripts.rag_search import CHUNKS_PATH, SCENARIO_CHUNKS_PATH, search_afad_rules, search_real_scenarios
@@ -107,7 +106,7 @@ def _clean_excerpt(text: str, max_chars: int = 210) -> str:
     return clean[: max_chars - 1].rsplit(" ", 1)[0] + "…"
 
 
-def _fetch_afad_citation(query: str, scenario: Optional[str], chunks_path: Path) -> Optional[dict]:
+def _fetch_afad_citation(query: str, scenario: str | None, chunks_path: Path) -> dict | None:
     if not chunks_path.exists():
         return None
     hits = search_afad_rules(query, top_k=5, scenario=scenario, backend="lexical", chunks_path=chunks_path)
@@ -124,7 +123,7 @@ def _fetch_afad_citation(query: str, scenario: Optional[str], chunks_path: Path)
     }
 
 
-def _optional_gemini_summary(prompt_context: dict) -> Optional[str]:
+def _optional_gemini_summary(prompt_context: dict) -> str | None:
     """Optionally polish Turkish debrief summary via Gemini API when GEMINI_API_KEY is set."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -151,8 +150,8 @@ def _optional_gemini_summary(prompt_context: dict) -> Optional[str]:
 
 def generate_debrief(
     score_report: dict,
-    metrics: Optional[dict] = None,
-    plan: Optional[dict] = None,
+    metrics: dict | None = None,
+    plan: dict | None = None,
     chunks_path: Path = CHUNKS_PATH,
     use_llm: bool = True,
 ) -> dict:
@@ -199,28 +198,35 @@ def generate_debrief(
     allowed_chunk_ids: set[str] = set()
 
     for aid, category in issue_actions[:3]:
-        meta = ACTION_META.get(aid, {
-            "label": aid,
-            "advice": "Bu adımı AFAD güvenlik sırasına uygun şekilde zamanında tamamla.",
-            "rag_query": f"{scenario_tr} güvenli tahliye kuralları",
-            "reflection": "Bir sonraki denemede bu adımı nasıl daha güvenli uygulayabilirsin?",
-        })
+        meta = ACTION_META.get(
+            aid,
+            {
+                "label": aid,
+                "advice": "Bu adımı AFAD güvenlik sırasına uygun şekilde zamanında tamamla.",
+                "rag_query": f"{scenario_tr} güvenli tahliye kuralları",
+                "reflection": "Bir sonraki denemede bu adımı nasıl daha güvenli uygulayabilirsin?",
+            },
+        )
         cite_scenario = None if aid == "USE_ELEVATOR" else scenario
         citation = _fetch_afad_citation(meta["rag_query"], cite_scenario, chunks_path)
         if citation:
             allowed_chunk_ids.add(citation["chunk_id"])
-        coaching_items.append({
-            "action_id": aid,
-            "category": category,
-            "title": meta["label"],
-            "advice": meta["advice"],
-            "citation": citation,
-        })
+        coaching_items.append(
+            {
+                "action_id": aid,
+                "category": category,
+                "title": meta["label"],
+                "advice": meta["advice"],
+                "citation": citation,
+            }
+        )
 
     # If no issues at all, still ground a positive reinforcement citation from AFAD
     extra_citations: list[dict] = []
     if not coaching_items:
-        anchor_id = completed[-1] if completed else ("EVACUATE_EXIT" if scenario == "earthquake" else "TRIGGER_FIRE_ALARM")
+        anchor_id = (
+            completed[-1] if completed else ("EVACUATE_EXIT" if scenario == "earthquake" else "TRIGGER_FIRE_ALARM")
+        )
         meta = ACTION_META.get(anchor_id, ACTION_META["EVACUATE_EXIT"])
         citation = _fetch_afad_citation(meta["rag_query"], scenario, chunks_path)
         if citation:
@@ -248,13 +254,17 @@ def generate_debrief(
     generation_mode = "afad_rag_deterministic"
     summary_text = base_summary
     if use_llm:
-        llm_text = _optional_gemini_summary({
-            "scenario": scenario_tr,
-            "score": score,
-            "critical_gate_passed": gate_passed,
-            "completed_count": len(completed),
-            "failed_or_missed_items": [{"category": i["category"], "violated_or_missed_rule": i["title"]} for i in coaching_items],
-        })
+        llm_text = _optional_gemini_summary(
+            {
+                "scenario": scenario_tr,
+                "score": score,
+                "critical_gate_passed": gate_passed,
+                "completed_count": len(completed),
+                "failed_or_missed_items": [
+                    {"category": i["category"], "violated_or_missed_rule": i["title"]} for i in coaching_items
+                ],
+            }
+        )
         if llm_text:
             summary_text = llm_text
             generation_mode = "gemini_llm_rag"
@@ -279,7 +289,9 @@ def generate_debrief(
         focus_label = ACTION_META.get(focus_action, {}).get("label", focus_action)
         next_focus_text = f"Önerilen sıradaki odak: {focus_label} becerisini tekrar pekiştir."
     elif metrics and metrics.get("first_action_sec") is not None:
-        next_focus_text = f"İlk tepki süren {metrics['first_action_sec']} sn ölçüldü; bir sonraki turda tepki hızını koru."
+        next_focus_text = (
+            f"İlk tepki süren {metrics['first_action_sec']} sn ölçüldü; bir sonraki turda tepki hızını koru."
+        )
 
     # Behavioral psychology summary derived from live pose telemetry
     behavioral_profile = None
@@ -288,7 +300,7 @@ def generate_debrief(
         hesit = metrics.get("hesitation_sec")
         exposure = float(metrics.get("hazard_exposure_sec", 0.0) or 0.0)
         label_tr = metrics.get("behavioral_profile_tr") or "Soğukkanlı & Kontrollü Tepki"
-        stability_pct = int(round((1.0 - min(1.0, panic_idx)) * 100))
+        stability_pct = round((1.0 - min(1.0, panic_idx)) * 100)
         behavioral_profile = {
             "label_tr": label_tr,
             "stability_pct": stability_pct,

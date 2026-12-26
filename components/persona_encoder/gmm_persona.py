@@ -23,9 +23,8 @@ Ethical Safeguard (S6 SLR Blueprint #4):
 from __future__ import annotations
 
 import math
-from typing import Dict
 
-PERSONA_ARCHETYPES: Dict[str, dict] = {
+PERSONA_ARCHETYPES: dict[str, dict] = {
     "thorough": {
         "label_tr": "Soğukkanlı & Sistemli",
         "prior": 0.30,
@@ -55,7 +54,7 @@ PERSONA_ARCHETYPES: Dict[str, dict] = {
 
 def _diag_gaussian_pdf(x: tuple[float, ...], mu: tuple[float, ...], var: tuple[float, ...]) -> float:
     log_p = 0.0
-    for xi, mi, vi in zip(x, mu, var):
+    for xi, mi, vi in zip(x, mu, var, strict=True):
         v = max(1e-4, vi)
         log_p += -0.5 * (math.log(2.0 * math.pi * v) + ((xi - mi) ** 2) / v)
     return math.exp(max(-60.0, log_p))
@@ -88,7 +87,7 @@ def encode_behavioral_persona(
     else:
         posteriors = {k: round(v / total, 4) for k, v in weighted.items()}
 
-    dominant = max(posteriors, key=posteriors.get)
+    dominant = max(posteriors, key=lambda k: posteriors[k])
     # Normalized Shannon entropy in [0, 1] (0 = core archetype, 1 = ambiguous boundary operator)
     entropy = 0.0
     for p in posteriors.values():

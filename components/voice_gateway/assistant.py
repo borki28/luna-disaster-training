@@ -9,7 +9,6 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Optional
 
 from components.guardian.validator import validate_text
 from components.voice_gateway.asr import normalize_turkish_speech
@@ -92,7 +91,7 @@ SAFETY_RULES = [
 ]
 
 
-def _optional_gemini_voice_reply(transcript: str, state: dict, citations: list[dict]) -> Optional[str]:
+def _optional_gemini_voice_reply(transcript: str, state: dict, citations: list[dict]) -> str | None:
     """Synthesize a concise, AFAD-grounded Turkish voice answer via Gemini when GEMINI_API_KEY is set."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or not citations:
@@ -134,7 +133,7 @@ def _extract_clean_snippet(text: str, max_chars: int = 240) -> str:
     return clean[: max_chars - 1].rsplit(" ", 1)[0] + "."
 
 
-def _next_step_for_state(state: dict) -> Optional[str]:
+def _next_step_for_state(state: dict) -> str | None:
     scenario = state.get("scenario", "earthquake")
     done = set(state.get("completed_actions", []))
     shaking_active = bool(state.get("shaking_active", scenario == "earthquake"))
@@ -147,7 +146,7 @@ def _next_step_for_state(state: dict) -> Optional[str]:
     return None
 
 
-def _rag_citations(query: str, scenario: Optional[str], chunks_path: Path = CHUNKS_PATH) -> list[dict]:
+def _rag_citations(query: str, scenario: str | None, chunks_path: Path = CHUNKS_PATH) -> list[dict]:
     if not chunks_path.exists():
         return []
     hits = search_afad_rules(query, top_k=6, scenario=scenario, backend="lexical", chunks_path=chunks_path)
@@ -168,7 +167,7 @@ def _rag_citations(query: str, scenario: Optional[str], chunks_path: Path = CHUN
 def _guarded_response(
     intent: str,
     speech_text: str,
-    client_action: Optional[str],
+    client_action: str | None,
     citations: list[dict],
     t0: float,
     fsm_state: str = "deterministic_rag",
@@ -183,14 +182,16 @@ def _guarded_response(
         "speech_text": guard.sanitized_text if guard else speech_text,
         "client_action": client_action,
         "citations": citations,
-        "guardian": guard.to_dict() if guard else {"passed": True, "status": "VERIFIED", "checks_run": [], "violations": [], "grounded_citation_count": 0},
+        "guardian": guard.to_dict()
+        if guard
+        else {"passed": True, "status": "VERIFIED", "checks_run": [], "violations": [], "grounded_citation_count": 0},
         "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
     }
 
 
 def handle_voice_query(
     transcript: str,
-    state: Optional[dict] = None,
+    state: dict | None = None,
     chunks_path: Path = CHUNKS_PATH,
 ) -> dict:
     """Process a Turkish spoken transcript and return TTS speech, action, and AFAD citations."""
@@ -219,7 +220,9 @@ def handle_voice_query(
         }
 
     # 2. Scenario switch commands
-    if ("yangın" in norm or "yangin" in norm) and any(k in norm for k in ("başlat", "baslat", "geç", "gec", "aç", "ac", "senaryo")):
+    if ("yangın" in norm or "yangin" in norm) and any(
+        k in norm for k in ("başlat", "baslat", "geç", "gec", "aç", "ac", "senaryo")
+    ):
         return {
             "intent": "command_scenario_fire",
             "speech_text": "Yangın senaryosu başlatılıyor. Önce yangın alarmına bas, sonra duman altında çömel.",
@@ -263,7 +266,20 @@ def handle_voice_query(
         }
 
     # 4. Contextual next-step / hint request (Hybrid FSM-LLM: hard crisis override first)
-    if any(k in norm for k in ("ne yapmalıyım", "ne yapmaliyim", "ne yapayım", "ne yapayim", "ipucu", "yardım", "yardim", "sıradaki", "siradaki")):
+    if any(
+        k in norm
+        for k in (
+            "ne yapmalıyım",
+            "ne yapmaliyim",
+            "ne yapayım",
+            "ne yapayim",
+            "ipucu",
+            "yardım",
+            "yardim",
+            "sıradaki",
+            "siradaki",
+        )
+    ):
         fsm_state = "contextual_fsm"
         if state.get("completed"):
             speech = "Tahliyeyi tamamladın. Raporu açarak performans özetini inceleyebilirsin."
@@ -296,7 +312,22 @@ def handle_voice_query(
 
     # 4B. Real-life survivor case queries (Demir's 18 verified real-life scenarios)
     if SCENARIO_CHUNKS_PATH.exists() and any(
-        k in norm for k in ("gerçek vaka", "gercek vaka", "gerçek olay", "gercek olay", "6 şubat", "6 subat", "kartalkaya", "gayrettepe", "gölcük", "golcuk", "örnek olay", "ornek olay", "kurtulan")
+        k in norm
+        for k in (
+            "gerçek vaka",
+            "gercek vaka",
+            "gerçek olay",
+            "gercek olay",
+            "6 şubat",
+            "6 subat",
+            "kartalkaya",
+            "gayrettepe",
+            "gölcük",
+            "golcuk",
+            "örnek olay",
+            "ornek olay",
+            "kurtulan",
+        )
     ):
         real_hits = search_real_scenarios(transcript, top_k=2, scenario=None, backend="lexical")
         if real_hits:
@@ -305,13 +336,15 @@ def handle_voice_query(
             event_name = top.get("event_name", "Gerçek afet vakası")
             snippet = _extract_clean_snippet(top.get("text", ""), max_chars=210)
             speech = f"Gerçek vaka örneği — {event_name}, {narrator}: {snippet}"
-            cites = [{
-                "chunk_id": top["chunk_id"],
-                "source_pdf": f"{event_name} ({top.get('source_publisher', 'Doğrulanmış Kaynak')})",
-                "page_start": 1,
-                "section": narrator,
-                "snippet": snippet,
-            }]
+            cites = [
+                {
+                    "chunk_id": top["chunk_id"],
+                    "source_pdf": f"{event_name} ({top.get('source_publisher', 'Doğrulanmış Kaynak')})",
+                    "page_start": 1,
+                    "section": narrator,
+                    "snippet": snippet,
+                }
+            ]
             return _guarded_response("real_life_case_qa", speech, None, cites, t0, fsm_state="real_life_case_rag")
 
     # 5. Critical AFAD safety guardrails + RAG grounding
@@ -321,7 +354,9 @@ def handle_voice_query(
             return _guarded_response("afad_safety_qa", direct_answer, None, citations, t0, fsm_state="safety_guardrail")
 
     # 6. General AFAD RAG Q&A fallback (Hybrid FSM-LLM when GEMINI_API_KEY is configured)
-    citations = _rag_citations(transcript, scenario=scenario if scenario in ("earthquake", "fire") else None, chunks_path=chunks_path)
+    citations = _rag_citations(
+        transcript, scenario=scenario if scenario in ("earthquake", "fire") else None, chunks_path=chunks_path
+    )
     if not citations:
         citations = _rag_citations(transcript, scenario=None, chunks_path=chunks_path)
 

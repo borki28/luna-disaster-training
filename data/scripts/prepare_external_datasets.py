@@ -15,7 +15,6 @@ import json
 import zipfile
 import zlib
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 import pandas as pd
 import requests
@@ -46,7 +45,9 @@ def _make_session() -> requests.Session:
     return session
 
 
-def _parse_kaggle_zip_cd(session: requests.Session, download_url: str) -> Tuple[str, Dict[str, Tuple[int, int, int, int]]]:
+def _parse_kaggle_zip_cd(
+    session: requests.Session, download_url: str
+) -> tuple[str, dict[str, tuple[int, int, int, int]]]:
     resp = session.get(download_url, allow_redirects=False, timeout=20)
     if "Location" not in resp.headers:
         raise RuntimeError(f"Expected redirect for {download_url}, got HTTP {resp.status_code}")
@@ -72,7 +73,7 @@ def _parse_kaggle_zip_cd(session: requests.Session, download_url: str) -> Tuple[
         cd_offset = int.from_bytes(e64[48:56], "little")
 
     cd = session.get(loc, headers={"Range": f"bytes={cd_offset}-{cd_offset + cd_size - 1}"}, timeout=30).content
-    entries: Dict[str, Tuple[int, int, int, int]] = {}
+    entries: dict[str, tuple[int, int, int, int]] = {}
     pos = 0
     while pos < len(cd) and cd[pos : pos + 4] == b"PK\x01\x02":
         method = int.from_bytes(cd[pos + 10 : pos + 12], "little")
@@ -111,7 +112,7 @@ def _parse_kaggle_zip_cd(session: requests.Session, download_url: str) -> Tuple[
 def _extract_zip_entry(
     session: requests.Session,
     loc: str,
-    entry: Tuple[int, int, int, int],
+    entry: tuple[int, int, int, int],
     max_compressed_bytes: int | None = None,
 ) -> bytes:
     method, comp, _uncomp, lh_off = entry
@@ -134,14 +135,14 @@ def _save_dual(df: pd.DataFrame, stem: str) -> dict:
     return {
         "csv": str(csv_path.relative_to(ROOT.parent)),
         "parquet": str(pq_path.relative_to(ROOT.parent)),
-        "rows": int(len(df)),
+        "rows": len(df),
         "columns": list(df.columns),
     }
 
 
 def prepare_ednet_sample(session: requests.Session) -> dict:
     # 1. Official EdNet-Contents question metadata (part & tags)
-    q_meta: Dict[str, Tuple[int, str]] = {}
+    q_meta: dict[str, tuple[int, str]] = {}
     r_cnt = session.get(EDNET_CONTENTS_URL, timeout=30)
     r_cnt.raise_for_status()
     with zipfile.ZipFile(io.BytesIO(r_cnt.content)) as zf:
@@ -153,7 +154,7 @@ def prepare_ednet_sample(session: requests.Session) -> dict:
             q_meta[qid] = (part, tags)
 
     # 2. Sample real student interactions from Hugging Face mgor/EDNet across 30 spaced offsets
-    raw_rows: List[dict] = []
+    raw_rows: list[dict] = []
     for i in range(30):
         offset = i * 3500
         resp = session.get(
@@ -216,7 +217,7 @@ def prepare_assistments_sample(session: requests.Session) -> dict:
         text = text[:last_nl]
 
     reader = csv.DictReader(io.StringIO(text))
-    cleaned: List[dict] = []
+    cleaned: list[dict] = []
     for row in reader:
         skill_id = (row.get("skill_id") or "").strip()
         skill_name = (row.get("skill") or "").strip()
@@ -253,7 +254,7 @@ def prepare_assistments_sample(session: requests.Session) -> dict:
     # Keep full histories of users with >= 5 interactions up to ~3000 rows
     counts = df_all["user_id"].value_counts()
     valid_users = counts[counts >= 5].index.tolist()
-    chosen_users: List[str] = []
+    chosen_users: list[str] = []
     running_rows = 0
     for uid in valid_users:
         chosen_users.append(uid)
@@ -342,7 +343,7 @@ def prepare_vreed_sample(session: requests.Session) -> dict:
 
 
 def prepare_fleurs_tr_sample(session: requests.Session) -> dict:
-    rows: List[dict] = []
+    rows: list[dict] = []
     split_limits = [("train", 250), ("dev", 150), ("test", 200)]
 
     for split_name, limit in split_limits:

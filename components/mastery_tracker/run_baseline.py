@@ -3,6 +3,7 @@
 import csv
 import json
 from pathlib import Path
+
 from bkt_model import BKTMasteryTracker
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

@@ -9,16 +9,17 @@ and connects it directly to the real Python components:
 """
 
 from __future__ import annotations
-from functools import lru_cache
-from urllib.parse import urlparse, parse_qs
+
 import json
 import os
 import sqlite3
+import sys
 from contextlib import closing
 from datetime import datetime
-import sys
+from functools import lru_cache
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 try:
     from dotenv import load_dotenv
@@ -35,12 +36,13 @@ REAL_SCENARIOS_JSON = REPO_ROOT / "data" / "scenarios" / "real_life_scenarios.js
 METRICS_JSON = REPO_ROOT / "components" / "mastery_tracker" / "baseline_metrics.json"
 
 sys.path.insert(0, str(REPO_ROOT / "components" / "scoring_engine"))
-from dag_scorer import score_telemetry_session  # noqa: E402
-sys.path.insert(
-    0, str(REPO_ROOT / "components" / "mastery_tracker")
-)
+from dag_scorer import score_telemetry_session
+
+sys.path.insert(0, str(REPO_ROOT / "components" / "mastery_tracker"))
 
 sys.path.insert(0, str(REPO_ROOT))
+from session_tracker import SessionMasteryTracker, fit_demo_model
+
 from components.ai_director.director import evaluate_director_tick
 from components.analytics.institutional import build_institutional_analytics, export_students_csv
 from components.analytics.orchestrator import run_training_pipeline
@@ -51,19 +53,14 @@ from components.scenario_lab.bootstrap import run_synthetic_bootstrap
 from components.scenario_lab.compiler import (
     compile_real_case_scenario,
     compile_scenario,
-    recommend_real_case_for_mastery,
 )
 from components.scenario_lab.critic import evaluate_scenario
 from components.session_analysis import learning_plan, summarize
-from components.weakness_predictor.predictor import predict_skill_weaknesses
 from components.voice_gateway.asr import detect_asr_backends, load_fleurs_tr_summary
 from components.voice_gateway.assistant import handle_voice_query
 from components.voice_gateway.vad import VoiceActivityDetector
+from components.weakness_predictor.predictor import predict_skill_weaknesses
 from data.scripts.rag_search import search_afad_rules
-from session_tracker import (
-    SessionMasteryTracker,
-    fit_demo_model
-)
 
 
 @lru_cache(maxsize=2)
@@ -101,8 +98,10 @@ def save_completion(session, report):
     if datetime.fromisoformat(session["started_at_utc"]).tzinfo is None:
         raise ValueError("Missing timezone")
     with closing(session_db()) as db, db:
-        db.execute("INSERT OR IGNORE INTO sessions VALUES (?, ?, ?)",
-                   (session["user_id"], session["session_id"], json.dumps(session)))
+        db.execute(
+            "INSERT OR IGNORE INTO sessions VALUES (?, ?, ?)",
+            (session["user_id"], session["session_id"], json.dumps(session)),
+        )
 
 
 def get_saved_mastery(user_id):
@@ -142,8 +141,10 @@ def get_saved_mastery(user_id):
     result["skipped_files"] = skipped_files
 
     return result
+
+
 class LunaDemoHandler(SimpleHTTPRequestHandler):
-    extensions_map = {
+    extensions_map = {  # noqa: RUF012
         **SimpleHTTPRequestHandler.extensions_map,
         ".glb": "model/gltf-binary",
         ".gltf": "model/gltf+json",
@@ -164,21 +165,11 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
 
         if parsed.path == "/api/mastery":
-            user_id = parse_qs(parsed.query).get(
-                "user_id", ["vscode_demo_user"]
-            )[0]
+            user_id = parse_qs(parsed.query).get("user_id", ["vscode_demo_user"])[0]
 
-            payload = (
-                json.loads(
-                    METRICS_JSON.read_text(encoding="utf-8")
-                )
-                if METRICS_JSON.exists()
-                else {}
-            )
+            payload = json.loads(METRICS_JSON.read_text(encoding="utf-8")) if METRICS_JSON.exists() else {}
 
-            payload["personal_mastery"] = get_saved_mastery(
-                user_id
-            )
+            payload["personal_mastery"] = get_saved_mastery(user_id)
 
             self._send_json(payload)
             return
@@ -206,16 +197,18 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
 
         if parsed.path == "/api/voice/status":
             llm_ready = bool(os.environ.get("GEMINI_API_KEY", "").strip())
-            self._send_json({
-                "status": "ok",
-                "component": "S12 Voice Gateway",
-                "backends": detect_asr_backends(),
-                "fleurs_tr": load_fleurs_tr_summary(),
-                "rag_ready": RAG_CHUNKS.exists(),
-                "llm_ready": llm_ready,
-                "llm_model": os.environ.get("LUNA_VOICE_MODEL", "gemini-3.5-flash-lite"),
-                "orchestration_mode": "hybrid_fsm_llm" if llm_ready else "deterministic_fsm_rag",
-            })
+            self._send_json(
+                {
+                    "status": "ok",
+                    "component": "S12 Voice Gateway",
+                    "backends": detect_asr_backends(),
+                    "fleurs_tr": load_fleurs_tr_summary(),
+                    "rag_ready": RAG_CHUNKS.exists(),
+                    "llm_ready": llm_ready,
+                    "llm_model": os.environ.get("LUNA_VOICE_MODEL", "gemini-3.5-flash-lite"),
+                    "orchestration_mode": "hybrid_fsm_llm" if llm_ready else "deterministic_fsm_rag",
+                }
+            )
             return
 
         if parsed.path == "/api/real-scenarios":
@@ -242,8 +235,13 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
                     "lessons": s.get("training_lessons_tr", []),
                     "publisher": s.get("source", {}).get("publisher", ""),
                     "source_url": s.get("source", {}).get("url", ""),
-                    "blackout_risk": any(k in (s.get("setting", "") + " " + s["title"]).lower() for k in ("gece", "karanlık", "elektrik")),
-                    "dense_smoke": any(k in (s.get("setting", "") + " " + s["title"]).lower() for k in ("duman", "otel", "otopark", "yurt")),
+                    "blackout_risk": any(
+                        k in (s.get("setting", "") + " " + s["title"]).lower() for k in ("gece", "karanlık", "elektrik")
+                    ),
+                    "dense_smoke": any(
+                        k in (s.get("setting", "") + " " + s["title"]).lower()
+                        for k in ("duman", "otel", "otopark", "yurt")
+                    ),
                 }
                 for s in items
             ]
@@ -328,12 +326,14 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
                 return
             vad = VoiceActivityDetector()
             res = vad.analyze_frame(samples)
-            self._send_json({
-                "is_speech": res.is_speech,
-                "energy_rms": res.energy_rms,
-                "zcr": res.zcr,
-                "speech_prob": res.speech_prob,
-            })
+            self._send_json(
+                {
+                    "is_speech": res.is_speech,
+                    "energy_rms": res.energy_rms,
+                    "zcr": res.zcr,
+                    "speech_prob": res.speech_prob,
+                }
+            )
             return
 
         if self.path == "/api/director/tick":

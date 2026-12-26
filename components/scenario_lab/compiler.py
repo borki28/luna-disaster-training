@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 from components.scoring_engine.dag_scorer import SCENARIO_DAGS
 
@@ -12,7 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 APARTMENT_JSON = REPO_ROOT / "demo" / "apartment.json"
 REAL_SCENARIOS_JSON = REPO_ROOT / "data" / "scenarios" / "real_life_scenarios.json"
 
-DIFFICULTY_PROFILES = {
+DIFFICULTY_PROFILES: dict[str, dict] = {
     "beginner": {
         "label": "Başlangıç",
         "shaking_seconds": 10.0,
@@ -56,7 +55,7 @@ def _load_apartment(layout_path: Path = APARTMENT_JSON) -> dict:
 def compile_scenario(
     scenario: str = "earthquake",
     difficulty: str = "standard",
-    focus_skill: Optional[str] = None,
+    focus_skill: str | None = None,
     layout_path: Path = APARTMENT_JSON,
 ) -> dict:
     """Compile a validated LUNA scenario specification compatible with apartment.json & Unity."""
@@ -83,9 +82,7 @@ def compile_scenario(
             "weight": node.weight,
             "prerequisites": list(node.prerequisites),
             "target_max_sec": (
-                round(node.target_max_sec * profile["time_scale"], 1)
-                if node.target_max_sec is not None
-                else None
+                round(node.target_max_sec * profile["time_scale"], 1) if node.target_max_sec is not None else None
             ),
         }
         for node in dag_nodes
@@ -126,13 +123,15 @@ def compile_real_case_scenario(
         raise ValueError(f"Real-life scenario not found: {scenario_id}")
 
     scenario = case["scenario"]
-    blob = " ".join([
-        case.get("title", ""),
-        case.get("event_name", ""),
-        case.get("setting", ""),
-        case.get("survivor_testimony_summary", ""),
-        " ".join(case.get("critical_errors_or_hazards", [])),
-    ]).lower()
+    blob = " ".join(
+        [
+            case.get("title", ""),
+            case.get("event_name", ""),
+            case.get("setting", ""),
+            case.get("survivor_testimony_summary", ""),
+            " ".join(case.get("critical_errors_or_hazards", [])),
+        ]
+    ).lower()
 
     is_night = any(k in blob for k in ("gece", "karanlık", "04:17", "03:02", "gölcük", "6 şubat", "elektrik"))
     is_daylight = any(k in blob for k in ("izmir", "gündüz", "öğlen", "okul", "14:51"))
@@ -140,9 +139,15 @@ def compile_real_case_scenario(
     dense_smoke = any(k in blob for k in ("duman", "otel", "kartalkaya", "otopark", "yurt", "koridor", "zehirli"))
     has_aftershock = any(k in blob for k in ("artçı", "ikinci", "tekrar", "7.6", "uzun"))
     sudden_jolt = any(k in blob for k in ("10 saniye", "aniden", "bir anda", "üşüme", "gecikmiş"))
-    empty_extinguisher = scenario == "fire" and any(k in blob for k in ("boş çıkan", "boş tüp", "empty_extinguisher", "tüp boş"))
-    hot_door = scenario == "fire" and any(k in blob for k in ("ıslak havlu", "kapı sıcak", "otel", "kartalkaya", "mahsur", "koridor duman"))
-    gas_leak_risk = scenario == "earthquake" and any(k in blob for k in ("gaz", "sigorta", "yangın", "6 şubat", "gölcük"))
+    empty_extinguisher = scenario == "fire" and any(
+        k in blob for k in ("boş çıkan", "boş tüp", "empty_extinguisher", "tüp boş")
+    )
+    hot_door = scenario == "fire" and any(
+        k in blob for k in ("ıslak havlu", "kapı sıcak", "otel", "kartalkaya", "mahsur", "koridor duman")
+    )
+    gas_leak_risk = scenario == "earthquake" and any(
+        k in blob for k in ("gaz", "sigorta", "yangın", "6 şubat", "gölcük")
+    )
 
     if is_night:
         theme = "night_storm"
@@ -217,8 +222,8 @@ def compile_real_case_scenario(
 
 
 def recommend_real_case_for_mastery(
-    mastery_by_skill: Optional[dict] = None,
-    scenario: Optional[str] = None,
+    mastery_by_skill: dict | None = None,
+    scenario: str | None = None,
     real_json_path: Path = REAL_SCENARIOS_JSON,
 ) -> dict:
     """Select the real-life disaster case that best targets the learner's weakest BKT skill."""

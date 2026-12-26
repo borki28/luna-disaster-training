@@ -14,9 +14,8 @@ both observed and cold-start disaster scenarios.
 from __future__ import annotations
 
 import math
-from typing import Dict
 
-SKILL_PREREQUISITES: Dict[str, tuple[str, ...]] = {
+SKILL_PREREQUISITES: dict[str, tuple[str, ...]] = {
     "eq_drop_cover_hold": (),
     "eq_hazard_check": ("eq_drop_cover_hold",),
     "eq_safe_evacuation": ("eq_drop_cover_hold", "eq_hazard_check"),
@@ -57,7 +56,7 @@ def predict_skill_weaknesses(
             val = min(1.0, 0.78 * base_weak[skill] + 0.22 * parent_mean)
             propagated[skill] = round(val, 4)
 
-    top_weakness = max(propagated, key=propagated.get)
+    top_weakness = max(propagated, key=lambda k: propagated[k])
     return {
         "component": "S7 Weakness Predictor (Graph-Reg MF)",
         "weakness_by_skill": propagated,

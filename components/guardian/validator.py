@@ -9,9 +9,9 @@ Inspects generated Turkish debriefs and voice responses against:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import re
-from typing import Iterable, Optional
+from collections.abc import Iterable
+from dataclasses import dataclass, field
 
 _PUNCT_RE = re.compile(r"[^\w\sçğıöşüâîû]", re.UNICODE)
 _SPACE_RE = re.compile(r"\s+")
@@ -20,6 +20,7 @@ _SPACE_RE = re.compile(r"\s+")
 def _normalize_tr(text: str) -> str:
     lowered = text.replace("İ", "i").replace("I", "ı").lower()
     return _SPACE_RE.sub(" ", _PUNCT_RE.sub(" ", lowered)).strip()
+
 
 # (rule_id, unsafe_regex, safe_negation_guard_regex, correction_tr)
 UNSAFE_PATTERNS: tuple[tuple[str, re.Pattern[str], re.Pattern[str], str], ...] = (
@@ -73,8 +74,8 @@ class GuardianResult:
 
 def validate_text(
     text: str,
-    citations: Optional[Iterable[dict]] = None,
-    allowed_chunk_ids: Optional[set[str]] = None,
+    citations: Iterable[dict] | None = None,
+    allowed_chunk_ids: set[str] | None = None,
     critical_gate_passed: bool = True,
 ) -> GuardianResult:
     """Validate a single Turkish response string for AFAD safety & groundedness."""
@@ -86,12 +87,14 @@ def validate_text(
     # 1. Unsafe disaster advice check
     for rule_id, unsafe_re, safe_re, correction in UNSAFE_PATTERNS:
         if unsafe_re.search(norm) and not safe_re.search(norm):
-            violations.append({
-                "rule_id": rule_id,
-                "severity": "critical",
-                "message": f"Güvensiz afet önerisi tespit edildi ve engellendi ({rule_id}).",
-                "correction": correction,
-            })
+            violations.append(
+                {
+                    "rule_id": rule_id,
+                    "severity": "critical",
+                    "message": f"Güvensiz afet önerisi tespit edildi ve engellendi ({rule_id}).",
+                    "correction": correction,
+                }
+            )
 
     # 2. Citation groundedness check
     cite_list = list(citations or [])
@@ -100,22 +103,26 @@ def validate_text(
         cid = c.get("chunk_id")
         src = c.get("source_pdf", "")
         if allowed_chunk_ids is not None and cid and cid not in allowed_chunk_ids:
-            violations.append({
-                "rule_id": "UNGROUNDED_CITATION",
-                "severity": "high",
-                "message": f"Kaynak doğrulaması başarısız: {cid}",
-            })
+            violations.append(
+                {
+                    "rule_id": "UNGROUNDED_CITATION",
+                    "severity": "high",
+                    "message": f"Kaynak doğrulaması başarısız: {cid}",
+                }
+            )
         elif src:
             valid_citations += 1
 
     # 3. Consistency with critical error gate
     if not critical_gate_passed and PRAISE_RE.search(norm):
-        violations.append({
-            "rule_id": "INCONSISTENT_PRAISE",
-            "severity": "medium",
-            "message": "Kritik hata barajı aşılmış oturum için 'hatasız/mükemmel' ifadesi düzeltildi.",
-            "correction": "Bu oturumda kritik güvenlik hatası oluştu; önce kritik hatayı gidererek tekrar dene.",
-        })
+        violations.append(
+            {
+                "rule_id": "INCONSISTENT_PRAISE",
+                "severity": "medium",
+                "message": "Kritik hata barajı aşılmış oturum için 'hatasız/mükemmel' ifadesi düzeltildi.",
+                "correction": "Bu oturumda kritik güvenlik hatası oluştu; önce kritik hatayı gidererek tekrar dene.",
+            }
+        )
 
     if violations:
         corrections = [v["correction"] for v in violations if v.get("correction")]
@@ -143,7 +150,7 @@ def validate_text(
 def validate_debrief(
     debrief_payload: dict,
     score_report: dict,
-    allowed_chunk_ids: Optional[set[str]] = None,
+    allowed_chunk_ids: set[str] | None = None,
 ) -> dict:
     """Validate and sanitize a full S11 Debrief Agent output dict."""
     combined_parts = [
