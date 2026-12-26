@@ -26,22 +26,22 @@ Bu klasör, **Debrief Agent / Agentic AI** için resmi AFAD PDF'leri ile FAISS +
 
 ```bash
 # 1. Resmi AFAD PDF havuzunu indir / doğrula
-python data/scripts/download_afad_pdfs.py
+uv run python data/scripts/download_afad_pdfs.py
 
 # 2. PDF'leri temizleyip chunk'la, FAISS + ChromaDB indekslerini oluştur
-python data/scripts/ingest_pdfs_to_chunks.py
+uv run python data/scripts/ingest_pdfs_to_chunks.py
 
 # 3. RAG Arama (CLI veya Python import)
-python data/scripts/rag_search.py "Deprem anında pencere kenarından uzaklaşmalı mıyım?" --top-k 3
+uv run python data/scripts/rag_search.py "Deprem anında pencere kenarından uzaklaşmalı mıyım?" --top-k 3
 
 # 3b. Gerçek yaşanmış senaryoları ve yakalanma durumlarını doğrula & RAG indekslerini oluştur / sorgula
-python data/scripts/ingest_real_scenarios.py
-python data/scripts/rag_search.py "Kapı sıcaksa ve merdiven dumanlıysa gerçekte ne yapıldı?" --corpus scenarios --top-k 3
-python data/scripts/rag_search.py "Araç kullanırken veya gece uyurken depremde ne yapılmalı?" --corpus situations --top-k 3
-python data/scripts/rag_search.py "Sarsıntı sürerken dışarı kaçmak neden tehlikeli?" --corpus all --top-k 6
+uv run python data/scripts/ingest_real_scenarios.py
+uv run python data/scripts/rag_search.py "Kapı sıcaksa ve merdiven dumanlıysa gerçekte ne yapıldı?" --corpus scenarios --top-k 3
+uv run python data/scripts/rag_search.py "Araç kullanırken veya gece uyurken depremde ne yapılmalı?" --corpus situations --top-k 3
+uv run python data/scripts/rag_search.py "Sarsıntı sürerken dışarı kaçmak neden tehlikeli?" --corpus all --top-k 6
 
 # 4. Gerçek Kaggle/HF örnek veri setlerini yeniden üret
-python data/scripts/prepare_external_datasets.py
+uv run python data/scripts/prepare_external_datasets.py
 ```
 
 Python içinden kullanım (ör. `Debrief Agent` için):

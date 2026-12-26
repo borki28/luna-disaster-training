@@ -3,7 +3,7 @@
 VR gözlüğü gerektirmeden **WASD + Fare** (walk-mode) ile gezilebilen, **5 m² (`2.24m × 2.24m × 2.6m`)** tek odalı **Deprem** ve **Yangın** simülasyonu ve JSON telemetri toplayıcı.
 
 ## Kurulum & Çalıştırma (1 Dakikada Demo)
-1. **Unity Hub** üzerinden `unity-sim/` klasörünü proje olarak ekleyin ve açın (Unity 2022.3 LTS veya Unity 6).
+1. **Unity Hub** üzerinden `unity-sim/` klasörünü proje olarak ekleyin ve açın (Unity **6000.7.1f1**).
 2. Üst menüden **`LUNA > Generate 5m2 Disaster Room Scene`** seçeneğine tıklayın.
    - Otomatik olarak 5 m² oda, pencere, sağlam masa, sigorta kutusu, afet çantası, yangın alarmı, yangın söndürücü, çıkış kapısı ve WASD oyuncu sahnesi (`Assets/Scenes/LunaDisasterRoom.unity`) oluşturulur.
 3. **Play** tuşuna basın.
