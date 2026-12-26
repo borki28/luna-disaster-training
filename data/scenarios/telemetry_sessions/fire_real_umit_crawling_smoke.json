@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "fire_real_umit_crawling_smoke",
+  "user_id": "real_case_reconstruction",
+  "scenario": "fire",
+  "control_mode": "wasd_walk",
+  "room_size_m": { "width": 6.0, "depth": 5.2, "height": 2.8 },
+  "started_at_utc": "2024-04-02T10:15:00Z",
+  "duration_sec": 35.0,
+  "events": [
+    {
+      "t_sec": 0.0,
+      "action_id": "SIM_START",
+      "zone": "parking_garage",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "Gayrettepe yangini bitisik kapali otoparkta yogun duman (Umit Gultekin vakasi rekonstrüksiyonu)"
+    },
+    {
+      "t_sec": 8.0,
+      "action_id": "CROUCH_BELOW_SMOKE",
+      "zone": "center",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "Yogun duman ve oksuruk nedeniyle zemine egilip surunerek nefes alinabilir tabakaya inildi"
+    },
+    {
+      "t_sec": 26.0,
+      "action_id": "CHECK_DOOR_TEMP",
+      "zone": "exit_door",
+      "is_error": false,
+      "target_object": "ExitDoor",
+      "details": "Cikis gecidinde isi ve gorus kontrolu yapildi"
+    },
+    {
+      "t_sec": 35.0,
+      "action_id": "EVACUATE_EXIT",
+      "zone": "exit_door",
+      "is_error": false,
+      "target_object": "ExitDoor",
+      "details": "Kalan araclari geride birakip surunerek disari guvenli tahliye edildi"
+    }
+  ],
+  "pose_samples": [
+    { "t_sec": 0.0, "x": 1.2, "y": 1.70, "z": -1.5, "yaw_deg": 180.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 1.1, "hazard_distance_m": 0.8 },
+    { "t_sec": 8.0, "x": 0.6, "y": 0.65, "z": -0.4, "yaw_deg": 190.0, "pitch_deg": -15.0, "is_crouching": true, "speed_mps": 0.6, "hazard_distance_m": 1.3 },
+    { "t_sec": 22.0, "x": 0.1, "y": 0.60, "z": 1.2, "yaw_deg": 180.0, "pitch_deg": -12.0, "is_crouching": true, "speed_mps": 0.55, "hazard_distance_m": 2.4 },
+    { "t_sec": 35.0, "x": 0.0, "y": 0.65, "z": 2.5, "yaw_deg": 180.0, "pitch_deg": -5.0, "is_crouching": true, "speed_mps": 0.7, "hazard_distance_m": 3.8 }
+  ]
+}

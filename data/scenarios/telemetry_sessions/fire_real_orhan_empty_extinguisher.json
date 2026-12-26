@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "fire_real_orhan_empty_extinguisher",
+  "user_id": "real_case_reconstruction",
+  "scenario": "fire",
+  "control_mode": "wasd_walk",
+  "room_size_m": { "width": 6.0, "depth": 5.2, "height": 2.8 },
+  "started_at_utc": "2026-01-07T09:40:00Z",
+  "duration_sec": 31.0,
+  "events": [
+    {
+      "t_sec": 0.0,
+      "action_id": "SIM_START",
+      "zone": "corridor",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "Esenyurt 3 katli isci konteyneri alt koridorda kapi altindan duman cikisi (Orhan Coban vakasi)"
+    },
+    {
+      "t_sec": 4.0,
+      "action_id": "TRIGGER_FIRE_ALARM",
+      "zone": "door_side",
+      "is_error": false,
+      "target_object": "FireAlarmButton",
+      "details": "Yetkililere ve binadaki diger iscilere acil yangin bildirimi yapildi"
+    },
+    {
+      "t_sec": 9.0,
+      "action_id": "CROUCH_BELOW_SMOKE",
+      "zone": "corridor",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "Koridorda yayilan dumandan korunmak icin alcalarak hareket edildi"
+    },
+    {
+      "t_sec": 13.5,
+      "action_id": "USE_EXTINGUISHER",
+      "zone": "fire_corner",
+      "is_error": false,
+      "target_object": "FireExtinguisher",
+      "details": "Yangin tupune ulasildi ancak tup bos cikti; mudahale birakilarak derhal tahliyeye gecildi"
+    },
+    {
+      "t_sec": 21.0,
+      "action_id": "CHECK_DOOR_TEMP",
+      "zone": "exit_door",
+      "is_error": false,
+      "target_object": "ExitDoor",
+      "details": "Dis cikis kapisi kontrol edilerek tahliye rotasi acildi"
+    },
+    {
+      "t_sec": 31.0,
+      "action_id": "EVACUATE_EXIT",
+      "zone": "exit_door",
+      "is_error": false,
+      "target_object": "ExitDoor",
+      "details": "Telefon ve cuzdani geride birakarak tum bina sakinleri guvenli sekilde disari tahliye edildi"
+    }
+  ],
+  "pose_samples": [
+    { "t_sec": 0.0, "x": 0.0, "y": 1.65, "z": -1.0, "yaw_deg": 180.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 0.0, "hazard_distance_m": 1.5 },
+    { "t_sec": 4.0, "x": 0.9, "y": 1.65, "z": 0.8, "yaw_deg": 140.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 1.3, "hazard_distance_m": 1.4 },
+    { "t_sec": 13.5, "x": 1.8, "y": 0.95, "z": 1.4, "yaw_deg": 60.0, "pitch_deg": -12.0, "is_crouching": true, "speed_mps": 0.8, "hazard_distance_m": 0.7 },
+    { "t_sec": 31.0, "x": 0.0, "y": 0.95, "z": 2.5, "yaw_deg": 180.0, "pitch_deg": 0.0, "is_crouching": true, "speed_mps": 1.5, "hazard_distance_m": 2.9 }
+  ]
+}

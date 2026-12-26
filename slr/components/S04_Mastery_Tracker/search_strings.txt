@@ -1,0 +1,47 @@
+================================================================================
+LUNA SYSTEMATIC LITERATURE REVIEW (SLR) — SERVICE S4: MASTERY TRACKER
+Evidence Register • IEEE Xplore / Springer Nature Link / ScienceDirect • 2020–2026
+PRISMA 2020 Compliant Identification & Screening Audit Log
+================================================================================
+
+1. IDENTIFICATION PHASE EXPORT SUMMARY:
+--------------------------------------------------------------------------------
+Export Source           Query Focus                                  Raw Hits   Screened
+--------------------------------------------------------------------------------
+IEEE Xplore (Q1)        Core Bayesian Knowledge Tracing (BKT)               71         12
+IEEE Xplore (Q2)        BKT vs Deep Knowledge Tracing (DKT/LSTM/Transf.)     67         12
+Springer Nature Link    Focused BKT Mastery & Assessment                   157         15
+ScienceDirect (Q1)      Supplementary Focused BKT                            3          3
+ScienceDirect (Q2)      Deep Knowledge Tracing & Student Modeling           76         12
+--------------------------------------------------------------------------------
+TOTAL RAW RECORDS:                                                         374         54
+DUPLICATE RECORDS REMOVED (DOI / Normalized Title match):                   27
+UNIQUE BIBLIOGRAPHIC CANDIDATES (De-duplicated Identification Pool):       347
+FULL-TEXT ELIGIBILITY SCREENED:                                             54
+PRIMARY INCLUDED STUDIES (22-Column Systematic Extraction Matrix):          12
+FOUNDATIONAL METHODOLOGICAL & BASELINE CITATIONS:                           13
+TOTAL CITATIONS IN BIBLIOGRAPHY:                                            25
+================================================================================
+
+2. EXACT USER-REPORTED DATABASE SEARCH STRINGS:
+--------------------------------------------------------------------------------
+A. IEEE Xplore — Query 1 (Core BKT & Skill Mastery):
+("Bayesian Knowledge Tracing" OR "BKT" OR "knowledge tracing") AND ("skill mastery" OR "knowledge state" OR "mastery estimation" OR "student modeling" OR "learner modeling" OR "learning performance") AND ("prediction" OR "assessment" OR "adaptive learning" OR "sequential learning")
+Filter: Years 2020-2026, Conferences & Journals, English
+Raw Yield: 71 records
+
+B. IEEE Xplore — Query 2 (Comparative BKT vs DKT & Neural Models):
+("Bayesian Knowledge Tracing" OR "Deep Knowledge Tracing" OR "knowledge tracing") AND ("prediction accuracy" OR "performance comparison" OR "interpretable" OR "explainable" OR "student performance prediction" OR "knowledge state prediction") AND ("LSTM" OR "RNN" OR "neural network" OR "probabilistic model" OR "hidden Markov model" OR "BKT")
+Filter: Years 2020-2026, Conferences & Journals, English
+Raw Yield: 67 records
+
+C. Springer Nature Link — Focused BKT Query:
+("Bayesian Knowledge Tracing" OR "BKT") AND ("mastery estimation" OR "knowledge state" OR "skill mastery") AND ("prediction" OR "assessment")
+Filter: Years 2020-2026, Computer Science / Education, English, Peer-reviewed
+Raw Yield: 157 records
+
+D. ScienceDirect (Elsevier) — Primary Knowledge Tracing Query:
+("Bayesian Knowledge Tracing" OR "Deep Knowledge Tracing" OR "knowledge tracing") AND ("mastery estimation" OR "skill mastery" OR "knowledge state" OR "student modeling")
+Filter: Years 2020-2026, Journals (Expert Systems with Applications, Information Fusion, Applied Soft Computing, Information Processing & Management, Knowledge-Based Systems, Neurocomputing), English
+Raw Yield: 79 records (76 Q2 + 3 Q1)
+================================================================================

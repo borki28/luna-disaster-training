@@ -72,3 +72,31 @@ Bu belge, LUNA platformu için `feat/data-rag-pipeline` kapsamında hazırlanan 
 | **Sütunlar** | `utterance_id`, `split`, `file_name`, `raw_transcription`, `transcription` (küçük harf, noktalama temiz), `phonemes`, `num_samples` (16 kHz), `duration_sec`, `gender`, `char_len`, `word_count` |
 | **Bilinen Sınırlamalar** | Git deposunu büyütmemek için ham `.wav` ses dosyaları yerine transkripsiyon, fonem ve süre meta verileri örneklenmiştir; ses dosyaları gerektiğinde `google/fleurs` deposundaki `data/tr_tr/audio/*.tar.gz` üzerinden `file_name` ile eşleştirilebilir. |
 | **Hedef Bileşenler** | Component 11 (`Voice Gateway` — Türkçe Whisper ASR / normalizasyon & değerlendirme) |
+
+---
+
+## 6. Gerçek Yaşanmış Deprem & Yangın Senaryoları (`data/scenarios/` & `data/processed/real_scenarios_*`)
+
+| Alan | Detay |
+|---|---|
+| **Kaynak** | Birincil basın röportajları, savcılık/tanık beyanları, resmi itfaiye açıklamaları ve afet sonrası tanıklık yayınları (Anadolu Ajansı, TRT Haber, Hürriyet/DHA, Sabah, Burdur Yenigün, Kitsap Sun, American Red Cross, Executive Support Magazine, Business Insider) — her senaryo doğrulanmış kanonik kaynak URL'si (`HTTP 200`) ile kayıtlıdır |
+| **Kapsam & Boyut** | **20 gerçek afet senaryosu** (**10 Deprem**: 6 Şubat 2023 Kahramanmaraş/Gaziantep/Antakya, 23 Ekim 2011 Van Erciş, 17 Ağustos 1999 Gölcük/Yalova, 30 Ekim 2020 İzmir Rıza Bey & Yılmaz Erbek market, 11 Mart 2011 Yokohama, 17 Ekim 1989 Loma Prieta; **10 Yangın**: Burdur apartman yangını, Silverdale Wellington Apt., Bolu Kartalkaya Grand Kartal Otel misafir & personel tanıklıkları, İstanbul Gayrettepe, İstanbul Esenyurt, İstanbul Avcılar, Trenton Missouri ev yangını, Adana Aladağ yurt yangını) |
+| **Veri Yapısı (`data/scenarios/real_life_scenarios.json`)** | Her kayıt; `narrator`, `event_name`, `event_date`, `location`, `setting`, `survivor_testimony_summary`, `verified_quotes` (orijinal röportaj alıntıları), `human_behavior_timeline`, `dag_actions_observed`, `critical_errors_or_hazards`, `afad_rules_alignment`, `training_lessons_tr` ve `source` alanlarını içerir |
+| **Telemetri Rekonstrüksiyonları (`data/scenarios/telemetry_sessions/`)** | `telemetry_session.schema.json` (`1.0.0`) şemasına tam uyumlu **12 adet rekonstrüksiyon JSON oturumu** (6 deprem + 6 yangın: gece uykuda koruma, mutfakta ocak kapatma, market yaşam üçgeni, sarsıntı sürerken kaçış kritik hatası, ofis tahliyesi, dumanlı merdivene karşı ıslak havluyla güvenli oda, sıcak kapı kontrolü, yoğun dumanda sürünme, boş yangın tüpü sonrası tahliye) |
+| **RAG İndeksleri (`40 chunk`)** | **JSONL:** `data/processed/real_scenarios_rag_chunks.jsonl` (senaryo başına `survivor_testimony` + `behavioral_analysis` olmak üzere 2 chunk)<br>**FAISS:** `data/processed/real_scenarios_faiss.index` (`IndexFlatIP`, 384-d `Xenova/multilingual-e5-small`)<br>**ChromaDB:** `data/processed/real_scenarios_chroma/` (`real_disaster_scenarios` koleksiyonu) |
+| **Arama Arayüzü** | `data/scripts/rag_search.py` -> `search_real_scenarios(...)` ve `search_combined_knowledge(...)` (`--corpus scenarios` veya `--corpus all`) |
+| **Hedef Bileşenler** | Component 2 (`Scoring Engine` test/kalibrasyon), Component 4 (`Mastery Tracker`), Component 6 (`Curriculum Planner`), Component 10 (`Debrief Agent`), Component 12 (`Agentic AI`) |
+| **Etik & Kullanım Notu** | Anlatımlar kurgulanmamış, gerçek kişilerin kamuya açık röportaj ve ifadelerinden derlenmiştir; yeniden oluşturulmuş telemetri oturumları gerçek zaman çizelgelerinin LUNA oda şemasına pedagojik uyarlamasıdır (`user_id="real_case_reconstruction"`). |
+
+---
+
+## 7. Afete Yakalanma Durumları ve Ortam Profilleri (`data/scenarios/disaster_situations.json` & `data/processed/disaster_situations_*`)
+
+| Alan | Detay |
+|---|---|
+| **Kaynak** | AFAD Resmi Eğitim Rehberleri (`AFAD_Ilk_72_Saat_Rehberi.pdf`, `AFAD_Yapisal_Olmayan_Riskler_Kitabi.pdf`, `AFAD_Yangin_Temel_Egitimi_2025.pdf`), `afad.gov.tr`, Ready.gov / FEMA, Great ShakeOut, NFPA İstatistik Raporları (`Home Cooking Fires`, `Smoke Alarms`, `Electrical Safety`, `High-Rise Fires`) ve American Red Cross rehberleri |
+| **Kapsam & Boyut** | **20 gerçekçi yakalanma durumu** (**10 Deprem**: gece uykuda yatakta, evde salonda uyanık, mutfakta ocak başında, yüksek katlı ofiste, okulda/yurtta, market/AVM/kalabalıkta, araç kullanırken trafikte, asansör/merdiven boşluğunda, sokakta/dış mekânda, banyoda veya tekerlekli sandalyeyle; **10 Yangın**: gece uykuda, mutfakta kızgın yağ/ocak, elektrik prizi/şarj/ısıtıcı, evde uyanık hızlı yayılma, çok katlı bina dumanlı merdiven, iş yeri/atölye, okul/yurt elektrik kesintisi, kapalı otopark/bodrum, kalabalık restoran/mekân, giysi tutuşması/deprem sonrası ikincil yangın) |
+| **Veri Yapısı (`data/scenarios/disaster_situations.json`)** | Her durum; `environment`, `initial_cues_and_perception` (normalleşme yanlılığı & ilk belirtiler), `key_physical_hazards`, `correct_actions_step_by_step`, `critical_mistakes_to_avoid`, `luna_dag_relevance`, `related_real_cases` ve doğrulanmış `official_references` içerir |
+| **RAG İndeksleri (`40 chunk`)** | **JSONL:** `data/processed/disaster_situations_rag_chunks.jsonl` (durum başına `situation_hazards` + `situation_protocol` olmak üzere 2 chunk)<br>**FAISS:** `data/processed/disaster_situations_faiss.index`<br>**ChromaDB:** `data/processed/disaster_situations_chroma/` (`disaster_situations` koleksiyonu) |
+| **Arama Arayüzü** | `data/scripts/rag_search.py` -> `search_disaster_situations(...)` ve `search_combined_knowledge(...)` (`--corpus situations` veya `--corpus all`) |
+| **Hedef Bileşenler** | Component 6 (`Curriculum Planner`), Component 8 (`Hint Policy Compiler`), Component 9 (`Runtime Hint Agent`), Component 10 (`Debrief Agent`), Component 12 (`Agentic AI`) |

@@ -1,0 +1,25 @@
+Exact Search Strings Used Across the Scientific Databases
+Component: S5 Calibration Service
+Target Period: 2020 - 2026
+Filters: English, Peer-reviewed Conference & Journal
+
+1. IEEE Xplore:
+("virtual reality" OR "extended reality" OR "serious game*") AND ("Item Response Theory" OR "IRT" OR "2PL" OR "Elo rating" OR "adaptive difficulty" OR "calibration") AND ("trainee ability" OR "node difficulty" OR "learner model*" OR "assessment")
+Filters: 2020–2026; Conferences, Journals
+Hits: 121 (MAIN QUERY)
+
+2. SpringerLink / Nature:
+"Item Response Theory" "virtual reality" assessment difficulty
+Filters: 2020–2026; Article, Chapter
+Hits: 44 (MAIN QUERY)
+
+3. ScienceDirect (Elsevier):
+("virtual reality" OR "serious games") AND ("Item Response Theory" OR "Elo rating" OR "calibration") AND ("assessment" OR "learner model")
+Filters: 2020–2026; Research articles
+Hits: 9 (MAIN QUERY)
+
+Total Records Identified & Screened: 174
+Passed Title/Abstract Screening: 24
+Assessed in Full-Text / Eligibility: 15
+Included Primary Calibration Systems: 8
+Contextual Related Surveys: 2

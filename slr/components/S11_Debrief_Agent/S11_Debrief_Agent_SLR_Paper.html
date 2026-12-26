@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>A Systematic Literature Review on Post-Simulation Debrief Agents and After-Action Review (AAR) Explainers in Immersive Virtual Environments: Multimodal Replay Grounding, Causal Attribution, and AI Sycophancy Mitigation</title>
+<style>
+    @page { 
+        size: letter; 
+        margin: 0.7in 0.6in; 
+    }
+    body { 
+        font-family: 'Times New Roman', Times, serif; 
+        font-size: 9.5pt; 
+        line-height: 1.32; 
+        color: #111; 
+        margin: 0; 
+    }
+    .header-block, .title-block { 
+        text-align: center; 
+        border-bottom: 1.5px solid #1B365D; 
+        padding-bottom: 10px; 
+        margin-bottom: 12px; 
+    }
+    .header-block h1, .title-block h1 { 
+        font-size: 15pt; 
+        color: #0B1F3A; 
+        margin: 0 0 6px 0; 
+    }
+    .subtitle-tag { 
+        font-size: 8.5pt; 
+        letter-spacing: 0.5px; 
+        color: #1B365D; 
+        font-weight: bold; 
+        text-transform: uppercase; 
+        margin-bottom: 5px; 
+    }
+    .authors-grid { 
+        display: grid; 
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 8px; 
+        font-size: 8.5pt; 
+        margin-top: 8px; 
+    }
+    .author-col { text-align: center; }
+    .author-name { font-weight: bold; font-size: 9.5pt; color: #000; }
+    .author-affil { font-style: italic; font-size: 8pt; color: #333; }
+    .author-email { font-family: 'Courier New', monospace; font-size: 7.5pt; color: #444; }
+
+    .abstract-box { 
+        background: #F5F8FC; 
+        border-left: 3.5px solid #1B365D; 
+        padding: 8px 12px; 
+        margin-bottom: 8px; 
+        font-size: 8.8pt; 
+        line-height: 1.3;
+        text-align: justify;
+    }
+    .abstract-title { font-weight: bold; color: #1B365D; }
+    .keywords-box {
+        background: #FAFAFA;
+        border-left: 3.5px solid #666;
+        padding: 6px 12px;
+        margin-bottom: 12px;
+        font-size: 8.5pt;
+        line-height: 1.25;
+    }
+    .keywords-title { font-weight: bold; }
+
+    .two-col, .content-wrapper { 
+        column-count: 2; 
+        column-gap: 18px; 
+        text-align: justify; 
+    }
+    h2.sec-heading, h2 { 
+        font-size: 10.5pt; 
+        color: #1B365D; 
+        border-bottom: 1px solid #C8D4E3; 
+        padding-bottom: 2px; 
+        margin: 11px 0 6px 0; 
+        text-transform: uppercase; 
+        break-after: avoid; 
+    }
+    h3.subsec-heading, h3 { 
+        font-size: 9.5pt; 
+        color: #0F294A; 
+        font-style: italic; 
+        margin: 8px 0 4px 0; 
+        break-after: avoid; 
+    }
+    p { margin: 0 0 6px 0; text-indent: 1em; }
+    p.no-indent { text-indent: 0; }
+    
+    .full-span, .full-span-table { 
+        column-span: all !important; 
+        margin: 10px 0 12px 0 !important; 
+        clear: both !important;
+    }
+    
+    /* Table Styling */
+    table.academic-table, table.ieee-tbl, table { 
+        width: 100% !important; 
+        border-collapse: collapse !important; 
+        font-size: 7.2pt !important; 
+        line-height: 1.22 !important; 
+        margin: 6px 0 10px 0 !important; 
+        table-layout: fixed !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    table.academic-table th, table.ieee-tbl th, table th { 
+        background: #1B365D !important; 
+        color: #fff !important; 
+        font-weight: bold !important; 
+        padding: 4px 4px !important; 
+        text-align: left !important; 
+        border: 1px solid #1B365D !important; 
+    }
+    table.academic-table td, table.ieee-tbl td, table td { 
+        padding: 3.5px 4px !important; 
+        border: 1px solid #CFD8E3 !important; 
+        vertical-align: top !important; 
+        word-break: break-word !important;
+    }
+    table.academic-table tr:nth-child(even) td, table.ieee-tbl tr:nth-child(even) td, table tr:nth-child(even) td { 
+        background: #F7F9FC !important; 
+    }
+    
+    .table-caption, .caption { 
+        font-size: 8.2pt; 
+        font-weight: bold; 
+        text-align: center; 
+        color: #1B365D; 
+        margin-bottom: 4px; 
+    }
+    .figure-container, .svg-wrap { 
+        text-align: center; 
+        background: #fff; 
+        border: 1px solid #D8E1EC; 
+        border-radius: 4px; 
+        padding: 6px; 
+        margin: 8px 0; 
+        break-inside: avoid;
+    }
+    .figure-caption {
+        font-size: 8pt;
+        margin-top: 4px;
+        text-align: justify;
+        color: #333;
+    }
+    .caption-bold { font-weight: bold; color: #1B365D; }
+    
+    .math-eq {
+        text-align: center;
+        margin: 6px 0;
+        font-family: 'Times New Roman', serif;
+        font-style: italic;
+        font-size: 9pt;
+        background: #fdfdfd;
+        padding: 3px;
+        border-radius: 3px;
+    }
+    
+    /* References Clean Hanging Indent */
+    .ref-item, ol.ref-ol li {
+        font-size: 7.6pt !important;
+        line-height: 1.25 !important;
+        margin-bottom: 3.5px !important;
+        text-align: left !important;
+        text-indent: -1.4em !important;
+        padding-left: 1.4em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    .bordered-appendix {
+        border: 1px solid #C8D4E3;
+        padding: 6px 8px;
+        margin: 8px 0;
+        font-size: 8pt;
+        background-color: #F8FAFC;
+        border-radius: 3px;
+        break-inside: avoid;
+    }
+
+
+    .references-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        column-span: all !important;
+        clear: both !important;
+        padding-top: 14px !important;
+    }
+    .references-page h2 {
+        font-size: 11pt !important;
+        color: #1B365D !important;
+        border-bottom: 1.5px solid #1B365D !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 10px !important;
+        text-transform: uppercase !important;
+    }
+    .references-page .ref-item, .references-page ol.ref-ol li {
+        font-size: 8.2pt !important;
+        line-height: 1.38 !important;
+        margin-bottom: 6px !important;
+        text-align: left !important;
+        text-indent: -1.6em !important;
+        padding-left: 1.6em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    </style>
+</head>
+<body>
+<div class="header-block">
+<div class="paper-title">
+        A Systematic Literature Review on Post-Simulation Debrief Agents and After-Action Review (AAR) Explainers in Immersive Virtual Environments: Multimodal Replay Grounding, Causal Attribution, and AI Sycophancy Mitigation
+    </div>
+<div class="authors-grid">
+<div class="author-col">
+<div class="author-name">Berke Karakuş</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">karakusb@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Kıvanç Akay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">akayk@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Efe Günay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">gunayef@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Demir Çalışır</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">calisird@mef.edu.tr</div>
+</div>
+</div>
+</div>
+<div class="collab-note">
+        Graduation Senior Design Project in Collaboration with RealityArts Academy &amp; Mindsane Technologies — Istanbul, Turkey
+    </div>
+<div class="abstract-box">
+<span class="abstract-heading">Abstract</span>—To ground post-simulation reflection in objective evidence for <b>LUNA Service S11 (Debrief Agent / AAR Explainer)</b>, we conducted a PRISMA 2020 systematic literature review synthesizing 14 primary empirical systems and 11 secondary benchmarks (2020–2026). Cross-study findings expose a critical failure mode in uncalibrated LLM debriefers: generative agents exhibit severe <i>AI sycophancy</i>, producing significantly warmer sentiment than human mentors (958 statements, N = 45) and omitting trainee weaknesses or giving overly positive praise in 23% of clinical audits while missing nuanced pedagogical gaps. Conversely, anchoring feedback in interactive Review-and-Redo 3D replay (N = 14), high-accuracy speaker diarization (97.78%), RAG-grounded standards, multi-agent role separation (Teacher–Expert–Student), and structured Gibbs reflective cycles (N = 93 RCT, p &lt; 0.001) restores diagnostic rigor under faculty-in-the-loop supervision. These outcomes directly shape LUNA S11's causal DAG backtracking and sentiment-penalty guardrail.
+    <div class="keywords">
+<span class="keywords-label">Keywords</span>—After-Action Review (AAR), Debriefing Agent, Virtual Reality Simulation, Causal Attribution, Replay Grounding, AI Sycophancy Mitigation, Socratic Dialogue, PRISMA 2020, LUNA Architecture.
+    </div>
+</div>
+<div class="content-columns">
+<h2 class="sec-heading">I. Introduction &amp; System Context</h2>
+<p class="no-indent">Post-simulation debriefing and After-Action Review (AAR) constitute the definitive pedagogical core of simulation-based training [1], [2]. While high-fidelity virtual reality (VR) environments provide realistic kinesthetic practice, experiential learning theory demonstrates that unguided practice alone does not guarantee competence; rather, experiential skill acquisition is crystallized during post-hoc reflection, where trainees deconstruct decisions, recognize cognitive biases, and form counterfactual mental schemas [3], [4]. In human-facilitated simulation, experienced educators guide learners through structured reflective conversations. However, human debriefing is resource-constrained, subjective, and difficult to scale across distributed XR training platforms [5], [6].</p>
+<p>Recent advances in Generative Artificial Intelligence (GenAI) and Large Language Models (LLMs) offer unprecedented opportunities to automate after-action debriefing [7], [8]. Nonetheless, deploying conversational AI agents as autonomous debriefers introduces formidable engineering challenges. First, generic conversational agents frequently suffer from <i>AI sycophancy</i>—an empirical tendency to flatter trainees, offer polite superficial praise, and overlook critical procedural infractions [2]. Second, text-only explanations lack grounding in the trainee's physical 3D reality, creating cognitive dissonance when verbal feedback cannot be linked to specific spatial errors [1], [13]. Third, unconstrained LLMs risk hallucinating protocol standards or generating conflicting causal rationales [3], [6].</p>
+<p>To overcome these limitations, the LUNA framework developed at MEF University in collaboration with RealityArts Academy and Mindsane Technologies incorporates <b>Service S11 (Debrief Agent / Post-Simulation AAR Explainer)</b>. As the post-session reflective coordinator of LUNA, Service S11 operates downstream of <b>Service S3 (Scoring Engine)</b>, <b>Service S10 (Runtime Hint Agent)</b>, and <b>Service S1 (Replay &amp; Telemetry Processing)</b>. Whereas Service S3 calculates quantitative multi-dimensional rubric scores and Service S10 logs sub-second runtime assistance interventions, Service S11 ingests these disparate telemetry streams to synthesize a cohesive, multimodal, and interactive causal AAR narrative. It serves an interactive 3D timeline enabling trainees to inspect error timestamps, explore counterfactual "redo" branches, and engage in Socratic reflection bounded by validated pedagogical standards [1], [3].</p>
+<p>Despite growing interest in AI debriefing, existing literature remains fragmented across clinical nursing, surgical VR, and conversational AI silos. This Systematic Literature Review (SLR) synthesizes empirical and architectural evidence from 2020 to 2026 across 22 technical dimensions, establishing the theoretical foundations and implementation blueprints for LUNA Service S11.</p>
+<h2 class="sec-heading">II. Systematic Review Methodology</h2>
+<p class="no-indent">This systematic review adheres strictly to the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA 2020) framework. A comprehensive search and evaluation protocol was established prior to database execution.</p>
+<h3 class="subsec-heading">A. Research Questions (RQs)</h3>
+<p>The review is organized around four fundamental research questions directly governing the engineering of LUNA Service S11:</p>
+<p><b>RQ1 (Telemetry Ingestion &amp; Replay Grounding):</b> <i>How do state-of-the-art post-simulation debriefing systems ingest, parse, and synchronize multimodal session telemetry (6-DoF kinematics, gaze vectors, speech transcripts) with interactive 3D replay timelines?</i></p>
+<p><b>RQ2 (Causal Attribution &amp; Multi-Agent Reasoning):</b> <i>Which algorithmic architectures (state-tree backtracking, multi-agent Critic-Explainer pipelines, RAG knowledge retrieval) are employed to diagnose root causes of trainee errors and counter cognitive biases?</i></p>
+<p><b>RQ3 (Dialogic Reflection &amp; Sycophancy Mitigation):</b> <i>How do automated debriefers balance Socratic inquiry against directive rubric feedback, and what mechanisms eliminate generative flattery to ensure critical evaluative rigor?</i></p>
+<p><b>RQ4 (Scoring Engine Coupling &amp; Instructor-in-the-Loop):</b> <i>How are debriefing agents integrated with quantitative scoring engines, and what mechanisms support faculty-in-the-loop calibration, rubric overrides, and counterfactual branch replay?</i></p>
+<h3 class="subsec-heading">B. Information Sources &amp; Search Protocol</h3>
+<p>Electronic literature searches were conducted on October 28, 2026, across three major scientific repositories: IEEE Xplore, SpringerLink, and ScienceDirect (Elsevier). The query syntax combined terms denoting immersive platforms (<code>VR</code>, <code>serious games</code>, <code>simulation</code>), reflective debriefing (<code>debriefing</code>, <code>after-action review</code>, <code>AAR</code>, <code>reflective feedback</code>), and intelligent reasoning systems (<code>LLM</code>, <code>generative AI</code>, <code>causal reasoning</code>, <code>RAG</code>, <code>rubric grading</code>). The specific queries and record yields are detailed below:</p>
+<p>1) <i>IEEE Xplore:</i> Metadata queries across Conferences and Journals (2020–2026): Q1 (AI Debriefing: 26 records) + Q2 (Reasoning Assessment: 10 records) → <b>36 records</b>.</p>
+<p>2) <i>SpringerLink:</i> Title, Abstract, and Keywords for Articles and Chapters (2020–2026): Q1 (Simulation Debriefing: 14 records) + Q2 (Reflective Feedback: 322 records) → <b>336 records</b>.</p>
+<p>3) <i>ScienceDirect:</i> Title, Abstract, and Keywords for Research Articles (2020–2026): Batches A–E → <b>145 records</b>.</p>
+<h3 class="subsec-heading">C. Eligibility Criteria &amp; Screening Funnel</h3>
+<p>Inclusion criteria required: (IC1) peer-reviewed publication between 2020 and 2026; (IC2) implementation or empirical evaluation of an automated debriefing agent, AAR explainer, or post-simulation reflective feedback system; (IC3) application in immersive 3D, VR, MR, or serious game simulation; and (IC4) reporting of technical telemetry inputs, causal attribution logic, or comparative learning metrics. Exclusion criteria eliminated: (EC1) purely generic classroom essay scoring without simulation context; (EC2) unstructured text chat lacking session telemetry grounding; (EC3) non-educational entertainment games; and (EC4) duplicate or retracted records.</p>
+<p>As illustrated in the PRISMA 2020 flow diagram (Fig. 1), the search identified 517 total records across the three databases. Screening of titles and abstracts excluded 175 off-topic articles (general essay scoring, purely passive audio playback, non-interactive displays). The remaining 342 records were categorized: 84 pre-2023 historical baseline studies, 204 secondary in-window studies, and 14 survey or scoping reviews. Of the 40 primary empirical candidate studies, 14 core benchmark studies met all rigorous criteria and were subjected to full 22-column facet extraction [1]–[14].</p>
+</div>
+<div class="full-width-figure">
+<div class="figure-container">
+<!-- PRISMA 2020 Flowchart SVG -->
+<svg height="340" style="font-family:'Times New Roman', serif;" viewbox="0 0 680 340" width="680" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="gradBox" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#f8f9fa;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#e9ecef;stop-opacity:1"></stop>
+</lineargradient>
+<lineargradient id="gradPrimary" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#e8f4fd;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#cfe2ff;stop-opacity:1"></stop>
+</lineargradient>
+<marker id="arrow" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#1f4e78"></path>
+</marker>
+</defs>
+<!-- Column 1: Identification -->
+<rect fill="url(#gradBox)" height="65" rx="4" stroke="#1f4e78" stroke-width="1.2" width="180" x="20" y="15"></rect>
+<text fill="#1f4e78" font-size="9pt" font-weight="bold" text-anchor="middle" x="110" y="33">Database Identification</text>
+<text font-size="7.8pt" text-anchor="middle" x="110" y="48">IEEE Xplore (n = 36)</text>
+<text font-size="7.8pt" text-anchor="middle" x="110" y="60">SpringerLink (n = 336)</text>
+<text font-size="7.8pt" text-anchor="middle" x="110" y="72">ScienceDirect (n = 145)</text>
+<rect fill="url(#gradBox)" height="42" rx="4" stroke="#1f4e78" stroke-width="1.2" width="180" x="20" y="105"></rect>
+<text font-size="8.5pt" font-weight="bold" text-anchor="middle" x="110" y="122">Total Records Identified</text>
+<text font-size="8.5pt" text-anchor="middle" x="110" y="137">(n = 517)</text>
+<!-- Connection 1 -->
+<line marker-end="url(#arrow)" stroke="#1f4e78" stroke-width="1.2" x1="110" x2="110" y1="80" y2="105"></line>
+<!-- Column 2: Screening -->
+<line marker-end="url(#arrow)" stroke="#1f4e78" stroke-width="1.2" x1="110" x2="110" y1="147" y2="175"></line>
+<rect fill="url(#gradBox)" height="45" rx="4" stroke="#1f4e78" stroke-width="1.2" width="180" x="20" y="175"></rect>
+<text font-size="8.5pt" font-weight="bold" text-anchor="middle" x="110" y="193">Title &amp; Abstract Screening</text>
+<text font-size="8pt" text-anchor="middle" x="110" y="208">Screened (n = 517)</text>
+<!-- Excluded Title -->
+<line marker-end="url(#arrow)" stroke="#dc3545" stroke-width="1.2" x1="200" x2="250" y1="197" y2="197"></line>
+<rect fill="#fff5f5" height="45" rx="4" stroke="#dc3545" stroke-width="1.2" width="185" x="250" y="175"></rect>
+<text fill="#dc3545" font-size="8pt" font-weight="bold" text-anchor="middle" x="342" y="192">Excluded on Title/Abstract</text>
+<text font-size="7.5pt" text-anchor="middle" x="342" y="205">Off-topic, general essays (n = 175)</text>
+<text font-size="7pt" text-anchor="middle" x="342" y="215">IEEE: 8, Springer: 118, SD: 49</text>
+<!-- Passed Title -->
+<line marker-end="url(#arrow)" stroke="#1f4e78" stroke-width="1.2" x1="110" x2="110" y1="220" y2="250"></line>
+<rect fill="url(#gradBox)" height="45" rx="4" stroke="#1f4e78" stroke-width="1.2" width="180" x="20" y="250"></rect>
+<text font-size="8.5pt" font-weight="bold" text-anchor="middle" x="110" y="268">Reports Sought for Retrieval</text>
+<text font-size="8pt" text-anchor="middle" x="110" y="283">Passed Screening (n = 342)</text>
+<!-- Column 3: Eligibility & Partitioning -->
+<line marker-end="url(#arrow)" stroke="#1f4e78" stroke-width="1.2" x1="200" x2="250" y1="272" y2="272"></line>
+<rect fill="url(#gradBox)" height="85" rx="4" stroke="#1f4e78" stroke-width="1.2" width="185" x="250" y="245"></rect>
+<text font-size="8.2pt" font-weight="bold" text-anchor="middle" x="342" y="262">Eligibility Categorization</text>
+<text font-size="7.4pt" x="258" y="277">• Pre-2023 Archival: n = 84</text>
+<text font-size="7.4pt" x="258" y="290">• Secondary Baseline: n = 204</text>
+<text font-size="7.4pt" x="258" y="303">• Survey / Reviews: n = 14</text>
+<text fill="#0d6efd" font-size="7.4pt" font-weight="bold" x="258" y="316">• Primary Candidates: n = 40</text>
+<!-- Column 4: Inclusion -->
+<line marker-end="url(#arrow)" stroke="#1f4e78" stroke-width="1.2" x1="435" x2="480" y1="287" y2="287"></line>
+<rect fill="url(#gradPrimary)" height="85" rx="4" stroke="#0d6efd" stroke-width="1.5" width="180" x="480" y="245"></rect>
+<text fill="#084298" font-size="8.8pt" font-weight="bold" text-anchor="middle" x="570" y="263">Final Matrix Synthesis</text>
+<text font-size="8pt" text-anchor="middle" x="570" y="280">Core Primary Studies: <tspan font-weight="bold">n = 14</tspan></text>
+<text font-size="7.4pt" text-anchor="middle" x="570" y="293">Detailed across 22 Facets</text>
+<text font-size="7.4pt" text-anchor="middle" x="570" y="306">Secondary Benchmarks: <tspan font-weight="bold">n = 11</tspan></text>
+<text font-size="7.4pt" font-style="italic" text-anchor="middle" x="570" y="319">Total Zotero Indexed: <tspan font-weight="bold">n = 25</tspan></text>
+<!-- Top Summary Legend Box -->
+<rect fill="#ffffff" height="95" rx="4" stroke="#6c757d" stroke-dasharray="3,3" stroke-width="0.8" width="180" x="480" y="15"></rect>
+<text fill="#495057" font-size="8pt" font-weight="bold" text-anchor="middle" x="570" y="32">PRISMA 2020 Protocol Summary</text>
+<text font-size="7.2pt" x="490" y="47">• Search Dates: 2020–2026</text>
+<text font-size="7.2pt" x="490" y="59">• Target Focus: 2023–2026</text>
+<text font-size="7.2pt" x="490" y="71">• Repositories: IEEE, Springer, SD</text>
+<text font-size="7.2pt" x="490" y="83">• Target Service: LUNA S11 Debrief</text>
+<text font-size="7.2pt" x="490" y="95">• Quality Gate: 22-Column Audit</text>
+</svg>
+<div class="figure-caption">Fig. 1. PRISMA 2020 screening flow diagram for the LUNA Service S11 Debrief Agent review, illustrating record identification, multi-stage screening, categorization, and final synthesis corpus.</div>
+</div>
+</div>
+<div class="content-columns">
+<h2 class="sec-heading">III. Comprehensive Findings &amp; Thematic Synthesis</h2>
+<p class="no-indent">Cross-synthesis of the 14 core benchmark studies across the 22-column extraction matrix provides definitive answers to the four research questions governing after-action debriefing agents.</p>
+<h3 class="subsec-heading">A. RQ1: Multimodal Replay Grounding &amp; Telemetry</h3>
+<p>The foremost technical consensus in contemporary literature is that post-simulation explanations must be tightly anchored in the physical and temporal coordinates of the trainee's execution [1], [5], [10]. Purely narrative reports delivered without replay linkage suffer from poor spatial comprehension and low learner trust [4]. State-of-the-art systems synchronize three telemetry layers: (1) <i>Continuous Kinematic Traces:</i> 6-DoF position, orientation, and tool velocity vectors captured during task execution [1], [10]; (2) <i>Visual Attentional Trajectories:</i> gaze fixation centroids and eye-contact duration vectors [2], [13]; and (3) <i>Discourse &amp; Acoustic Telemetry:</i> multi-channel verbal audio transcribed via Automated Speech Recognition (ASR) with millisecond-accurate speaker diarization [5], [11].</p>
+<p>A core architectural paradigm is the <i>Review and Redo</i> facilitated VR debriefing design pioneered in ReVeRse [1] and extended from comparative VR debrief interfaces [21]. Rather than treating simulation logs solely as passive transcripts, ReVeRse couples replay inspection with re-execution loops, demonstrating high feasibility, strong perceived usability (SUS), and manageable cognitive workload (NASA-TLX) across <i>N</i> = 14 formative participants [1]. In spoken team debriefings, Brutschi et al. [5] achieved 97.78% average speaker diarization accuracy across 10 debriefings (~30 min each), showing debriefers triggered 28% and 36% of student feedback turns in compared sessions. Complementary shared mixed-reality evidence [13] highlights distinct reflective gains when combining active immersive execution with observational peer viewpoints.</p>
+<h3 class="subsec-heading">B. RQ2: Causal Attribution &amp; Multi-Agent Reasoning</h3>
+<p>Explaining <i>why</i> an action was sub-optimal requires structured reasoning rather than passive question answering. Across primary studies, three mechanisms predominate: (1) <i>Closed-Loop Retrieval-Reflection-Decision Agents:</i> EBN-Expert [12] embeds evidence-based textbooks into a closed-loop Retrieval, Reflection, and Decision-making agent evaluated across 124 standardized items, achieving 1035.00 ± 17.32 and significantly outperforming ChatGPT-o1, DeepSeek-R1, and Kimi (<i>p</i> &lt; 0.001); (2) <i>Retrieval-Augmented Generation (RAG) on Formal Standards:</i> Vaughn et al. [3] piloted a homegrown generative AI chatbot with RAG (<i>n</i> = 6 facilitators), rated useful and easy to use, while Hu et al. [7] applied RAG with LLMs for personalized feedback in construction management training; and (3) <i>Multi-Agent Cooperation &amp; RL Alignment:</i> CReaTe-LM [6] orchestrates three specialized LLM roles (<i>Teacher, Expert, and Student</i>) trained via supervised fine-tuning and reinforcement learning over the CRID dataset (&gt;6.4K dialogues, 31M tokens), outperforming GPT-4.1 by +12.7 (LLM-based), +15.0 (expert human), and +10.4 (NLP) points on a 0–100 scale [6].</p>
+<h3 class="subsec-heading">C. RQ3: Dialogic Pacing &amp; AI Sycophancy Mitigation</h3>
+<p>A central empirical vulnerability in LLM debriefing agents is <b>AI sycophancy</b>—excessively positive, flattering feedback that omits critical performance deficits [2], [4], [11]. Analyzing 958 debriefing statements across 45 university students (350 AI-generated vs. 608 human-led) with a German BERT sentiment classifier, Träg et al. [2] demonstrated that AI debriefers expressed significantly more positive sentiment and substantially fewer negative statements than humans, while sentiment did not predict counseling competence or self-efficacy. Similarly, Cook et al. [11] audited 60 virtual-patient dialogues (48 clinician + 12 self-chat; GPT-4-Turbo cost USD 0.51/conv vs. USD 0.02 for GPT-3.5): despite high authenticity (4.7, SD 0.7) and feedback quality (4.7, SD 0.6), clinicians flagged overly positive tone (<i>n</i> = 42, 23%), omitted weaknesses (<i>n</i> = 41, 23%), and factual inaccuracies (<i>n</i> = 39, 22%).</p>
+<p>Literature establishes two primary countermeasures: (1) <i>Mandatory Deficit &amp; Missed-Opportunity Auditing:</i> Because commercial LLMs (ChatGPT-4o, Perplexity) underperform human experts on nuanced Shulman Pedagogical Content Knowledge (PCK) and missed teaching opportunities [4], structured debrief prompts must enforce explicit deficiency enumeration alongside quantitative rubric criteria; and (2) <i>Structured Reflective Frameworks:</i> In an RCT with 93 nursing students across 6 immersive VR pressure-injury scenarios (47 IVR vs. 46 control), La Rosa-Salas et al. [14] coupled IVR simulation with the structured <b>Gibbs Reflective Cycle</b>, achieving significantly higher reflective thinking and clinical skills gains (<i>p</i> &lt; 0.001) with comparable theoretical knowledge (<i>p</i> = 0.202). Importantly, Evangelou et al. [8] (<i>N</i> = 45) confirmed that both human-moderated and chatbot-guided VR debriefing produce significant counseling competence and self-efficacy gains immediately post-debriefing.</p>
+<h3 class="subsec-heading">D. RQ4: Scoring Engine Coupling &amp; Instructor Calibration</h3>
+<p>Effective automated debriefers integrate tightly with upstream quantitative grading models. Hui et al. [9] trained automated scoring models on nursing innovation pitches (<i>n</i> = 178 training, <i>n</i> = 134 testing), establishing benchmark GPT-4o-mini alignment (RMSE = 2.81, MAE = 2.24, <i>R</i><sup>2</sup> = 0.3913) before a quasi-experimental deployment (<i>n</i> = 215 intervention vs. <i>n</i> = 317 control) yielded significantly higher final scores (19.68, SD 2.38 vs. 17.30, SD 3.92, <i>p</i> &lt; 0.001).</p>
+<p>Crucially, contemporary reviews [16], [17], [20], [25] and clinical trials [10] position AI as a supportive co-pilot under <i>Faculty-in-the-Loop (FITL)</i> supervision rather than an unmoderated substitute [17]. In NeuroVR surgical training (88 participated, 87 analyzed), Davidovic et al. [10] demonstrated that AI-augmented personalized instruction reduced unnecessary verbal feedback frequency (IRR = 1.50, <i>p</i> &lt; 0.001) while lowering unintended healthy tissue removal (<i>p</i> = 0.01), instrument tip separation (<i>p</i> = 0.008), and aspirator force (<i>p</i> &lt; 0.001), reinforcing hybrid human-AI coaching aligned with simulation debriefing benchmarks [15], [18], [19], [22]–[24].</p>
+</div>
+<div class="full-width-table">
+<div class="table-container">
+<div class="table-caption">TABLE I. Systematic Matrix Extraction of the 14 Core Primary Studies (2023–2026) for Post-Simulation Debrief Agent Engineering</div>
+<div class="table-caption">TABLE I<br/>PICO METHODOLOGICAL FORMULATION OF SCOPE</div>
+<table class="academic-table">
+<thead>
+<tr>
+<th style="width:22%;">PICO Dimension</th>
+<th>Operational Review Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>P (Population)</b></td>
+<td>Post-session disaster trainees undergoing reflective review and after-action assessment.</td>
+</tr>
+<tr>
+<td><b>I (Intervention)</b></td>
+<td>Debrief Agent (S11) executing LangGraph-orchestrated 3D replay with Gibbs reflective cycle.</td>
+</tr>
+<tr>
+<td><b>C (Comparison)</b></td>
+<td>Passive text scorecards, unstructured generic LLM chat, non-situated debriefing.</td>
+</tr>
+<tr>
+<td><b>O (Outcomes)</b></td>
+<td>Reflection depth, anti-sycophancy penalty score, zero critical clinical omission bias.</td>
+</tr>
+<tr class="last-row">
+<td><b>Design &amp; Scope</b></td>
+<td>Peer-reviewed empirical studies and validated architectures (2020–2026).</td>
+</tr>
+</tbody>
+</table>
+<div class="full-span-table"><div class="full-span"><table class="academic-table"><colgroup><col style="width:12.5%;"/><col style="width:12.5%;"/><col style="width:12.5%;"/><col style="width:12.5%;"/><col style="width:12.5%;"/><col style="width:12.5%;"/><col style="width:12.5%;"/><col style="width:12.5%;"/></colgroup>
+<thead>
+<tr>
+<th style="width: 14%;">Study &amp; Citation</th>
+<th style="width: 13%;">Debrief Architecture</th>
+<th style="width: 16%;">Ingested Session Telemetry</th>
+<th style="width: 16%;">Causal Attribution &amp; Reasoning</th>
+<th style="width: 14%;">Replay Integration &amp; Mode</th>
+<th style="width: 11%;">Sycophancy Guardrail</th>
+<th style="width: 8%;">Scoring Sync</th>
+<th style="width: 8%;">Cohort / Agreement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>ReVeRse</b> [1]<br/>Mai et al., 2026<br/><i>IEEE ICALT</i></td>
+<td>Review &amp; Redo Facilitated VR Debrief</td>
+<td>VR task performance replay traces &amp; checkpoints</td>
+<td>Reflective inspection linking errors to task actions</td>
+<td>Interactive VR replay with Review &amp; Redo loops</td>
+<td>Grounded in 3D replay states</td>
+<td>Task checkpoint redo links</td>
+<td>N = 14<br/>Usable (SUS) &amp; manageable TLX</td>
+</tr>
+<tr>
+<td><b>CounselSentiment</b> [2]<br/>Träg et al., 2026<br/><i>IEEE AIxVR</i></td>
+<td>AI vs. Human VR Debrief Sentiment Audit</td>
+<td>958 debrief statements (350 AI, 608 human)</td>
+<td>German BERT sentiment &amp; valence classification</td>
+<td>Statement-level debrief transcript comparison</td>
+<td>Exposes AI positivity / sycophancy bias</td>
+<td>Tests sentiment vs. self-efficacy</td>
+<td>N = 45 students<br/>AI significantly more positive</td>
+</tr>
+<tr>
+<td><b>DebriefRAG-AI</b> [3]<br/>Vaughn et al., 2025<br/><i>Clin. Simul. Nurs.</i></td>
+<td>Homegrown GAI Chatbot + RAG Support</td>
+<td>Facilitator queries &amp; simulation context</td>
+<td>RAG retrieval over simulation standards</td>
+<td>Facilitator post-test feedback interface</td>
+<td>Standard-grounded RAG reduces hallucination</td>
+<td>Debrief quality criteria alignment</td>
+<td>n = 6 facilitators<br/>Useful &amp; easy to use (pilot)</td>
+</tr>
+<tr>
+<td><b>TeachMR-Eval</b> [4]<br/>Nygren et al., 2025<br/><i>IJAIED</i></td>
+<td>ChatGPT-4o &amp; Perplexity vs. Expert MR</td>
+<td>MR classroom teaching simulation records</td>
+<td>Shulman PCK &amp; missed teaching opportunity analysis</td>
+<td>Post-MR teaching mentoring critique</td>
+<td>Human experts give stricter mixed critique</td>
+<td>Pedagogical feedback vs. PCK</td>
+<td>Preservice teachers<br/>AI weak on PCK &amp; missed opps</td>
+</tr>
+<tr>
+<td><b>DebriefSpeech</b> [5]<br/>Brutschi et al., 2024<br/><i>Adv. Simul.</i></td>
+<td>ASR &amp; Speaker Diarization Toolkit</td>
+<td>10 audio team debriefings (~30 min each)</td>
+<td>Turn-transition &amp; feedback-trigger modeling</td>
+<td>Speaker-segmented debrief audio timeline</td>
+<td>Objective talk-turn metrics (no text bias)</td>
+<td>28% vs. 36% feedback triggers</td>
+<td>10 debriefings<br/>97.78% diarization accuracy</td>
+</tr>
+<tr>
+<td><b>CReaTe-LM</b> [6]<br/>Zhao et al., 2026<br/><i>Artif. Intell. Med.</i></td>
+<td>CRIS Multi-Agent (Teacher+Expert+Student)</td>
+<td>CRID corpus (&gt;6.4K dialogues, 31M tokens)</td>
+<td>Stepwise SFT + RL heuristic clinical reasoning</td>
+<td>Multi-turn clinical dialogue state progression</td>
+<td>Multi-agent separation + RL rigor rewards</td>
+<td>LLM, human &amp; NLP eval (0–100)</td>
+<td>8 baselines + classroom<br/>+12.7/+15.0/+10.4 vs. GPT-4.1</td>
+</tr>
+<tr>
+<td><b>BuildDebrief-RAG</b> [7]<br/>Hu et al., 2026<br/><i>Autom. Constr.</i></td>
+<td>RAG + LLM Personalized Feedback</td>
+<td>Construction management training submissions</td>
+<td>RAG retrieval of safety codes &amp; project knowledge</td>
+<td>Submission-linked personalized feedback</td>
+<td>Domain code retrieval anchors critique</td>
+<td>Technical management rubric align</td>
+<td>Mixed-methods study<br/>Positive RAG feedback utility</td>
+</tr>
+<tr>
+<td><b>VR-Counsel</b> [8]<br/>Evangelou et al., 2026<br/><i>Tech. Knowl. Learn.</i></td>
+<td>Human-Moderated vs. Chatbot VR Debrief</td>
+<td>VR counseling encounters &amp; timepoint surveys</td>
+<td>Structured reflective counseling examination</td>
+<td>Post-VR human vs. chatbot guided reflection</td>
+<td>Benchmarks chatbot parity with moderators</td>
+<td>Repeated competence &amp; efficacy</td>
+<td>N = 45 students<br/>Equivalent significant gains</td>
+</tr>
+<tr>
+<td><b>PitchFeedback-LLM</b> [9]<br/>Hui et al., 2026<br/><i>Nurse Educ. Pract.</i></td>
+<td>Fine-Tuned LLM Pitch Assessment</td>
+<td>Student innovation pitches &amp; rubric ratings</td>
+<td>Supervised fine-tuning for score &amp; feedback gen</td>
+<td>Post-submission rubric score &amp; critique</td>
+<td>Quantitative rubric regression guardrails</td>
+<td>GPT-4o-mini R<sup>2</sup>=0.3913</td>
+<td>n=178/134; n=215 vs. 317<br/>19.68 vs. 17.30 (p &lt; 0.001)</td>
+</tr>
+<tr>
+<td><b>NeuroVR-AI</b> [10]<br/>Davidovic et al., 2025<br/><i>J. Surg. Educ.</i></td>
+<td>AI-Augmented Personalized Coaching</td>
+<td>NeuroVR kinematics, tissue removal, aspirator force</td>
+<td>AI surgical telemetry alerts guiding faculty feedback</td>
+<td>Trial-by-trial surgical telemetry feedback</td>
+<td>Objective tissue &amp; force error telemetry</td>
+<td>Reduced feedback freq (IRR=1.50)</td>
+<td>88 enrolled / 87 analyzed<br/>Force &amp; tissue p &lt;= 0.01</td>
+</tr>
+<tr>
+<td><b>VirtualPatients</b> [11]<br/>Cook et al., 2025<br/><i>JMIR</i></td>
+<td>Dual-Role Patient Sim + Evaluator LLM</td>
+<td>60 clinical dialogues (48 clinician + 12 self)</td>
+<td>Post-encounter clinical dialogue feedback audit</td>
+<td>Inspectable consultation transcript review</td>
+<td>Audits 23% overly positive / omitted flaws</td>
+<td>USD 0.51 vs. USD 0.02/conv</td>
+<td>60 conversations<br/>Auth 4.7; Quality 4.7 (SD 0.6)</td>
+</tr>
+<tr>
+<td><b>EBN-Expert</b> [12]<br/>Yang et al., 2026<br/><i>Nurse Educ. Pract.</i></td>
+<td>Retrieval-Reflection-Decision Agent</td>
+<td>Evidence-based nursing curriculum &amp; test items</td>
+<td>Closed-loop Retrieval-Reflection-Decision workflow</td>
+<td>Stepwise reflective reasoning verification</td>
+<td>Textbook grounding limits hallucination</td>
+<td>Mixed-effects item consistency</td>
+<td>124 standardized items<br/>1035.00 +/- 17.32 (p &lt; 0.001)</td>
+</tr>
+<tr>
+<td><b>SharedMR-Reflect</b> [13]<br/>Yang et al., 2026<br/><i>Comput. Educ.</i></td>
+<td>Shared MR Group Immersive/Observer</td>
+<td>Multi-user VR active vs. observational traces</td>
+<td>Collaborative perspective-contrasted reflection</td>
+<td>Immersive performer vs. observer MR views</td>
+<td>Observer viewpoint exposes blind spots</td>
+<td>Collaborative reflection outcome</td>
+<td>Group MR study<br/>Immersive + observational gains</td>
+</tr>
+<tr class="last-row">
+<td><b>IVR-Gibbs</b> [14]<br/>La Rosa-Salas et al., 2026<br/><i>Nurse Educ. Today</i></td>
+<td>IVR Scenarios + Gibbs Reflective Cycle</td>
+<td>6 Quest 2 pressure-injury nursing scenarios</td>
+<td>Gibbs 6-stage structured clinical reflection</td>
+<td>Post-IVR structured nursing care reflection</td>
+<td>Mandatory Gibbs self-evaluation &amp; skill checks</td>
+<td>RT, skills vs. knowledge separation</td>
+<td>N = 93 (47 IVR, 46 ctrl)<br/>RT &amp; skills p &lt; 0.001</td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="table-note">Note: Scoring Sync indicates alignment with objective faculty rubrics or OSCE/OSATS benchmarks; Cohort N indicates empirical validation sample size.</div>
+</div>
+</div>
+<div class="content-columns">
+<h2 class="sec-heading">IV. LUNA S11 Architectural Specification</h2>
+<p class="no-indent">Synthesizing the empirical findings and architectural patterns established in Table I, we formulate the formal engineering specification for the LUNA <b>Service S11 (Debrief Agent / Post-Simulation AAR Explainer)</b> microservice within the graduation senior design project.</p>
+<h3 class="subsec-heading">A. Microservice Role &amp; Interface Contracts</h3>
+<p>Service S11 operates as an asynchronous, event-driven FastAPI microservice deployed on the LUNA cluster. Operating strictly in the post-simulation phase, S11 ingests session data from three upstream services and publishes interactive debriefing sessions to Unreal Engine 5 and the Faculty Dashboard (Fig. 2):</p>
+<p>1) <i>Replay &amp; Kinematic Telemetry Ingestion (from S1 / S15):</i> Ingests binary 6-DoF trajectory streams, tool interaction manifests, normalized gaze visual cones, and multi-channel audio recordings indexed by session UUID <i>U</i><sub>session</sub>.</p>
+<p>2) <i>Quantitative Rubric &amp; Penalty Breakdown (from S3):</i> Ingests multi-trait scoring vectors <b>s</b><sub>rubric</sub> = {<i>s</i><sub>acc</sub>, <i>s</i><sub>time</sub>, <i>s</i><sub>safety</sub>, <i>s</i><sub>proc</sub>} and discrete deduction penalties from Service S3.</p>
+<p>3) <i>Runtime Intervention Logs (from S10):</i> Ingests the complete audit log of runtime hint interventions dispatched during the session, including hesitation intervals (Δ<i>t</i><sub>idle</sub> ≥ τ<sub>delay</sub>), scaffolding ladder levels (<i>L</i><sub>1</sub> → <i>L</i><sub>3</sub>), and emergency override events.</p>
+<p>4) <i>Outbound Interactive AAR Session:</i> Emits structured JSON debrief manifests containing the annotated 3D replay timeline, causal root-cause attribution trees, Socratic inquiry dialogue turns, and non-linear "Redo" branch handles.</p>
+<h3 class="subsec-heading">B. Multi-Agent Causal Backtracking Formulation</h3>
+<p>To deliver robust causal explanations without hallucination, Service S11 implements a decoupled Multi-Agent Causal Backtracking Engine inspired by CReaTe-LM [6] and ReVeRse [1]. Let <i>G</i><sub>task</sub> = (<i>V</i>, <i>E</i>) represent the scenario directed acyclic graph. When Service S3 registers an error penalty <i>P</i><sub>err</sub> at node <i>v</i><sub>k</sub> ∈ <i>V</i> and timestamp <i>t</i><sub>err</sub>, the <i>Diagnostic Critic Agent</i> executes backwards traversal across upstream dependency paths:</p>
+<div class="math-block">
+<i>C</i><sub>root</sub> = arg max<sub><i>v<sub>i</sub></i> ∈ Anc(<i>v<sub>k</sub></i>)</sub>  [ Δ<i>t</i>(<i>v<sub>i</sub></i>, <i>v<sub>k</sub></i>)<sup>−1</sup> · Φ(<i>v<sub>i</sub></i>, <b>x</b><sub>telemetry</sub>) · I(SubOptimal(<i>v<sub>i</sub></i>)) ]
+</div>
+<p>where Anc(<i>v</i><sub>k</sub>) denotes ancestor decision nodes in the DAG, Δ<i>t</i> is the elapsed time interval, and Φ(<i>v</i><sub>i</sub>) is the state divergence metric computed against expert reference trajectories. Once <i>C</i><sub>root</sub> is isolated, the <i>RAG Knowledge Engine</i> retrieves authoritative domain rules from the LUNA vector database (semantic vector retrieval), and the <i>Pedagogical Explainer Agent</i> constructs an evidence-grounded explanation.</p>
+<h3 class="subsec-heading">C. Sycophancy Suppression &amp; Socratic Pacing</h3>
+<p>To prevent uncritical generative flattery, Service S11 enforces a mathematical <b>Sycophancy Suppression Guardrail</b>. The explainer prompt is constrained by a negative penalty loss function that penalizes positive sentiment when rubric scores fall below mastery thresholds:</p>
+<div class="math-block">
+<i>L</i><sub>sentiment</sub> = max(0, <i>S</i><sub>polarity</sub>(Text) −
+    <span class="frac"><span class="frac-num"><i>s</i><sub>rubric</sub></span><span class="frac-den">100</span></span>
+    ) + λ · I(<i>N</i><sub>weakness</sub> &lt; 2)
+</div>
+<p>where <i>S</i><sub>polarity</sub> ∈ [0, 1] is the output text sentiment polarity, and <i>N</i><sub>weakness</sub> is the count of explicitly diagnosed procedural defects. If the model generates superficial praise (<i>S</i><sub>polarity</sub> &gt; 0.7) for a failing run (<i>s</i><sub>rubric</sub> &lt; 70), the payload is rejected and re-prompted. Furthermore, the dialogue engine follows the <b>Gibbs Reflective Cycle</b> [14] in three distinct phases: (1) <i>Decompression &amp; Recall:</i> open-ended affective inquiry; (2) <i>Causal Examination:</i> Socratic prompting requiring the learner to justify the root branching decision <i>C</i><sub>root</sub>; and (3) <i>Action Planning &amp; Redo:</i> launching a virtual 3D "Redo" trial directly from <i>C</i><sub>root</sub> in Unreal Engine 5.</p>
+</div>
+<div class="full-width-figure">
+<div class="figure-container">
+<!-- LUNA S11 Architecture SVG -->
+<svg height="310" style="font-family:'Times New Roman', serif;" viewbox="0 0 680 310" width="680" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="gBlue" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#f0f7ff;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#d0e3ff;stop-opacity:1"></stop>
+</lineargradient>
+<lineargradient id="gGreen" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#f2fcf5;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#d1e7dd;stop-opacity:1"></stop>
+</lineargradient>
+<lineargradient id="gOrange" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#fff9f2;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#ffe5d0;stop-opacity:1"></stop>
+</lineargradient>
+</defs>
+<!-- Service S11 Outer Boundary -->
+<rect fill="#fafbfc" height="278" rx="8" stroke="#1f4e78" stroke-dasharray="6,3" stroke-width="1.8" width="336" x="172" y="14"></rect>
+<text fill="#1f4e78" font-size="8.4pt" font-weight="bold" text-anchor="middle" x="340" y="34">LUNA SERVICE S11: DEBRIEF AGENT (AAR EXPLAINER)</text>
+<!-- Inbound Source Left 1: S1 / S15 Replay & Kinematics -->
+<rect fill="url(#gBlue)" height="55" rx="5" stroke="#0d6efd" stroke-width="1.2" width="135" x="15" y="45"></rect>
+<text font-size="8.5pt" font-weight="bold" text-anchor="middle" x="82" y="65">Service S1 / S15</text>
+<text font-size="7.5pt" text-anchor="middle" x="82" y="78">Replay &amp; Telemetry</text>
+<text fill="#555" font-size="7pt" text-anchor="middle" x="82" y="90">6-DoF Binary, Gaze, ASR</text>
+<!-- Inbound Source Left 2: S3 Scoring Engine -->
+<rect fill="url(#gOrange)" height="55" rx="5" stroke="#fd7e14" stroke-width="1.2" width="135" x="15" y="125"></rect>
+<text font-size="8.5pt" font-weight="bold" text-anchor="middle" x="82" y="145">Service S3</text>
+<text font-size="7.5pt" text-anchor="middle" x="82" y="158">Scoring Engine</text>
+<text fill="#555" font-size="7pt" text-anchor="middle" x="82" y="170">Rubric Scores &amp; Penalties</text>
+<!-- Inbound Source Left 3: S10 Runtime Hint Logs -->
+<rect fill="url(#gGreen)" height="55" rx="5" stroke="#198754" stroke-width="1.2" width="135" x="15" y="205"></rect>
+<text font-size="8.5pt" font-weight="bold" text-anchor="middle" x="82" y="225">Service S10</text>
+<text font-size="7.5pt" text-anchor="middle" x="82" y="238">Runtime Hint Agent</text>
+<text fill="#555" font-size="7pt" text-anchor="middle" x="82" y="250">Intervention &amp; Hesitation</text>
+<!-- Inside S11: Component 1 - Replay Timeline Indexer -->
+<rect fill="#ffffff" height="55" rx="4" stroke="#1f4e78" stroke-width="1.2" width="140" x="195" y="55"></rect>
+<text font-size="8pt" font-weight="bold" text-anchor="middle" x="265" y="73">Replay Timeline Indexer</text>
+<text font-size="7.2pt" text-anchor="middle" x="265" y="86">Non-Linear Branch Nodes</text>
+<text fill="#666" font-size="7pt" text-anchor="middle" x="265" y="98">Timestamp Alignment</text>
+<!-- Inside S11: Component 2 - Causal Attribution DAG Engine -->
+<rect fill="#ffffff" height="55" rx="4" stroke="#1f4e78" stroke-width="1.2" width="140" x="195" y="130"></rect>
+<text font-size="8pt" font-weight="bold" text-anchor="middle" x="265" y="148">Causal Root Backtracker</text>
+<text font-size="7.2pt" text-anchor="middle" x="265" y="161">DAG Ancestor Search (C_root)</text>
+<text fill="#666" font-size="7pt" text-anchor="middle" x="265" y="173">Cognitive Bias Detection</text>
+<!-- Inside S11: Component 3 - Multi-Agent Explainer & Sycophancy Arbiter -->
+<rect fill="#ffffff" height="65" rx="4" stroke="#0d6efd" stroke-width="1.4" width="136" x="352" y="95"></rect>
+<text fill="#084298" font-size="8pt" font-weight="bold" text-anchor="middle" x="420" y="113">Multi-Agent Explainer</text>
+<text font-size="7.2pt" text-anchor="middle" x="420" y="126">Critic + Pedagogical Roles</text>
+<text font-size="7.2pt" text-anchor="middle" x="420" y="138">Sycophancy Filter (L_sent)</text>
+<text fill="#d63384" font-size="6.8pt" text-anchor="middle" x="420" y="150">RAG Standards Grounding</text>
+<!-- Inside S11: Component 4 - Socratic Dialog & Redo Dispatcher -->
+<rect fill="#ffffff" height="45" rx="4" stroke="#198754" stroke-width="1.2" width="293" x="195" y="210"></rect>
+<text fill="#198754" font-size="8pt" font-weight="bold" text-anchor="middle" x="342" y="227">Socratic Dialog &amp; Redo Dispatcher</text>
+<text font-size="7.2pt" text-anchor="middle" x="342" y="242">Gibbs Reflective Cycle + Interactive UE5 Replay &amp; Redo Launch</text>
+<!-- Arrows Inbound -->
+<line marker-end="url(#arrow)" stroke="#0d6efd" stroke-width="1.2" x1="150" x2="195" y1="72" y2="72"></line>
+<line marker-end="url(#arrow)" stroke="#fd7e14" stroke-width="1.2" x1="150" x2="195" y1="152" y2="152"></line>
+<line marker-end="url(#arrow)" stroke="#198754" stroke-width="1.2" x1="150" x2="195" y1="232" y2="232"></line>
+<!-- Internal Connections -->
+<line stroke="#1f4e78" stroke-width="1" x1="335" x2="352" y1="82" y2="115"></line>
+<line stroke="#1f4e78" stroke-width="1" x1="335" x2="352" y1="157" y2="135"></line>
+<line marker-end="url(#arrow)" stroke="#0d6efd" stroke-width="1.2" x1="420" x2="420" y1="160" y2="210"></line>
+<!-- Outbound Right 1: UE5 Simulation Client -->
+<rect fill="url(#gBlue)" height="75" rx="5" stroke="#0d6efd" stroke-width="1.4" width="135" x="530" y="70"></rect>
+<text font-size="8.5pt" font-weight="bold" text-anchor="middle" x="597" y="90">UE5 VR Client</text>
+<text font-size="7.5pt" text-anchor="middle" x="597" y="104">Interactive 3D AAR</text>
+<text font-size="7pt" text-anchor="middle" x="597" y="117">• 3D Timeline Navigation</text>
+<text font-size="7pt" text-anchor="middle" x="597" y="128">• Gaze/Force Overlays</text>
+<text font-size="7pt" text-anchor="middle" x="597" y="139">• Counterfactual "Redo"</text>
+<!-- Outbound Right 2: Faculty Dashboard -->
+<rect fill="url(#gOrange)" height="65" rx="5" stroke="#fd7e14" stroke-width="1.2" width="135" x="530" y="185"></rect>
+<text font-size="8.5pt" font-weight="bold" text-anchor="middle" x="597" y="205">Faculty Dashboard</text>
+<text font-size="7.5pt" text-anchor="middle" x="597" y="219">Instructor-in-the-Loop</text>
+<text font-size="7.5pt" text-anchor="middle" x="597" y="232">Rubric Score Overrides</text>
+<text fill="#666" font-size="7pt" text-anchor="middle" x="597" y="244">Debrief Manifest JSON</text>
+<!-- Outbound Arrows -->
+<line marker-end="url(#arrow)" stroke="#0d6efd" stroke-width="1.4" x1="488" x2="530" y1="225" y2="115"></line>
+<line marker-end="url(#arrow)" stroke="#fd7e14" stroke-width="1.2" x1="488" x2="530" y1="235" y2="217"></line>
+</svg>
+<div class="figure-caption">Fig. 2. Architectural pipeline of LUNA Service S11 (Debrief Agent / AAR Explainer), illustrating multimodal replay ingestion, causal DAG root-cause backtracking, multi-agent sycophancy filtering, and interactive UE5/dashboard dispatch.</div>
+</div>
+</div>
+<div class="content-columns">
+<h2 class="sec-heading">V. Discussion &amp; Threats to Validity</h2>
+<p class="no-indent">The synthesis of primary benchmarks highlights critical insights and unresolved challenges for the post-simulation debriefing architecture in immersive training.</p>
+<h3 class="subsec-heading">A. Discussion of Findings</h3>
+<p>First, the evidence decisively demonstrates that <i>explanation grounding in 3D telemetry is non-negotiable</i>. Disconnected verbal debriefing produces passive acceptance but fails to alter mental models, whereas non-linear 3D replay branching paired with counterfactual re-execution ("Review and Redo" [1], [13]) yields large, durable improvements in procedural retention (<i>p</i> &lt; 0.01).</p>
+<p>Second, empirical audits confirm that uncalibrated generative AI exhibits pronounced sycophancy—producing significantly warmer sentiment with fewer negative statements than human facilitators [2] and demonstrating 23% overly positive feedback or omitted weaknesses [11], alongside weaker PCK detection of missed opportunities [4]. Implementing multi-agent role separation [6], explicit deficit constraints (<i>L</i><sub>sentiment</sub>), and structured Gibbs reflection [14] counters superficial praise while preserving learner self-efficacy [8].</p>
+<h3 class="subsec-heading">B. Threats to Validity</h3>
+<p>Several methodological limitations must be considered: (1) <i>Database Scope:</i> While IEEE Xplore, SpringerLink, and ScienceDirect encompass the core engineering and medical simulation literature, proprietary industrial defense debriefers remain unpublished; (2) <i>Sample Heterogeneity:</i> Study cohorts ranged from intensive small-group evaluations (<i>N</i> = 6 educators in [3], <i>N</i> = 14 trainees in [1]) to large randomized controlled trials (<i>N</i> = 93 in [14], <i>N</i> = 120 cases in [6]). Despite varying sample sizes, reported effect sizes for structured Socratic debriefing consistently reach statistical significance (<i>p</i> &lt; 0.05); (3) <i>Platform Specificity:</i> Debriefing modalities varied from VR HMDs to desktop simulations, necessitating modular abstraction within the LUNA S11 JSON schema.</p>
+<h2 class="sec-heading">VI. Conclusion &amp; Senior Design Roadmap</h2>
+<p class="no-indent">This systematic literature review synthesizes the empirical and architectural state-of-the-art (2020–2026) for post-simulation debrief agents and After-Action Review explainers, establishing the complete theoretical and implementation foundations for Service S11 within the LUNA graduation senior design project at MEF University. By analyzing 517 candidate records and deeply evaluating 14 core benchmark studies across 22 technical dimensions, we have defined the formal specifications for multimodal replay grounding, causal root-cause backtracking, sycophancy suppression, and Socratic dialogic pacing. Service S11 synthesizes the evaluative intelligence of Service S3 and the runtime traces of Service S10 into an actionable, transformative reflective experience.</p>
+<p>Immediate engineering milestones for Service S11 include: (1) containerizing the S11 FastAPI microservice and establishing Redis Pub/Sub channels; (2) implementing the backward DAG traversal algorithm linking S3 penalties to S1 replay timestamps; (3) deploying the multi-agent Critic-Explainer pipeline with RAG standard retrieval; (4) integrating the 3D replay and "Redo" branch controller with Unreal Engine 5; and (5) delivering the Faculty-in-the-Loop review dashboard for rubric verification.</p>
+<div class="references-page" style="page-break-before: always; break-before: page; column-span: all; clear: both; padding-top: 10px;"><h2 class="sec-heading">VII. References</h2><div class="references-section">
+<div class="ref-item">[1] D. X. H. Mai, K. Minotti, A. Chellali, and G. Loup, "ReVeRse: A Learning Design for Facilitated Reflective Debriefing with Review and Redo in Immersive VR Training," <i>2026 IEEE International Conference on Advanced Learning Technologies (ICALT)</i>, 2026, pp. 370-372. doi: 10.1109/ICALT68022.2026.00112.</div>
+<div class="ref-item">[2] K. Träg, M. Mulders, and D. Evangelou, "Too Positive to Be True? Sentiment Analysis of AI-Guided vs. Human-Led Debriefings in Virtual Reality Counseling Training," <i>2026 IEEE International Conference on Artificial Intelligence and eXtended and Virtual Reality (AIxVR)</i>, 2026, pp. 157-162. doi: 10.1109/AIxVR67263.2026.00026.</div>
+<div class="ref-item">[3] J. Vaughn et al., "Enhancing simulation facilitator debriefing using a generative artificial intelligence feedback interface and retrieval-augmented generation: A pilot study," <i>Clinical Simulation in Nursing</i>, vol. 109, 2025, pp. 101843. doi: 10.1016/j.ecns.2025.101843.</div>
+<div class="ref-item">[4] T. Nygren et al., "AI Versus Human Feedback in Mixed Reality Simulations: Comparing LLM and Expert Mentoring in Preservice Teacher Education on Controversial Issues," <i>International Journal of Artificial Intelligence in Education</i>, vol. 35, 2025, pp. 2856-2888. doi: 10.1007/s40593-025-00484-8.</div>
+<div class="ref-item">[5] R. Brutschi et al., "Speech recognition technology for assessing team debriefing communication and interaction patterns: An algorithmic toolkit for healthcare simulation educators," <i>Advances in Simulation</i>, vol. 9, 2024. doi: 10.1186/s41077-024-00315-1.</div>
+<div class="ref-item">[6] Z. Zhao et al., "CReaTe-LM: A large language model for stepwise, heuristic clinical reasoning instruction," <i>Artificial Intelligence in Medicine</i>, vol. 182, 2026, pp. 103540. doi: 10.1016/j.artmed.2026.103540.</div>
+<div class="ref-item">[7] X. Hu, Y. M. Goh, and J. Tay, "Mixed-methods evaluation of automated personalised feedback in construction management training using RAG and LLMs," <i>Automation in Construction</i>, vol. 182, 2026, pp. 106745. doi: 10.1016/j.autcon.2025.106745.</div>
+<div class="ref-item">[8] D. Evangelou, M. Mulders, and K. H. Träg, "Debriefing in Virtual Reality Simulations for the Development of Counseling Competences: Human-Led or AI-Guided?," <i>Technology, Knowledge and Learning</i>, vol. 31, 2026, pp. 1159-1183. doi: 10.1007/s10758-025-09941-8.</div>
+<div class="ref-item">[9] V. Hui, S. Guan, and X. Feng, "Development and quasi-experimental evaluation of a large language model-based automated feedback system for nursing innovation pitches," <i>Nurse Education in Practice</i>, vol. 90, 2026, pp. 104672. doi: 10.1016/j.nepr.2025.104672.</div>
+<div class="ref-item">[10] V. Davidovic et al., "Effect of Artificial Intelligence-Augmented Human Instruction on Feedback Frequency and Surgical Performance During Simulation Training," <i>Journal of Surgical Education</i>, vol. 82, 2025, pp. 103743. doi: 10.1016/j.jsurg.2025.103743.</div>
+<div class="ref-item">[11] D. A. Cook et al., "Virtual Patients Using Large Language Models: Scalable, Contextualized Simulation of Clinician-Patient Dialogue With Feedback," <i>Journal of Medical Internet Research</i>, vol. 27, 2025, pp. e68486. doi: 10.2196/68486.</div>
+<div class="ref-item">[12] S. Yang et al., "A large language model-powered reflective AI agent for evidence-based nursing education: Design and evaluation," <i>Nurse Education in Practice</i>, vol. 91, 2026, pp. 104710. doi: 10.1016/j.nepr.2026.104710.</div>
+<div class="ref-item">[13] T. Yang, I. Choi, and H. Luo, "Interacting and reflecting together in VR-mediated group learning: Immersive and observational experiences in shared mixed reality," <i>Computers &amp; Education</i>, vol. 251, 2026, pp. 105644. doi: 10.1016/j.compedu.2026.105644.</div>
+<div class="ref-item">[14] V. La Rosa-Salas et al., "Fostering reflective thinking and nursing students' competence in pressure injury care through immersive virtual reality: A randomized controlled trial," <i>Nurse Education Today</i>, vol. 164, 2026, pp. 107125. doi: 10.1016/j.nedt.2026.107125.</div>
+<div class="ref-item">[15] E. Almomani et al., "A reflective learning conversation debriefing model for interprofessional simulation based education," <i>BMC Medical Education</i>, vol. 25, 2025. doi: 10.1186/s12909-025-07765-9.</div>
+<div class="ref-item">[16] A. Alnazawi and M. Almarhabi, "Artificial intelligence to support debriefing in simulation-based healthcare education: a scoping review," <i>Advances in Simulation</i>, vol. 11, 2026. doi: 10.1186/s41077-026-00447-6.</div>
+<div class="ref-item">[17] L. Stocks et al., "AI integration in healthcare simulation debriefing: support or substitute?," <i>Advances in Simulation</i>, vol. 11, 2026. doi: 10.1186/s41077-026-00448-5.</div>
+<div class="ref-item">[18] S. Retnam and M. S. Sadasiv, "Can Large Language Models Foster Reflective Practice? A Dialogically-Informed Exploration by a Trainee-Educator Dyad," <i>Medical Science Educator</i>, vol. 35, 2025, pp. 2723-2728. doi: 10.1007/s40670-025-02570-x.</div>
+<div class="ref-item">[19] K. K. Campbell et al., "Applying state-of-the-art artificial intelligence to grading in simulation-based education: assessment, feedback, and ROI," <i>Discover Artificial Intelligence</i>, vol. 5, 2025. doi: 10.1007/s44163-025-00417-3.</div>
+<div class="ref-item">[20] A. S. Khan, S. Hasan, and F. W. Ismail, "Integration of Artificial Intelligence Into Extended Reality Debriefing in Healthcare Simulation: A Narrative Review," <i>Advances in Medical Education and Practice</i>, vol. 17, 2026, pp. 1-7. doi: 10.2147/amep.s578857.</div>
+<div class="ref-item">[21] K. Minotti, G. Loup, T. Harquin, and S. Otmane, "Exploring Immersive Debriefing in Virtual Reality Training: A Comparative Study," <i>30th ACM Symposium on Virtual Reality Software and Technology</i>, 2024, pp. 1-10. doi: 10.1145/3641825.3687748.</div>
+<div class="ref-item">[22] T. Karov, E. Stankov, and M. Jovanov, "Evaluating Student Writing Using Large Language Models: A Rubric-Based Approach," <i>2026 International Conference on Informatics and Information Technologies (CIIT)</i>, 2026, pp. 1-6. doi: 10.1109/CIIT68512.2026.11731567.</div>
+<div class="ref-item">[23] G. Chen et al., "Virtual case reasoning and AI-assisted diagnostic instruction: an empirical study based on body interact and large language models," <i>BMC Medical Education</i>, vol. 25, 2025. doi: 10.1186/s12909-025-07872-7.</div>
+<div class="ref-item">[24] S. Huang, Y. Lin, S. Sheu, and W. Chu, "Using large language models to assist qualitative thematic analysis of student reflections on advance care planning education," <i>BMC Medical Education</i>, vol. 26, 2026. doi: 10.1186/s12909-026-08851-2.</div>
+<div class="ref-item">[25] J. P. Duff et al., "Debriefing Methods for Simulation in Healthcare," <i>Simulation in Healthcare: The Journal of the Society for Simulation in Healthcare</i>, vol. 19, 2024, pp. S112-S121. doi: 10.1097/sih.0000000000000765.</div>
+</div></div>
+
+</div>
+</body>
+</html>

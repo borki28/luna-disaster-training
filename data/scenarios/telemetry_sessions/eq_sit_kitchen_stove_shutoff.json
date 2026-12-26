@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "eq_sit_kitchen_stove_shutoff",
+  "user_id": "real_case_reconstruction",
+  "scenario": "earthquake",
+  "control_mode": "wasd_walk",
+  "room_size_m": { "width": 3.5, "depth": 3.2, "height": 2.6 },
+  "started_at_utc": "2026-12-21T16:10:00Z",
+  "duration_sec": 38.0,
+  "events": [
+    {
+      "t_sec": 0.0,
+      "action_id": "SIM_START",
+      "zone": "kitchen_stove",
+      "is_error": false,
+      "target_object": "Stove",
+      "details": "Mutfakta yemek pisirirken sarsinti basladi (ocak acik)"
+    },
+    {
+      "t_sec": 2.2,
+      "action_id": "MOVE_AWAY_FROM_WINDOW",
+      "zone": "kitchen_safe_corner",
+      "is_error": false,
+      "target_object": "KitchenCabinets",
+      "details": "Ocak kapatilip cam ve yuksek mutfak dolaplarindan uzaklasildi"
+    },
+    {
+      "t_sec": 4.8,
+      "action_id": "DROP_COVER_HOLD",
+      "zone": "kitchen_table",
+      "is_error": false,
+      "target_object": "KitchenTable",
+      "details": "Mutfak masasi yaninda/altinda Cok-Kapan-Tutun yapildi; sabitlenmemis dolap kapaklari acildi"
+    },
+    {
+      "t_sec": 20.0,
+      "action_id": "SHAKING_STOPPED",
+      "zone": "kitchen_table",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "Sarsinti durdu"
+    },
+    {
+      "t_sec": 25.0,
+      "action_id": "CHECK_HAZARDS",
+      "zone": "kitchen_stove",
+      "is_error": false,
+      "target_object": "GasValve",
+      "details": "Gaz kokusu/sizinti kontrolu yapilarak gaz vanasi ve sigorta kontrol edildi"
+    },
+    {
+      "t_sec": 31.0,
+      "action_id": "GRAB_EMERGENCY_BAG",
+      "zone": "door_side",
+      "is_error": false,
+      "target_object": "EmergencyKit",
+      "details": "Koridor cikisindaki afet cantasi alindi"
+    },
+    {
+      "t_sec": 38.0,
+      "action_id": "EVACUATE_EXIT",
+      "zone": "exit_door",
+      "is_error": false,
+      "target_object": "ExitDoor",
+      "details": "Kirik camlara karsi dikkatle merdivenden cikis yapildi"
+    }
+  ],
+  "pose_samples": [
+    { "t_sec": 0.0, "x": 0.9, "y": 1.65, "z": -0.8, "yaw_deg": 0.0, "pitch_deg": -10.0, "is_crouching": false, "speed_mps": 0.0, "hazard_distance_m": 0.5 },
+    { "t_sec": 4.8, "x": -0.7, "y": 0.85, "z": -0.2, "yaw_deg": -90.0, "pitch_deg": -20.0, "is_crouching": true, "speed_mps": 0.9, "hazard_distance_m": 1.8 },
+    { "t_sec": 25.0, "x": 0.8, "y": 1.65, "z": -0.6, "yaw_deg": 10.0, "pitch_deg": -5.0, "is_crouching": false, "speed_mps": 0.8, "hazard_distance_m": 0.6 },
+    { "t_sec": 38.0, "x": 0.0, "y": 1.65, "z": 1.5, "yaw_deg": 180.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 1.1, "hazard_distance_m": 2.4 }
+  ]
+}

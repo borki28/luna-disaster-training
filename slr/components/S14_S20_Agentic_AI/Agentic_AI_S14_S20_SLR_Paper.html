@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/><title>LUNA Agentic AI Stack (S14-S20) SLR</title><style>
+@page { size: letter; margin: 0.7in 0.6in; }
+body { font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; line-height: 1.32; color: #111; margin: 0; padding: 0; }
+.title-block { text-align: center; margin-bottom: 14px; border-bottom: 1.5px solid #1B365D; padding-bottom: 10px; }
+.title-block h1 { font-size: 16pt; margin: 0 0 8px 0; color: #0B1F3A; line-height: 1.18; }
+.subtitle-tag { font-size: 8.5pt; letter-spacing: 0.5px; color: #1B365D; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+.authors-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; font-size: 8.5pt; }
+.author-card { text-align: center; line-height: 1.25; }
+.author-card b { font-size: 9pt; }
+.abstract-box { background: #F5F8FC; border-left: 3.5px solid #1B365D; padding: 8px 12px; margin-bottom: 12px; font-size: 9pt; }
+.two-col { column-count: 2; column-gap: 18px; text-align: justify; }
+h2 { font-size: 10.5pt; color: #1B365D; border-bottom: 1px solid #C8D4E3; padding-bottom: 2px; margin: 11px 0 6px 0; text-transform: uppercase; letter-spacing: 0.3px; break-after: avoid; }
+h3 { font-size: 9.5pt; color: #0F294A; margin: 8px 0 4px 0; font-style: italic; break-after: avoid; }
+p { margin: 0 0 6px 0; text-indent: 1em; }
+p.no-indent { text-indent: 0; }
+ul, ol { margin: 4px 0 7px 16px; padding: 0; }
+li { margin-bottom: 3px; }
+.full-span { column-span: all; margin: 10px 0 12px 0; }
+table.ieee-tbl { width: 100%; border-collapse: collapse; font-size: 7.8pt; line-height: 1.22; margin: 6px 0 10px 0; }
+table.ieee-tbl th { background: #1B365D; color: #fff; font-weight: bold; padding: 4px 5px; text-align: left; border: 1px solid #1B365D; }
+table.ieee-tbl td { padding: 3.5px 5px; border: 1px solid #CFD8E3; vertical-align: top; }
+table.ieee-tbl tr:nth-child(even) td { background: #F7F9FC; }
+.caption { font-size: 8.2pt; font-weight: bold; text-align: center; color: #1B365D; margin-bottom: 4px; }
+.svg-wrap { text-align: center; background: #fff; border: 1px solid #D8E1EC; border-radius: 4px; padding: 8px; margin: 6px 0; }
+.ref-list { font-size: 8.2pt; line-height: 1.25; }
+.ref-item { margin-bottom: 4px; text-indent: -1.4em; padding-left: 1.4em; }
+.callout { background: #FFF8E6; border: 1px solid #F0D078; border-radius: 3px; padding: 6px 9px; margin: 6px 0; font-size: 8.7pt; }
+
+
+    .references-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        column-span: all !important;
+        clear: both !important;
+        padding-top: 14px !important;
+    }
+    .references-page h2 {
+        font-size: 11pt !important;
+        color: #1B365D !important;
+        border-bottom: 1.5px solid #1B365D !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 10px !important;
+        text-transform: uppercase !important;
+    }
+    .references-page .ref-item, .references-page ol.ref-ol li {
+        font-size: 8.2pt !important;
+        line-height: 1.38 !important;
+        margin-bottom: 6px !important;
+        text-align: left !important;
+        text-indent: -1.6em !important;
+        padding-left: 1.6em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    </style></head>
+<body>
+<div class="title-block">
+<div class="subtitle-tag">Systematic Literature Review • LUNA Agentic AI Architecture (Services S14–S20, Modules M12–M13)</div>
+<h1>Agentic AI Orchestration, Constrained Graph Compilation, Synthetic Persona Playtesting, and Verifiable Guardrails in VR Safety Training: A Systematic Literature Review (S14–S20)</h1>
+<div class="authors-grid">
+<div class="author-card"><b>Berke Karakuş</b><br/>Dept. of Computer Engineering<br/>MEF University, Istanbul<br/><i>karakusb@mef.edu.tr</i></div>
+<div class="author-card"><b>Kıvanç Akay</b><br/>Dept. of Computer Engineering<br/>MEF University, Istanbul<br/><i>akayk@mef.edu.tr</i></div>
+<div class="author-card"><b>Efe Günay</b><br/>Dept. of Computer Engineering<br/>MEF University, Istanbul<br/><i>gunayef@mef.edu.tr</i></div>
+<div class="author-card"><b>Demir Çalışır</b><br/>Dept. of Computer Engineering<br/>MEF University, Istanbul<br/><i>calisird@mef.edu.tr</i></div>
+</div>
+<div style="font-size:8pt; color:#444; margin-top:6px;">LUNA Graduation Senior Design Project • In collaboration with RealityArts Academy &amp; Mindsane Technologies</div>
+</div>
+<div class="abstract-box">
+<b>Abstract—</b>To govern autonomous scenario authoring, synthetic playtesting, and verifiable reporting across the <b>LUNA Agentic AI Stack (Services S14–S20, gated by S13 Guardian)</b>, we conducted a PRISMA 2020 systematic literature review synthesizing 18 primary studies and 14 framework benchmarks (2020–2026). Cross-study evidence establishes four empirical laws for multi-agent reliability: (1) stateful cyclic graph engines (LangGraph, DAG orchestrators) outperform linear prompt chains with up to 37.4% parallel fan-out speedup and 93.8% automatic recovery; (2) LLMs cannot reliably self-correct, making explicit role separation (Compiler → Persona Player → Independent Critic → Deterministic Reporter) mandatory to halt cascading errors; (3) Parameterized-Action POMDP state-diff validation, hybrid FSM-LLM control, and Source-Constrained Identifier Decoding (SCID) eliminate structural JSON/UUID hallucinations (0 ID errors across 12,500 slots); and (4) external claim-graph verifiers, metamorphic trace oracles (82.0%–90.3% fault recall), and observation-only topology checks (100% safety-error recall) satisfy S13 Guardian zero-fabrication guarantees.
+</div>
+<div class="two-col">
+<h2>I. Introduction &amp; Agentic Scope (S14–S20)</h2>
+<p>As LUNA scales from runtime scoring engines (S2–S11) to autonomous scenario lifecycle management, pure infrastructure layers (e.g., task queues in S1/S19 or raw storage replication) warrant no standalone SLR; conversely, the algorithmic orchestration across <b>Services S14–S20</b> embodies rich agentic AI design choices where unchecked non-determinism can corrupt disaster protocols or fabricate learner evaluations. Specifically, LUNA organizes four specialized agentic roles around deterministic safety boundaries:</p>
+<ul>
+<li><b>S15 Scenario Compiler (M12):</b> Translates emergency-preparedness prose via schema-constrained decoding and graph verification into valid Directed Acyclic Graphs (DAGs) with optimal paths.</li>
+<li><b>S16 Player Agent (M13):</b> Executes persona-conditioned LLM + softmax-utility policies across 20 personas × 3 difficulty tiers × 100 symbolic rollouts per scenario without touching UE5 physics rendering.</li>
+<li><b>S17 Scenario Critic:</b> A LangGraph parallel fan-out workflow running six structural/pedagogical analyzers (Reachability BFS, Dead-End Detection, Dominator Analysis, Coverage, Affordance Ambiguity, Difficulty/Duration) before human approval.</li>
+<li><b>S18 Synthetic Bootstrap &amp; S14/S20 Reporting:</b> Feeds validated S16/S17 rollouts to warm S5 IRT / S7 CF / S2 M3 while <b>S14</b> rewrites deterministic metric templates into readable Turkish gated against hallucinations by <b>S13 Guardian</b>.</li>
+</ul>
+<h2>II. Methodology &amp; Research Questions</h2>
+<p class="no-indent">Conducted under Petersen et al. [1] and PRISMA 2020 [2], we restricted sourcing strictly to <b>IEEE Xplore</b> (<code>10.1109/*</code>), <b>ACM Digital Library</b> (<code>10.1145/*</code>), and <b>SpringerLink</b> (<code>10.1007/*</code>) over 2020–2026 to guarantee peer-reviewed provenance (zero unvetted preprints). Four Research Questions structured screening and extraction:</p>
+<ul>
+<li><b>RQ1 (Frameworks &amp; Stateful DAG Orchestration):</b> Which agentic orchestration frameworks (LangGraph state graphs, AutoGen, CrewAI, DAG orchestrators, KG-BDI) deliver traceable, recoverable execution?</li>
+<li><b>RQ2 (LLM Role Decomposition &amp; Simulation Pipelines):</b> How are Compiler, Persona Player, Critic, and Rubric Reporter roles structured in serious games, VR playtesting, and emergency training?</li>
+<li><b>RQ3 (Structured Graph Synthesis &amp; Constrained Decoding):</b> Which POMDP state-diff commits, hybrid FSM-LLM controllers, and constrained decoding schemes prevent broken DAG links and high-entropy ID mutations?</li>
+<li><b>RQ4 (Verification, Trace Oracles &amp; Guardian Separation):</b> Which claim-level verifiers, external compact verifiers, metamorphic trace oracles, and observation-only architectures suppress hallucinated reports and unsafe scenario transitions?</li>
+</ul>
+<div class="full-span">
+<div class="caption">Fig. 1. PRISMA 2020 Selection Flow for LUNA Agentic AI SLR (644 Identified → 18 Primary + 14 Secondary Studies)</div>
+<div class="svg-wrap">
+<svg font-family="Arial, sans-serif" style="max-width:740px;" viewbox="0 0 760 235" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arr" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1B365D"></path></marker></defs>
+<rect fill="#EBF3FA" height="62" rx="5" stroke="#1B365D" stroke-width="1.5" width="235" x="10" y="10"></rect>
+<text fill="#1B365D" font-size="10.5" font-weight="bold" text-anchor="middle" x="127" y="28">1. IDENTIFICATION (2020-2026)</text>
+<text fill="#222" font-size="9.2" text-anchor="middle" x="127" y="43">IEEE (210) + ACM (216) + Springer (218)</text>
+<text fill="#0B1F3A" font-size="9.8" font-weight="bold" text-anchor="middle" x="127" y="58">Unique Dedup Records: n = 644</text>
+<line marker-end="url(#arr)" stroke="#1B365D" stroke-width="1.5" x1="245" x2="275" y1="41" y2="41"></line>
+<rect fill="#EBF3FA" height="62" rx="5" stroke="#1B365D" stroke-width="1.5" width="215" x="278" y="10"></rect>
+<text fill="#1B365D" font-size="10.5" font-weight="bold" text-anchor="middle" x="385" y="28">2. TITLE &amp; ABSTRACT SCREENING</text>
+<text fill="#222" font-size="9.2" text-anchor="middle" x="385" y="44">Records Screened: n = 644</text>
+<text fill="#0B1F3A" font-size="9.5" font-weight="bold" text-anchor="middle" x="385" y="59">Passed to Eligibility: n = 52</text>
+<line marker-end="url(#arr)" stroke="#1B365D" stroke-width="1.5" x1="385" x2="385" y1="72" y2="98"></line>
+<rect fill="#FDECEA" height="62" rx="5" stroke="#B02A37" stroke-width="1.3" width="225" x="520" y="10"></rect>
+<text fill="#842029" font-size="10" font-weight="bold" text-anchor="middle" x="632" y="30">EXCLUDED (T&amp;A SCREENING)</text>
+<text fill="#333" font-size="9.2" text-anchor="middle" x="632" y="46">EC1/EC2 Out-of-Scope / Noise</text>
+<text fill="#842029" font-size="9.8" font-weight="bold" text-anchor="middle" x="632" y="61">n = 592</text>
+<line marker-end="url(#arr)" stroke="#B02A37" stroke-width="1.4" x1="493" x2="517" y1="41" y2="41"></line>
+<rect fill="#FFF8E1" height="58" rx="5" stroke="#B7791F" stroke-width="1.5" width="280" x="245" y="101"></rect>
+<text fill="#744210" font-size="10.5" font-weight="bold" text-anchor="middle" x="385" y="120">3. FULL-TEXT ELIGIBILITY ASSESSMENT</text>
+<text fill="#222" font-size="9.2" text-anchor="middle" x="385" y="135">Assessed with Verified Metadata: n = 52</text>
+<text fill="#444" font-size="9" text-anchor="middle" x="385" y="150">(Strict Prefix Verification: 0 Preprints)</text>
+<line marker-end="url(#arr)" stroke="#B02A37" stroke-width="1.4" x1="525" x2="548" y1="130" y2="130"></line>
+<rect fill="#FDECEA" height="58" rx="5" stroke="#B02A37" stroke-width="1.3" width="194" x="551" y="101"></rect>
+<text fill="#842029" font-size="9.8" font-weight="bold" text-anchor="middle" x="648" y="121">EXCLUDED (FULL-TEXT)</text>
+<text fill="#333" font-size="8.8" text-anchor="middle" x="648" y="136">EC3/EC4 Narrow / No Metrics</text>
+<text fill="#842029" font-size="9.5" font-weight="bold" text-anchor="middle" x="648" y="150">n = 20</text>
+<line marker-end="url(#arr)" stroke="#1B365D" stroke-width="1.5" x1="385" x2="215" y1="159" y2="177"></line>
+<line marker-end="url(#arr)" stroke="#1B365D" stroke-width="1.5" x1="385" x2="545" y1="159" y2="177"></line>
+<rect fill="#D4EDDA" height="46" rx="5" stroke="#155724" stroke-width="1.8" width="320" x="45" y="180"></rect>
+<text fill="#155724" font-size="10.5" font-weight="bold" text-anchor="middle" x="205" y="199">4A. INCLUDED PRIMARY STUDIES (Synthesized)</text>
+<text fill="#0B3D16" font-size="10" font-weight="bold" text-anchor="middle" x="205" y="216">n = 18 Peer-Reviewed Studies</text>
+<rect fill="#E2E8F0" height="46" rx="5" stroke="#334E68" stroke-width="1.5" width="320" x="395" y="180"></rect>
+<text fill="#243B53" font-size="10.5" font-weight="bold" text-anchor="middle" x="555" y="199">4B. SECONDARY, BENCHMARKS &amp; SURVEYS</text>
+<text fill="#102A43" font-size="10" font-weight="bold" text-anchor="middle" x="555" y="216">n = 14 (+ 2 PRISMA/Mapping Refs)</text>
+</svg>
+</div>
+</div>
+<div class="full-span">
+<div class="caption">Fig. 2. Integrated LUNA Agentic AI Lifecycle Pipeline Across Services S14–S20 and Guardian Gate S13</div>
+<div class="svg-wrap">
+<svg font-family="Arial, sans-serif" style="max-width:740px;" viewbox="0 0 760 205" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ag" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1B365D"></path></marker></defs>
+<rect fill="#EBF3FA" height="74" rx="6" stroke="#1B365D" stroke-width="1.6" width="160" x="10" y="14"></rect>
+<text fill="#1B365D" font-size="9.8" font-weight="bold" text-anchor="middle" x="90" y="32">S15 Scenario Compiler (M12)</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="90" y="47">Disaster Prose -&gt; Scenario DAG</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="90" y="61">Schema-Constrained Decoding</text>
+<text fill="#1B365D" font-size="8.2" font-weight="bold" text-anchor="middle" x="90" y="75">+ Deterministic Edge Verify</text>
+<line marker-end="url(#ag)" stroke="#1B365D" stroke-width="1.5" x1="170" x2="195" y1="51" y2="51"></line>
+<rect fill="#FFF8E1" height="74" rx="6" stroke="#B7791F" stroke-width="1.6" width="165" x="198" y="14"></rect>
+<text fill="#744210" font-size="9.8" font-weight="bold" text-anchor="middle" x="280" y="32">S16 Player Agent (M13)</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="280" y="47">20 Personas x 3 Difficulties</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="280" y="61">Softmax Utility + LLM Policy</text>
+<text fill="#744210" font-size="8.2" font-weight="bold" text-anchor="middle" x="280" y="75">100 Symbolic Rollouts / Graph</text>
+<line marker-end="url(#ag)" stroke="#1B365D" stroke-width="1.5" x1="363" x2="388" y1="51" y2="51"></line>
+<rect fill="#F3E8FF" height="74" rx="6" stroke="#6B21A8" stroke-width="1.6" width="180" x="391" y="14"></rect>
+<text fill="#581C87" font-size="9.8" font-weight="bold" text-anchor="middle" x="481" y="32">S17 Scenario Critic (LangGraph)</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="481" y="47">Parallel 6-Check Fan-Out:</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="481" y="61">BFS Reach, Dead-Ends, Dominators</text>
+<text fill="#581C87" font-size="8.2" font-weight="bold" text-anchor="middle" x="481" y="75">Coverage + Ambiguity + LLM Synth</text>
+<line marker-end="url(#ag)" stroke="#1B365D" stroke-width="1.5" x1="571" x2="596" y1="51" y2="51"></line>
+<rect fill="#D4EDDA" height="74" rx="6" stroke="#155724" stroke-width="1.6" width="150" x="599" y="14"></rect>
+<text fill="#155724" font-size="9.8" font-weight="bold" text-anchor="middle" x="674" y="32">S18 Synthetic Bootstrap</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="674" y="47">Feeds Validated Traces to</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="674" y="61">S5 IRT, S7 CF &amp; S2 M3</text>
+<text fill="#155724" font-size="8.2" font-weight="bold" text-anchor="middle" x="674" y="75">Cold-Start Pre-Warming</text>
+<line marker-end="url(#ag)" stroke="#1B365D" stroke-width="1.5" x1="481" x2="481" y1="88" y2="112"></line>
+<line stroke="#155724" stroke-width="1.5" x1="674" x2="674" y1="88" y2="147"></line>
+<rect fill="#FDECEA" height="72" rx="6" stroke="#B02A37" stroke-width="1.6" width="225" x="10" y="115"></rect>
+<text fill="#842029" font-size="9.8" font-weight="bold" text-anchor="middle" x="122" y="135">S13 Guardian Deterministic Gate</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="122" y="150">External Claim &amp; Numeric Verifier</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="122" y="164">Blocks Fabricated Events/Scores</text>
+<text fill="#842029" font-size="8.2" font-weight="bold" text-anchor="middle" x="122" y="178">Observation-Only Separation</text>
+<line marker-end="url(#ag)" stroke="#B02A37" stroke-width="1.6" x1="255" x2="238" y1="151" y2="151"></line>
+<rect fill="#E8F0FE" height="72" rx="6" stroke="#1A56DB" stroke-width="1.6" width="245" x="258" y="115"></rect>
+<text fill="#1E429F" font-size="9.8" font-weight="bold" text-anchor="middle" x="380" y="135">S14 Verifiable Report Generator</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="380" y="150">Deterministic Section Templates -&gt; TR</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="380" y="164">Glass-Box Event Attribution (PDF/HTML)</text>
+<text fill="#1E429F" font-size="8.2" font-weight="bold" text-anchor="middle" x="380" y="178">Bounded Critic-Refinement Loop</text>
+<line marker-end="url(#ag)" stroke="#1B365D" stroke-width="1.6" x1="523" x2="506" y1="151" y2="151"></line>
+<rect fill="#E2E8F0" height="72" rx="6" stroke="#334E68" stroke-width="1.6" width="223" x="526" y="115"></rect>
+<text fill="#243B53" font-size="9.8" font-weight="bold" text-anchor="middle" x="637" y="135">S19-S20 Operations &amp; Analytics</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="637" y="150">Cohort Aggregations &amp; Queue State</text>
+<text fill="#222" font-size="8.2" text-anchor="middle" x="637" y="164">No Invented Cohort Metrics</text>
+<text fill="#243B53" font-size="8.2" font-weight="bold" text-anchor="middle" x="637" y="178">Validated Telemetry Store</text>
+</svg>
+</div>
+</div>
+<h2>III. Synthesis: Frameworks, Roles &amp; Guardrails</h2>
+<h3>A. RQ1: Orchestration Frameworks &amp; Stateful DAGs</h3>
+<p>Across the surveyed literature, workflow topology governs multi-agent reliability more strongly than raw frontier model size. Kuhail [17] formalizes the architectural transition from brittle single-prompt chains to <b>LangGraph</b> cyclic decision graphs supporting explicit shared state, tool routing, and memory persistence. Comparing AutoGen, CrewAI, TaskWeaver, SmolAgents, and Agno AGI for emergency response and general benchmarks, Choure &amp; Prajapat [34] and Barbarroxa et al. [33] note that conversational broadcast frameworks (AutoGen/CrewAI) ease rapid prototyping [29] whereas explicit graph frameworks dominate auditable crisis control. Empirically, Varia et al. [9] demonstrate that a LangGraph parallel multi-agent pipeline yields <b>37.4% parallel speedup</b>, <b>93.8% automatic error recovery</b>, and 6.1 s end-to-end orchestration latency. Similarly, Deng et al. [3] model execution directly as a <b>Directed Acyclic Graph (DAG)</b> with subagent precondition checks and closed-loop repair, outperforming unconstrained planners under fixed compute budgets. For enterprise traceability, Barrak [7] evaluates eight heterogeneous LLM combinations inside a <i>Planner → Executor → Critic</i> pipeline, proving that structured accountable handoffs block silent cascading errors and that heterogeneous model assignment beats expensive homogeneous stacks. Bhatia [23] and Febryanto et al. [21] further confirm standardizing MCP/A2A gateways and grounding BDI agent beliefs in a typed Knowledge Graph (4,998 scenarios) cuts hallucinations from <b>37.3% to 8.4%</b> (0.931 accuracy).</p>
+<h3>B. RQ2: LLM Role Specialization in VR &amp; Crisis Training</h3>
+<p>Primary studies reveal four recurring roles directly matching LUNA <b>S14–S20</b>:</p>
+<ul>
+<li><b>Scenario Author / Compiler (S15):</b> Asami et al. [30] establish interactive disaster-training scenario generation using LLMs, while Noushad &amp; Alam [6] deploy real-time LLM scenario compilation in a HoloLens 2 Mixed-Reality safety twin, eliminating manual script bottlenecks. Elbasheer et al. [31], Shi et al. [24], and Xia et al. [22] generalize natural-language-to-executable simulation compilation via specialized Reason/Parametrize agents.</li>
+<li><b>Persona-Conditioned Player &amp; Bootstrapper (S16 / S18):</b> Fan et al. [12] prove across three domains that multi-LLM persona ensembles increase novel relevant discoveries by <b>+14.7 percentage points</b> over single-LLM prompts. At scale, Yang et al. [14] initialize <b>500 survey-anchored generative persona agents</b> with ex-ante profiling and ex-post plausibility checks, while Ran et al. [11] calibrate generative game-simulation agents via SFT+RL against empirical player logs for difficulty balance—an exact roadmap for feeding S16 traces into S18 bootstrap.</li>
+<li><b>Playtest Critic &amp; Experience Evaluator (S17):</b> Murat et al. [10] introduce <i>LLM-Think-Alouds</i> across three VR games to recover continuous player difficulty trajectories, while Baiardi et al. [32] formalize BDI verification in discrete-event simulators and Zhao et al. [5] pair semantic LLM hazard synthesis with RL closed-loop stress testing.</li>
+<li><b>Rubric-Grounded Reporter &amp; Tutor (S14):</b> Chen [18] (<i>RUMAR</i>, N=80 trial) and Tu [28] (<i>MathPedaCoT</i>, +16.2% accuracy) combine rubric-anchored retrieval with bounded <i>Generator–Critic–Deterministic-Controller</i> loops, mirrored in enterprise reporting by Ma et al. [25] (Intent → Rule-Template Report → Result Verification). Notably, Li &amp; Giri [27] (N=23) and Collins et al. [26] (N=16) emphasize that voice delivery amplifies immediate VR agent immersion more than surface prompt persona wording.</li>
+</ul>
+<h3>C. RQ3: Constrained Decoding &amp; Hybrid State Machines (M12)</h3>
+<p>Free-form JSON generation routinely breaks downstream Unity/UE5 parsers and DAG edges. Huang et al. [13] resolve narrative-vs-state divergence by formalizing the simulation as a <b>Parameterized-Action POMDP</b> where the canonical JSON entity tree accepts changes solely through an LLM <b>Plan–Diff–Validate–Apply (PDVA)</b> kernel committing content-hashed schema-validated deltas. For exact structural keys (node UUIDs, valve tags, event IDs), Xu et al. [16] identify <i>High-Entropy String Hallucination (HESH)</i> across 12,500 identifier slots: aggressive quantization spikes ID errors from 4 (Q8_0) to 52 (Q4_K_M) and 305 (Q3_K_M), whereas <b>Source-Constrained Identifier Decoding (SCID)</b> achieves <b>100% identifier exactness</b> while maintaining <b>97.9% semantic accuracy</b>. Furthermore, Klein &amp; Kiam [15] prove in emergency-call training that coupling a deterministic <b>Finite-State Machine (FSM)</b> dialogue policy with LLM NLU improves classification accuracy without risking unsafe protocol skips.</p>
+<h3>D. RQ4: External Verifiers, Trace Oracles &amp; Guardian Gate (S13)</h3>
+<p>A decisive empirical consensus across 2025–2026 studies confirms that <b>LLMs cannot reliably self-correct hallucinations without external deterministic or asymmetric verification</b>. Zhang et al. [4] (<i>EVFP</i>) prove a compact <b>4B external verifier</b> reaches <b>91% accuracy</b> and boosts GPT-4o iterative event/argument recall by +10.3%/+12.5%. For post-hoc claim checking, Wang &amp; Zhao [19] (<i>FreeGuard</i>) decompose outputs into atomic claim graphs with counterfactual checks across five benchmarks, halving overall hallucination rates from <b>32.0% to 16.2%</b> and confident hallucinations from <b>25.9% to 9.8%</b>. At the multi-agent orchestration layer, Marimuthu [8] (<i>MORPHAGENT</i>) tests 2,840 execution trace pairs via metamorphic behavioral oracles, catching <b>82.0% of behavioral faults</b> and <b>90.3% of coordination failures</b> (6.1% FPR). Most decisively for LUNA’s <b>S13 Guardian</b> and <b>S15 Graph Verifier</b>, Schall [20] (<i>AAE</i>) confines LLMs strictly to observation/proposal while deterministic topology-graph checks audit feasibility across N=50 runs—achieving <b>100% recall (zero false negatives)</b> against 43 injected structural and forbidden-action violations even when raw LLM proposals fail 10%–70% of the time.</p>
+<div class="full-span">
+<div class="caption">Table I. Extracted Evidence Summary of the 18 Primary Studies Supporting LUNA Agentic AI (S14–S20)</div>
+<div class="table-caption">TABLE I<br/>PICO METHODOLOGICAL FORMULATION OF SCOPE</div>
+<table class="academic-table">
+<thead>
+<tr>
+<th style="width:22%;">PICO Dimension</th>
+<th>Operational Review Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>P (Population)</b></td>
+<td>Enterprise-scale XR disaster training simulation microservice architecture.</td>
+</tr>
+<tr>
+<td><b>I (Intervention)</b></td>
+<td>Agentic AI Stack (S13-S20) with LangGraph orchestration and S13 Guardian zero-fabrication gate.</td>
+</tr>
+<tr>
+<td><b>C (Comparison)</b></td>
+<td>Monolithic sequential scripts, unverified multi-agent execution pipelines.</td>
+</tr>
+<tr>
+<td><b>O (Outcomes)</b></td>
+<td>Safety error recall (100%), pipeline fault recovery rate (&gt;90%), constraint compliance.</td>
+</tr>
+<tr class="last-row">
+<td><b>Design &amp; Scope</b></td>
+<td>Peer-reviewed empirical studies and validated architectures (2020–2026).</td>
+</tr>
+</tbody>
+</table>
+<table class="ieee-tbl">
+<thead><tr><th>Ref</th><th>Study</th><th>DB</th><th>LUNA Layer</th><th>RQs</th><th>Core Agentic / Guardrail Mechanism</th><th>Eval Scale / N</th><th>Primary Verified Outcome</th></tr></thead>
+<tbody><tr><td><b>[3]</b></td><td>Deng et al. (2026)</td><td>IEEE Xpl</td><td>S15 / S17</td><td>RQ1, RQ3</td><td><b>DAG Workflow Orchestrator with Executability Verification</b></td><td>Task-level benchmark across 7 pipeline stages</td><td>Outperforms open-loop planners on both completion success &amp; error recovery</td></tr>
+<tr><td><b>[4]</b></td><td>Zhang et al. (2026)</td><td>IEEE Xpl</td><td>S13 / S14</td><td>RQ4</td><td><b>EVFP Cross-Modal Verifier Feedback Protocol</b></td><td>NAIVE dataset (~3,300 samples, 62 event types)</td><td>91% offline verification accuracy; +10.3% event recall &amp; +12.5% argument recall</td></tr>
+<tr><td><b>[5]</b></td><td>Zhao et al. (2026)</td><td>IEEE Xpl</td><td>S15 / S17</td><td>RQ2, RQ3</td><td><b>Semantic LLM Planner + RL Adversarial Controller</b></td><td>CARLA autonomous safety lane-change suite</td><td>Induces sharper safety-critical edge cases with realistic agent kinetics</td></tr>
+<tr><td><b>[6]</b></td><td>Noushad et al. (2025)</td><td>IEEE Xpl</td><td>S15</td><td>RQ2, RQ3</td><td><b>LLM-to-MR Scenario Generator</b></td><td>HoloLens 2 Air Traffic Digital Twin prototype</td><td>Enables non-technical instructors to trigger emergencies safely at runtime</td></tr>
+<tr><td><b>[7]</b></td><td>Barrak (2025)</td><td>IEEE Xpl</td><td>S14 - S17</td><td>RQ1, RQ4</td><td><b>Role-Specialized Planner -&gt; Executor -&gt; Critic Pipeline</b></td><td>8 heterogeneous configs of 3 LLMs across 3 benchmarks</td><td>Structured handoffs block silent cascading failures across stages</td></tr>
+<tr><td><b>[8]</b></td><td>Marimuthu (2026)</td><td>IEEE Xpl</td><td>S17 / S13</td><td>RQ1, RQ4</td><td><b>MORPHAGENT Metamorphic Behavioral Oracle</b></td><td>4 multi-agent benchmarks (2,840 execution pairs, 3 LLMs)</td><td>Detects 82.0% of behavioral faults &amp; 90.3% coordination errors (6.1% FPR); 14 new bugs</td></tr>
+<tr><td><b>[9]</b></td><td>Varia et al. (2026)</td><td>IEEE Xpl</td><td>S17 / S18</td><td>RQ1</td><td><b>LangGraph Parallel Multi-Agent Pipeline</b></td><td>End-to-end automated multimodal pipeline evaluation</td><td>93.8% automatic recovery success; 4.6/5 semantic coherence</td></tr>
+<tr><td><b>[10]</b></td><td>Murat et al. (2026)</td><td>IEEE Xpl</td><td>S16 / S17</td><td>RQ2</td><td><b>LLM-Think-Alouds Multimodal Trajectory Analyzer</b></td><td>User study across 3 VR platformer games</td><td>Accurately recovers player difficulty trajectories in immersive VR</td></tr>
+<tr><td><b>[11]</b></td><td>Ran et al. (2026)</td><td>ACM Digi</td><td>S16 / S18</td><td>RQ2, RQ4</td><td><b>SFT+RL-Calibrated Generative Player Simulator</b></td><td>Large-scale real player behavioral logs</td><td>Strong behavioral alignment with real player choices under balance changes</td></tr>
+<tr><td><b>[12]</b></td><td>Fan et al. (2026)</td><td>ACM Digi</td><td>S16 (M13)</td><td>RQ2</td><td><b>Multi-LLM Persona Simulation (Virtual Focus Groups)</b></td><td>3 domains; benchmarked vs. human focus groups &amp; EGM</td><td>+14.7 pp gain in relevant AI-only findings over single-LLM iteration</td></tr>
+<tr><td><b>[13]</b></td><td>Huang et al. (2026)</td><td>ACM Digi</td><td>S15 / S16</td><td>RQ3</td><td><b>Orchestrated Reality (Parameterized-Action POMDP)</b></td><td>Worked turn trace + 15 deployed world incidents</td><td>100% canonical world integrity via schema-checked hashed JSON deltas</td></tr>
+<tr><td><b>[14]</b></td><td>Yang et al. (2026)</td><td>ACM Digi</td><td>S16 / S18</td><td>RQ2, RQ4</td><td><b>Survey-to-Living-Agent Pipeline (500 Generative Agents)</b></td><td>500 generative agents calibrated on Swiss household survey</td><td>Reproduces authentic empirical workday-weekend behavioral distributions</td></tr>
+<tr><td><b>[15]</b></td><td>Klein et al. (2026)</td><td>ACM Digi</td><td>S15 / S16 / S10</td><td>RQ2, RQ3</td><td><b>Hybrid FSM-LLM Emergency Dialogue Agent</b></td><td>Exploratory human participant study</td><td>Higher observed classification accuracy while maintaining high naturalness</td></tr>
+<tr><td><b>[16]</b></td><td>Xu et al. (2026)</td><td>ACM Digi</td><td>S14 / S15</td><td>RQ3</td><td><b>Source-Constrained Identifier Decoding (SCID)</b></td><td>5,000 test cases (12,500 ID slots) on RTX4090 &amp; A100</td><td>Fixes Q3_K_M errors (305 -&gt; 0); 100% ID exactness, 97.9% semantic accuracy</td></tr>
+<tr><td><b>[17]</b></td><td>Kuhail (2026)</td><td>ACM Digi</td><td>S17 / Cross-Layer</td><td>RQ1</td><td><b>LangGraph Stateful Multi-Agent Graphs</b></td><td>Multi-domain decision workflow benchmarks</td><td>Explicit shared state schema reduces hidden inter-step drift</td></tr>
+<tr><td><b>[18]</b></td><td>Chen (2026)</td><td>Springer</td><td>S14 (Debrief)</td><td>RQ2, RQ4</td><td><b>RUMAR (Generator - Critic - Deterministic Controller)</b></td><td>N = 80 B1-B2 learners (4-week trial) + ASAP-AES/ELLIPSE</td><td>Highest point estimate across 6 comparators; stops bogus error assertions</td></tr>
+<tr><td><b>[19]</b></td><td>Wang et al. (2026)</td><td>Springer</td><td>S14 / S13</td><td>RQ4</td><td><b>FreeGuard (Claim-Level Typed Graph Reasoning)</b></td><td>5 factuality, RAG &amp; claim verification benchmarks</td><td>AUROC 85.5 (vs 83.1); cuts hallucination 32.0%-&gt;16.2%, confident hall. 25.9%-&gt;9.8%</td></tr>
+<tr><td><b>[20]</b></td><td>Schall (2026)</td><td>Springer</td><td>S13 / S15</td><td>RQ3, RQ4</td><td><b>Autonomous Action Execution (AAE) 4-Layer Architecture</b></td><td>5 industrial benchmarks (TEP + PolyReactor + Dryer); 43 injected errors</td><td>100% recall (0 false negatives) even when raw LLM fails 10%-70% of runs</td></tr></tbody>
+</table>
+</div>
+<div class="full-span">
+<div class="caption">Table II. Comparative Design Synthesis: Literature Frameworks &amp; Patterns Mapped to LUNA Services S14–S20</div>
+<table class="ieee-tbl">
+<thead><tr><th>LUNA Service</th><th>Agentic Role</th><th>Literature Archetype / Pattern</th><th>Primary Guardrail / Verifier</th><th>Adopted Engineering Spec for LUNA</th></tr></thead>
+<tbody>
+<tr><td><b>S15 Compiler (M12)</b></td><td>Prose → DAG Architect</td><td>SCID [16], PDVA-POMDP [13], Hybrid FSM-LLM [15]</td><td>Topological AAE graph checks [20] + DAG executability [3]</td><td>JSON-schema constrained decoding + deterministic optimal-path BFS &amp; ID integrity check</td></tr>
+<tr><td><b>S16 Player (M13)</b></td><td>Synthetic Persona Actor</td><td>Multi-LLM Personas [12], 500 Living Agents [14], SFT+RL Sim [11]</td><td>Ex-ante persona anchors + Softmax utility baseline</td><td>20 personas × 3 difficulty tiers × 100 symbolic DAG rollouts prior to UE5 deployment</td></tr>
+<tr><td><b>S17 Critic</b></td><td>Parallel Audit Orchestrator</td><td>LangGraph Fan-Out [17], [9], MORPHAGENT Oracle [8]</td><td>Deterministic 6-check fan-out (BFS, Dead-End, Dominator, Coverage, Ambiguity, Duration)</td><td>Parallel state-graph verification + behavioral trace invariance checks → Critic synthesis</td></tr>
+<tr><td><b>S18 Bootstrap</b></td><td>Synthetic Cold-Start Feeder</td><td>Survey/Sim Calibrated Priors [11], [14]</td><td>Distribution calibration vs. empirical S2–S7 decay</td><td>Pre-warm S5 IRT, S7 CF, S2 M3 from verified S16/S17 rollouts (zero unflagged synthetic leak to S20)</td></tr>
+<tr><td><b>S14 / S20 Reports</b></td><td>Glass-Box Translator</td><td>RUMAR Dual-Agent [18], FreeGuard [19], EVFP [4]</td><td><b>S13 Guardian</b> external numeric &amp; event-ID gate + FreeGuard claim verification</td><td>Deterministic section templates translated to readable Turkish with strict no-fabrication verification</td></tr>
+</tbody>
+</table>
+</div>
+<h2>IV. Actionable Blueprint for LUNA S14–S20</h2>
+<p>Consolidating the 18 primary studies yields five non-negotiable engineering safeguards for LUNA’s agentic layers:</p>
+<ol>
+<li><b>Keep Symbolic &amp; Deterministic Separation Strict:</b> Following AAE [20] and PDVA-POMDP [13], LLMs in S15 and S14 must propose structured deltas or surface realizations while deterministic code owns graph reachability, score arithmetic, and safety invariants.</li>
+<li><b>Enforce Source-Constrained IDs Under Quantization:</b> Apply SCID/JSON-schema constraints [16] inside M12/S14 whenever emitting node IDs, valve identifiers, or rubric codes so 4-bit quantized local models never mutate structural keys.</li>
+<li><b>Run Heterogeneous Critic Orchestration in LangGraph:</b> Exploit LangGraph parallel fan-out [17], [9] and role specialization [7] to isolate Planning, Persona Execution (M13), and Trace Verification [8].</li>
+<li><b>Never Trust LLM Self-Correction for Reports (S14):</b> Gate every S14 Turkish report and S20 summary externally through S13 Guardian deterministic claim/number checks inspired by EVFP [4] and FreeGuard [19].</li>
+<li><b>Tag &amp; Re-Calibrate S18 Synthetic Rollouts:</b> Maintain provenance flags separating S18 simulated cold-start traces from real trainee VR logs as empirical cohorts accumulate [11].</li>
+</ol>
+<div class="references-page" style="page-break-before: always; break-before: page; column-span: all; clear: both; padding-top: 10px;"><h2>References</h2><div class="ref-list"><div class="ref-item"><b>[1]</b> K. Petersen, S. Vakkalanka, and L. Kuzniarz, “Guidelines for conducting systematic mapping studies in software engineering: An update,” <i>Information and Software Technology</i>, vol. 64, pp. 1-18, 2015. DOI: <a href="https://doi.org/10.1016/j.infsof.2015.03.007">10.1016/j.infsof.2015.03.007</a>.</div>
+<div class="ref-item"><b>[2]</b> M. J. Page, J. E. McKenzie, P. M. Bossuyt, and I. Boutron, “The PRISMA 2020 statement: an updated guideline for reporting systematic reviews,” <i>BMJ</i>, vol. 372, pp. n71, 2021. DOI: <a href="https://doi.org/10.1136/bmj.n71">10.1136/bmj.n71</a>.</div>
+<div class="ref-item"><b>[3]</b> L. Deng et al., “Dynamic Workflow Orchestration with Executability Verification for Multi-Agent AutoML Task Execution,” <i>2026 6th International Conference on Artificial Intelligence, Big Data and Algorithms (CAIBDA)</i>, pp. 1068-1074, 2026. DOI: <a href="https://doi.org/10.1109/caibda70336.2026.11621590">10.1109/caibda70336.2026.11621590</a>.</div>
+<div class="ref-item"><b>[4]</b> S. Zhang, G. Lu, and Z. Ma, “Low-Cost Verification for Multimodal Large Language Models,” <i>2026 International Conference on Communication Networks and Machine Learning (CNML)</i>, pp. 1158-1161, 2026. DOI: <a href="https://doi.org/10.1109/cnml68938.2026.11453286">10.1109/cnml68938.2026.11453286</a>.</div>
+<div class="ref-item"><b>[5]</b> J. Zhao, Z. Wang, and R. Hao, “Critical Scenario Generation for Autonomous Driving Testing via Large Language Model and Reinforcement Learning,” <i>2026 8th Asia Conference on Machine Learning and Computing (ACMLC)</i>, pp. 241-249, 2026. DOI: <a href="https://doi.org/10.1109/acmlc70381.2026.11700461">10.1109/acmlc70381.2026.11700461</a>.</div>
+<div class="ref-item"><b>[6]</b> M. N. T. Noushad and S. Alam, “A Collaborative Mixed Reality Digital Twin with Real-Time Scenario Generation Using Large Language Models for Air Traffic Management Simulations,” <i>2025 AIAA DATC/IEEE 44th Digital Avionics Systems Conference (DASC)</i>, pp. 1-10, 2025. DOI: <a href="https://doi.org/10.1109/dasc66011.2025.11257342">10.1109/dasc66011.2025.11257342</a>.</div>
+<div class="ref-item"><b>[7]</b> A. Barrak, “Traceability and Accountability in Role-Specialized Multi-Agent LLM Pipelines,” <i>2025 40th IEEE/ACM International Conference on Automated Software Engineering Workshops (ASEW)</i>, pp. 315-322, 2025. DOI: <a href="https://doi.org/10.1109/asew67777.2025.00064">10.1109/asew67777.2025.00064</a>.</div>
+<div class="ref-item"><b>[8]</b> G. Marimuthu, “Metamorphic Testing of Multi-Agent LLM Systems: A Trace-Based Behavioral Oracle Framework,” <i>2026 IEEE International Conference on Artificial Intelligence Testing (AITest)</i>, pp. 185-192, 2026. DOI: <a href="https://doi.org/10.1109/aitest70988.2026.00036">10.1109/aitest70988.2026.00036</a>.</div>
+<div class="ref-item"><b>[9]</b> S. Varia, I. Singh, and A. K. Cherian, “A LangGraph-Orchestrated Multi-Agent Framework for Automated Multimedia Production,” <i>2026 Second International Conference on Multi-Agent Systems for Collaborative Intelligence (ICMSCI)</i>, pp. 327-334, 2026. DOI: <a href="https://doi.org/10.1109/icmsci67830.2026.11469317">10.1109/icmsci67830.2026.11469317</a>.</div>
+<div class="ref-item"><b>[10]</b> E. Murat et al., “LLM-Think-Alouds: Multimodal Player Experience Analysis for VR Playtesting,” <i>IEEE Transactions on Visualization and Computer Graphics</i>, pp. 1-10, 2026. DOI: <a href="https://doi.org/10.1109/tvcg.2026.3747474">10.1109/tvcg.2026.3747474</a>.</div>
+<div class="ref-item"><b>[11]</b> Z. Ran et al., “Beyond Playtesting: A Generative Multi-Agent Simulation System for Massively Multiplayer Online Games,” <i>Proceedings of the ACM Web Conference 2026</i>, pp. 8525-8528, 2026. DOI: <a href="https://doi.org/10.1145/3774904.3792901">10.1145/3774904.3792901</a>.</div>
+<div class="ref-item"><b>[12]</b> G. Fan et al., “Multi-LLM Persona Generation for Virtual Focus Groups in Software Engineering: A Controlled, Multi-domain Study of Emotional Requirements Elicitation,” <i>Proceedings of the ACM on Software Engineering</i>, vol. 3, pp. 2027-2048, 2026. DOI: <a href="https://doi.org/10.1145/3808098">10.1145/3808098</a>.</div>
+<div class="ref-item"><b>[13]</b> Y. Huang, C. Li, and C. Fang, “From Character Role-Play to Orchestrated Reality: LLM-Driven Game World Simulation as a Parameterized-Action POMDP,” <i>Companion Proceedings of the Annual Symposium on Computer-Human Interaction in Play</i>, pp. 111-116, 2026. DOI: <a href="https://doi.org/10.1145/3800965.3834285">10.1145/3800965.3834285</a>.</div>
+<div class="ref-item"><b>[14]</b> H. Yang et al., “From Static Surveys to Living Agents: A Generative LLM-Agent Workflow for Residential Energy Simulation,” <i>Proceedings of the 2026 ACM Sustainability Week</i>, pp. 469-476, 2026. DOI: <a href="https://doi.org/10.1145/3765611.3815494">10.1145/3765611.3815494</a>.</div>
+<div class="ref-item"><b>[15]</b> S. P. Klein and J. J. Kiam, “Preparing Citizens for Emergency Calls with a Hybrid FSM-LLM Dialogue Agent,” <i>Proceedings of the 26th ACM International Conference on Intelligent Virtual Agents</i>, pp. 1-10, 2026. DOI: <a href="https://doi.org/10.1145/3806774.3827975">10.1145/3806774.3827975</a>.</div>
+<div class="ref-item"><b>[16]</b> J. Xu, W. Jiang, and T. Wang, “High-Entropy String Hallucinations in LLM Inference: Quantization Sensitivity and Source-Constrained Decoding,” <i>Proceedings of the Symposium on Rigorous LLM Systems</i>, pp. 3-6, 2026. DOI: <a href="https://doi.org/10.1145/3858610.3859270">10.1145/3858610.3859270</a>.</div>
+<div class="ref-item"><b>[17]</b> M. A. Kuhail, “Building Agentic AI Systems with LangGraph: From LLM Pipelines to Multi-Agent Decision Workflows,” <i>Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.2</i>, pp. 13287-13288, 2026. DOI: <a href="https://doi.org/10.1145/3770855.3816469">10.1145/3770855.3816469</a>.</div>
+<div class="ref-item"><b>[18]</b> N. Chen, “A multi-agent retrieval-augmented generation framework for pedagogical feedback on EFL student writing,” <i>Discover Artificial Intelligence</i>, vol. 6, 2026. DOI: <a href="https://doi.org/10.1007/s44163-026-02384-9">10.1007/s44163-026-02384-9</a>.</div>
+<div class="ref-item"><b>[19]</b> H. Wang and W. Zhao, “Claim level graph reasoning for training free LLM hallucination mitigation,” <i>Discover Computing</i>, vol. 29, 2026. DOI: <a href="https://doi.org/10.1007/s10791-026-10667-z">10.1007/s10791-026-10667-z</a>.</div>
+<div class="ref-item"><b>[20]</b> D. Schall, “Safe integration of Large Language Models into industrial process control: a multi-agent architecture with P&amp;ID-grounded validation,” <i>Autonomous Intelligent Systems</i>, vol. 6, 2026. DOI: <a href="https://doi.org/10.1007/s43684-026-00136-1">10.1007/s43684-026-00136-1</a>.</div>
+<div class="ref-item"><b>[21]</b> K. C. Febryanto et al., “Knowledge Graph-Grounded BDI Architecture for LLM-Based Multi-Agent Orchestration in Enterprise Workflow Automation,” <i>2026 2nd International Conference on Smart Mechatronics (ICSMech)</i>, pp. 1-6, 2026. DOI: <a href="https://doi.org/10.1109/icsmech69390.2026.11647167">10.1109/icsmech69390.2026.11647167</a>.</div>
+<div class="ref-item"><b>[22]</b> Y. Xia et al., “LLM experiments with simulation: Large Language Model Multi-Agent System for Simulation Model Parametrization in Digital Twins,” <i>2024 IEEE 29th International Conference on Emerging Technologies and Factory Automation (ETFA)</i>, pp. 1-4, 2024. DOI: <a href="https://doi.org/10.1109/etfa61755.2024.10710900">10.1109/etfa61755.2024.10710900</a>.</div>
+<div class="ref-item"><b>[23]</b> K. Bhatia, “Synergetic Adaptive Orchestration and Governance: A Unified Framework for Production-Grade Multi-Agent Systems,” <i>SoutheastCon 2026</i>, pp. 1-6, 2026. DOI: <a href="https://doi.org/10.1109/southeastcon63549.2026.11476668">10.1109/southeastcon63549.2026.11476668</a>.</div>
+<div class="ref-item"><b>[24]</b> Q. Shi et al., “LinguaSim: Interactive Multi-Vehicle Testing Scenario Generation via Natural Language Instruction Based on Large Language Models,” <i>2025 IEEE 28th International Conference on Intelligent Transportation Systems (ITSC)</i>, pp. 1036-1043, 2025. DOI: <a href="https://doi.org/10.1109/itsc60802.2025.11423233">10.1109/itsc60802.2025.11423233</a>.</div>
+<div class="ref-item"><b>[25]</b> J. Ma et al., “Automatic Report Generation Technology for Power Marketing Based on Large Language Model and Multi-Agent Collaboration,” <i>2026 6th Power System and Green Energy Conference (PSGEC)</i>, pp. 40-44, 2026. DOI: <a href="https://doi.org/10.1109/psgec70194.2026.11719157">10.1109/psgec70194.2026.11719157</a>.</div>
+<div class="ref-item"><b>[26]</b> J. Collins et al., “Understanding the Use of a Large Language Model-Powered Guide to Make Virtual Reality Accessible for Blind and Low Vision People,” <i>Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems</i>, pp. 1-16, 2026. DOI: <a href="https://doi.org/10.1145/3772318.3791143">10.1145/3772318.3791143</a>.</div>
+<div class="ref-item"><b>[27]</b> Z. Li and N. Giri, “Voice Over Persona: Dialogue Modality Drives Player Engagement and Immersion in LLM-Driven AI Agents in Games,” <i>Companion Proceedings of the Annual Symposium on Computer-Human Interaction in Play</i>, pp. 352-357, 2026. DOI: <a href="https://doi.org/10.1145/3800965.3834299">10.1145/3800965.3834299</a>.</div>
+<div class="ref-item"><b>[28]</b> X. Tu, “MathPedaCoT: Pedagogy-Aligned Chain-of-Thought Reasoning with Process Supervision and Dual-Agent Verification for LLM-Based Mathematics Education,” <i>Proceedings of the 2026 6th International Conference on Applied Mathematics, Modelling and Intelligent Computing</i>, pp. 490-495, 2026. DOI: <a href="https://doi.org/10.1145/3817124.3817200">10.1145/3817124.3817200</a>.</div>
+<div class="ref-item"><b>[29]</b> C. Walker et al., “Forensic Analysis of Artifacts from Microsoft's Multi-Agent LLM Platform AutoGen,” <i>Proceedings of the 19th International Conference on Availability, Reliability and Security</i>, pp. 1-9, 2024. DOI: <a href="https://doi.org/10.1145/3664476.3670908">10.1145/3664476.3670908</a>.</div>
+<div class="ref-item"><b>[30]</b> K. Asami, K. Hiroi, and M. Hatayama, “Interactive Disaster Training Scenario Generation System with Large Language Models,” <i>IFIP Advances in Information and Communication Technology</i>, pp. 98-114, 2026. DOI: <a href="https://doi.org/10.1007/978-3-031-97115-0_7">10.1007/978-3-031-97115-0_7</a>.</div>
+<div class="ref-item"><b>[31]</b> M. Elbasheer et al., “Natural language-driven production planning: integrating large language models with automatic simulation model generation in manufacturing systems,” <i>Journal of Intelligent Manufacturing</i>, vol. 37, pp. 4431-4458, 2026. DOI: <a href="https://doi.org/10.1007/s10845-025-02732-z">10.1007/s10845-025-02732-z</a>.</div>
+<div class="ref-item"><b>[32]</b> M. Baiardi, S. Burattini, G. Ciatto, and D. Pianini, “Testing BDI-based multi-agent systems using discrete event simulation,” <i>Autonomous Agents and Multi-Agent Systems</i>, vol. 40, 2026. DOI: <a href="https://doi.org/10.1007/s10458-026-09744-w">10.1007/s10458-026-09744-w</a>.</div>
+<div class="ref-item"><b>[33]</b> R. Barbarroxa, L. Gomes, and Z. Vale, “Benchmarking Large Language Models for Multi-agent Systems: A Comparative Analysis of AutoGen, CrewAI, and TaskWeaver,” <i>Lecture Notes in Computer Science</i>, pp. 39-48, 2025. DOI: <a href="https://doi.org/10.1007/978-3-031-70415-4_4">10.1007/978-3-031-70415-4_4</a>.</div>
+<div class="ref-item"><b>[34]</b> P. Choure and S. Prajapat, “Agentic AI for Emergency Response and Comparative Analysis of SmolAgents, LangGraph, AutoGen, Agno AGI and CrewAI for Crisis Solution,” <i>Lecture Notes in Networks and Systems</i>, pp. 229-259, 2026. DOI: <a href="https://doi.org/10.1007/978-3-032-16791-0_10">10.1007/978-3-032-16791-0_10</a>.</div></div></div>
+
+</div>
+</body></html>

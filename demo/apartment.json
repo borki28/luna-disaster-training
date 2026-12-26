@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "units": "m",
+  "axes": "Y up, negative Z toward window",
+  "room": {"width": 10, "depth": 8, "height": 3.1},
+  "window": {"center": 0, "width": 4.6, "sill": 0.72, "top": 2.62},
+  "door": {"width": 1.32, "height": 2.22},
+  "hallDepth": 2.8,
+  "stairs": {"left": 1.1, "right": 2.9, "count": 10, "rise": 0.19, "run": 0.34, "landing": 1.8},
+  "interactionRadius": 1.55,
+  "shakingSeconds": 12,
+  "spawn": {
+    "earthquake": {"x": -0.45, "z": -1.96, "yaw": 0.16},
+    "fire": {"x": 0.1, "z": 0.52, "yaw": -0.78}
+  },
+  "furniture": [
+    {"id":"desk","x":-3.46,"z":-3.12,"width":1.54,"depth":0.82},
+    {"id":"sofa","x":-4.38,"z":0.42,"width":0.9,"depth":1.9},
+    {"id":"lamp","x":-4.48,"z":1.62,"width":0.38,"depth":0.38},
+    {"id":"shelf","x":4.72,"z":-0.45,"width":0.43,"depth":1.08},
+    {"id":"plant","x":-2.46,"z":-3.42,"width":0.3,"depth":0.3},
+    {"id":"kit","x":-1.35,"z":3.45,"width":0.4,"depth":0.26},
+    {"id":"ext","x":2.10,"z":3.35,"width":0.28,"depth":0.28},
+    {"id":"fire","x":3.16,"z":-2.38,"width":0.5,"depth":0.5},
+    {"id":"dining","x":2.93,"z":1.07,"width":1.96,"depth":1.65},
+    {"id":"kitchen","x":-3.32,"z":3.55,"width":3.08,"depth":0.72},
+    {"id":"coffee","x":-2.89,"z":0.42,"width":0.7,"depth":1.26}
+  ]
+}

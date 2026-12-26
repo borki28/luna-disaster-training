@@ -1,0 +1,1186 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_name": "LUNA Real-Life Earthquake & Fire Survivor Scenarios",
+  "description": "Curated corpus of 20 documented real-life earthquake and fire scenarios grounded in verified survivor interviews, memoirs, prosecutor testimonies, and official incident reports, aligned with AFAD rules and LUNA DAG telemetry actions.",
+  "generated_at": "2026-12-21",
+  "summary": {
+    "total_scenarios": 20,
+    "earthquake_count": 10,
+    "fire_count": 10,
+    "reconstructed_telemetry_sessions": 12
+  },
+  "scenarios": [
+    {
+      "scenario_id": "eq_real_01_rumeysa_yalcinkaya",
+      "scenario": "earthquake",
+      "topic": "earthquake",
+      "title": "6 Şubat Kahramanmaraş: Sarsıntı Anında Masanın Altına Girerek Hayatta Kalma",
+      "event_name": "6 Şubat 2023 Kahramanmaraş Depremleri (M7.7)",
+      "event_date": "2023-02-06",
+      "location": "Kahramanmaraş, Türkiye (Trabzon Bulvarı, Anadolu Apartmanı B Blok, 7. kat)",
+      "setting": "apartman_daire_7_kat_gece",
+      "narrator": "Rümeysa Yalçınkaya (27)",
+      "survivor_testimony_summary": "Kahramanmaraş Trabzon Bulvarı'ndaki 7 katlı Anadolu Apartmanı B Blok'ta depreme yakalanan Rümeysa Yalçınkaya, sarsıntının başlamasıyla binanın yıkılacağını hissederek cep telefonunu yanına aldı ve hemen masanın altına girdi. Bina yaklaşık 10 saniye içinde yıkıldı ve üzerine bir kolon düştü. Karanlık ve çığlıklar içinde hayatta kaldığını anlayınca 'Sesimizi duyan var mı?' diye seslendi; arama-kurtarma ekiplerinin üzerindeki kolonu kırmasıyla 27 saat sonra sağ kurtarıldı.",
+      "verified_quotes": [
+        "O an ne olduğunu anlayamadım, şoka girdim. Her yerde çığlık sesleri geliyor, insanlar bağırıyordu. O an orada ölürüm herhalde diye bekliyordum. Enkazdan çıkmayı çok beklemiyordum. Hala hayatta olduğumu anlayınca 'sesimizi duyan var mı?' diye bağırdım. Bir süre kimseye ulaşamadım.",
+        "Üzerimdeki kolonu kırmak için bayağı uğraştılar. O şekilde oradan çıktım. Enkaz altındayken abim aramış, akrabalarımız aramış hep."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "onset",
+          "action": "İlk sarsıntıyla birlikte kaçmaya çalışmak yerine cep telefonunu alıp hemen sağlam bir masanın altına girdi.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 2,
+          "phase": "impact",
+          "action": "Yaklaşık 10 saniye içinde bina çöktü; üzerine düşen kolon nedeniyle bacağından ağır yaralandı ancak masa altında yaşam boşluğu korundu.",
+          "outcome_effect": "survival_adaptation"
+        },
+        {
+          "step": 3,
+          "phase": "post_impact",
+          "action": "Hayatta olduğunu fark ettikten sonra ses vererek dışarıdakilere ulaşmaya çalıştı ve 27 saat kurtarılmayı bekledi.",
+          "outcome_effect": "protective"
+        }
+      ],
+      "dag_actions_observed": [
+        "DROP_COVER_HOLD"
+      ],
+      "critical_errors_or_hazards": [
+        "Bilirkişi raporunda binada kolon kesildiği tespit edildi; yapısal ihmal 10 saniye içinde ani göçmeye yol açtı.",
+        "Yüksek katta sarsıntının ilk 10 saniyesinde merdivene yönelmek mümkün ve güvenli değildir."
+      ],
+      "afad_rules_alignment": [
+        "Sarsıntı başladığında panikle çıkışa/merdivene koşmadan sağlam bir masa yanında veya altında Çök-Kapan-Tutun pozisyonu almak hayatta kalma şansını artırır.",
+        "Acil durumlarda cep telefonunu erişilebilir tutmak yakınlarla/kurtarma ekipleriyle iletişim için kritiktir."
+      ],
+      "training_lessons_tr": [
+        "İlk 5-10 saniyede gecikmeden sağlam bir masa altına veya yanına çöküp başı korumak hayati zaman kazandırır.",
+        "Çökme riski olan binalarda bile Çök-Kapan-Tutun hareketi doğrudan ezilme ihtimalini azaltır."
+      ],
+      "telemetry_session_ref": "data/scenarios/telemetry_sessions/eq_real_rumeysa_desk_cover.json",
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "Enkazdan kurtarıldıktan sonra 9 ameliyat geçiren Rümeysa desteksiz adım atmaya başladı",
+        "url": "https://www.aa.com.tr/tr/yasam/enkazdan-kurtarildiktan-sonra-9-ameliyat-geciren-rumeysa-desteksiz-adim-atmaya-basladi/3155524",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "eq_real_02_adnan_korkut",
+      "scenario": "earthquake",
+      "topic": "earthquake",
+      "title": "6 Şubat Gaziantep: İlk Sarsıntıyı Üşüme Sanma (Gecikmiş Tepki) ve Enkazda Karanlık Yönetimi",
+      "event_name": "6 Şubat 2023 Kahramanmaraş Depremleri (M7.7)",
+      "event_date": "2023-02-06",
+      "location": "Gaziantep, Türkiye (Şehitkamil, Gölgeler Apartmanı)",
+      "setting": "yatak_odasi_gece",
+      "narrator": "Muhammed Adnan Korkut (17)",
+      "survivor_testimony_summary": "Eskişehirspor transfer görüşmesi heyecanıyla geç uyuyan 17 yaşındaki Muhammed Adnan Korkut, ilk hafif titremeyi üşüme sandı. Annesi kendisini uyandırıp evden çıkabildi ancak Adnan içeride kaldı ve kısa süre sonra bina çöktü. Karanlıkta başının altında yastık, üstünde yorganla kaldı; yakındaki kalorifer peteğinden ısınıp cam kırıklarıyla koltuğu yırtarak telefonuna ulaştı. Şebeke çekmeyince uyumamak için telefonuna 25 dakikalık alarmlar kurdu, ışığını idareli kullandı, enkaz üstü sesleri duyunca taşla engelleri kırarak ses verdi ve 96. saatte sağ çıkarıldı.",
+      "verified_quotes": [
+        "Bir titreme geldi, 'Üşüyor muyum?' diye düşündüm, o titreme de depremin titremesiymiş. Bir anda aşağı çöktük. Karanlıktı, göremiyordum, kafamın altında yastık, üstümde yorgan vardı.",
+        "Koltuğu cam kırıklarıyla yırttım ve telefonuma ulaştım. Şebeke çekmiyordu... Sürekli yatmadım 25 dakikada bir kalktım. Uyumamak için telefonun saatini kurdum, ışığını kullandım ve şarjı bitti."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "onset",
+          "action": "İlk hafif sarsıntıyı (P dalgası / başlangıç titremesi) üşüme zannederek hemen pozisyon almadı (normalcy bias).",
+          "outcome_effect": "risk"
+        },
+        {
+          "step": 2,
+          "phase": "impact",
+          "action": "Saniyeler içinde bina çöktü; yastık ve yorgan darbeden kısmi koruma sağladı.",
+          "outcome_effect": "survival_adaptation"
+        },
+        {
+          "step": 3,
+          "phase": "post_impact",
+          "action": "Karanlıkta cam kırıkları riskine rağmen telefonuna ulaştı, 25 dakikalık alarmla bilincini açık tuttu ve ses vererek 96. saatte kurtarıldı.",
+          "outcome_effect": "survival_adaptation"
+        }
+      ],
+      "dag_actions_observed": [
+        "DROP_COVER_HOLD"
+      ],
+      "critical_errors_or_hazards": [
+        "İlk hafif titremeyi tehlike olarak algılamamak (normalleşme yanlılığı) Çök-Kapan-Tutun tepkisini kritik saniyeler boyunca geciktirdi.",
+        "Karanlıkta kırık cam parçaları ciddi yaralanma tehlikesi oluşturdu.",
+        "Afet çantasında fener, düdük ve powerbank bulunmaması telefon bataryasının tükenmesine yol açtı."
+      ],
+      "afad_rules_alignment": [
+        "Deprem belirtisi hissedildiği anda tereddüt etmeden Çök-Kapan-Tutun hareketi başlatılmalıdır.",
+        "Yatak yanında fener, düdük, sağlam ayakkabı ve su bulundurulması (İlk 72 Saat Rehberi) karanlık ve kırık cam riskini azaltır."
+      ],
+      "training_lessons_tr": [
+        "Hafif ilk sarsıntı hissedildiğinde beklemek veya 'geçer' diye düşünmek yerine derhal koruyucu pozisyona geçilmelidir.",
+        "Telefon ışığı ve bataryası yalnızca kritik iletişim ve yön bulma anlarında tasarruflu kullanılmalıdır."
+      ],
+      "telemetry_session_ref": null,
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "Genç depremzede futbolcudan 96 saat sonra 'hayata ikinci imza'",
+        "url": "https://www.aa.com.tr/tr/asrin-felaketi/genc-depremzede-futbolcudan-96-saat-sonra-hayata-ikinci-imza/2814653",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "eq_real_03_huseyin_berber",
+      "scenario": "earthquake",
+      "topic": "first_aid",
+      "title": "6 Şubat Antakya: Çıkışa Yetişemeyince Yere Çökme, Ses Tasarrufu ve Yatak Başı Su/İlaç",
+      "event_name": "6 Şubat 2023 Kahramanmaraş Depremleri",
+      "event_date": "2023-02-06",
+      "location": "Hatay, Türkiye (Antakya, Cebrail Mahallesi, 15 katlı Eser Apartmanı zemin kat)",
+      "setting": "apartman_zemin_kat",
+      "narrator": "Hüseyin Berber (basında 62/67 yaş)",
+      "survivor_testimony_summary": "Antakya'daki 15 katlı Eser Apartmanı'nın zemin katında yaşayan Hüseyin Berber, deprem başladığında ayağa kalktı; çocukları evden çıkabildi ancak kendisi çıkışa ulaşamadan yere çöktü ve yıkılan duvar ile mobilya boşluğu arasında kaldı. Üzerine bir kilim örterek soğuktan korundu. Diyabet hastası olan Berber, şans eseri yakınına düşen bir şişe su ve ilaçları ile hayatta kaldı; sürekli bağırdığı için sesi kısılıp boğazı şişti. Ekiplerin tavanı delmesiyle 183–185 saat sonra sağ çıkarıldı.",
+      "verified_quotes": [
+        "Deprem olduğum zaman hemen ayağa kalktım. Çocuklarım evden çıktı, ama ben çıkamadım. O an yere çöktüm, duvar yıkıldı ve ben o arada kaldım. Üstüme bir kilim aldım.",
+        "Yattığım yerde bir şişe su ve ilaçlarım vardı. Şans eseri onların hepsi yanıma düştü. Onları içtim... Kurtarma ekipleri tavana vura vura olduğum yeri deldi."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "onset",
+          "action": "Deprem başlayınca ayağa kalkıp dışarı çıkmaya yöneldi ancak çıkışı tamamlayamadan yere çöktü.",
+          "outcome_effect": "risk"
+        },
+        {
+          "step": 2,
+          "phase": "impact",
+          "action": "Yere çöktüğü noktada yıkılan duvar ve eşya boşluğu arasında sıkışmadan kurtuldu, üzerine kilim alarak hipotermiye karşı korundu.",
+          "outcome_effect": "survival_adaptation"
+        },
+        {
+          "step": 3,
+          "phase": "post_impact",
+          "action": "Yakınına düşen su ve diyabet ilaçlarıyla hayatta kaldı; uzun süre bağırması ses kısıklığına yol açtı, 183-185 saat sonra kurtarıldı.",
+          "outcome_effect": "survival_adaptation"
+        }
+      ],
+      "dag_actions_observed": [
+        "DROP_COVER_HOLD"
+      ],
+      "critical_errors_or_hazards": [
+        "Sarsıntı sırasında ayakta hareket etmeye çalışmak düşen yapısal parçalarla yaralanma riskini artırır.",
+        "Sürekli bağırmak oksijeni ve enerjiyi hızla tüketir; AFAD enkazda sert cisimlere vurmayı ve düdük kullanmayı önerir.",
+        "Kronik hastalar için su ve düzenli ilaçların afet çantasında veya yatak başında sabitlenmiş olması hayati önem taşır."
+      ],
+      "afad_rules_alignment": [
+        "AFAD İlk 72 Saat Rehberi: Kronik hastalığı olan bireyler en az 72 saatlik ilaç ve içme suyunu acil durum çantasında hazır tutmalıdır.",
+        "AFAD Enkazda Arama ve Kurtarma Rehberi: Enkaz altında sürekli bağırmak yerine ses duyulduğunda vurma veya düdükle işaret vermek oksijen ve enerjiyi korur."
+      ],
+      "training_lessons_tr": [
+        "Sarsıntı anında çıkışa koşmak yerine hemen yere çöküp kapanmak yaşam alanı şansını artırır.",
+        "Afet çantasında içme suyu, düzenli ilaçlar, termal battaniye ve düdük bulunması kritik fark yaratır."
+      ],
+      "telemetry_session_ref": null,
+      "source": {
+        "publisher": "Hürriyet / İHA",
+        "title": "Antakya'da enkaz altında 183 saati anlattı",
+        "url": "https://www.hurriyet.com.tr/gundem/antakyada-enkaz-altinda-183-saati-anlatti-42220679",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "eq_real_04_mete_deniz",
+      "scenario": "earthquake",
+      "topic": "evacuation",
+      "title": "23 Ekim 2011 Van Erciş: Sarsıntı Anında Ayağa Kalkıp Çıkışa Yönelme Hatası ve Ayakla Vurarak İşaret Verme",
+      "event_name": "23 Ekim 2011 Van Depremi (M7.2)",
+      "event_date": "2011-10-23",
+      "location": "Van, Türkiye (Erciş, Erişen Apartmanı 7. kat & ilçe merkezi)",
+      "setting": "apartman_7_kat_ve_dukkan",
+      "narrator": "Mete Deniz (28, sınıf öğretmeni) & Rıdvan Işık (21)",
+      "survivor_testimony_summary": "Erciş'teki Erişen Apartmanı'nın 7. katında uyuyan öğretmen Mete Deniz, sarsıntıyla ayağa kalkıp dışarı kaçmak için döndüğü anda başına beton parçaları düştü. Yüzüstü, başı iki kolunun arasında ve başında cam parçalarıyla dar bir boşluğa sıkıştı; hareket etmenin yaralanmayı artıracağını fark edip sabit kaldı. Dışarıdan 'Kimse var mı?' sesini duyduğunda eli hareket etmediği için ayaklarıyla tahta parçalarına vurarak sesini duyurdu ve 11 saat sonra kurtarıldı. Aynı haberdeki Rıdvan Işık da dükkanında sallantıyla dışarı koşmaya çalışırken başına cisim düşmesi sonucu yere çöktüğünü ve 15 saat sonra kurtarıldığını aktardı.",
+      "verified_quotes": [
+        "Erişen Apartmanı'nın 7. katında kalıyorduk. Deprem sırasında uyuyordum. Sarsıntıdan sonra ayağa kalktım. Dışarı kaçmak için ya da ne olduğunu algılamak için etrafımda dönmeye çalıştım. O anda kafama beton parçaları düştü, çok kötü bir yere sıkışmıştım.",
+        "Başım iki kolumun arasında yüzüstü bir pozisyonda yer almıştım... Kafamda cam parçaları vardı. Hareket etseydim daha kötü sonuç verebilirdi... Tahta parçaları vardı. Ayaklarımla onlara ısrarla parçalanma pahasına olsa da vurdum. Beni duydular."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "onset",
+          "action": "Sarsıntı sırasında yataktan kalktı ve dışarı kaçmak için ayakta yönelmeye çalıştı.",
+          "outcome_effect": "critical_error"
+        },
+        {
+          "step": 2,
+          "phase": "impact",
+          "action": "Ayakta iken başına beton ve cam parçaları düştü; başı iki kolu arasına denk gelecek şekilde sıkıştı.",
+          "outcome_effect": "risk"
+        },
+        {
+          "step": 3,
+          "phase": "post_impact",
+          "action": "Cam parçalarına karşı gereksiz hareketten kaçındı, dış ses duyulunca elini kullanamadığı için ayaklarıyla tahtaya vurarak 11 saat sonra kurtarıldı.",
+          "outcome_effect": "survival_adaptation"
+        }
+      ],
+      "dag_actions_observed": [
+        "EVACUATE_EXIT (erroneously attempted during shaking)"
+      ],
+      "critical_errors_or_hazards": [
+        "KRİTİK HATA: Sarsıntı sürerken ayağa kalkıp dışarı kaçmaya çalışmak baş ve vücut travmasına doğrudan yol açtı.",
+        "7. katta sarsıntı devam ederken merdivene/çıkışa koşmak en yüksek ölüm ve yaralanma nedenlerinden biridir."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Deprem Protokolü: Sarsıntı bitene kadar kesinlikle ayağa kalkıp çıkış kapısına veya merdivenlere koşulmaz; Çök-Kapan-Tutun uygulanır.",
+        "AFAD Arama-Kurtarma: Enkazda el veya ayakla sert yüzeylere ritmik vurma kurtarma ekiplerinin yer tespiti yapmasını sağlar."
+      ],
+      "training_lessons_tr": [
+        "Sarsıntı anında 'dışarı kaçma' dürtüsünü bastırmak ve yatak/masa yanında başı kollarla korumak zorunludur.",
+        "LUNA simülasyonundaki sarsıntı bitmeden kapıyı açma (-25 kritik hata) kuralının gerçek hayattaki somut karşılığıdır."
+      ],
+      "telemetry_session_ref": "data/scenarios/telemetry_sessions/eq_real_mete_deniz_premature_exit.json",
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "Deprem anını AA'ya anlattılar",
+        "url": "https://www.aa.com.tr/tr/yasam/deprem-anini-aaya-anlattilar/404596",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "eq_real_05_ertan_ozdemir",
+      "scenario": "earthquake",
+      "topic": "preparedness",
+      "title": "17 Ağustos 1999 Gölcük: Sabitlenmemiş Televizyonun Düşmesi ve Engelli Bireyin Sarsıntı Sonrası Tahliyesi",
+      "event_name": "17 Ağustos 1999 Marmara Depremi (M7.4, 03:02)",
+      "event_date": "1999-08-17",
+      "location": "Kocaeli, Türkiye (Gölcük, 5. kat apartman dairesi)",
+      "setting": "apartman_5_kat_gece",
+      "narrator": "Ertan Özdemir (50, %94 bedensel engelli) & Emel Özdemir",
+      "survivor_testimony_summary": "Gece 03.02'de Gölcük'teki 5 katlı binanın 5. katında ablasıyla uykuda yakalanan bedensel engelli Ertan Özdemir, yataktan kalktığında sabitlenmemiş televizyonun hemen ayağının dibine düştüğünü gördü. Apartman yıkılmadan şiddetli salınımı atlattıktan sonra, ev halkı ve 3-5 komşunun yardımıyla bir çarşaf içine alınarak 5. kattan güvenli biçimde aşağı indirildi ve artçı sarsıntılara karşı dışarıda beklediler.",
+      "verified_quotes": [
+        "Gece 03.02'de bir sarsıntı oldu. Yataktan kalktım. Televizyon ayağımın dibine düşmüş. Ablam da içeride yatıyordu. Hemen ablamı çağırdım. 'Ne oldu abla?' dedim. 'Deprem oluyor.' dedi.",
+        "Evimiz 5. kattaydı. Apartman yıkılmadı. 5. kattan çıktım. Ev halkı bana yardım etti, beni dışarı çıkarttı. 3-5 kişi geldi bir çarşafa koydular beni, indik."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "onset",
+          "action": "Gece 03.02'de sarsıntıyla uyandı; sabitlenmemiş televizyon hemen ayağının dibine devrildi.",
+          "outcome_effect": "risk"
+        },
+        {
+          "step": 2,
+          "phase": "shaking",
+          "action": "Bina yıkılmadı; ablasıyla iletişim kurarak sarsıntının geçmesini bekledi.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 3,
+          "phase": "evacuation",
+          "action": "Sarsıntı durduktan sonra aile ve komşuların desteğiyle (çarşafla taşıma) merdivenlerden aşağı indirildi ve açık alana geçildi.",
+          "outcome_effect": "protective"
+        }
+      ],
+      "dag_actions_observed": [
+        "SHAKING_STOPPED",
+        "EVACUATE_EXIT"
+      ],
+      "critical_errors_or_hazards": [
+        "Yapısal olmayan tehlike: Sabitlenmemiş televizyon doğrudan yatak/ayak dibine devrilerek ciddi yaralanma riski yarattı.",
+        "Hareket kısıtlılığı veya engelliliği bulunan bireyler için önceden planlanmış komşu/aile tahliye planının önemi."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Yapısal Olmayan Risklerin Azaltılması: Televizyon, monitör, dolap ve kitaplıklar L-profil veya güvenlik kayışıyla sabitlenmelidir.",
+        "AFAD Aile Afet Planı: Özel gereksinimli bireyler için sarsıntı sonrası güvenli taşıma ve tahliye planı önceden belirlenmelidir."
+      ],
+      "training_lessons_tr": [
+        "Bina yıkılmasa bile sabitlenmemiş TV ve dolaplar ölümcül yaralanmalara yol açabilir.",
+        "Tahliye yalnızca sarsıntı tamamen durduktan sonra, yardımlaşma ve güvenli taşıma yöntemleriyle yapılmalıdır."
+      ],
+      "telemetry_session_ref": "data/scenarios/telemetry_sessions/eq_real_ertan_ozdemir_post_quake.json",
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "Marmara Depremi'nin izlerini silen engelli vatandaş Konya'da hayata tutundu",
+        "url": "https://www.aa.com.tr/tr/yasam/marmara-depreminin-izlerini-silen-engelli-vatandas-konyada-hayata-tutundu/1943559",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "eq_real_06_yalcin_tore",
+      "scenario": "earthquake",
+      "topic": "earthquake",
+      "title": "17 Ağustos 1999 Yalova: Gece Yataktan Fırlama ve Çöken Yatakhane Tavanı Altında Mahsur Kalma",
+      "event_name": "17 Ağustos 1999 Marmara Depremi (M7.4, 03:02)",
+      "event_date": "1999-08-17",
+      "location": "Yalova, Türkiye (Vatan Caddesi, 5 katlı apartman 3. kat)",
+      "setting": "yatak_odasi_gece",
+      "narrator": "Yalçın Töre & Yasemin Töre",
+      "survivor_testimony_summary": "Yalova'da 5 katlı apartmanın 3. katında gece uykuda yakalanan Yalçın Töre ve eşi, şiddetli sarsıntıyla yataktan fırladıkları anda tavan tamamen üzerlerine çöktü. Yüzüstü dönen çift, karanlıkta sırtlarındaki tavan lambasını hissedince binanın yıkıldığını anladı; hareket ve sürünme alanı kalmadığı için 9 saat boyunca komşu binalardan kurtulan vatandaşların yardımıyla çıkarılana kadar hareketsiz beklediler (5 yaşındaki oğulları yaşamını yitirdi).",
+      "verified_quotes": [
+        "Sarsıntıyla yataktan fırladım. Hiçbir şey yapamadık. Yatağın üstünde o anda ne olduysa sırtımda bir ağırlık hissettim. Biz yüzüstü dönmüşüz, tavan tamamen üstümüze çökmüş.",
+        "Yürümeye çalıştım, yürüyemedim. Sürünmeye çalıştım. Önüne bir şey çıkıyor. O yana bu yana dört tarafa döndük, hiçbir şekilde hareket edemedik. Öyle kaldık."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "onset",
+          "action": "Gece şiddetli sarsıntıyla yataktan fırladılar ancak karanlıkta yön tayini yapamadan tavan çöktü.",
+          "outcome_effect": "risk"
+        },
+        {
+          "step": 2,
+          "phase": "impact",
+          "action": "Yüzüstü pozisyonda tavan ağırlığı altında sıkıştılar; sürünme veya ilerleme imkanı tamamen kapandı.",
+          "outcome_effect": "survival_adaptation"
+        },
+        {
+          "step": 3,
+          "phase": "post_impact",
+          "action": "Seslerinin duyulmaması üzerine çevre binalardaki sağ kurtulanların arama çabasıyla 9 saat sonra çıkarıldılar.",
+          "outcome_effect": "survival_adaptation"
+        }
+      ],
+      "dag_actions_observed": [],
+      "critical_errors_or_hazards": [
+        "Gece uykudan uyanıldığında karanlıkta ayakta fırlamak yerine yatağın yanına yuvarlanarak/çökerek başı yastık veya kollarla korumak gerekir.",
+        "Tavan lambası ve ağır üst yapı elemanlarının yatak üstüne düşme riski."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Deprem Anı Eğitimi: Gece yataktayken deprem olursa yatağın yanına cenin pozisyonunda inerek başı yastık ve kollarla korumak tavsiye edilir.",
+        "AFAD Yapısal Olmayan Riskler: Yatak başı ve üstündeki ağır avize/raf riskleri önceden azaltılmalıdır."
+      ],
+      "training_lessons_tr": [
+        "Uykudan sarsıntıyla uyanıldığında refleksle yatak üstünde doğrulmak yerine yan tarafa çöküp başı korumak gerekir.",
+        "Karanlık ve şok anında önceden ezberlenmiş güvenli alan konumu hayat kurtarır."
+      ],
+      "telemetry_session_ref": null,
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "Sünnetinden iki gün sonra depremde kaybettikleri çocuklarının acısını yaşıyorlar",
+        "url": "https://www.aa.com.tr/tr/gundem/sunnetinden-iki-gun-sonra-depremde-kaybettikleri-cocuklarinin-acisini-yasiyorlar/2334451",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "eq_real_07_inci_okan",
+      "scenario": "earthquake",
+      "topic": "first_aid",
+      "title": "30 Ekim 2020 İzmir Rıza Bey Apartmanı: Şarj Bitmeden Hızlı İletişim ve Enkazda Sakin Kalma",
+      "event_name": "30 Ekim 2020 İzmir Seferihisar/Bayraklı Depremi (M6.6)",
+      "event_date": "2020-10-30",
+      "location": "İzmir, Türkiye (Bayraklı, Rıza Bey Apartmanı)",
+      "setting": "apartman_gunduz",
+      "narrator": "İnci Okan (16, konservatuvar öğrencisi)",
+      "survivor_testimony_summary": "İzmir Bayraklı'daki Rıza Bey Apartmanı enkazında kalan 16 yaşındaki İnci Okan, bacaklarının üzerine moloz yığılması sonucu hareket edemedi ve ortam tamamen karardı. İlk şoku atlattıktan hemen sonra telefonuyla ailesine ve arkadaşlarına durumunu bildirdi; ardından şarjı bitince dışarıyla iletişimi kesildi. Köpeği Fıstık'ı koruma motivasyonuna odaklanarak paniklemedi, enerji ve acıyı yönetebilmek için uyuyarak 17 saat bekledi ve sağ kurtarıldı.",
+      "verified_quotes": [
+        "Önce şok yaşadım. Ne yapacağımı bilemedim. Etrafıma baktım karanlıktı, hiçbir şey göremedim. Telefonla aileme, arkadaşlarıma ulaştım. Ardından şarjım bitti, dışarısı ile iletişimim kesildi.",
+        "Köpeğim Fıstık yanımdaydı. O benim için bir dayanaktı. Ondan güç aldım... Bacaklarımdaki molozlar canımı yaktığı için uyumasam o 17 saat geçmeyecekti."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "post_impact",
+          "action": "Enkaz altında karanlıkta ilk şoku atlatıp bataryası tükenmeden ailesine konum/durum bilgisi iletti.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 2,
+          "phase": "waiting",
+          "action": "İletişim kesildikten sonra paniğe kapılmadan sakin kaldı, enerjisini korumak için uyuyarak 17 saat kurtarılmayı bekledi.",
+          "outcome_effect": "survival_adaptation"
+        }
+      ],
+      "dag_actions_observed": [],
+      "critical_errors_or_hazards": [
+        "Enkaz altında telefon bataryasının hızla tükenmesi iletişimi kesti.",
+        "Moloz altında uzun süre bacak baskısı (crush sendromu / ödem riski) tıbbi aciliyet oluşturdu."
+      ],
+      "afad_rules_alignment": [
+        "AFAD İlk 72 Saat Rehberi: Afet anında telefonlar kısa ve öz bilgilendirme için kullanılmalı, güç tasarrufu modu açılmalıdır.",
+        "AFAD Enkazda Hayatta Kalma: Sakin kalarak enerji tüketimini ve oksijen kullanımını minimumda tutmak kurtarma süresince hayati önem taşır."
+      ],
+      "training_lessons_tr": [
+        "Acil durumda ilk arama kısa tutulmalı (konum ve sağlık durumu) ve cihaz pil tasarrufuna alınmalıdır.",
+        "Debriefing ve psikolojik dayanıklılık modüllerinde panik kontrolü ve enerji koruma vurgulanmalıdır."
+      ],
+      "telemetry_session_ref": null,
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "17 saat sonra enkazdan çıkarılan İnci Okan 'mutluluğunu' kemanıyla anlatıyor",
+        "url": "https://www.aa.com.tr/tr/yasam/izmir-depreminde-17-saat-sonra-enkazdan-cikarilan-inci-okan-mutlulugunu-kemaniyla-anlatiyor/2120206",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "eq_real_08_kazuko_maruyama",
+      "scenario": "earthquake",
+      "topic": "evacuation",
+      "title": "11 Mart 2011 Yokohama 36. Kat Ofis: Masa Altına Girme, Devrilen Dolaplar ve Asansörsüz Merdiven",
+      "event_name": "11 Mart 2011 Büyük Doğu Japonya Depremi (M9.0, 14:46)",
+      "event_date": "2011-03-11",
+      "location": "Yokohama, Japonya (36 katlı ofis binası, 36. kat)",
+      "setting": "yuksek_kat_ofis",
+      "narrator": "Kazuko Maruyama (Yönetici Asistanı)",
+      "survivor_testimony_summary": "Yokohama'da 36 katlı ofis binasının 36. katında masasında çalışırken uzun dalga hareketini önce baş dönmesi sanan Kazuko Maruyama, şiddetli sallantı artınca çalışma arkadaşlarıyla birlikte masanın altına girdi. Güvenlik monitörünün sallandığını, servis arabalarının kaydığını ve sadece zemine sabitlenip tavana sabitlenmemiş 3 çekmeceli yatay dolabın arkadaşının masasına devrildiğini gördü. Sarsıntı durunca çanta ve telefonlarını alıp güvenli alana geçtiler; cep telefonları şebeke yoğunluğundan çalışmayınca sabit hatla ailesine ulaştı, asansörler durduğu için merdivenler kullanıldı ve 30 dakika sonraki artçı öncesi düşebilecek ağır eşyaları indirdi.",
+      "verified_quotes": [
+        "Soon, the movements grew bigger like a pirate ship ride in an amusement park and we jumped under the desk. I saw a security monitor was shaking on the cabinet and heard kitchen carts sliding from side to side in the pantry.",
+        "A horizontal cabinet with three drawers fell down on my colleague's desk and it made her scream... Since elevators were not working, attendees of the meeting from lower floors had to use stairs to go to a conference room."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "onset",
+          "action": "İlk yavaş salınımı baş dönmesi zannederek kısa süre çalışmaya devam etti, ardından sallantı şiddetlenince hemen masanın altına girdi.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 2,
+          "phase": "shaking",
+          "action": "Sadece zemine sabitlenip üstten sabitlenmeyen dolap devrildi, monitörler sallandı ve eşyalar kaydı; çalışanlar masa altında korundu.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 3,
+          "phase": "post_shaking",
+          "action": "Sarsıntı bitince çanta/telefon alındı, asansörler yerine merdiven kullanıldı ve artçı sarsıntı öncesi yüksekteki ağır nesneler aşağı indirildi.",
+          "outcome_effect": "protective"
+        }
+      ],
+      "dag_actions_observed": [
+        "MOVE_AWAY_FROM_WINDOW",
+        "DROP_COVER_HOLD",
+        "SHAKING_STOPPED",
+        "CHECK_HAZARDS",
+        "GRAB_EMERGENCY_BAG",
+        "EVACUATE_EXIT"
+      ],
+      "critical_errors_or_hazards": [
+        "Yalnızca zemine sabitlenen ancak tavana/duvara sabitlenmeyen ofis dolapları şiddetli salınımda devrildi.",
+        "Cep telefonu hatları anında kilitlendi; alternatif iletişim (sabit hat/SMS/acil durum noktası) gerekti.",
+        "Deprem sonrası asansörler güvenlik nedeniyle devre dışı kaldı."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Deprem ve Yapısal Olmayan Riskler: Yüksek dolaplar mutlaka üstten duvara sabitlenmelidir; sarsıntıda masa altına Çök-Kapan-Tutun yapılmalıdır.",
+        "AFAD Tahliye: Deprem sonrası kesinlikle asansör kullanılmaz, merdivenle tahliye olunur ve artçılara karşı düşebilecek eşyalar kontrol edilir."
+      ],
+      "training_lessons_tr": [
+        "LUNA 3D sahnesindeki titreyen monitör ve sallanan kitaplık/dolap objelerinin gerçek ofis deneyimindeki birebir karşılığıdır.",
+        "Sarsıntı bitene kadar masa altında bekleyip sonrasında tehlike kontrolü ve merdivenle tahliye tam puan davranışıdır."
+      ],
+      "telemetry_session_ref": "data/scenarios/telemetry_sessions/eq_real_kazuko_office_evac.json",
+      "source": {
+        "publisher": "Executive Support Magazine",
+        "title": "Earthquake in Japan – A Personal Account",
+        "url": "https://executivesupportmagazine.com/earthquake-in-japan-a-personal-account/",
+        "language": "en",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "eq_real_09_laura_mccamy",
+      "scenario": "earthquake",
+      "topic": "evacuation",
+      "title": "17 Ekim 1989 San Francisco Loma Prieta: Masa Altı Koruması, Devrilme Riskli Raflar ve Elektrik Kesintisinde Tahliye",
+      "event_name": "17 Ekim 1989 Loma Prieta Depremi (M6.9, 17:04)",
+      "event_date": "1989-10-17",
+      "location": "San Francisco, ABD (Financial District, Sansome St, 5. kat ofis)",
+      "setting": "ofis_5_kat",
+      "narrator": "Laura McCamy (Hukuk bürosu çalışanı)",
+      "survivor_testimony_summary": "San Francisco'daki 5. kat ofisinde çalışırken deprem güvenlik eğitimini hatırlayan Laura McCamy, sarsıntı hafif başlar başlamaz masasının altına süründü. İlk anda kendini tuhaf hissetse de sarsıntı şiddetlenince bilgisayar güç ışığı söndü, arkasındaki yüksek metal raflardan kutular yere döküldü ve rafların devrilme tehlikesi oluştu. Patronu kapı eşiğinde dururken, Laura masanın altında kalarak korundu. Sarsıntı bitip elektrik kesilince iki iş arkadaşıyla merdivenden dikkatlice indiler; eve döndüğünde binanın kayması nedeniyle kapı kilidinin (deadbolt) sıkıştığını gördü ve artçılara karşı gece salondaki büyük masanın altında uyudular.",
+      "verified_quotes": [
+        "When the tremors started, I crawled under my desk... Still, I felt silly under the desk at first, because the quake began with just a gentle rocking. But it kept going and kept getting stronger.",
+        "Empty boxes fell off the tall metal shelving behind my desk and tumbled to the floor. I started to worry that the heavy shelves would fall over onto the desk. Suddenly, crawling under my desk didn't seem like such a bad idea.",
+        "My two coworkers and I cautiously made our way down the stairs... the earthquake had caused the building to shift and the deadbolt was now stuck."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "onset",
+          "action": "Hafif başlangıç salınımını küçümsemeden öğrendiği güvenlik protokolü gereği hemen masanın altına girdi.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 2,
+          "phase": "shaking",
+          "action": "Yüksek metal raflardan kutular düşerken masa altında kalarak başını ve gövdesini korudu (kapı eşiğinde duran patronuyla tezat).",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 3,
+          "phase": "evacuation",
+          "action": "Sarsıntı bitip elektrikler kesildikten sonra merdivenden dikkatle indi; evde kaymadan ötürü sıkışan kapı riskiyle karşılaştı.",
+          "outcome_effect": "protective"
+        }
+      ],
+      "dag_actions_observed": [
+        "DROP_COVER_HOLD",
+        "SHAKING_STOPPED",
+        "EVACUATE_EXIT"
+      ],
+      "critical_errors_or_hazards": [
+        "Kapı eşiğinde durmak modern yapılarda sağlam masa altına girmekten daha güvensizdir (düşen nesneler ve savrulma riski).",
+        "Bina kayması sonucu kapı sürgülerinin sıkışması tahliye yolunu kilitleyebilir."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Deprem Rehberi: Kapı eşiği güvenli alan değildir; sağlam masa/sıra altında veya yanında Çök-Kapan-Tutun yapılmalıdır.",
+        "AFAD Eğitim: Önceden alınan pratik güvenlik eğitimi, ilk saniyedeki çekingenliği yenip doğru refleksi tetikler."
+      ],
+      "training_lessons_tr": [
+        "Depremin ilk saniyesi hafif görünse bile eğitim protokolünü (Çök-Kapan-Tutun) tereddütsüz uygulamak hayat kurtarır.",
+        "Deprem sonrası elektrik kesintisi, toz bulutu ve sıkışan kapılar tahliye sürecinin gerçekçi parçalarıdır."
+      ],
+      "telemetry_session_ref": null,
+      "source": {
+        "publisher": "Business Insider",
+        "title": "I Lived Through the Deadly Bay Area Earthquake 30 Years Ago Today",
+        "url": "https://www.businessinsider.com/san-franciscoo-earthquake-bay-area-loma-prieta-1989-2019-10",
+        "language": "en",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "eq_real_10_fadimana_tolu",
+      "scenario": "earthquake",
+      "topic": "first_aid",
+      "title": "30 Ekim 2020 İzmir: Markette Alışverişte Yakalanma, Yaşam Üçgeni ve Enkazda Panik Yönetimi",
+      "event_name": "30 Ekim 2020 İzmir Seferihisar/Bayraklı Depremi (M6.6)",
+      "event_date": "2020-10-30",
+      "location": "İzmir, Türkiye (Bayraklı, Yılmaz Erbek Apartmanı zemin kat market)",
+      "setting": "market_alisveris_gunduz",
+      "narrator": "Fadimana Tolu (53, emekli Sağlık Meslek Lisesi öğretmeni)",
+      "survivor_testimony_summary": "Askere gidecek oğlu için alışveriş yapmak üzere Yılmaz Erbek Apartmanı'nın zemin katındaki markette bulunan Fadimana Tolu, depremle birlikte marketin çıkış kapısına yakın bir noktada yere savruldu ve tavan üzerine çöktü. Sağlık Meslek Lisesi öğretmeni olması sayesinde bildiği hayatta kalma tekniklerini ve yaşam üçgenini uyguladı; yanında enkaz altında kalan Gülçin ve Hülya adlı iki kadına da panik yapmamaları, oksijeni idareli kullanmaları ve dolaşım için el-ayaklarını oynatmaları yönünde rehberlik etti. Cep telefonu bataryasını idareli kullanarak çocuklarına mesaj yazdı ve telefon ışığıyla AFAD ekiplerine yerini belli ederek 15,5 saat sonra sağ kurtarıldı.",
+      "verified_quotes": [
+        "İsimlerinin Gülçin ve Hülya olduğunu öğrendiğim kadınlara enkaz altında neler yapmaları gerektiğini anlattım. Onlara elini ayağını oynatmalarını söyledim. Enkaz altında panik halinde oldukları için oksijeni idareli kullanmalarını söyledim. Sesleri duymayınca onlara hep seslendim.",
+        "Ekiplerin sesini duyunca, o sözleri aklımda tutarak mesaj yoluyla çocuklarıma yazdım. Cep telefonu ışığımla ekiplere yerimi belli etmeye çalıştım. O sayede kurtarma ekipleri beni 15,5 saatte kurtardılar."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "onset_and_impact",
+          "action": "Market alışverişi sırasında sarsıntıyla çıkışa yakın noktada yere düştü ve yaşam üçgeni boşluğunda kaldı.",
+          "outcome_effect": "survival_adaptation"
+        },
+        {
+          "step": 2,
+          "phase": "entrapment_leadership",
+          "action": "Panikleyen diğer iki kişiye oksijeni idareli kullanma ve uzuvları hareket ettirme yönlendirmesi yaptı.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 3,
+          "phase": "rescue_signaling",
+          "action": "Bataryayı korumak için sesli arama yerine SMS mesajı kullandı ve ekipler yaklaşınca telefon ışığıyla yerini gösterdi.",
+          "outcome_effect": "protective"
+        }
+      ],
+      "dag_actions_observed": [
+        "DROP_COVER_HOLD"
+      ],
+      "critical_errors_or_hazards": [
+        "Market ve zemin kat ticari alanlarda yüksek raflar, cam vitrinler ve zemin kat yumuşak kat/kolon riskleri bulunur.",
+        "Enkaz altında panik ve sürekli bağırma oksijeni hızla tüketir."
+      ],
+      "afad_rules_alignment": [
+        "AFAD İlk 72 Saat Rehberi: Afet sonrası telefon hatlarını meşgul etmemek ve bataryayı korumak için SMS tercih edilmelidir.",
+        "AFAD Kalabalık Alan Kuralları: Market ve AVM'lerde raflardan uzaklaşıp sağlam tezgah/kolon yanında Çök-Kapan-Tutun uygulanmalıdır."
+      ],
+      "training_lessons_tr": [
+        "Alışveriş gibi günlük anlarda yakalanıldığında panik yerine sakin oksijen yönetimi ve SMS/ışık ile yer bildirimi hayati önem taşır.",
+        "Eğitimli bir birey kriz anında yanındaki diğer kişilerin de hayatta kalmasını sağlayabilir."
+      ],
+      "telemetry_session_ref": "data/scenarios/telemetry_sessions/eq_real_fadimana_market_triangle.json",
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "Enkaz altında da 'öğretmenlik' yapmış",
+        "url": "https://www.aa.com.tr/tr/turkiye/enkaz-altinda-da-ogretmenlik-yapmis/2032022",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "fire_real_01_guzide_donmez",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "title": "Burdur Apartman Yangını: Yoğun Dumanlı Merdivene Girmeyip Kapı Altını Islak Havluyla Kapatma",
+      "event_name": "Burdur Armağan İlci Mahallesi Apartman Yangını",
+      "event_date": "2025",
+      "location": "Burdur, Türkiye (Armağan İlci Mahallesi, 4 katlı apartman 3. kat)",
+      "setting": "apartman_daire_3_kat",
+      "narrator": "Güzide Dönmez",
+      "survivor_testimony_summary": "Burdur'da 4 katlı bir apartmanın 3. katında yangın çıktığı sırada evinde bulunan Güzide Dönmez, önce dışarıdan duman kokusu alınca yakında ateş yakıldığını sanıp kapı ve pencereleri kapattı. Balkona çıktığında karşı komşuların 'Yangın var, aşağı inin' uyarısıyla durumu anladı. Dış kapıyı açtığında merdiven boşluğunun tamamen siyah dumanla kaplandığını görünce dumana dalmak yerine kapıyı hızla geri kapattı ve kapının altına iki adet ıslak havlu yerleştirdi. İtfaiye ekipleri binada mahsur kalan 6 kişiyi sağ salim kurtardı.",
+      "verified_quotes": [
+        "Dışarıdan duman geldiğini duyduk, duman kokusunu hissettik. Herhalde bir yerde ateş yaktılar diye düşündük, kapı ve pencereleri kapattık. Daha sonra balkona çıktığımda karşı taraftan 'Yangın var, aşağı inin' diye bağırdılar.",
+        "Dış kapıyı açtığımda her tarafın siyah duman olduğunu gördüm. Tekrar kapıyı kapattık. Kapının altına iki tane ıslak havlu koyduk. İtfaiyenin gelip bizi kurtarmasını bekledik."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "detection",
+          "action": "İlk duman kokusunu dış kaynaklı sanıp durumu hemen yangın olarak değerlendirmedi; komşu uyarısıyla fark etti.",
+          "outcome_effect": "risk"
+        },
+        {
+          "step": 2,
+          "phase": "door_check",
+          "action": "Dış kapıyı araladığında merdiven boşluğunda yoğun siyah duman görünce hemen kapıyı geri kapattı.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 3,
+          "phase": "defend_in_place",
+          "action": "Kapının altına iki adet ıslak havlu koyarak duman sızıntısını kesti ve itfaiye gelene kadar içeride bekledi.",
+          "outcome_effect": "protective"
+        }
+      ],
+      "dag_actions_observed": [
+        "CHECK_DOOR_TEMP",
+        "CROUCH_BELOW_SMOKE"
+      ],
+      "critical_errors_or_hazards": [
+        "Yoğun siyah dumanla dolmuş merdiven boşluğuna girmek saniyeler içinde karbonmonoksit zehirlenmesine yol açar.",
+        "Dışarıdan gelen duman kokusunu küçümsemek (normalleşme yanlılığı) tepki süresini geciktirebilir."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Yangın Eğitim Rehberi: Kapı sıcak veya koridor/merdiven yoğun dumanlı ise kapıyı açmayın; kapalı tutup kapı altını ıslak bez/havluyla tıkayın ve balkondan/pencereden yardım bekleyin."
+      ],
+      "training_lessons_tr": [
+        "Tahliye yolu siyah dumanla kaplıysa güvenli oda stratejisi (kapıyı kapat, altını ıslak bezle mühürle, 112'yi bekle) hayat kurtarır.",
+        "Kapı kontrolü yalnızca sıcaklık değil, aralandığında duman yoğunluğu kontrolünü de içerir."
+      ],
+      "telemetry_session_ref": "data/scenarios/telemetry_sessions/fire_real_guzide_defend_in_place.json",
+      "source": {
+        "publisher": "Burdur Yenigün",
+        "title": "Burdur'daki Yangında Mahsur Kalan Kadın O Korku Dolu Anları Anlattı: 'Kapının Altına Islak Havlu Koyup İtfaiyeyi...'",
+        "url": "https://www.burduryenigun.com/burdurdaki-yanginda-mahsur-kalan-kadin-o-korku-dolu-anlari-anlatti-kapinin-altina-islak-havlu-koyup-itfaiyeyi",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "fire_real_02_silverdale_resident",
+      "scenario": "fire",
+      "topic": "fire",
+      "title": "Wellington Apartmanı Sabah Yangını: Kapalı Yatak Odası Kapısı, Sıcak Kapı Testi ve Pencere Kurtuluşu",
+      "event_name": "The Wellington Apartments Konut Yangını",
+      "event_date": "2010",
+      "location": "Silverdale, Washington, ABD (3 katlı apartman 3. kat, 05:30)",
+      "setting": "apartman_yatak_odasi_sabah",
+      "narrator": "Silverdale 3. kat sakini (Theresa MacLennan, Central Kitsap Fire and Rescue aktarımlı resmi vaka)",
+      "survivor_testimony_summary": "Sabah 05:30 sularında çamaşır makinesi üstündeki elektrikli fanın arızalanıp çamaşırları tutuşturmasıyla başlayan apartman yangınında, iki çocuk annesi sakin duman alarmı sesiyle uyandı. Yatak odası kapısı gece boyunca kapalıydı; kapıyı kontrol ettiğinde dokunulmayacak kadar sıcak olduğunu hissetti ve koridorda alev ile duman olduğunu gördü. Kapıyı açıp koridora çıkmak yerine pencereden aşağı yastıklar atarak pencere pervazında tutundu; alt kat komşuları duman alarmını duyup bina yangın ihbar butonunu çekti ve itfaiye birkaç dakika içinde merdivenle kadını sağ kurtardı.",
+      "verified_quotes": [
+        "The resident of the apartment, a mother of two, heard the smoke alarm and went to her bedroom door, which was shut. The door was hot to the touch and the woman saw smoke and flames in the hallway, MacLennan said.",
+        "She then threw pillows out of her bedroom window and climbed outside, holding onto the window sill... The woman's downstairs neighbors heard the smoke alarm, and pulled a fire alarm to summon firefighters."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "alarm",
+          "action": "Gece yatak odası kapısı kapalı uyurken duman alarmı sesiyle uyandı; komşular da bina yangın alarm butonuna bastı.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 2,
+          "phase": "door_check",
+          "action": "Kapıyı açmadan önce dokunduğunda kapının çok sıcak olduğunu tespit etti ve koridordaki alev/dumana açmadı.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 3,
+          "phase": "rescue",
+          "action": "Pencereye yönelip yardım bekledi ve dakikalar içinde gelen itfaiye merdiveniyle sağ kurtarıldı.",
+          "outcome_effect": "protective"
+        }
+      ],
+      "dag_actions_observed": [
+        "TRIGGER_FIRE_ALARM",
+        "CHECK_DOOR_TEMP"
+      ],
+      "critical_errors_or_hazards": [
+        "Arızalı elektrikli cihazın (fan) yanıcı çamaşırların üzerine düşmesi yangını başlattı.",
+        "Sıcak kapıyı açmak odaya ani alev patlaması (flashover) ve zehirli gaz dolmasına neden olurdu."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Yangın Rehberi: Kapalı bir kapıyı açmadan önce elinizin tersiyle kapı yüzeyinin sıcaklığını kontrol edin; sıcaksa kesinlikle açmayın.",
+        "Bina tahliye butonuna basarak tüm sakinleri uyarmak ve 112/itfaiyeyi çağırmak kritik ilk adımdır."
+      ],
+      "training_lessons_tr": [
+        "LUNA simülasyonundaki CHECK_DOOR_TEMP adımının gerçek hayattaki birebir karşılığıdır: Sıcak kapı koridorun kapalı olduğunu gösterir.",
+        "Uyurken oda kapısını kapalı tutmak duman ve ısı bariyeri olarak hayatta kalma süresi kazandırır."
+      ],
+      "telemetry_session_ref": "data/scenarios/telemetry_sessions/fire_real_silverdale_hot_door.json",
+      "source": {
+        "publisher": "Kitsap Sun (Central Kitsap Fire & Rescue açıklaması)",
+        "title": "Woman Escapes CK Apartment Fire Through Third-Story Window",
+        "url": "https://archive.kitsapsun.com/news/local/woman-escapes-ck-apartment-fire-through-third-story-window-ep-421696936-358475211.html",
+        "language": "en",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "fire_real_03_fatih_guller",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "title": "21 Ocak 2025 Kartalkaya Otel Yangını: Eşya Toplamayı Engelleme, Panik Yönetimi ve 11 Kişiyi Tahliye",
+      "event_name": "21 Ocak 2025 Bolu Kartalkaya Grand Kartal Otel Yangını",
+      "event_date": "2025-01-21",
+      "location": "Bolu, Türkiye (Kartalkaya, 10. kat -> 8. kat)",
+      "setting": "cok_katli_otel_koridor",
+      "narrator": "Fatih Güller (67, emekli jimnastik antrenörü)",
+      "survivor_testimony_summary": "Grand Kartal Otel'in 10. katında kalan 67 yaşındaki Fatih Güller, yangın alarmının çalmadığı ve acil çıkış yönlendirme levhalarının görünmediği gecede 'Otel yanıyor, çıkın' sesleriyle uyandı. Yanındakilere 'Kimse yanına hiçbir şey almasın' diyerek eşya toplamayı engelledi. İki kat aşağı indiklerinde 8. katta yoğun duman nedeniyle ilerleyemeyince aydınlık görünen yan pencere odasına insanları sesle yönlendirdi, camları kırıp nefes aldırdı. Panikleyenlere sakin kalma çağrısı yaparak çarşaf ve battaniyeleri düğümledi; önce çocukları, sonra kadınları indirerek 11 kişiyi kurtardı ve en son kendisi indi.",
+      "verified_quotes": [
+        "'Kimse yanına hiçbir şey almasın' dedim. Hiçbir şey almadık ve olduğu gibi çıktık. Gözlüğümü, bir de telefonumu alabilmişim. Koridora çıktık korkunç bir dumanla karşılaştık. Bir kat indik, bir kat daha inebildik. Artık inemeyecektik; çünkü dumanlar her tarafı sarmıştı.",
+        "Oradakilere 'Sakin olursak hepimiz kurtuluruz, sakin olmazsak hepimiz burada kalırız' dedim. Çarşafları birleştirdik ve önce küçük çocukları, sonra kadınları indirdik... Çarşafın ucunu topuz yaptım, onu pencerenin dış menteşeli kısmına sıkıştırdım ve indim."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "alert",
+          "action": "Otomatik alarm çalışmayınca duman kokusu ve bağrışlarla uyandı; eşya toplanmasını hemen yasakladı.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 2,
+          "phase": "blocked_route",
+          "action": "Merdivende 8. kata kadar indikten sonra yoğun dumanla yol kesilince temiz hava ve aydınlık olan yan odaya yöneldi, camı kırıp nefes aldı.",
+          "outcome_effect": "survival_adaptation"
+        },
+        {
+          "step": 3,
+          "phase": "evacuation",
+          "action": "Panik kontrolü sağlayıp önce çocuklar ve kadınlar olmak üzere 11 kişiyi çarşaflarla indirdi.",
+          "outcome_effect": "survival_adaptation"
+        }
+      ],
+      "dag_actions_observed": [
+        "EVACUATE_EXIT"
+      ],
+      "critical_errors_or_hazards": [
+        "Yangın alarmının, duman dedektörlerinin ve acil çıkış aydınlatmalarının çalışmaması erken tahliyeyi engelledi.",
+        "Yüksek katta duman altındaki merdivenden inmeye çalışmak 8. katta ilerlemeyi imkansız kıldı.",
+        "Düğüm/çarşaf gibi doğaçlama yöntemler düşme ve kopma riski taşır (yeğeni düşerek yaralandı); yalnızca kaçış yolu tamamen tıkandığında son çare oldu."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Yangın Eğitimi: Tahliye sırasında kesinlikle eşya/valiz toplamak için vakit kaybedilmez.",
+        "Yangın ihbar sistemi ve acil yönlendirme işaretleri çok katlı yapılarda hayatta kalmanın temel şartıdır."
+      ],
+      "training_lessons_tr": [
+        "Yangında eşya almaya çalışmak ölümcül gecikmeye yol açar; öncelik yalnızca can güvenliğidir.",
+        "Yoğun dumanlı kata doğru inmeye zorlamak yerine dumanın bulunmadığı odaya çekilip pencereden temiz hava almak gerekir."
+      ],
+      "telemetry_session_ref": null,
+      "source": {
+        "publisher": "Sabah / DHA",
+        "title": "Bolu'daki dehşet otelinden 11 kişiyi kurtardı! Canını hiçe saydı: 'En son kendim indim...'",
+        "url": "https://www.sabah.com.tr/galeri/yasam/boludaki-dehset-otelinden-11-kisiyi-kurtardi-canini-hice-saydi-en-son-kendim-indim/8",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "fire_real_04_alper_erken",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "title": "21 Ocak 2025 Kartalkaya (8. Kat Misafir): Merdiven/Asansör Baca Etkisi, Islak Havlu ve Elektrik Kesintisi",
+      "event_name": "21 Ocak 2025 Bolu Kartalkaya Grand Kartal Otel Yangını",
+      "event_date": "2025-01-21",
+      "location": "Bolu, Türkiye (Kartalkaya, 8. kat)",
+      "setting": "cok_katli_otel_8_kat",
+      "narrator": "Alper Erken (49, otel misafiri)",
+      "survivor_testimony_summary": "8. kattaki köşe odasında ailesiyle kalan 49 yaşındaki Alper Erken, bağrışmalarla uyanıp kapıyı açtıktan kısa süre sonra elektriklerin kesildiğini ve elektronik otel kapılarının dışarıdan açılamaz hale geldiğini anlattı. Bina içindeki betonarme yangın merdiveni ile asansör boşluğunun baca etkisi yaparak kapı aralıklarından yoğun zehirli gaz ve duman taşıdığını belirtti. Kilitli koridor camını sehpayla kırdılar; ağızlarını kapatmak ve gaz sızıntısını engellemek için büyük havluları ıslatıp kapının altına yerleştirdiler ve yan binanın alçak çatısına yatak atıp çarşaflarla indiler.",
+      "verified_quotes": [
+        "İçerideki yangın merdiveni var, betonarme bir merdiven. Fakat oradan müthiş derecede gaz geliyordu. Oralar baca etkisi yapmıştı. O kapılar sızdırıyordu, iç yangın merdiveninin kapısından müthiş duman geliyordu. Diğer odalardan da ama en çok asansör tarafından geliyordu.",
+        "Tahliye sırasında havluları ıslatıp insanların ağzına koyduk. Büyük havlularını ıslatıp gaz gelmesin diye kapının altına yerleştirdik... 'Atlama, bak itfaiye geliyor.' dememize rağmen o panikle atladılar ve vefat ettiler."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "hazard_discovery",
+          "action": "Asansör boşluğu ve sızdıran iç merdiven kapılarının baca etkisiyle ölümcül duman taşıdığını gördüler; elektrik kesilince kapılar kilitlendi.",
+          "outcome_effect": "risk"
+        },
+        {
+          "step": 2,
+          "phase": "smoke_sealing",
+          "action": "Islak havluları solunum için ağız/buruna tuttular ve kapı altına ıslak büyük havlular yerleştirip dumanı yavaşlattılar.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 3,
+          "phase": "evacuation",
+          "action": "Panikle yüksekten atlamak yerine yan binanın alçak çatısına doğru çarşaf/yatak desteğiyle tahliye oldular.",
+          "outcome_effect": "survival_adaptation"
+        }
+      ],
+      "dag_actions_observed": [
+        "CROUCH_BELOW_SMOKE",
+        "CHECK_DOOR_TEMP"
+      ],
+      "critical_errors_or_hazards": [
+        "Asansör boşlukları ve sızdıran merdiven şaftları yangında baca gibi çalışarak zehirli dumanı üst katlara taşır.",
+        "Panik halinde yüksek kattan doğrudan atlamak ölümcüldür.",
+        "Elektrikli kilitlerin elektrik kesintisinde kilitli kalması koridora geri dönüşü imkansızlaştırabilir."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Yangın Temel Eğitimi: Asansörler ve baca etkisi yapan şaftlar yangında kesinlikle kullanılmaz.",
+        "Duman sızdıran kapıların altı ıslak havlu/bezle tıkanmalı, panikle pencereden atlanmamalıdır."
+      ],
+      "training_lessons_tr": [
+        "Asansör çevresinin dumanın en yoğun geldiği ölümcül nokta olduğu gerçek tanıklıkla doğrulanmıştır.",
+        "Kapıyı kapalı tutup altını ıslak bezle kapatmak zehirli gazlara karşı kritik zaman kazandırır."
+      ],
+      "telemetry_session_ref": null,
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "Kartalkaya'daki yangından ailesiyle birlikte kurtulan afetzede, yaşadıklarını anlattı",
+        "url": "https://www.aa.com.tr/tr/gundem/kartalkayadaki-yangindan-ailesiyle-birlikte-kurtulan-afetzede-yasadiklarini-anlatti/3461464",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "fire_real_05_umit_gultekin",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "title": "2 Nisan 2024 Gayrettepe Yangını: Yoğun Dumanda Öksürerek ve Sürünerek Çıkış, Mal Kurtarma Tehlikesi",
+      "event_name": "2 Nisan 2024 İstanbul Beşiktaş Gayrettepe Yangını",
+      "event_date": "2024-04-02",
+      "location": "İstanbul, Türkiye (Beşiktaş, Gayrettepe, 16 katlı bina yanı kapalı otopark)",
+      "setting": "kapali_otopark_duman",
+      "narrator": "Ümit Gültekin (görgü tanığı ve kurtulan)",
+      "survivor_testimony_summary": "Gayrettepe'de 29 işçinin hayatını kaybettiği gece kulübü tadilat yangınının bitişiğindeki otoparkta bulunan Ümit Gültekin, kurum araçlarını çıkarmaya gittiklerinde itfaiyenin henüz gelmediğini ve otoparkın tamamen dumanla kaplandığını anlattı. Araçların bir kısmını çıkarmaya çalışırken duman o kadar yoğunlaştı ki ayakta durmak imkansızlaştı; yalnızca öksürerek ve yere yakın sürünerek dışarı çıkabildiklerini, az kalsın içeride mahsur kalacaklarını ifade etti.",
+      "verified_quotes": [
+        "Yangının çıktığı binanın yanındaki otoparkta bizim kurum araçlarımız vardı. Onları çıkarmak için gittiğimizde, daha itfaiye gelmemişti. Otopark tamamen dumanlar altındaydı.",
+        "Kurtarabildiğimiz araçları kurtardık, bazıları içeride kaldı. Yoğun duman etkisiyle öksürerek ve sürünerek çıkabildik otoparktan. Biz de mahsur kalacaktık ama çıkabildik."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "hazard_entry",
+          "action": "Araçları/malları kurtarmak amacıyla yoğun dumanlı kapalı otoparka girdi.",
+          "outcome_effect": "risk"
+        },
+        {
+          "step": 2,
+          "phase": "smoke_escape",
+          "action": "Yoğun zehirli duman yukarıda birikip nefes almayı engelleyince yere eğilerek sürünüp çıkışa ulaştı.",
+          "outcome_effect": "protective"
+        }
+      ],
+      "dag_actions_observed": [
+        "CROUCH_BELOW_SMOKE",
+        "EVACUATE_EXIT"
+      ],
+      "critical_errors_or_hazards": [
+        "Maddi mal/araç kurtarmak için yoğun dumanlı alana girmek veya tahliyeyi geciktirmek mahsur kalma ve karbonmonoksit zehirlenmesi riski doğurur."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Yangın Eğitimi: Duman yukarı yükseldiğinden zemine yakın çömelerek veya sürünerek tahliye olunmalıdır.",
+        "AFAD Kuralı: Mal veya eşya kurtarmak için asla dumanlı ortama girilmez."
+      ],
+      "training_lessons_tr": [
+        "LUNA simülasyonundaki CROUCH_BELOW_SMOKE (duman altında çömelme) kuralının hayatta kalmayı belirlediği somut bir gerçek vakadır.",
+        "Eşya veya araç kurtarma refleksi yangında en tehlikeli gecikme hatalarından biridir."
+      ],
+      "telemetry_session_ref": "data/scenarios/telemetry_sessions/fire_real_umit_crawling_smoke.json",
+      "source": {
+        "publisher": "Mynet / DHA",
+        "title": "Beşiktaş'taki yangın faciasını görgü tanıkları anlattı: 'Otoparktan sürünerek çıktık'",
+        "url": "https://www.mynet.com/haber/amp/besiktas-taki-yangin-faciasini-gorgu-taniklari-anlatti-otoparktan-surunerek-ciktik-110107177296",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "fire_real_06_orhan_coban",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "title": "7 Ocak 2026 Esenyurt İşçi Konteyneri Yangını: Boş Çıkan Yangın Tüpü ve Eşyasız Hızlı Tahliye",
+      "event_name": "7 Ocak 2026 İstanbul Esenyurt İşçi Konteyneri Yangını",
+      "event_date": "2026-01-07",
+      "location": "İstanbul, Türkiye (Esenyurt, Orhangazi Mahallesi, 3 katlı 400 m² işçi konteyneri)",
+      "setting": "cok_katli_barinma_yapisi",
+      "narrator": "Orhan Çoban & Eyüp Yavuz",
+      "survivor_testimony_summary": "Esenyurt'ta 400-600 işçinin kaldığı 3 katlı konteyner yapısında öğle molası bitiminde alt koridora inen Orhan Çoban, bir kapı altından duman çıktığını gördü. Hemen duvardaki yangın söndürme tüpünü alıp müdahale etmek istedi ancak tüpün boş olduğunu fark etti. Elektrik kaçağından başlayıp doğalgaz patlamalarıyla büyüyen yangında işçiler telefon, cüzdan ve kimliklerini içeride bırakarak tüm bina sakinlerini hızla dışarı tahliye etti; can kaybı veya yaralanma yaşanmadı.",
+      "verified_quotes": [
+        "Üçüncü katta kalıyorum, alt koridora indiğimde bir kapıdan duman çıkıyordu. Elime bir tüp aldım, müdahale etmeye çalıştım ama yangın tüpü boştu, boş olduğu için müdahale edemedim.",
+        "Mal kaybımız var, hepimiz mağduruz. Telefonlarımız, elbiselerimiz, kimliklerimiz, cüzdanlarımız hepsi içeride kaldı."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "detection",
+          "action": "Kapı altından sızan dumanı görür görmez yangın tüpüyle başlangıç müdahalesi yapmaya çalıştı.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 2,
+          "phase": "suppression_failed",
+          "action": "Tüpün boş olması nedeniyle müdahale başarısız olunca durumu hemen yetkililere bildirip herkesi uyarmaya geçtiler.",
+          "outcome_effect": "risk"
+        },
+        {
+          "step": 3,
+          "phase": "evacuation",
+          "action": "Telefon, cüzdan ve kimlikleri geride bırakarak 400-600 kişiyi patlamalardan önce dışarı çıkardılar.",
+          "outcome_effect": "protective"
+        }
+      ],
+      "dag_actions_observed": [
+        "TRIGGER_FIRE_ALARM",
+        "USE_EXTINGUISHER",
+        "EVACUATE_EXIT"
+      ],
+      "critical_errors_or_hazards": [
+        "Bakımsız ve boş yangın söndürme tüpleri başlangıç yangınının büyümesini önleme şansını ortadan kaldırdı.",
+        "Doğal gaz ve elektrik kaçağı küçük patlamalara yol açtı."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Yangın Eğitimi: Söndürme tüpü kullanılamıyorsa veya yangın büyüyorsa müdahaleyi hemen bırakıp tüm eşyaları geride bırakarak tahliye olunmalıdır.",
+        "Söndürme tüplerinin manometre/basınç kontrolleri düzenli yapılmalıdır."
+      ],
+      "training_lessons_tr": [
+        "İlk müdahale aracı (tüp) yetersiz kaldığında veya yangın büyüdüğünde vakit kaybetmeden tahliyeye geçmek sıfır can kaybı sağladı.",
+        "Telefon ve cüzdan için geri dönmemek hayat kurtardı."
+      ],
+      "telemetry_session_ref": "data/scenarios/telemetry_sessions/fire_real_orhan_empty_extinguisher.json",
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "Esenyurt'ta işçi konteynerinde çıkan yangın söndürüldü",
+        "url": "https://m.aa.com.tr/tr/gundem/esenyurtta-isci-konteynerinde-cikan-yangin-sonduruldu/3792286",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "fire_real_07_mehmet_donmekli",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "title": "Avcılar Apartman Yangını: Doğalgaz Vanasını Kapatma, Komşuları Uyarma ve Balkondan Merdivenli Kurtuluş",
+      "event_name": "İstanbul Avcılar Merkez Mahallesi Elektrik Kontağı Yangını",
+      "event_date": "2023",
+      "location": "İstanbul, Türkiye (Avcılar, Merkez Mahallesi, 4 katlı apartman 3. kat)",
+      "setting": "apartman_daire_3_kat",
+      "narrator": "Mehmet Dönmekli & Gökhan Alagöz",
+      "survivor_testimony_summary": "İstanbul Avcılar'da 4 katlı bir apartmanın 3. katında elektrik kontağından çıkan yangında merdiven dairesi ve üst katlar kısa sürede yoğun dumanla doldu. Bina sakini Mehmet Dönmekli, duman ve yangını fark eder etmez ilk refleks olarak doğalgaz vanasını kapattı ve üst kattaki eşini dışarı çıkardı. Merdivenlerden inemeyen üst katlardaki 6 bina sakini ise balkonlara çıkarak temiz havada yardım bekledi; itfaiye ekipleri uzattığı merdivenle toplam 7 kişiyi sağ kurtardı.",
+      "verified_quotes": [
+        "Duman ve yangını fark edince hemen doğalgaz vanasını kapattım. Her yer duman doldu. Üst kattaki eşimi dışarı çıkardım. İtfaiye gelip söndürdü."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "hazard_control",
+          "action": "Yangın ve dumanı fark ettiği anda patlama riskini önlemek için doğalgaz vanasını kapattı.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 2,
+          "phase": "alert_and_refuge",
+          "action": "Eşini dışarı çıkardı; merdiven dumanla kapanınca üst kattaki 6 sakin balkona çıkıp itfaiyeyi bekledi.",
+          "outcome_effect": "protective"
+        }
+      ],
+      "dag_actions_observed": [
+        "TRIGGER_FIRE_ALARM",
+        "CHECK_HAZARDS",
+        "EVACUATE_EXIT"
+      ],
+      "critical_errors_or_hazards": [
+        "Elektrik kontağı kaynaklı yangında duman hızla merdiven boşluğunu kapatarak dikey kaçış yolunu tıkadı.",
+        "Gürültü/bağrışları başlangıçta yangın sanmamak (Gökhan Alagöz: dışarıda kavga zannettim) farkındalığı geciktirebilir."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Yangın ve Afet Eğitimi: Doğalgaz vanası güvenli erişilebiliyorsa kapatılmalıdır.",
+        "Merdiven boşluğu dumanlıyken üst katlardan aşağı inmeye çalışmak yerine balkon/pencerede görünür şekilde itfaiye merdiveni beklenmelidir."
+      ],
+      "training_lessons_tr": [
+        "Yangında ikincil patlamaları önlemek için güvenli konumdaysa doğalgaz vanasının kapatılması kritik bir güvenlik adımıdır.",
+        "Dumanlı merdiven boşluğuna girmeyip balkonda görünür halde itfaiye beklemek 6 kişinin hayatını kurtardı."
+      ],
+      "telemetry_session_ref": null,
+      "source": {
+        "publisher": "TRT Haber",
+        "title": "Avcılar'da yangın: Mahsur kalan 7 kişi kurtarıldı",
+        "url": "https://www.trthaber.com/haber/turkiye/avcilarda-yangin-mahsur-kalan-7-kisi-kurtarildi-780214.html",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "fire_real_08_carla_dobbs",
+      "scenario": "fire",
+      "topic": "fire",
+      "title": "Trenton Ev Yangını: Çalışan Duman Dedektörü Sayesinde 2 Dakikada Ailece Hızlı Tahliye",
+      "event_name": "Trenton Konut Yangını (American Red Cross Belgelenmiş Vaka)",
+      "event_date": "2019-10",
+      "location": "Trenton, Missouri, ABD (Bitişik garajlı tek katlı ev)",
+      "setting": "mustakil_ev_aksam",
+      "narrator": "Carla Dobbs & Mariah Tunnell (5)",
+      "survivor_testimony_summary": "Akşam saatlerinde 5 yaşındaki kızı Mariah ve kız kardeşiyle televizyon izleyen Carla Dobbs, evin arka tarafından gelen tiz duman alarmı sesiyle irkildi. İlk saniyede ocakta bir yemeğin yandığını sandı ancak dumanın oturma odasına hızla dolmaya başladığını görünce vakit kaybetmeden çocuğunu ve üç köpeğini alarak hemen evden dışarı çıktı. Bitişik garajdan eve yayılan alevler birkaç dakika içinde tüm evi kül etse de çalışan duman alarmı sayesinde tüm aile sağ kurtuldu.",
+      "verified_quotes": [
+        "I got my three dogs and my little one and we ran out of the house. It really was horrifying. The flames came in pretty fast and we got out in the nick of time.",
+        "I feel so fortunate that we had a smoke alarm that worked and warned us... I really would recommend having a smoke alarm in your home because they save lives — as we found out."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "alarm",
+          "action": "Evin arka bölümündeki duman alarmının tiz uyarısıyla tehlikeyi fark etti (ilk anda ocak sanmasına rağmen hemen kontrol etti).",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 2,
+          "phase": "evacuation",
+          "action": "Dumanı görür görmez eşya toplamadan çocuğuyla birlikte 2 dakikalık kritik pencere içinde dışarı çıktı.",
+          "outcome_effect": "protective"
+        }
+      ],
+      "dag_actions_observed": [
+        "TRIGGER_FIRE_ALARM",
+        "EVACUATE_EXIT"
+      ],
+      "critical_errors_or_hazards": [
+        "Modern ev eşyaları yangının 2 dakika içinde flashover aşamasına ulaşmasına neden olur; eşya almak veya araştırmak için gecikmek ölümcüldür."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Yangın Eğitimi: Ev ve iş yerlerinde çalışır durumda duman dedektörü bulundurulmalı, alarm çaldığında tereddütsüz tahliye başlatılmalıdır."
+      ],
+      "training_lessons_tr": [
+        "Duman alarmı duyulduğunda 'küçük bir şeydir' varsayımını hızla aşıp fiziksel kontrol sonrası derhal tahliyeye geçmek gerekir.",
+        "Red Cross verilerine göre yangın alarmından sonra güvenli kaçış penceresi ortalama yalnızca 2 dakikadır."
+      ],
+      "telemetry_session_ref": null,
+      "source": {
+        "publisher": "American Red Cross",
+        "title": "Smoke Alarm Provided by Red Cross Saves Family in Home Fire",
+        "url": "https://www.redcross.org/local/missouri/about-us/news-and-events/news/smoke-alarm-provided-by-red-cross-saves-family-in-home-fire.html",
+        "language": "en",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "fire_real_09_aladag_students",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "title": "29 Kasım 2016 Adana Aladağ Yurt Yangını: Kesilen Elektrik, Bezle Burun Kapatma ve Kilitli Yangın Çıkışı",
+      "event_name": "29 Kasım 2016 Adana Aladağ Öğrenci Yurdu Yangını",
+      "event_date": "2016-11-29",
+      "location": "Adana, Türkiye (Aladağ)",
+      "setting": "cok_katli_yurt_binasi",
+      "narrator": "B.G. (11), R.İ. (13) & Z.S.D. (13) — Savcılık İfadeleri",
+      "survivor_testimony_summary": "Saat 19.15'te yurdun giriş kapısı ve koltukların tutuşmasıyla başlayan yangında elektrikler kısa sürede kesildi ve merdivenler dumanla doldu. Hayatta kalan öğrenciler B.G., R.İ. ve Z.S.D., öğretmenlerinin telefon ışıklarıyla kendilerini personel odasına aldığını, 112 ve polisi aradıklarını, 'yazmalarınızla burunlarınızı kapatın' uyarısıyla burunlarını kapatıp pencere camlarını kırarak dışarıdan nefes almaya çalıştıklarını anlattı. Komşuların pencereye dayadığı merdivenle yaklaşık 6 dakika içinde kurtuldular; ifadelerde 3. kattaki yangın merdiveni kapısının kullanılamaz/kilitli olduğu ve üst kata arkadaşlarını çağırmaya çıkan öğrencilerin geri dönemediği yer aldı.",
+      "verified_quotes": [
+        "Hocalarımızın çıktığı odaya girerek odanın camlarına koştuk. Dışarıdan nefes almaya çalışıp bağırarak yardım istedik... Yaklaşık 10 dakika odada yardım gelmesini bekledim.",
+        "Bu odada Ayşe Genç, 'yazmalarımızla burunlarınızı kapatın' diye bağırdı. Biz duman kokusu yoğunlaştığından nefes alamadığımız için pencerelere koştuk... Bizim yangını fark etmemizden sonra kurtulmamıza kadar geçen süre yaklaşık 6 dakikaydı."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "onset_and_blackout",
+          "action": "Giriş tutuşunca elektrik kesildi; merdivenlerde duman yoğunlaşınca öğretmenlerin telefon ışığıyla yan odaya geçildi ve 112 arandı.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 2,
+          "phase": "smoke_mitigation",
+          "action": "Ağız ve burunlarını bez/yazma ile kapattılar, camı kırıp temiz hava soluyarak 6 dakika içinde merdivenle tahliye edildiler.",
+          "outcome_effect": "survival_adaptation"
+        },
+        {
+          "step": 3,
+          "phase": "structural_failure",
+          "action": "Üçüncü kattaki yangın merdiveni kapısının kilitli/kullanılmaz olması ve yukarı kata geri dönüş yapılması can kayıplarına yol açtı.",
+          "outcome_effect": "critical_error"
+        }
+      ],
+      "dag_actions_observed": [
+        "TRIGGER_FIRE_ALARM",
+        "CROUCH_BELOW_SMOKE"
+      ],
+      "critical_errors_or_hazards": [
+        "Acil çıkış / yangın merdiveni kapılarının kilitli olması ölümcül bir yapısal ve yönetsel ihmaldir.",
+        "Yangın sırasında dumanlı üst katlara geri dönmek kurtuluş şansını ortadan kaldırır."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Yangın Eğitimi: Ağız ve burun mümkünse nemli bir bezle kapatılmalı, elektrik kesintisinde ışık kaynağı kullanılmalı ve acil çıkışlar asla kilitlenmemelidir.",
+        "AFAD Tahliye: Yangın sırasında tehlikeli kata geri dönülmez; itfaiyeye içeridekilerin konumu bildirilir."
+      ],
+      "training_lessons_tr": [
+        "Elektrik kesintisi ve yoğun duman altında panik yapmadan bezle solunum yolunu korumak ve pencereden temiz hava almak kritik süre kazandırır.",
+        "Yangın çıkışlarının önü ve kilitleri her zaman açık tutulmalıdır."
+      ],
+      "telemetry_session_ref": null,
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "Yangından kurtulan öğrenciler yaşadıklarını savcıya anlattı",
+        "url": "https://www.aa.com.tr/tr/turkiye/yangindan-kurtulan-ogrenciler-yasadiklarini-savciya-anlatti/699673",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    },
+    {
+      "scenario_id": "fire_real_10_mehmet_tahir_nama",
+      "scenario": "fire",
+      "topic": "evacuation",
+      "title": "21 Ocak 2025 Kartalkaya (10. Kat Personel): Dumanlı İç Merdiven, Oda Değiştirme ve Kapı Altı Sızdırmazlığı",
+      "event_name": "21 Ocak 2025 Bolu Kartalkaya Grand Kartal Otel Yangını",
+      "event_date": "2025-01-21",
+      "location": "Bolu, Türkiye (Kartalkaya, 10. kat -> 8. kat)",
+      "setting": "cok_katli_otel_personel_ve_merdiven",
+      "narrator": "Mehmet Tahir Nama (33, otel fotoğrafçısı)",
+      "survivor_testimony_summary": "Otelin 10. katındaki odasında gece duman kokusu ve bağrışmalarla uyanan otel fotoğrafçısı Mehmet Tahir Nama, oteli tanıdığı için arkadaşıyla birlikte iç yangın merdiveninden aşağı inmeye çalıştı ancak yoğun duman nedeniyle yalnızca 2 kat inebildiler. Otelin bir tarafının tamamen dumanla kaplı olduğunu görünce dumanın henüz ulaşmadığı diğer taraftaki koridor sonu odasına geçtiler; oraya da duman gelmeye başlayınca havluyu ıslatıp kapının altına koydu ve diğer 15-20 misafirle birlikte çocukları çarşaflarla aşağı indirdikten sonra kendi inişinde yaklaşık 2 metreden düşerek yaralandı.",
+      "verified_quotes": [
+        "Daha önce de otelde çalıştığımız için hem personelin kullandığı hem bizim yangın merdiveni olarak adlandırdığımız merdivenlerden ne kadar aşağıya inersek o kadar iyi olur dedik. Mesafe kısalırsa atlarız diye düşündük. İki kata ancak inebildik.",
+        "Biz içerideki yangın merdivenini kullandık ama biz onu görebildik. Herkes nerede olduğunu veya nasıl inebildiğini bilemez. O hengamede göremez de o da olabilir."
+      ],
+      "human_behavior_timeline": [
+        {
+          "step": 1,
+          "phase": "stair_attempt",
+          "action": "Bina planını bildiği için iç merdivenden inmeyi denedi ancak duman nedeniyle 8. katta durmak zorunda kaldı.",
+          "outcome_effect": "risk"
+        },
+        {
+          "step": 2,
+          "phase": "smoke_retreat",
+          "action": "Dumanlı kanattan uzaklaşıp temiz koridor sonundaki odaya geçti ve kapı altına ıslak havlu yerleştirdi.",
+          "outcome_effect": "protective"
+        },
+        {
+          "step": 3,
+          "phase": "evacuation",
+          "action": "Çocukları çarşafla aşağı indirdikten sonra sonlara doğru inerken 2 metreden sırt üstü düştü ancak hayatta kaldı.",
+          "outcome_effect": "survival_adaptation"
+        }
+      ],
+      "dag_actions_observed": [
+        "CROUCH_BELOW_SMOKE",
+        "CHECK_DOOR_TEMP"
+      ],
+      "critical_errors_or_hazards": [
+        "Misafirlerin ve personelin duman içinde karanlıkta yangın merdivenini bulamaması; iç merdivenin dumana maruz kalması.",
+        "Yüksekten doğaçlama çarşafla iniş sırasında tutunma kaybı ve düşme riski."
+      ],
+      "afad_rules_alignment": [
+        "AFAD Yangın Eğitimi: Konaklama tesislerine girişte en yakın kaçış merdiveninin yeri önceden öğrenilmelidir.",
+        "Duman ilerlediğinde geriye çekilip kapı altını ıslak havluyla kapatarak sızdırmazlık sağlamak gerekir."
+      ],
+      "training_lessons_tr": [
+        "Otel veya iş yerine girildiğinde acil çıkış kapılarının konumunu önceden kontrol etmek karanlıkta hayati fark yaratır.",
+        "Dumanla dolan merdivende ısrar etmek yerine temiz kanattaki kapıyı mühürlemek zaman kazandırır."
+      ],
+      "telemetry_session_ref": null,
+      "source": {
+        "publisher": "Anadolu Ajansı (AA)",
+        "title": "Kartalkaya'daki yangından, sarkıttıkları çarşafla kurtulan otel fotoğrafçısı yaşadıklarını anlattı",
+        "url": "https://www.aa.com.tr/tr/gundem/kartalkayadaki-yangindan-sarkittiklari-carsafla-kurtulan-otel-fotografcisi-yasadiklarini-anlatti/3460612",
+        "language": "tr",
+        "verified_http_status": 200
+      }
+    }
+  ]
+}

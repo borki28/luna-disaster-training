@@ -1,0 +1,39 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+
+\usepackage{amsmath,amssymb}
+
+\usepackage{url}
+
+\begin{document}
+
+\title{A Systematic Literature Review on Feature Extraction Engines for Immersive VR Emergency and Safety Training}
+
+\author{\IEEEauthorblockN{Berke Karaku\c{s}, K{\i}van\c{c} Akay, Efe G\"unay, Demir \c{C}al\i\c{s}\i r}
+
+\IEEEauthorblockA{Department of Computer Engineering, MEF University, Istanbul, Turkey \\ \{karakusb, akayk, gunayef, calisird\}@mef.edu.tr}}
+
+\maketitle
+
+\begin{abstract}
+To establish an empirically grounded multimodal feature pipeline for LUNA Service S2 (Feature Extraction Engine), we conducted a PRISMA 2020 systematic literature review synthesizing 18 primary studies and 11 contextual benchmarks (2020--2026). Cross-study synthesis reveals that raw 6-DoF pose and gaze logs alone poorly separate expertise unless transformed into domain-anchored spatio-temporal descriptors: eye-tracking AOI fixation clustering (DBSCAN and bivariate Gaussian perception models) and smoke-occlusion affordance visibility scoring ($N>70$) sharply distinguish hazard awareness, while kinematic trajectory modeling achieves 6.59\% mean route-deviation error. Crucially, SHAP-driven feature pruning eliminates redundant telemetry channels, cutting on-device head-mounted display (HMD) inference latency by $3.8\times$ while preserving 94\% classification accuracy. These findings directly structure LUNA S2 around compact, interpretable attention, trajectory, hesitation, and compliance vectors feeding Services S3, S6, S10, and S11.
+\end{abstract}
+
+\section{Introduction and LUNA S2 Scope}
+
+Service S2 transforms raw UE5 6-DoF poses, eye-tracking rays, and discrete interaction events into structured behavioral features consumed by LUNA S3 Scoring, S4 Mastery, S6 Persona, S10 Hints, and S11 Debrief.
+
+\section{Methodology and Synthesis}
+
+All 18 primary studies~\cite{zhang2025bottomup, yuan2026underground, shi2025evacuation, skjermo2024tunnel, paul2026firesafety, zhang2025comparative, kotsakis2025tunnel, bernardini2023wayfinding, zeng2025alarms, prabhakaran2026multiuser, xu2026spatial, defino2025urban, evangelista2024confined, seo2024interactive, stefan2024electrical, alhamad20255m5s, fengjin2025manusafe, kundu2023litevr} and contextual surveys/benchmarks~\cite{kamwa2024extinguisher, scorgie2024safety, gagliardi2023evacuation, toyoda2022highrisk, he2026nir, santiago2024injury, afzal2025xr, sakr2024analytics, bijl2024serious, ferguson2026safety, das2025mr, petersen2015guidelines, page2021prisma} were verified against publisher metadata. Key validated mechanisms include ET+EEG attentional DBSCAN clustering~\cite{zhang2025bottomup}, bivariate Gaussian AOI perception modeling~\cite{yuan2026underground}, VR vs. physical eye-fixation calibration~\cite{shi2025evacuation}, BIM-IVR evacuation route deviation tracking~\cite{paul2026firesafety}, Unreal+CFD smoke pre-evacuation reaction telemetry~\cite{kotsakis2025tunnel}, and SHAP-pruned eye/kinematic streaming features~\cite{kundu2023litevr, seo2024interactive}.
+
+\section{Conclusion}
+
+Grounding S2 in AOI raycasting, route-deviation DAG alignment, and SHAP-selected temporal telemetry provides an interpretable foundation for LUNA.
+
+\bibliographystyle{IEEEtran}
+
+\bibliography{bibliography}
+
+\end{document}

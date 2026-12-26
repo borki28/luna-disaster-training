@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<style>
+    @page { 
+        size: letter; 
+        margin: 0.7in 0.6in; 
+    }
+    body { 
+        font-family: 'Times New Roman', Times, serif; 
+        font-size: 9.5pt; 
+        line-height: 1.32; 
+        color: #111; 
+        margin: 0; 
+    }
+    .header-block { 
+        text-align: center; 
+        border-bottom: 1.5px solid #1B365D; 
+        padding-bottom: 10px; 
+        margin-bottom: 12px; 
+    }
+    .header-block h1 { 
+        font-size: 15pt; 
+        color: #0B1F3A; 
+        margin: 0 0 6px 0; 
+    }
+    .subtitle-tag { 
+        font-size: 8.5pt; 
+        letter-spacing: 0.5px; 
+        color: #1B365D; 
+        font-weight: bold; 
+        text-transform: uppercase; 
+        margin-bottom: 5px; 
+    }
+    .authors-grid { 
+        display: grid; 
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 8px; 
+        font-size: 8.5pt; 
+        margin-top: 8px; 
+    }
+    .author-col { text-align: center; }
+    .author-name { font-weight: bold; font-size: 9.5pt; color: #000; }
+    .author-affil { font-style: italic; font-size: 8pt; color: #333; }
+    .author-email { font-family: 'Courier New', monospace; font-size: 7.5pt; color: #444; }
+
+    .abstract-box { 
+        background: #F5F8FC; 
+        border-left: 3.5px solid #1B365D; 
+        padding: 8px 12px; 
+        margin-bottom: 8px; 
+        font-size: 8.8pt; 
+        line-height: 1.3;
+        text-align: justify;
+    }
+    .abstract-title { font-weight: bold; color: #1B365D; }
+    .keywords-box {
+        background: #FAFAFA;
+        border-left: 3.5px solid #666;
+        padding: 6px 12px;
+        margin-bottom: 12px;
+        font-size: 8.5pt;
+        line-height: 1.25;
+    }
+    .keywords-title { font-weight: bold; }
+
+    .two-col, .content-wrapper { 
+        column-count: 2; 
+        column-gap: 18px; 
+        text-align: justify; 
+    }
+    h2.sec-heading, h2 { 
+        font-size: 10.5pt; 
+        color: #1B365D; 
+        border-bottom: 1px solid #C8D4E3; 
+        padding-bottom: 2px; 
+        margin: 11px 0 6px 0; 
+        text-transform: uppercase; 
+        break-after: avoid; 
+    }
+    h3.subsec-heading, h3 { 
+        font-size: 9.5pt; 
+        color: #0F294A; 
+        font-style: italic; 
+        margin: 8px 0 4px 0; 
+        break-after: avoid; 
+    }
+    p { margin: 0 0 6px 0; text-indent: 1em; }
+    p.no-indent { text-indent: 0; }
+    
+    .full-span { 
+        column-span: all; 
+        margin: 10px 0 12px 0; 
+    }
+    
+    /* Table Styling */
+    table.academic-table, table.ieee-tbl { 
+        width: 100% !important; 
+        border-collapse: collapse !important; 
+        font-size: 7.3pt !important; 
+        line-height: 1.22 !important; 
+        margin: 6px 0 10px 0 !important; 
+        table-layout: fixed !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    table.academic-table th, table.ieee-tbl th { 
+        background: #1B365D !important; 
+        color: #fff !important; 
+        font-weight: bold !important; 
+        padding: 4px 4px !important; 
+        text-align: left !important; 
+        border: 1px solid #1B365D !important; 
+    }
+    table.academic-table td, table.ieee-tbl td { 
+        padding: 3.5px 4px !important; 
+        border: 1px solid #CFD8E3 !important; 
+        vertical-align: top !important; 
+        word-break: break-word !important;
+    }
+    table.academic-table tr:nth-child(even) td, table.ieee-tbl tr:nth-child(even) td { 
+        background: #F7F9FC !important; 
+    }
+    
+    .table-caption, .caption { 
+        font-size: 8.2pt; 
+        font-weight: bold; 
+        text-align: center; 
+        color: #1B365D; 
+        margin-bottom: 4px; 
+    }
+    .figure-container, .svg-wrap { 
+        text-align: center; 
+        background: #fff; 
+        border: 1px solid #D8E1EC; 
+        border-radius: 4px; 
+        padding: 6px; 
+        margin: 8px 0; 
+        break-inside: avoid;
+    }
+    .figure-caption {
+        font-size: 8pt;
+        margin-top: 4px;
+        text-align: justify;
+        color: #333;
+    }
+    .caption-bold { font-weight: bold; color: #1B365D; }
+    
+    .math-eq {
+        text-align: center;
+        margin: 6px 0;
+        font-family: 'Times New Roman', serif;
+        font-style: italic;
+        font-size: 9pt;
+        background: #fdfdfd;
+        padding: 3px;
+        border-radius: 3px;
+    }
+    
+    /* References Clean Hanging Indent */
+    .ref-item {
+        font-size: 7.6pt !important;
+        line-height: 1.25 !important;
+        margin-bottom: 3.5px !important;
+        text-align: left !important;
+        text-indent: -1.4em !important;
+        padding-left: 1.4em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    .bordered-appendix {
+        border: 1px solid #C8D4E3;
+        padding: 6px 8px;
+        margin: 8px 0;
+        font-size: 8pt;
+        background-color: #F8FAFC;
+        border-radius: 3px;
+        break-inside: avoid;
+    }
+
+
+    .references-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        column-span: all !important;
+        clear: both !important;
+        padding-top: 14px !important;
+    }
+    .references-page h2 {
+        font-size: 11pt !important;
+        color: #1B365D !important;
+        border-bottom: 1.5px solid #1B365D !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 10px !important;
+        text-transform: uppercase !important;
+    }
+    .references-page .ref-item, .references-page ol.ref-ol li {
+        font-size: 8.2pt !important;
+        line-height: 1.38 !important;
+        margin-bottom: 6px !important;
+        text-align: left !important;
+        text-indent: -1.6em !important;
+        padding-left: 1.6em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    </style>
+</head>
+<body>
+<div class="header-block">
+<div class="paper-title">A Systematic Literature Review on Scoring Engines for Immersive VR Emergency and Safety Training: Rubrics, Timing, Critical Errors, and Validation</div>
+<div class="authors-grid">
+<div class="author-col">
+<div class="author-name">Kıvanç Akay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">akayk@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Efe Günay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">gunayef@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Demir Çalışır</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">calisird@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Berke Karakuş</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">karakusb@mef.edu.tr</div>
+</div>
+</div>
+</div>
+<div style="font-size: 8.5pt; color: #444; margin-top: 3px;">
+        Senior Design Project · Component S3: Scoring Engine · In Collaboration with RealityArts &amp; Mindsane
+    </div>
+<div class="content-wrapper">
+<div class="abstract-box">
+<span class="abstract-title">Abstract</span>—To design a legally defensible and pedagogically valid competency evaluator for <b>LUNA Service S3 (Scoring Engine)</b>, we conducted a PRISMA 2020 systematic literature review synthesizing 8 primary scoring architectures alongside 16 baseline systems and 7 reviews (2020–2026). Our synthesis uncovers three decisive engineering rules for safety-critical VR assessment: first, 7 of 8 primary architectures reject opaque black-box grading in favor of deterministic rule-based rubrics, achieving strong agreement with certified examiners (Cohen's κ = 0.794 to 0.86); second, raw elapsed time unfairly penalizes complex scenarios unless normalized into scenario-relative speed ratios, while uncoupled eye-gaze fixations fail to discriminate expertise without task-action grounding; and third, mission-critical safety demands a non-compensatory critical-error gate (auto-fail) so fatal breaches cannot be masked by high additive checklist points. These outcomes directly govern LUNA S3's graded 0–1–2 DAG rubric, dual-track instructor weighting, and hard safety overrides.
+    </div>
+<div class="keywords-box">
+<span class="keywords-title">Keywords</span>—Scoring engine, virtual reality, performance assessment, emergency training, scoring rubrics, critical error gate, scenario-relative speed, competency evaluation.
+    </div>
+<h2 class="sec-heading">I. Introduction and Motivation</h2>
+<p>High-stakes simulation environments—ranging from urban flood response and industrial construction fire safety to emergency cardiopulmonary resuscitation and mine disaster rescue—increasingly rely on immersive Virtual Reality (VR) to prepare operators for life-threatening scenarios [1]–[8]. However, capturing high-fidelity simulation telemetry is meaningless without an authoritative, reliable mechanism to score trainee performance.</p>
+<p>In modern simulation architectures, the <b>Scoring Engine (Service S3)</b> occupies the critical evaluative layer directly downstream of the Feature Extraction Engine (Service S2). While S2 extracts spatio-temporal trajectories, CUSUM hesitation points, and procedural error tags, the Scoring Engine must aggregate these heterogeneous signals into a summative competency score (0–100), assign categorical certification bands (e.g., Novice, Competent, Master), and pinpoint specific failure modes. Unlike commercial entertainment games where arbitrary score points drive engagement, safety-critical training demands that scoring rubrics reflect certified regulatory codes (e.g., NFPA fire standards, Civil Protection guidelines, or AHA life-support algorithms) [1], [3], [5].</p>
+<div class="figure-container">
+<svg height="95" viewbox="0 0 364 95" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#f0f4f8" height="65" rx="4" stroke="#336699" stroke-width="1.2" width="68" x="2" y="15"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="7.8pt" font-weight="bold" text-anchor="middle" x="36" y="32">Service S2</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="36" y="46">Feature Engine</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="36" y="58">40 Telemetry</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="36" y="68">Metrics Vector</text>
+<line stroke="#336699" stroke-width="1.5" x1="74" x2="116" y1="47" y2="47"></line>
+<polygon fill="#336699" points="116,47 110,44 110,50"></polygon>
+<text fill="#666" font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="95" y="41">x ∈ R^40</text>
+<rect fill="#e8f0fe" height="75" rx="5" stroke="#1a73e8" stroke-width="1.8" width="146" x="112" y="10"></rect>
+<text fill="#0d47a1" font-family="'Times New Roman'" font-size="7.8pt" font-weight="bold" text-anchor="middle" x="185" y="27">Service S3: Scoring Engine</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="6.3pt" text-anchor="middle" x="185" y="41">Action Rubric Weights (w_i)</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="6.3pt" text-anchor="middle" x="185" y="53">Scenario-Relative Speed (s_rel)</text>
+<text fill="#c5221f" font-family="'Times New Roman'" font-size="6.3pt" font-weight="bold" text-anchor="middle" x="185" y="65">Critical-Error Gate (Auto-Fail)</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="185" y="77">Certification Threshold (&gt;=60%)</text>
+<line stroke="#1a73e8" stroke-width="1.5" x1="250" x2="280" y1="47" y2="47"></line>
+<polygon fill="#1a73e8" points="280,47 274,44 274,50"></polygon>
+<rect fill="#f0f8f4" height="65" rx="4" stroke="#2e7d32" stroke-width="1.2" width="72" x="290" y="15"></rect>
+<text fill="#1b5e20" font-family="'Times New Roman'" font-size="7.8pt" font-weight="bold" text-anchor="middle" x="326" y="32">Downstream</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="326" y="46">S4: Cog. Load</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="326" y="58">S6: AAR Debrief</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="185" y="70">LMS Certification</text>
+</svg>
+<div class="figure-caption">
+<span class="caption-bold">Fig. 1.</span> Architectural pipeline of Service S3 (Scoring Engine) ingesting multi-modal telemetry features from S2 and driving downstream certification, cognitive analytics, and debriefing.
+        </div>
+</div>
+<p>This systematic literature review addresses the scoring engine as the primary unit of analysis with four foundational contributions:</p>
+<p>1) <b>Synthesis of Scoring Architectures:</b> We analyze 8 primary automated scoring systems across high-risk domains, examining rubric design, time penalties, and assistance policies [1]–[8].</p>
+<p>2) <b>Critical-Error Gate Formalization:</b> We formalize the non-compensatory auto-fail gate, showing how fatal safety breaches override high raw point totals to guarantee ecological validity.</p>
+<p>3) <b>Standardized 22-Column Extraction Dataset:</b> We publish an exhaustive 22-column evaluation matrix covering all scoring mechanisms, weights, time effects, and validation metrics.</p>
+<p>4) <b>Empirical Evidence Synthesis:</b> We examine expert examiner validation studies, highlighting that automated rule-based scoring achieves high agreement (kappa = 0.794 to 0.86) with human clinical and industrial examiners.</p>
+<h2 class="sec-heading">II. Related Work</h2>
+<p>Prior systematic reviews in simulation-based training have primarily focused on overall training efficacy or hardware immersion. Kaggwa et al. [16] surveyed virtual reality disaster preparedness programs, emphasizing user engagement and knowledge retention rather than algorithmic scoring rules. Hjellvik et al. [15] conducted a comprehensive review on competency assessment instrumentation, noting that while simulation captures vast data, automated scoring rubrics frequently lack transparency and formal construct validation. Karimi et al. [17] analyzed adaptive instructional systems in maritime safety, showing that feedback loops depend heavily on structured scoring rules. In contrast, this review isolates the computational scoring engine itself, evaluating how points, time, and critical penalties are mathematically synthesized.</p>
+<h2 class="sec-heading">III. Review Methodology</h2>
+<p>The review adheres strictly to the PRISMA 2020 statement [18] and follows the multi-dimensional taxonomy framework of Petersen et al. [19]. Research questions were formulated across the PICO and SPIDER frameworks as summarized in Table I.</p>
+<div class="table-caption">TABLE I<br/>DUAL-FRAMEWORK FORMULATION OF SCOPE</div>
+<table class="academic-table">
+<thead>
+<tr>
+<th style="width:20%;">Dimension</th>
+<th>Operational Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>P (Population)</b></td>
+<td>Trainees in immersive VR/XR emergency, disaster, and industrial safety drills.</td>
+</tr>
+<tr>
+<td><b>I (Intervention)</b></td>
+<td>Automated Scoring Engine (S3) computing competence from telemetry.</td>
+</tr>
+<tr>
+<td><b>C (Comparison)</b></td>
+<td>Human expert examiner score sheets, manual rubrics, unweighted counts.</td>
+</tr>
+<tr>
+<td><b>O (Outcomes)</b></td>
+<td>Construct validity, expert agreement (kappa/ICC), sensitivity to expertise.</td>
+</tr>
+<tr class="last-row">
+<td><b>Design &amp; Scope</b></td>
+<td>Peer-reviewed conference and journal articles (2020–2026).</td>
+</tr>
+</tbody>
+</table>
+<h3 class="subsec-heading">A. Search Strategy &amp; Database Identification</h3>
+<p>Searches were executed across IEEE Xplore, SpringerLink, and ScienceDirect (Elsevier) covering 2020–2026. Keyword blocks combined four facets: (1) Virtual Reality / XR / Serious Games, (2) Emergency / Disaster / Evacuation / Safety Training, (3) Scoring / Rubric / Automated Assessment / Competency Evaluation, and (4) Critical Errors / Checklists. As detailed in Table II, 336 candidate records were retrieved.</p>
+<div class="full-span-table"><div class="table-caption">TABLE II<br/>DATABASE SEARCH YIELDS (2020–2026)</div><table class="academic-table">
+<thead>
+<tr>
+<th>Database</th>
+<th>Query Filters</th>
+<th>Hits</th>
+<th>Screened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>IEEE Xplore</b></td>
+<td>Conferences &amp; Journals (All Metadata)</td>
+<td>165</td>
+<td>165</td>
+</tr>
+<tr>
+<td><b>SpringerLink</b></td>
+<td>Articles &amp; Chapters (Fixed Phrases)</td>
+<td>91</td>
+<td>91</td>
+</tr>
+<tr class="last-row">
+<td><b>ScienceDirect</b></td>
+<td>Title-Abstract-Keywords (Research Articles)</td>
+<td>80</td>
+<td>80</td>
+</tr>
+</tbody>
+</table></div>
+<div class="figure-container">
+<svg height="160" viewbox="0 0 375 162" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#e8eaf6" height="30" rx="3" stroke="#3f51b5" stroke-width="1" width="145" x="10" y="8"></rect>
+<text font-family="'Times New Roman'" font-size="7pt" font-weight="bold" text-anchor="middle" x="82" y="22">Identification (n = 336)</text>
+<text font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="82" y="32">IEEE: 165, Springer: 91, SD: 80</text>
+<line stroke="#333" stroke-width="1.2" x1="82" x2="82" y1="38" y2="52"></line>
+<polygon fill="#333" points="82,52 79,47 85,47"></polygon>
+<rect fill="#ffebee" height="26" rx="3" stroke="#c62828" stroke-width="1" width="190" x="178" y="24"></rect>
+<text fill="#b71c1c" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="273" y="36">Title/Abstract Excluded (n = 295)</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="5.5pt" text-anchor="middle" x="273" y="45">E_NO_VR, E_NOT_TRAINING, E_NOT_SAFETY</text>
+<line stroke="#c62828" stroke-dasharray="2,2" stroke-width="1" x1="82" x2="180" y1="45" y2="45"></line>
+<rect fill="#e1f5fe" height="28" rx="3" stroke="#0288d1" stroke-width="1" width="145" x="10" y="54"></rect>
+<text font-family="'Times New Roman'" font-size="7pt" font-weight="bold" text-anchor="middle" x="82" y="67">Screening Passed (n = 41)</text>
+<text font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="82" y="76">Title &amp; Abstract Screening Passed</text>
+<line stroke="#333" stroke-width="1.2" x1="82" x2="82" y1="82" y2="96"></line>
+<polygon fill="#333" points="82,96 79,91 85,91"></polygon>
+<rect fill="#ffebee" height="26" rx="3" stroke="#c62828" stroke-width="1" width="190" x="178" y="68"></rect>
+<text fill="#b71c1c" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="273" y="80">Full-Text Excluded (n = 33)</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="5.5pt" text-anchor="middle" x="273" y="89">E_NO_SCORING, E_QUESTIONNAIRE_ONLY</text>
+<line stroke="#c62828" stroke-dasharray="2,2" stroke-width="1" x1="82" x2="180" y1="89" y2="89"></line>
+<rect fill="#e8f5e9" height="28" rx="3" stroke="#388e3c" stroke-width="1" width="145" x="10" y="98"></rect>
+<text font-family="'Times New Roman'" font-size="7pt" font-weight="bold" text-anchor="middle" x="82" y="111">Eligibility Assessed (n = 41)</text>
+<text font-family="'Times New Roman'" font-size="6pt" text-anchor="middle" x="82" y="120">Evaluated via 22-Column Matrix</text>
+<line stroke="#333" stroke-width="1.2" x1="82" x2="82" y1="126" y2="135"></line>
+<polygon fill="#333" points="82,135 79,130 85,130"></polygon>
+<rect fill="#c8e6c9" height="24" rx="2" stroke="#2e7d32" stroke-width="1.2" width="363" x="6" y="132"></rect>
+<text fill="#1b5e20" font-family="'Times New Roman'" font-size="6pt" font-weight="bold" text-anchor="middle" x="187" y="142">Included Synthesis: 8 Primary Scoring Systems (22-Col Matrix)</text>
+<text fill="#1b5e20" font-family="'Times New Roman'" font-size="5.5pt" font-weight="bold" text-anchor="middle" x="187" y="151">+ 11 Methodological &amp; Contextual Verified References (Total Bib: 19)</text></svg>
+<div class="figure-caption">
+<span class="caption-bold">Fig. 2.</span> PRISMA 2020 screening flow diagram for Component S3 (Scoring Engine).
+        </div>
+</div>
+<h2 class="sec-heading">IV. Architectural Taxonomy of Scoring Engines</h2>
+<p>Following the hierarchical classification methodology established by Petersen et al. [19], we categorize automated scoring engines along five foundational architectural dimensions. Fig. 3 presents the multi-tier bracketed taxonomy tree organizing the design space across rubrics, temporal penalties, assistance handling, critical safety gates, and score aggregation.</p>
+<!-- EXPANDED HIGH-FIDELITY BRACKETED TAXONOMY TREE -->
+<div class="figure-container">
+<svg height="225" viewbox="0 0 365 225" width="100%" xmlns="http://www.w3.org/2000/svg">
+<!-- Root Box -->
+<rect fill="#e8eaf6" height="45" rx="4" stroke="#283593" stroke-width="1.6" width="82" x="2" y="90"></rect>
+<text fill="#1a237e" font-family="'Times New Roman'" font-size="7.5pt" font-weight="bold" text-anchor="middle" x="43" y="107">Scoring Engine</text>
+<text fill="#283593" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="43" y="119">Taxonomy (S3)</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="5.5pt" font-style="italic" text-anchor="middle" x="43" y="129">[Petersen et al.]</text>
+<!-- Orthogonal Trunk Connecting 5 Axes -->
+<path d="M 84 112 L 100 112 L 100 18 L 108 18" fill="none" stroke="#333" stroke-width="1.2"></path>
+<path d="M 84 112 L 100 112 L 100 64 L 108 64" fill="none" stroke="#333" stroke-width="1.2"></path>
+<path d="M 84 112 L 100 112 L 100 112 L 108 112" fill="none" stroke="#333" stroke-width="1.2"></path>
+<path d="M 84 112 L 100 112 L 100 160 L 108 160" fill="none" stroke="#333" stroke-width="1.2"></path>
+<path d="M 84 112 L 100 112 L 100 206 L 108 206" fill="none" stroke="#333" stroke-width="1.2"></path>
+<!-- Axis 1: Rubric Architecture -->
+<rect fill="#f0f4f8" height="20" rx="3" stroke="#336699" stroke-width="1" width="102" x="108" y="8"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="159" y="21">1. Rubric Architecture</text>
+<path d="M 210 18 L 218 18 L 218 12 L 225 12" fill="none" stroke="#666" stroke-width="0.9"></path>
+<path d="M 210 18 L 218 18 L 218 24 L 225 24" fill="none" stroke="#666" stroke-width="0.9"></path>
+<text font-family="'Times New Roman'" font-size="5.2pt" text-anchor="start" x="227" y="15">1.1 Graded (0-1-2) Rubric [1]</text>
+<text font-family="'Times New Roman'" font-size="5.2pt" text-anchor="start" x="227" y="27">1.2 Checklist (0-100 pts) [2]</text>
+<!-- Axis 2: Temporal Dynamics -->
+<rect fill="#f0f4f8" height="20" rx="3" stroke="#336699" stroke-width="1" width="102" x="108" y="54"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="159" y="67">2. Temporal Dynamics</text>
+<path d="M 210 64 L 218 64 L 218 58 L 225 58" fill="none" stroke="#666" stroke-width="0.9"></path>
+<path d="M 210 64 L 218 64 L 218 70 L 225 70" fill="none" stroke="#666" stroke-width="0.9"></path>
+<text font-family="'Times New Roman'" font-size="5.2pt" text-anchor="start" x="227" y="61">2.1 Relative Speed (s_rel) [6]</text>
+<text font-family="'Times New Roman'" font-size="5.2pt" text-anchor="start" x="227" y="73">2.2 Timeout Scaling [7]</text>
+<!-- Axis 3: Scaffolding & Assistance -->
+<rect fill="#f0f4f8" height="20" rx="3" stroke="#336699" stroke-width="1" width="102" x="108" y="102"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="159" y="115">3. Scaffolding &amp; Hints</text>
+<path d="M 210 112 L 218 112 L 218 106 L 225 106" fill="none" stroke="#666" stroke-width="0.9"></path>
+<path d="M 210 112 L 218 112 L 218 118 L 225 118" fill="none" stroke="#666" stroke-width="0.9"></path>
+<text font-family="'Times New Roman'" font-size="5.2pt" text-anchor="start" x="227" y="109">3.1 Mode Segregation [1]</text>
+<text font-family="'Times New Roman'" font-size="5.2pt" text-anchor="start" x="227" y="121">3.2 Bonus/Deduction [5]</text>
+<!-- Axis 4: Critical-Error Gate -->
+<rect fill="#ffebee" height="20" rx="3" stroke="#c62828" stroke-width="1.2" width="102" x="108" y="150"></rect>
+<text fill="#b71c1c" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="159" y="163">4. Critical-Error Gate</text>
+<path d="M 210 160 L 218 160 L 218 154 L 225 154" fill="none" stroke="#c62828" stroke-width="0.9"></path>
+<path d="M 210 160 L 218 160 L 218 166 L 225 166" fill="none" stroke="#c62828" stroke-width="0.9"></path>
+<text fill="#b71c1c" font-family="'Times New Roman'" font-size="5.2pt" font-weight="bold" text-anchor="start" x="227" y="157">4.1 Auto-Fail Gate [1]</text>
+<text font-family="'Times New Roman'" font-size="5.2pt" text-anchor="start" x="227" y="169">4.2 Fatal Game-Over [5]</text>
+<!-- Axis 5: Aggregation & Certification -->
+<rect fill="#e8f5e9" height="20" rx="3" stroke="#2e7d32" stroke-width="1" width="102" x="108" y="196"></rect>
+<text fill="#1b5e20" font-family="'Times New Roman'" font-size="6.5pt" font-weight="bold" text-anchor="middle" x="159" y="209">5. Aggregation &amp; Cert.</text>
+<path d="M 210 206 L 218 206 L 218 200 L 225 200" fill="none" stroke="#2e7d32" stroke-width="0.9"></path>
+<path d="M 210 206 L 218 206 L 218 212 L 225 212" fill="none" stroke="#2e7d32" stroke-width="0.9"></path>
+<text font-family="'Times New Roman'" font-size="5.2pt" text-anchor="start" x="227" y="203">5.1 Dual-Track Hybrid [7]</text>
+<text font-family="'Times New Roman'" font-size="5.2pt" text-anchor="start" x="227" y="215">5.2 Level Bands (A/B/C) [2]</text>
+</svg>
+<div class="figure-caption">
+<span class="caption-bold">Fig. 3.</span> Systematic mapping classification tree of automated VR scoring engine architectures across rubric, time, assistance, safety gates, and aggregation.
+        </div>
+</div>
+<h3 class="subsec-heading">A. Pillar 1: Rubric Architecture &amp; Weighting</h3>
+<p>Scoring systems partition procedures into actionable nodes along Directed Acyclic Graphs (DAGs). Holo-BLSD [1] models 21 procedural actions evaluated on a 3-level scale: 0 (omitted), 1 (partially executed or disordered), and 2 (flawlessly completed). In contrast, Yamamoto and Makino [2] employ binary checklist checks aggregated into a 100-point scale. Mekni et al. [3] structure 17 metrics across 6 competency domains aligned with NFPA 921 standards, demonstrating how professional codes dictate rubric weights.</p>
+<h3 class="subsec-heading">B. Pillar 2: Temporal Dynamics &amp; Speed Modeling</h3>
+<p>Time penalties fall into two distinct paradigms: fixed deadline overruns versus scenario-relative speed percentiles. While conventional drills penalize raw seconds exceeded [4], [7], Baetzner et al. [6] demonstrate that raw elapsed time is confounded by scenario complexity. They formulate <i>scenario-relative triage speed</i> (<i>s</i><sub>rel</sub>):</p>
+<div class="math-eq"><i>s</i><sub>rel</sub> = <i>T</i><sub>trainee</sub> / <i>T</i><sub>mean,scenario</sub>      [<i>s</i><sub>rel</sub> &lt; 1.0 (Faster) | <i>s</i><sub>rel</sub> &gt; 1.0 (Slower)]
+        <span class="eq-num">(1)</span></div>
+<p>Li et al. [7] introduce dynamic countdown deductions where overrun penalties scale non-linearly with elapsed time past deadline.</p>
+<h3 class="subsec-heading">C. Pillar 3: Scaffolding and Assistance Policies</h3>
+<p>Assistance handling divides systems into mode-segregated vs. dynamically discounted designs. Strada et al. [1] strictly segregate practice: in learning mode, full hints are free; in examination mode, all scaffolding is disabled. Conversely, Sparvoli et al. [5] reward consultative communication with informed NPCs, treating assistance seeking as an active competency.</p>
+<h3 class="subsec-heading">D. Pillar 4: The Critical-Error Gate (Auto-Fail)</h3>
+<p>In safety-critical training, high procedural compliance cannot compensate for a fatal error (e.g., discharging a defibrillator during patient contact or entering a flooded basement). Formally, let <i>S</i><sub>raw</sub> be the additive rubric score, θ<sub>pass</sub> be the passing threshold (e.g., 60%), and <i>E</i><sub>critical</sub> be the set of identified fatal safety violations:</p>
+<div class="math-eq"><i>S</i><sub>final</sub> = 0 if |<i>E</i><sub>critical</sub>| &gt; 0 (Auto-Fail);   <i>S</i><sub>final</sub> = <i>S</i><sub>raw</sub> if <i>S</i><sub>raw</sub> ≥ θ<sub>pass</sub> and |<i>E</i><sub>critical</sub>| = 0
+        <span class="eq-num">(2)</span></div>
+<p>Strada et al. [1] define 7 fatal clinical errors; committing even one results in automatic failure regardless of whether the trainee scored 34/34 on remaining actions. Similarly, Sparvoli et al. [5] enforce an instantaneous "Game Over" gate upon fatal route selection.</p>
+<h3 class="subsec-heading">E. Pillar 5: Score Aggregation &amp; Certification</h3>
+<p>Once individual node scores and penalties are registered, the engine maps raw values into actionable certification decisions. In industrial mine rescue, Li et al. [7] employ a dual-track linear combination weighting automated telemetry deductions with instructor oversight. In civil evacuation drills, Yamamoto and Makino [2] project additive totals onto categorical competency bands (Rank A: Certified Expert, Rank B: Competent, Rank C: Needs Retraining).</p>
+<h2 class="sec-heading">V. Synthesis and Design Trade-offs</h2>
+<p>Table III synthesizes the comparative findings across the 8 primary scoring engines evaluated against the 22-column extraction instrument.</p>
+<div class="full-span-table">
+<div class="full-span"><div class="table-caption">TABLE III<br/>SYNTHESIS OF THE 8 PRIMARY SCORING ENGINES</div><table class="academic-table" style="font-size:7pt;"><colgroup><col style="width:6%;"/><col style="width:19%;"/><col style="width:25%;"/><col style="width:17%;"/><col style="width:16%;"/><col style="width:17%;"/></colgroup>
+<thead>
+<tr>
+<th>ID</th>
+<th>System &amp; Domain</th>
+<th>Scoring Structure</th>
+<th>Time Effect</th>
+<th>Critical Gate</th>
+<th>Validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>S01</b></td>
+<td>Holo-BLSD [1]<br/>(Medical BLSD)</td>
+<td>21 actions, 0-1-2 rubric; order-error penalties</td>
+<td>CPR within 30 s = 2 pts; 6-min cap</td>
+<td>Pass: &gt;=60% AND 0 fatal errors</td>
+<td>Tool vs examiner kappa = 0.794 (N=58)</td>
+</tr>
+<tr>
+<td><b>S02</b></td>
+<td>Earthquake VR [2]<br/>(Evacuation)</td>
+<td>4-part checklist mapped to 100-pt scale</td>
+<td>15-min binary completion check</td>
+<td>Item deductions; no auto-fail</td>
+<td>Trial vs manual (65.0 vs 78.5, N=31)</td>
+</tr>
+<tr>
+<td><b>S03</b></td>
+<td>Forensic Fire [3]<br/>(Arson Investigation)</td>
+<td>17 metrics across 6 competency domains</td>
+<td>Containment &amp; origin determination latency</td>
+<td>NFPA violation flags</td>
+<td>Certified investigators kappa = 0.82 (N=6)</td>
+</tr>
+<tr>
+<td><b>S04</b></td>
+<td>Construction Fire [4]<br/>(Site Fire Safety)</td>
+<td>3 levels x 50 pts; -10 pts per error</td>
+<td>&gt;60s / &gt;120s thresholds as errors</td>
+<td>Smoke stay &gt;15s triggers unconsciousness</td>
+<td>Hardware verification (OpenXR rig)</td>
+</tr>
+<tr>
+<td><b>S05</b></td>
+<td>Flood Serious Game [5]<br/>(Urban Floods)</td>
+<td>Branching decisions scored -2 to +2</td>
+<td>Rising flood level time pressure</td>
+<td>Fatal choice triggers instant Game Over</td>
+<td>User study (N=25, mean score 1.32)</td>
+</tr>
+<tr>
+<td><b>S06</b></td>
+<td>Mass Casualty iVR [6]<br/>(Triage Simulation)</td>
+<td>Independent indicators (accuracy, speed, info)</td>
+<td>Scenario-relative triage speed (<i>s</i><sub>rel</sub>)</td>
+<td>Severe deduction on critical triage</td>
+<td>Known-groups N=76 (d = 0.42 to 1.13)</td>
+</tr>
+<tr>
+<td><b>S07</b></td>
+<td>Mine Flood Drill [7]<br/>(Coal Mine Rescue)</td>
+<td>Dual-track: 12-step rule + expert quality</td>
+<td>Countdown overrun dynamic penalty</td>
+<td>Safety incident maximum deduction</td>
+<td>Blind ratings kappa = 0.86, ICC = 0.82 (N=24)</td>
+</tr>
+<tr class="last-row">
+<td><b>S08</b></td>
+<td>Drill Simulator [8]<br/>(Mining Equipment)</td>
+<td>Sequence, misoperation &amp; accuracy scoring</td>
+<td>Emergency response shutdown latency</td>
+<td>Catastrophic misoperation locks sim</td>
+<td>Cohort trials vs instructor benchmark</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<h3 class="subsec-heading">A. Automated vs. Dual-Track Scoring</h3>
+<p>A central design trade-off emerges between fully autonomous scoring engines [1], [2], [4] and dual-track hybrid engines [7]. Li et al. [7] demonstrate that combining automated rule-based step detection (<i>S</i><sub>auto</sub>) with human instructor qualitative scoring (<i>S</i><sub>expert</sub>) via preset weights (<i>w<sub>a</sub> · S</i><sub>auto</sub> + <i>w<sub>e</sub> · S</i><sub>expert</sub>) captures soft competencies (e.g., team communication, situational composure) that pure sensor telemetry misses.</p>
+<h3 class="subsec-heading">B. Construct Validity and Gaze Inefficacy</h3>
+<p>Baetzner et al. [6] present the strongest construct validation in the literature (N=76), demonstrating that triage accuracy (d=0.48), scenario-relative speed (d=0.42), and information transmission efficiency (d=1.13) significantly differentiate experienced first responders from novices. Crucially, they discovered that eye-tracking gaze fixations did <i>not</i> discriminate expertise, proving that gaze alone cannot serve as a direct proxy for competency scoring without task-coupled action grounding.</p>
+<h2 class="sec-heading">VI. Discussion and Research Agenda</h2>
+<p>Based on our systematic synthesis, we propose five key research directions for next-generation VR scoring engines:</p>
+<p>1) <b>Probabilistic Graph Scoring:</b> Transitioning from static deterministic DAGs to probabilistic Markov Decision Processes that score non-linear, creative problem-solving pathways.</p>
+<p>2) <b>Standardized Critical-Error Taxonomies:</b> Codifying cross-domain open schemas for fatal error definitions aligned with international safety certifications.</p>
+<p>3) <b>Real-Time Adaptive Difficulty Tuning:</b> Utilizing live scoring vectors (<i>S<sub>k</sub></i>) to dynamically scale environmental stressors (e.g., smoke density, crowd chaos) during ongoing sessions.</p>
+<p>4) <b>Standard-Setting Methodologies:</b> Moving beyond arbitrary 60% or 80% passing cutoffs by employing empirical standard-setting frameworks (e.g., Angoff or Contrasting Groups) [14].</p>
+<p>5) <b>Interpretable After-Action Debriefing:</b> Coupling numerical scoring deductions with natural language explanation generators that replay exact 3D timestamped deviations [7].</p>
+<h2 class="sec-heading">VII. Conclusion</h2>
+<p>This systematic literature review established the Scoring Engine (Service S3) as the foundational evaluative component in immersive VR emergency and safety training architectures. Synthesizing 8 primary scoring engines and 16 baseline systems from a 336-record PRISMA 2020 pool, we categorized rubric architectures, temporal speed normalizations, assistance policies, and critical-error auto-fail gates. The empirical findings confirm that modular architectures integrating rule-based DAG rubrics, scenario-relative timing, and non-compensatory critical-error gates deliver transparent, legally defensible, and pedagogically valid assessments of human competency in high-hazard domains.</p>
+<div class="bordered-appendix">
+<b>Appendix: Supplementary Materials &amp; Replication Package</b><br/>
+        The complete 22-column scoring extraction matrix, full database query logs, and curated Better BibTeX reference libraries are archived locally within the project Zotero library and submission package (`archive.bib`, `bibliography.bib`, and the 22-column Excel matrix).
+    </div>
+<div class="bordered-appendix" style="margin-top: 6px;">
+<b>Acknowledgment</b><br/>
+        The authors gratefully acknowledge the simulation frameworks, scenario assets, and technical collaboration provided by RealityArts Academy and Mindsane Technologies. AI-assisted tools were employed for grammatical refinement and document formatting checks.
+    </div>
+<div class="references-page" style="page-break-before: always; break-before: page; column-span: all; clear: both; padding-top: 10px;"><h2 class="sec-heading" style="column-span: all; margin-top: 14px; margin-bottom: 8px;">References</h2><div class="ref-item">[1] F. Strada et al., "Holo-BLSD – A Holographic Tool for Self-training and Self-Evaluation of Emergency Response Skills," <i>IEEE Transactions on Emerging Topics in Computing</i>, vol. 9, 2021, pp. 1581-1595. doi: 10.1109/TETC.2019.2925777.</div><div class="ref-item">[2] K. Yamamoto and M. Makino, "A VR System for Earthquake Evacuation Drills with Scoring Feedback based on Learner Behavior and Actions," <i>2022 6th International Conference on Information Technology (InCIT)</i>, 2022, pp. 374-378. doi: 10.1109/InCIT56086.2022.10067721.</div><div class="ref-item">[3] M. Mekni, J. Roberts, K. Neal, and A. Jones, "A Competency-Driven Immersive VR Training System for Forensic Fire Investigation," <i>2025 2nd International Conference on Innovative and Intelligent Information Technologies (IC3IT)</i>, 2026, pp. 1-8. doi: 10.1109/IC3IT69043.2026.11567557.</div><div class="ref-item">[4] S. Şahan, M. Wolf, and D. Gerhard, "Design and Implementation of a Gamified Virtual Reality Application for Construction Site Fire Safety Training," <i>2026 11th International Conference on Computer Science and Engineering (UBMK)</i>, 2026, pp. 568-573. doi: 10.1109/UBMK71847.2026.11745286.</div><div class="ref-item">[5] G. Sparvoli et al., "An Immersive Virtual Reality Serious Game for Preparing Citizens to Flood Emergencies in Urban Built Environments," <i>2026 IEEE International Workshop on Metrology for Living Environment (MetroLivEnv)</i>, 2026, pp. 305-310. doi: 10.1109/MetroLivEnv70468.2026.11659913.</div><div class="ref-item">[6] A. S. Baetzner et al., "Mass Casualty Incident Training in Immersive Virtual Reality: Quasi-Experimental Evaluation of Multimethod Performance Indicators," <i>Journal of Medical Internet Research</i>, vol. 27, 2025, pp. e63241. doi: 10.2196/63241.</div><div class="ref-item">[7] J. Li, X. Liu, and X. Jiang, "Design and Implementation of Coal Mine Flood Rescue Drill System Based on VR," <i>International Journal of Gaming and Computer-Mediated Simulations</i>, vol. 18, 2026, pp. 1-18. doi: 10.4018/IJGCMS.404754.</div><div class="ref-item">[8] K. Sun, L. He, M. Zhang, and Y. Yao, "Simulation Research on High-Risk Equipment Operation Skill Learning Based on Hardware-in-the-Loop," <i>Lecture Notes in Computer Science</i>, 2026, pp. 396-418. doi: 10.1007/978-3-032-31424-6_23.</div><div class="ref-item">[9] J. Smith, M. Musharraf, B. Veitch, and F. Khan, "Pilot Study Using Decision Trees to Diagnose the Efficacy of Virtual Offshore Egress Training," <i>IEEE Transactions on Learning Technologies</i>, vol. 15, 2022, pp. 812-826. doi: 10.1109/TLT.2022.3207979.</div><div class="ref-item">[10] J. Hatfield, H. S. Narman, S. Chowdhury, and A. Alzarrad, "Scenario-Driven VR Training for Hydroelectric Performance Evaluation," <i>2026 IEEE International Symposium on Robotic and Sensors Environments (ROSE)</i>, 2026, pp. 1-6. doi: 10.1109/ROSE69181.2026.11570984.</div><div class="ref-item">[11] S. Seidan, J. Leichtweiß, and E. Yigitbas, "Change Your Perspective - A VR Driving Simulator to Enhance Safety Awareness in Public Road Traffic," <i>2026 10th International Conference on Intelligent Computing and Virtual &amp; Augmented Reality Simulations (ICVARS)</i>, 2026, pp. 86-91. doi: 10.1109/ICVARS70356.2026.11683125.</div><div class="ref-item">[12] J. Park and M. Baek, "Analysis of advanced incident commander competencies using VR fireground simulation: Quantitative–qualitative evidence from South Korea," <i>Fire Safety Journal</i>, vol. 165, 2026, pp. 104937. doi: 10.1016/j.firesaf.2026.104937.</div><div class="ref-item">[13] V. Schreiner et al., "Development and Initial Evaluation of Specific Immersive Competence in Virtual Reality–Based Medical Assessments: Exploratory Observational Study," <i>JMIR Medical Education</i>, vol. 12, 2026, pp. e82136. doi: 10.2196/82136.</div><div class="ref-item">[14] N. Paul et al., "Improving fire-safety awareness and assessing simulated evacuation-route adherence using building information modeling and immersive virtual reality: A multi-site field study in under-construction buildings," <i>Alexandria Engineering Journal</i>, vol. 152-153, 2026, pp. 112-130. doi: 10.1016/j.aej.2026.08.014.</div><div class="ref-item">[15] S. Hjellvik, S. Mallam, M. F. Giskeødegård, and S. Nazir, "Review on Competency Assessment Instrumentation in Computer-based Simulation," <i>Technology, Knowledge and Learning</i>, vol. 29, 2024, pp. 2171-2200. doi: 10.1007/s10758-024-09735-4.</div><div class="ref-item">[16] M. M. Kaggwa et al., "Virtual reality training programs in disaster preparedness: a systematic review," <i>Discover Education</i>, vol. 4, 2025. doi: 10.1007/s44217-025-00771-5.</div><div class="ref-item">[17] E. Karimi, J. Smith, R. Billard, and B. Veitch, "AI-based adaptive instructional systems for maritime safety training: a systematic literature review," <i>Discover Artificial Intelligence</i>, vol. 4, 2024. doi: 10.1007/s44163-024-00153-0.</div><div class="ref-item">[18] M. J. Page et al., "The PRISMA 2020 statement: an updated guideline for reporting systematic reviews," <i>BMJ</i>, 2021, pp. n71. doi: 10.1136/bmj.n71.</div><div class="ref-item">[19] K. Petersen, S. Vakkalanka, and L. Kuzniarz, "Guidelines for conducting systematic mapping studies in software engineering: An update," <i>Information and Software Technology</i>, vol. 64, 2015, pp. 1-18. doi: 10.1016/j.infsof.2015.03.007.</div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+================================================================================
+LUNA SYSTEMATIC LITERATURE REVIEW - SERVICE S11: DEBRIEF AGENT (AAR EXPLAINER)
+SEARCH STRINGS AND QUERY PROTOCOL (PRISMA 2020)
+Target Window: 2020–2026 (Focus 2023–2026)
+Conducted: October 28, 2026
+Institutional Affiliation: MEF University Department of Computer Engineering
+In Collaboration with RealityArts Academy & Mindsane Technologies
+================================================================================
+
+1. IEEE XPLORE DIGITAL LIBRARY
+--------------------------------------------------------------------------------
+Search Field: All Metadata
+Search Queries:
+  - Q1 (AI Debriefing): ("virtual reality" OR "serious games" OR simulation) AND ("debriefing" OR "after-action review" OR "reflective feedback" OR "post-simulation") AND ("artificial intelligence" OR "large language model*" OR LLM OR agent)
+  - Q2 (Reasoning Assessment): ("simulation-based training" OR "immersive learning") AND ("clinical reasoning" OR "procedural reasoning" OR "decision explanation") AND ("automated assessment" OR "rubric" OR "grading")
+Filters Applied:
+  - Publication Years: 2020–2026
+  - Content Types: Conferences, Journals
+Total Records Exported: 36 records (Q1: 26, Q2: 10)
+
+2. SPRINGER NATURE LINK
+--------------------------------------------------------------------------------
+Search Field: Title, Abstract, Keywords & Full Text
+Search Queries:
+  - Q1 (Simulation Debriefing): ("virtual reality" OR simulation) AND ("debriefing" OR "after-action review" OR "facilitated reflection") AND ("intelligent agent" OR "AI-guided" OR "large language model")
+  - Q2 (Reflective Feedback): ("simulation-based education" OR "medical simulation" OR "technical training") AND ("reflective feedback" OR "explanation grading" OR "dialogic reflection" OR "sycophancy")
+Filters Applied:
+  - Publication Years: 2020–2026
+  - Content Types: Article, Chapter; Language: English
+Total Records Exported: 336 records (Q1: 14, Q2: 322)
+
+3. SCIENCEDIRECT (ELSEVIER)
+--------------------------------------------------------------------------------
+Search Field: Title, abstract, keywords
+Search Query:
+("virtual reality" OR simulation OR "serious game") AND ("debriefing" OR "after-action review" OR "post-hoc feedback" OR "reflective thinking") AND ("large language model" OR "generative AI" OR RAG)
+Filters Applied:
+  - Publication Years: 2020–2026
+  - Content Types: Research articles
+Total Records Exported: 145 records (Export batches A through E)
+
+================================================================================
+PRISMA 2020 SYNTHESIS FUNNEL AUDIT:
+Total Records Identified Across Databases: 517 records
+  - IEEE Xplore: 36
+  - SpringerLink: 336
+  - ScienceDirect: 145
+Duplicates Removed (DOI Cross-Match): 0
+
+Title & Abstract Screening:
+  - Passed Title/Abstract Screening: 342 records
+    * IEEE Xplore: 28
+    * SpringerLink: 218
+    * ScienceDirect: 96
+  - Excluded (Off-topic, general classroom essays, non-simulation): 175 records
+    * IEEE Xplore: 8
+    * SpringerLink: 118
+    * ScienceDirect: 49
+
+Full-Text Eligibility & Categorization:
+  - Pre-2023 Studies (Out-of-window archival baseline): 84 records
+  - Secondary In-Window Studies (General automated feedback, text essay scoring, passive review): 204 records
+  - Survey & Scoping Review Articles (Simulation debriefing mapping): 14 records
+  - Primary Included Empirical Candidates: 40 studies across 2023–2026
+  - Core Deep-Synthesized Primary Studies in 22-Col Extraction Matrix: 14 studies evaluated across all 22 engineering facets
+================================================================================

@@ -1,0 +1,27 @@
+=== LUNA S12 Voice Gateway (M9 VAD, M10 Streaming ASR, M11 Streaming TTS, VR Duplex Transport) | Systematic Literature Review Screening Register ===
+Date Range: 2020-2026 | Strict Publisher Prefix Verification: IEEE (10.1109/*), ACM (10.1145/*), SpringerLink (10.1007/*)
+
+RQ1: How do neural Voice Activity Detection (VAD) and speech endpointing models (M9) minimize cutoff errors and turn-transition latency in streaming full-duplex dialogue?
+RQ2: How do streaming and parameter-efficient Whisper/transducer ASR architectures (M10), including Turkish/agglutinative adaptation and synthetic data augmentation, balance WER against latency?
+RQ3: How do incremental, non-autoregressive, and zero-shot streaming TTS models (M11) achieve sub-200 ms first-packet onset latency without sacrificing MOS naturalness?
+RQ4: Which bidirectional transport patterns (WebRTC/WebSocket/Opus) and multimodal latency-masking behaviors preserve VR spatial presence and immersion with ECAs?
+
+--- Executed Database Queries ---
+[ACM Digital Library | prefix:10.1145] (30 unique): Turkish speech recognition streaming
+[ACM Digital Library | prefix:10.1145] (50 unique): conversational agent virtual reality voice latency multimodal lip sync
+[ACM Digital Library | prefix:10.1145] (30 unique): low latency text-to-speech embodied conversational agent
+[ACM Digital Library | prefix:10.1145] (50 unique): spoken dialogue turn taking endpointing voice activity detection
+[ACM Digital Library | prefix:10.1145] (49 unique): streaming speech recognition text to speech voice user interface low latency
+[ACM Digital Library | prefix:10.1145] (33 unique): voice activity detection conversational agent
+[IEEE Xplore | prefix:10.1109] (27 unique): Turkish automatic speech recognition Whisper
+[IEEE Xplore | prefix:10.1109] (50 unique): conversational virtual reality voice agent ASR TTS audio latency
+[IEEE Xplore | prefix:10.1109] (50 unique): full duplex spoken dialogue system streaming text to speech turn taking endpointing
+[IEEE Xplore | prefix:10.1109] (29 unique): streaming text-to-speech neural vocoder low latency
+[IEEE Xplore | prefix:10.1109] (30 unique): voice activity detection WebRTC WebSocket virtual reality
+[IEEE Xplore | prefix:10.1109] (48 unique): voice activity detection streaming automatic speech recognition Whisper low latency
+[SpringerLink | prefix:10.1007] (26 unique): Turkish automatic speech recognition Whisper
+[SpringerLink | prefix:10.1007] (46 unique): embodied conversational agent speech synthesis lip synchronization virtual environment
+[SpringerLink | prefix:10.1007] (40 unique): full duplex spoken dialogue turn taking
+[SpringerLink | prefix:10.1007] (48 unique): streaming automatic speech recognition Whisper voice activity detection real time
+[SpringerLink | prefix:10.1007] (40 unique): virtual reality conversational voice agent speech recognition TTS latency
+[SpringerLink | prefix:10.1007] (25 unique): voice activity detection streaming real-time speech

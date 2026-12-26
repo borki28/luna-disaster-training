@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>A Systematic Literature Review on Behavioral Persona Encoding in Immersive Simulation and Virtual Training: Telemetry Clustering, Gaussian Mixtures, and Contrastive Latent Embeddings</title>
+<style>
+    @page { 
+        size: letter; 
+        margin: 0.7in 0.6in; 
+    }
+    body { 
+        font-family: 'Times New Roman', Times, serif; 
+        font-size: 9.5pt; 
+        line-height: 1.32; 
+        color: #111; 
+        margin: 0; 
+    }
+    .title-block { 
+        text-align: center; 
+        border-bottom: 1.5px solid #1B365D; 
+        padding-bottom: 10px; 
+        margin-bottom: 12px; 
+    }
+    .title-block h1 { 
+        font-size: 15pt; 
+        color: #0B1F3A; 
+        margin: 0 0 8px 0; 
+        line-height: 1.25;
+    }
+    .subtitle-tag { 
+        font-size: 8.5pt; 
+        letter-spacing: 0.5px; 
+        color: #1B365D; 
+        font-weight: bold; 
+        text-transform: uppercase; 
+        margin-bottom: 5px; 
+    }
+    .authors-grid { 
+        display: grid; 
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 8px; 
+        font-size: 8.5pt; 
+        margin-top: 8px; 
+    }
+    .author-col { text-align: center; }
+    .author-name { font-weight: bold; font-size: 9.5pt; color: #000; }
+    .author-affil { font-style: italic; font-size: 8pt; color: #333; line-height: 1.25; }
+    .author-email { font-family: 'Courier New', monospace; font-size: 7.5pt; color: #444; }
+
+    .abstract-box { 
+        background: #F5F8FC; 
+        border-left: 3.5px solid #1B365D; 
+        padding: 8px 12px; 
+        margin-bottom: 12px; 
+        font-size: 9pt; 
+        line-height: 1.3;
+        text-align: justify;
+    }
+    .keywords-box {
+        background: #FAFAFA;
+        border-left: 3.5px solid #666;
+        padding: 6px 12px;
+        margin-bottom: 12px;
+        font-size: 8.5pt;
+        line-height: 1.25;
+    }
+
+    .two-col { 
+        column-count: 2; 
+        column-gap: 18px; 
+        text-align: justify; 
+    }
+    h2 { 
+        font-size: 10.5pt; 
+        color: #1B365D; 
+        border-bottom: 1px solid #C8D4E3; 
+        padding-bottom: 2px; 
+        margin: 11px 0 6px 0; 
+        text-transform: uppercase; 
+        break-after: avoid; 
+    }
+    h3 { 
+        font-size: 9.5pt; 
+        color: #0F294A; 
+        font-style: italic; 
+        margin: 8px 0 4px 0; 
+        break-after: avoid; 
+    }
+    p { margin: 0 0 6px 0; text-indent: 1em; }
+    p.no-indent { text-indent: 0; }
+    
+    .full-span { 
+        column-span: all !important; 
+        margin: 10px 0 12px 0 !important; 
+        clear: both !important;
+    }
+    table.ieee-tbl, table.academic-table, table { 
+        width: 100% !important; 
+        border-collapse: collapse !important; 
+        font-size: 7.5pt !important; 
+        line-height: 1.22 !important; 
+        margin: 6px 0 10px 0 !important; 
+        table-layout: fixed !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    table.ieee-tbl th, table.academic-table th, table th { 
+        background: #1B365D !important; 
+        color: #fff !important; 
+        font-weight: bold !important; 
+        padding: 4px 5px !important; 
+        text-align: left !important; 
+        border: 1px solid #1B365D !important; 
+    }
+    table.ieee-tbl td, table.academic-table td, table td { 
+        padding: 3.5px 5px !important; 
+        border: 1px solid #CFD8E3 !important; 
+        vertical-align: top !important; 
+        word-break: break-word !important;
+    }
+    table.ieee-tbl tr:nth-child(even) td, table tr:nth-child(even) td { 
+        background: #F7F9FC !important; 
+    }
+    .caption, .table-caption { 
+        font-size: 8.2pt; 
+        font-weight: bold; 
+        text-align: center; 
+        color: #1B365D; 
+        margin: 6px 0 4px 0; 
+        break-after: avoid;
+    }
+    .svg-wrap, .figure-container { 
+        text-align: center; 
+        background: #fff; 
+        border: 1px solid #D8E1EC; 
+        border-radius: 4px; 
+        padding: 6px; 
+        margin: 8px 0; 
+        break-inside: avoid;
+    }
+    .figure-caption {
+        font-size: 8pt;
+        margin-top: 4px;
+        text-align: justify;
+        color: #333;
+    }
+    .caption-bold { font-weight: bold; color: #1B365D; }
+    .math-eq {
+        text-align: center;
+        margin: 6px 0;
+        font-family: 'Times New Roman', serif;
+        font-style: italic;
+        font-size: 9pt;
+        background: #fdfdfd;
+        padding: 3px;
+        border-radius: 3px;
+    }
+    .references-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        column-span: all !important;
+        clear: both !important;
+        padding-top: 14px !important;
+    }
+    .references-page h2 {
+        font-size: 11pt !important;
+        color: #1B365D !important;
+        border-bottom: 1.5px solid #1B365D !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 10px !important;
+        text-transform: uppercase !important;
+    }
+    .references-grid {
+        column-count: 2 !important;
+        column-gap: 18px !important;
+        text-align: left !important;
+    }
+    .ref-item {
+        font-size: 7.6pt !important;
+        line-height: 1.28 !important;
+        margin-bottom: 4px !important;
+        text-align: left !important;
+        text-indent: -1.4em !important;
+        padding-left: 1.4em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    .bordered-appendix {
+        border: 1px solid #C8D4E3;
+        padding: 6px 8px;
+        margin: 8px 0;
+        font-size: 8pt;
+        background-color: #F8FAFC;
+        border-radius: 3px;
+        break-inside: avoid;
+    }
+</style>
+</head>
+<body><div class="title-block"><div class="subtitle-tag">Systematic Literature Review • LUNA Architecture Service S6 (Persona Encoder)</div><h1>A Systematic Literature Review on Behavioral Persona Encoding in Immersive Simulation and Virtual Training: Telemetry Clustering, Gaussian Mixtures, and Contrastive Latent Embeddings</h1><div class="authors-grid">
+<div class="author-col">
+<div class="author-name">Kıvanç Akay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">akayk@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Efe Günay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">gunayef@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Demir Çalışır</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">calisird@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Berke Karakuş</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">karakusb@mef.edu.tr</div>
+</div>
+</div></div><div class="abstract-box">
+<span class="abstract-title">Abstract</span>—To capture how trainees behave under operational pressure in <b>LUNA Service S6 (Persona Encoder)</b>, we conducted a PRISMA 2020 systematic literature review synthesizing 14 empirical profiling systems (2020–2026). Our findings show that questionnaire-based player types fail to generalize dynamically, whereas typology-anchored behavioral clustering paired with stability-first Gaussian Mixture Models (GMM) isolates reproducible action profiles (e.g., aggressive, cautious, exploratory across N = 175 players) while quantifying soft assignment uncertainty for boundary operators. Additionally, kinematic time-series clustering (N = 21 in immersive classrooms) and self-supervised sequence encoders (SimCSE-style) capture multi-session behavioral manifolds without manual feature brittleness, though temporal stability across multi-day intervals requires explicit drift bounds. These results directly define LUNA S6's soft GMM/embedding persona vector powering hint pacing (S9/S10) and cold-start prediction (S7).
+    <div class="keywords-box">
+<span class="keywords-title">Keywords</span>—Persona Encoding, Behavioral Profiling, Player Modeling, Gaussian Mixture Models, Contrastive Representation Learning, Immersive Simulation, Virtual Reality Training, PRISMA 2020.
+    </div></div><div class="two-col">
+
+
+<h2 class="sec-heading">I. Introduction and Motivation</h2>
+<p>Immersive extended reality (XR) simulators are widely deployed for training operators in high-consequence environments such as industrial safety, emergency preparedness, and procedural clinical intervention [1]. While earlier simulation frameworks focused on visual photorealism and procedural checklists, modern intelligent simulators require cognitive and behavioral adaptation [2]. Within distributed architectures such as the LUNA framework, evaluative intelligence is modularized across dedicated services: Feature Extraction (S2), Scoring (S3), Mastery Tracking (S4), and Calibration (S5).</p>
+<p>However, an essential architectural void persists: <em>skill mastery indicates what a trainee knows, but reveals nothing about how they behave under operational pressure</em>. Consider two operators who achieve an identical competency score of 70% in a virtual industrial hazard drill:</p>
+<p>1) <em>Operator A (The Hasty Trainee):</em> Moves rapidly, skips preliminary atmospheric inspection, rushes toward the primary actuator, and commits errors driven by impulsivity.</p>
+<p>2) <em>Operator B (The Hesitant Trainee):</em> Pauses at decision bifurcations, oscillates gaze repeatedly between instruments, takes extended deliberation time, and acts only after repeated verification.</p>
+<p>Treating both operators with a uniform pedagogical strategy causes failure: providing rapid hints to Operator A rewards careless rushing, while delaying feedback for Operator B induces cognitive overload. The <b>Persona Encoder (Service S6)</b> addresses this requirement by computing an unobservable <em>behavioral fingerprint</em> from simulation telemetry. As codified in the LUNA specifications, S6 operates independently of domain competence, deriving soft cluster memberships across archetypes such as <em>hasty</em>, <em>thorough</em>, <em>hesitant</em>, and <em>risk-blind</em>.</p>
+<p>Extracting robust behavioral personas from immersive simulation introduces core engineering hurdles:</p>
+<p>1) <em>Multivariate Telemetry Ingestion:</em> VR headsets produce continuous head and hand poses, eye fixations, and discrete action logs alongside slip/guess interaction noise, requiring compact dimensionality reduction [3].</p>
+<p>2) <em>Soft Cluster Membership:</em> Human operators rarely exhibit pure caricature profiles; mixed tendencies require probabilistic or continuous representations rather than brittle binary labels [4], [23].</p>
+<p>3) <em>Temporal Stability across Multi-Day Sessions:</em> Behavioral fingerprints must capture enduring behavioral traits across tasks rather than transient within-session noise [5], [15], [22].</p>
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE I: SEARCH YIELDS AND SCREENING BY DIGITAL LIBRARY</div>
+<div class="table-caption">TABLE II: SYSTEMATIC DATABASE SEARCH YIELDS (2020–2026)</div><table class="academic-table"><colgroup><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/></colgroup>
+<thead>
+<tr>
+<th>Repository</th>
+<th>Raw Hits</th>
+<th>Duplicates</th>
+<th>Screened</th>
+<th>Assessed Full-Text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>IEEE Xplore</b></td>
+<td>165</td>
+<td>0</td>
+<td>165</td>
+<td>8</td>
+</tr>
+<tr>
+<td><b>Springer Nature Link</b></td>
+<td>138</td>
+<td>0</td>
+<td>138</td>
+<td>2</td>
+</tr>
+<tr>
+<td><b>ScienceDirect</b></td>
+<td>198</td>
+<td>0</td>
+<td>198</td>
+<td>4</td>
+</tr>
+<tr class="last-row">
+<td><b>Total</b></td>
+<td><b>501</b></td>
+<td><b>0</b></td>
+<td><b>501</b></td>
+<td><b>14</b></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">II. Theoretical Foundations and Related Work</h2>
+<h3 class="subsec-heading">A. Feature-Based Behavioral Representation</h3>
+<p class="no-indent">Traditional player and trainee modeling relies on statistical summary features computed over interaction logs [6]. In an immersive VR simulator, Service S2 extracts spatiotemporal features per session across four families: (1) <em>Latency Metrics:</em> time to first gaze, time to first action, and latency distribution skewness; (2) <em>Hesitation Indices:</em> stationary head poses paired with oscillating gaze between interactable objects [19]; (3) <em>Spatial Trajectory Descriptors:</em> path length efficiency, exploration breadth, and room coverage [11], [24]; and (4) <em>Action Sequence Transitions:</em> Epistemic Network Analysis and differential sequence motifs separating structured experimentation from erratic exploration [20], [21].</p>
+<h3 class="subsec-heading">B. Gaussian Mixture Models (GMM) and Soft Clustering</h3>
+<p class="no-indent">Given an extracted feature vector <b>x</b><sub><i>u</i></sub> ∈ <b>R</b><sup><i>D</i></sup> for operator <i>u</i>, the Gaussian Mixture Model assumes data is generated from a mixture of <i>K</i> multivariate Gaussian distributions [23]:</p>
+<div class="math-eq">
+<span class="eq-body"><i>p</i>(<b>x</b><sub><i>u</i></sub>) = Σ<sub><i>k</i>=1</sub><sup><i>K</i></sup> π<sub><i>k</i></sub> · <i>N</i>(<b>x</b><sub><i>u</i></sub> | <b>μ</b><sub><i>k</i></sub>, <b>Σ</b><sub><i>k</i></sub>)</span>
+<span class="eq-num">(1)</span>
+</div>
+<p class="no-indent">where π<sub><i>k</i></sub> represents the mixture weight (Σπ<sub><i>k</i></sub> = 1), <b>μ</b><sub><i>k</i></sub> ∈ <b>R</b><sup><i>D</i></sup> is the mean centroid of archetype <i>k</i>, and <b>Σ</b><sub><i>k</i></sub> is the covariance matrix. The soft responsibility γ<sub><i>u,k</i></sub>—defining operator <i>u</i>'s posterior membership in persona <i>k</i>—is computed via Bayes' theorem:</p>
+<div class="math-eq">
+<span class="eq-body">
+            γ<sub><i>u,k</i></sub> =
+            <span class="frac">
+<span class="num">π<sub><i>k</i></sub> · <i>N</i>(<b>x</b><sub><i>u</i></sub> | <b>μ</b><sub><i>k</i></sub>, <b>Σ</b><sub><i>k</i></sub>)</span>
+<span class="den">Σ<sub><i>j</i>=1</sub><sup><i>K</i></sup> π<sub><i>j</i></sub> · <i>N</i>(<b>x</b><sub><i>u</i></sub> | <b>μ</b><sub><i>j</i></sub>, <b>Σ</b><sub><i>j</i></sub>)</span>
+</span>
+</span>
+<span class="eq-num">(2)</span>
+</div>
+<p>The vector <b>π</b><sub><i>u</i></sub> = (γ<sub><i>u</i>,1</sub>, …, γ<sub><i>u,K</i></sub>)<sup>T</sup> forms the operator's soft persona profile, distinguishing high-confidence core members from ambiguous boundary operators without forcing brittle hard discretization [10], [23].</p>
+<div style="margin: 8px 0; break-inside: avoid;">
+<div class="table-caption">TABLE II: METHODOLOGICAL INCLUSION AND EXCLUSION CRITERIA</div>
+<table class="academic-table"><colgroup><col style="width:33.3%;"/><col style="width:33.3%;"/><col style="width:33.3%;"/></colgroup>
+<thead>
+<tr>
+<th>Code</th>
+<th>Category</th>
+<th>Description and Decision Justification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>INC-1</b></td>
+<td>Empirical Profiling</td>
+<td>Data-driven clustering or embedding of user interaction telemetry in training/games.</td>
+</tr>
+<tr>
+<td><b>E_NO_IMMERSIVE</b></td>
+<td>Exclusion (Setting)</td>
+<td>Desktop multiple-choice or non-immersive software lacking spatial interaction.</td>
+</tr>
+<tr>
+<td><b>E_NO_BEHAVIOUR</b></td>
+<td>Exclusion (Model)</td>
+<td>No computational profiling, clustering, or representation of user behavior.</td>
+</tr>
+<tr>
+<td><b>E_QUESTIONNAIRE</b></td>
+<td>Exclusion (Source)</td>
+<td>Profiles derived solely from self-report instruments without objective log data.</td>
+</tr>
+<tr class="last-row">
+<td><b>E_NOT_HUMAN</b></td>
+<td>Exclusion (Subject)</td>
+<td>Models behavior of non-player characters, virtual agents, or robots.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 class="subsec-heading">C. Contrastive Sequence Representations (SimCSE Paradigm)</h3>
+<p>While handcrafted GMM features provide direct feature explainability [25], they require domain tuning. Contrastive sequence embedding methods (SimCSE) [7] learn continuous representations directly from raw action token sequences <b>S</b><sub><i>u</i></sub> = (<i>a</i><sub>1</sub>, <i>a</i><sub>2</sub>, …, <i>a<sub>T</sub></i>). In LUNA S6 Version 2, a Transformer encoder maps <b>S</b><sub><i>u</i></sub> into a 64-dimensional embedding vector <b>z</b><sub><i>u</i></sub> by optimizing an InfoNCE objective over <i>N</i> paired sessions:</p>
+<div class="math-eq">
+<span class="eq-body">
+<i>L</i><sub>InfoNCE</sub> = −Σ<sub><i>i</i>=1</sub><sup><i>N</i></sup> log
+            <span class="frac">
+<span class="num">exp(sim(<b>z</b><sub><i>i</i></sub>, <b>z</b><sub><i>i</i></sub><sup>+</sup>) / τ)</span>
+<span class="den">Σ<sub><i>j</i>=1</sub><sup>2<i>N</i></sup> <b>I</b><sub>[<i>j</i> ≠ <i>i</i>]</sub> exp(sim(<b>z</b><sub><i>i</i></sub>, <b>z</b><sub><i>j</i></sub>) / τ)</span>
+</span>
+</span>
+<span class="eq-num">(3)</span>
+</div>
+<p class="no-indent">where <b>z</b><sub><i>i</i></sub> and <b>z</b><sub><i>i</i></sub><sup>+</sup> denote positive pairs representing distinct simulation sessions completed by the <em>same operator</em>, while negative pairs <b>z</b><sub><i>j</i></sub> originate from other operators. Temperature τ modulates embedding dispersion, pulling same-operator behavioral trajectories together across sessions.</p>
+<div style="margin: 8px 0; break-inside: avoid;">
+<div class="table-caption">TABLE III: DESIGN COMPARISON: GMM VS CONTRASTIVE TRANSFORMER</div>
+<table class="academic-table"><colgroup><col style="width:33.3%;"/><col style="width:33.3%;"/><col style="width:33.3%;"/></colgroup>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Version 1: Handcrafted GMM</th>
+<th>Version 2: Contrastive Transformer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Input Telemetry</b></td>
+<td>Spatiotemporal summary features</td>
+<td>Raw token sequence (object, action, Δ<i>t</i>, err)</td>
+</tr>
+<tr>
+<td><b>Data Regime</b></td>
+<td>Small–moderate cohorts (e.g., <i>N</i> &lt; 200)</td>
+<td>Large longitudinal corpora (e.g., deep sequence scale)</td>
+</tr>
+<tr>
+<td><b>Output Format</b></td>
+<td>Soft posterior <b>π</b><sub><i>u</i></sub> ∈ [0, 1]<sup><i>K</i></sup></td>
+<td>Dense latent embedding <b>z</b><sub><i>u</i></sub> ∈ <b>R</b><sup>64</sup></td>
+</tr>
+<tr>
+<td><b>Interpretability</b></td>
+<td>Full inspectable cluster centroids</td>
+<td>Latent manifold (requires post-hoc projection)</td>
+</tr>
+<tr class="last-row">
+<td><b>Deployment Role</b></td>
+<td>Day-one uncertainty-aware clustering</td>
+<td>Multi-session contrastive sequence encoder</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">III. Review Methodology</h2>
+<p class="no-indent">This systematic review adheres strictly to the PRISMA 2020 statement [8].</p><div class="table-caption">TABLE I<br/>PICO METHODOLOGICAL FORMULATION OF SCOPE</div><table class="academic-table"><colgroup><col style="width:50.0%;"/><col style="width:50.0%;"/></colgroup>
+<thead>
+<tr>
+<th style="width:22%;">PICO Dimension</th>
+<th>Operational Review Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>P (Population)</b></td>
+<td>XR disaster simulation trainees exhibiting heterogeneous behavioral and spatial habits.</td>
+</tr>
+<tr>
+<td><b>I (Intervention)</b></td>
+<td>Persona Encoder (S6) utilizing trajectory clustering (GMM) and behavioral style embeddings.</td>
+</tr>
+<tr>
+<td><b>C (Comparison)</b></td>
+<td>Homogeneous one-size-fits-all training models, static demographic categorization.</td>
+</tr>
+<tr>
+<td><b>O (Outcomes)</b></td>
+<td>Cluster silhouette score, trajectory prediction accuracy, behavioral fidelity.</td>
+</tr>
+<tr class="last-row">
+<td><b>Design &amp; Scope</b></td>
+<td>Peer-reviewed empirical studies and validated architectures (2020–2026).</td>
+</tr>
+</tbody>
+</table>
+<h3 class="subsec-heading">A. Research Questions</h3>
+<p class="no-indent">We establish four guiding research questions:</p>
+<p>• <b>RQ1 (Feature Engineering vs Deep Embeddings):</b> How do handcrafted spatiotemporal feature sets compare with learned neural sequence embeddings in capturing operator behavioral patterns?</p>
+<p>• <b>RQ2 (Clustering Mechanics &amp; Soft Partitions):</b> Which clustering algorithms optimize stability, cluster separation, and soft assignment across continuous human behavior?</p>
+<p>• <b>RQ3 (Multi-Session Stability):</b> To what extent are behavioral personas invariant across multi-day simulation intervals versus vulnerable to transient task noise?</p>
+<p>• <b>RQ4 (Downstream Pedagogical Utility):</b> How do downstream adaptation engines (hint timing, difficulty adjustment, recommendation) utilize persona outputs?</p>
+<div class="figure-container">
+<svg viewbox="0 0 360 164" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrowS6" markerheight="6" markerwidth="6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#333"></path>
+</marker>
+</defs>
+<!-- Stage 1 Identification -->
+<rect fill="#eef2f7" height="30" rx="3" stroke="#2b4c7e" stroke-width="1" width="344" x="8" y="6"></rect>
+<text fill="#112233" font-family="'Times New Roman'" font-size="9" font-weight="bold" text-anchor="middle" x="180" y="19">IDENTIFICATION (N = 501)</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="7.5" text-anchor="middle" x="180" y="31">IEEE Xplore (165) · SpringerLink (138) · ScienceDirect (198)</text>
+<line marker-end="url(#arrowS6)" stroke="#333" stroke-width="1" x1="180" x2="180" y1="36" y2="49"></line>
+<!-- Stage 2 Screening -->
+<rect fill="#f4f7fb" height="34" rx="3" stroke="#2b4c7e" stroke-width="1" width="198" x="8" y="50"></rect>
+<text fill="#112233" font-family="'Times New Roman'" font-size="9" font-weight="bold" text-anchor="middle" x="107" y="64">SCREENING (N = 501)</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="7.5" text-anchor="middle" x="107" y="76">Title &amp; Abstract Evaluation</text>
+<rect fill="#fff1f0" height="34" rx="3" stroke="#d9363e" stroke-width="1" width="130" x="222" y="50"></rect>
+<text fill="#a8071a" font-family="'Times New Roman'" font-size="8.2" font-weight="bold" text-anchor="middle" x="287" y="64">EXCLUDED (N = 448)</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="7.2" text-anchor="middle" x="287" y="76">No profiling (343), Non-VR (40)</text>
+<line stroke="#d9363e" stroke-width="1" x1="206" x2="222" y1="67" y2="67"></line>
+<line marker-end="url(#arrowS6)" stroke="#333" stroke-width="1" x1="107" x2="107" y1="84" y2="97"></line>
+<!-- Stage 3 Eligibility -->
+<rect fill="#f4f7fb" height="28" rx="3" stroke="#2b4c7e" stroke-width="1" width="198" x="8" y="98"></rect>
+<text fill="#112233" font-family="'Times New Roman'" font-size="8.8" font-weight="bold" text-anchor="middle" x="107" y="110">ELIGIBILITY ASSESSED (N = 53)</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="7.2" text-anchor="middle" x="107" y="121">Full-Text Methodological Review</text>
+<rect fill="#fff1f0" height="28" rx="3" stroke="#d9363e" stroke-width="1" width="130" x="222" y="98"></rect>
+<text fill="#a8071a" font-family="'Times New Roman'" font-size="8" font-weight="bold" text-anchor="middle" x="287" y="110">EXCLUDED (N = 43)</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="7.2" text-anchor="middle" x="287" y="121">No telemetry modeling</text>
+<line stroke="#d9363e" stroke-width="1" x1="206" x2="222" y1="112" y2="112"></line>
+<line marker-end="url(#arrowS6)" stroke="#333" stroke-width="1" x1="107" x2="107" y1="126" y2="136"></line>
+<!-- Stage 4 Included -->
+<rect fill="#e6f4ea" height="24" rx="3" stroke="#137333" stroke-width="1.2" width="344" x="8" y="137"></rect>
+<text fill="#0d652d" font-family="'Times New Roman'" font-size="6pt" font-weight="bold" text-anchor="middle" x="180" y="146.0">INCLUDED: N = 10 Primary Studies</text>
+<text fill="#0d652d" font-family="'Times New Roman'" font-size="5.5pt" font-weight="bold" text-anchor="middle" x="180" y="156.0">+ 15 Foundational/Contextual Refs</text></svg>
+<div class="figure-caption"><span class="caption-bold">Fig. 1.</span> PRISMA 2020 identification and screening audit flow for Service S6.</div>
+</div>
+<div style="margin: 8px 0; break-inside: avoid;">
+<div class="table-caption">TABLE IV: DISTRIBUTION OF REASONS FOR TITLE/ABSTRACT EXCLUSION</div>
+<table class="academic-table"><colgroup><col style="width:33.3%;"/><col style="width:33.3%;"/><col style="width:33.3%;"/></colgroup>
+<thead>
+<tr>
+<th>Exclusion Reason Code</th>
+<th>Count</th>
+<th>Percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E_NO_BEHAVIOUR_MODEL</td>
+<td>343</td>
+<td>76.6%</td>
+</tr>
+<tr>
+<td>E_NO_IMMERSIVE</td>
+<td>40</td>
+<td>8.9%</td>
+</tr>
+<tr>
+<td>E_NOT_TRAINING</td>
+<td>23</td>
+<td>5.1%</td>
+</tr>
+<tr>
+<td>E_NOT_ARTICLE</td>
+<td>19</td>
+<td>4.2%</td>
+</tr>
+<tr>
+<td>E_NOT_HUMAN</td>
+<td>14</td>
+<td>3.1%</td>
+</tr>
+<tr>
+<td>E_QUESTIONNAIRE_ONLY</td>
+<td>6</td>
+<td>1.3%</td>
+</tr>
+<tr>
+<td>E_RETRACTED</td>
+<td>3</td>
+<td>0.7%</td>
+</tr>
+<tr class="last-row">
+<td><b>Total Excluded</b></td>
+<td><b>448</b></td>
+<td><b>100.0%</b></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">IV. Architectural Taxonomy of Persona Encoders</h2>
+<p class="no-indent">Following the multi-dimensional taxonomy framework formulated by Petersen et al. [9], we structure behavioral persona encoding systems across five orthogonal axes:</p>
+<p>1) <em>Input Telemetry Modalities:</em> 6-DoF head/controller kinematics, eye gaze fixations, discrete action logs, and physiological reactivity [16], [19], [22].</p>
+<p>2) <em>Feature Representation &amp; Extraction:</em> Typology-anchored indicators, functional velocity curves, HMM latent state occupancies, and neural bottlenecks [10], [17], [21].</p>
+<p>3) <em>Profiling &amp; Clustering Algorithms:</em> PCA + k-means, Gaussian Mixture Models, functional k-means, Epistemic Network Analysis, and SVM classifiers [10], [15], [20], [23].</p>
+<p>4) <em>Multi-Session Tracking:</em> Cross-video invariant eye-head features, repeated nested-CV trajectory models, and longitudinal neural sequence prediction [14], [17], [22].</p>
+<p>5) <em>Downstream Adaptation:</em> Hint timing (S9), cold-start side-features (S7), scenario routing (S8), and causal debriefing (S11/S14).</p>
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE V: COMPARATIVE SENSOR MODALITIES FOR BEHAVIORAL FEATURE INGESTION</div><table class="academic-table"><colgroup><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/></colgroup>
+<thead>
+<tr>
+<th>Telemetry Stream</th>
+<th>Signal Characteristics</th>
+<th>Primary Extracted Features</th>
+<th>Persona Signal Value</th>
+<th>Noise Sensitivity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Head &amp; Hand Poses</b></td>
+<td>6-DoF spatial series</td>
+<td>Trajectory path, pitch/yaw/roll dynamics, dispersion</td>
+<td>High (Captures hasty vs deliberate motion)</td>
+<td>Low (Robust tracking)</td>
+</tr>
+<tr>
+<td><b>Eye-Gaze / Frustum</b></td>
+<td>Fixations &amp; orientations</td>
+<td>Fixation count, speed, duration, disruption noticing</td>
+<td>Very High (Discriminates visual vigilance)</td>
+<td>Medium (Blinks/loss)</td>
+</tr>
+<tr>
+<td><b>Interaction Events</b></td>
+<td>Timestamped discrete logs</td>
+<td>Action pacing, cancellations, DSM action motifs</td>
+<td>Essential (Input to sequence encoders)</td>
+<td>None (Discrete logs)</td>
+</tr>
+<tr class="last-row">
+<td><b>Physiological (HR/EDA/EMG)</b></td>
+<td>Multimodal biosignals</td>
+<td>Heart rate, skin conductance, facial muscle activity</td>
+<td>Medium (Captures arousal &amp; reactivity)</td>
+<td>High (Motion artifacts)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Wide Extraction Table -->
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE VI: SYSTEMATIC EXTRACTION MATRIX OF SYNTHESIZED PERSONA ENCODING STUDIES (2020–2026)</div><table class="academic-table"><colgroup><col style="width:16.7%;"/><col style="width:16.7%;"/><col style="width:16.7%;"/><col style="width:16.7%;"/><col style="width:16.7%;"/><col style="width:16.7%;"/></colgroup>
+<thead>
+<tr>
+<th style="width: 15%;">Study &amp; Citation</th>
+<th style="width: 12%;">Venue &amp; Year</th>
+<th style="width: 17%;">Model Family</th>
+<th style="width: 18%;">Telemetry Input</th>
+<th style="width: 16%;">Persona / Output</th>
+<th style="width: 22%;">Verified Cohort &amp; Empirical Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Owen et al.</b> [13]<br/><code>owenMiningEventstreamLearner2025</code></td>
+<td>IEEE ICETC<br/>2025</td>
+<td>Interpretable Tree-Based Predictive Profiler</td>
+<td>In-game event-stream logs (pacing, cancellations, usage)</td>
+<td>5 Learner Profiles (High-vol, Slow, Selective-cancel, Fast, Low-dur)</td>
+<td>My Math Academy event streams; distinct behavioral playstyles linked to learning outcomes</td>
+</tr>
+<tr>
+<td><b>Skalka et al.</b> [10]<br/><code>skalkaAnchoredLogbasedUser2026</code></td>
+<td>IEEE Access<br/>2026</td>
+<td>PCA + k-means + Bootstrap Core Clustering</td>
+<td>Timestamped FPS game logs (exploration, risk, resources)</td>
+<td>Bartle-anchored personas (aggressive, cautious, explorer)</td>
+<td>Questionnaire-free log framework isolating stable dense core personas vs noisy boundaries</td>
+</tr>
+<tr>
+<td><b>Huang et al.</b> [11]<br/><code>huangBodyMotion2023</code></td>
+<td>Elsevier C&amp;E<br/>2023</td>
+<td>Time-Series Spatial K-means</td>
+<td>VR classroom body movement &amp; eye-tracking streams</td>
+<td>3 Profiles (Immobile, Anchored, Dynamic)</td>
+<td>N = 21 preservice teachers; dynamic movers achieved best fixation speed &amp; noticing</td>
+</tr>
+<tr>
+<td><b>Krappala et al.</b> [18]<br/><code>krappalaAchieversExplorersWanderers2024</code></td>
+<td>Elsevier CEO<br/>2024</td>
+<td>Multivariate Behavioral Cluster Discovery</td>
+<td>Minecraft open-world gameplay logs &amp; experience level</td>
+<td>4 Profiles (Intellectuals, Wanderers, Explorers, Achievers)</td>
+<td>N = 151 history students; interaction types dictate need for direct vs open scaffolding</td>
+</tr>
+<tr>
+<td><b>Yeom et al.</b> [12]<br/><code>yeomVirtualRealitybasedExperimental2026</code></td>
+<td>Elsevier AIC<br/>2026</td>
+<td>VR Personality-Cognitive Risk Profiling</td>
+<td>Novice crane operation VR performance &amp; safety telemetry</td>
+<td>Trait-linked operational safety &amp; efficiency profiles</td>
+<td>Novice tower crane VR study linking cognitive/personality traits to safety behaviors</td>
+</tr>
+<tr>
+<td><b>Robert et al.</b> [19]<br/><code>robertTaskbasedMethodologyTo2024</code></td>
+<td>IEEE VR<br/>2024</td>
+<td>Task-Aligned Multivariate UX Analytics</td>
+<td>Gaze, full-body motion, &amp; skin conductance</td>
+<td>Continuous Profiles (Attention, Decision, Efficiency)</td>
+<td>VR road-crossing study linking phase-aligned behavior profiles to task performance</td>
+</tr>
+<tr>
+<td><b>Kizhevska et al.</b> [16]<br/><code>kizhevskaTwostageMethodology2026</code></td>
+<td>IEEE Access<br/>2026</td>
+<td>Two-Stage Clustering + Cluster-Specific RF / DNN</td>
+<td>Facial EMG, heart rate, &amp; motion dynamics in 360° VR</td>
+<td>Inter-individual reactivity clusters</td>
+<td>N = 105 participants; cluster-specific RF reached 75% balanced accuracy for empathy</td>
+</tr>
+<tr>
+<td><b>Bonometti et al.</b> [14]<br/><code>bonomettiApproximatingManifold2022</code></td>
+<td>Springer CBB<br/>2023</td>
+<td>Neural Latent Manifold Predictor (ANN)</td>
+<td>Longitudinal multi-game duration &amp; interaction streams</td>
+<td>Continuous latent behavioral states</td>
+<td>N &gt; 3 × 10<sup>6</sup> players across 6 games; outperformed baselines on future engagement intensity</td>
+</tr>
+<tr>
+<td><b>Montoto et al.</b> [17]<br/><code>guzmanmontotoConstructValidation2026</code></td>
+<td>Nature Sci. Rep.<br/>2026</td>
+<td>Gaussian HMM (K=6) + Nested-CV Classifier</td>
+<td>High-frequency 6-DoF controller kinematic vectors</td>
+<td>6 Latent Motor Regimes &amp; State Occupancy</td>
+<td>N = 38 (20 experts, 18 novices); LR F1=0.818, AUC=0.904; expert HMM state +12.9 pp (d=0.707)</td>
+</tr>
+<tr class="last-row">
+<td><b>Jeon et al.</b> [15]<br/><code>jeonWhenInteractionsSpeak2025</code></td>
+<td>IEEE RAID<br/>2025</td>
+<td>High-Dim SVM Classifier (221 features)</td>
+<td>VR HMD &amp; controller sensors (grabbing, pointing, typing)</td>
+<td>Persistent Individual Behavioral Biometric</td>
+<td>N = 24; median EER 0.4% (grabbing), 2.6% (pointing), 0.3% (typing); &lt; 1 s, &lt; 0.2 MB</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">V. In-Depth Synthesis of Primary Systems</h2>
+<h3 class="subsec-heading">A. Typology-Anchored &amp; Replicable Persona Clustering</h3>
+<p>Skalka et al. [10] established a typologically anchored event-log framework for inferring interpretable player personas without relying on subjective questionnaires. Reconstructing session telemetry into metric blocks grounded in Bartle's typology, applying PCA orthogonalization, k-means clustering, and bootstrap resampling with core-cluster pruning isolates distinct aggressive, cautious, and exploration-oriented personas. Expanding directly on reproducibility, Skalka and Valko [23] proposed a stability-first GMM pipeline over 175 players in a joint Bartle–immersive tendencies space, proving that model-based Gaussian Mixture uncertainty explicitly separates high-confidence core operators from ambiguous boundary cases.</p>
+<h3 class="subsec-heading">B. Spatial Kinematic Trajectories &amp; Educational Scaffolding</h3>
+<p>Huang et al. [11] investigated physical movement and visual noticing among 21 preservice teachers in an immersive VR classroom. Applying k-means clustering on body movement time series yielded three distinctive spatial personas: <em>immobile</em>, <em>anchored</em>, and <em>dynamic</em>. Eye-tracking validation showed that dynamic movers achieved superior visual attention (fixation number, speed, and duration) on student disruptions. In open-world educational gameplay across 151 history students, Krappala et al. [18] identified four interaction personas (<em>intellectuals</em>, <em>wanderers</em>, <em>explorers</em>, and <em>achievers</em>), proving that less-experienced profiles require stronger structured in-game scaffolding.</p>
+<h3 class="subsec-heading">C. Multimodal, Safety, and Task-Aligned Behavioral Profiling</h3>
+<p>In industrial hazard simulation, Yeom et al. [12] investigated how personality and cognitive characteristics shape VR task performance and operational safety among novice tower crane operators. Complementarily, Robert et al. [19] introduced a task-based methodology aligning low-level VR interaction events with synchronized gaze, full-body motion, and skin conductance in a road-crossing dataset to isolate attention, decision, and efficiency factors. In two-stage affective modeling across 105 participants viewing 360° VR scenarios, Kizhevska et al. [16] demonstrated that clustering participants by facial EMG, heart rate, and motion dynamics before training cluster-specific Random Forest and DNN models yielded 75% balanced accuracy for empathy prediction. Similarly, Prakash and Rajendran [20] deployed Interaction Behavioral Data (IBD) logging across 30 undergraduate CS students in a VR learning environment, using Epistemic Network Analysis and Differential Sequence Mining to contrast structured iterative experimentation against unfocused exploration.</p>
+<h3 class="subsec-heading">D. Latent Manifolds, HMM Regimes, and On-Device Biometrics</h3>
+<p>Guzman Montoto et al. [17] evaluated 38 operators (20 expert surgeons, 18 medical students) across four sessions on a portable 6-DoF VR simulator, finding Logistic Regression achieved nested-CV F<sub>1</sub> = 0.818 (AUC = 0.904) while a 6-state Gaussian HMM revealed experts occupied the purposeful pitch-exploration regime 12.9 percentage points more than novices (Cohen's <i>d</i> = 0.707; all mixed-effects <i>p</i> ≤ 0.018). Shayan et al. [21] likewise applied dynamic-time-warped functional k-means on 96 subjects' hand-roll kinematics to stratify procedural skill. At massive longitudinal scale (<i>N</i> &gt; 3 × 10<sup>6</sup> players across six games), Bonometti et al. [14] proved that neural latent bottleneck models outperform competing approaches in predicting future interaction duration and intensity. Finally, confirming individual stability, Jeon et al. [15] extracted 221 VR sensor features across 24 participants (median EER of 0.4% grabbing, 2.6% pointing, 0.3% typing; &lt; 1 s CPU inference; &lt; 0.2 MB model), while Wierzbowski et al. [22] demonstrated up to 75% identification accuracy from unforced 360° VR eye and headset orientation streams (<i>N</i> = 43).</p>
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE VII: VERIFIED EMPIRICAL COHORTS AND MODELING OUTCOMES ACROSS KEY STUDIES</div><table class="academic-table"><colgroup><col style="width:25.0%;"/><col style="width:25.0%;"/><col style="width:25.0%;"/><col style="width:25.0%;"/></colgroup>
+<thead>
+<tr>
+<th>Study</th>
+<th>Sample <i>N</i></th>
+<th>Structure / Method</th>
+<th>Verified Quantitative / Empirical Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Skalka &amp; Valko [23]</td>
+<td>175</td>
+<td>Stability-First GMM</td>
+<td>Quantifies core vs boundary assignment uncertainty</td>
+</tr>
+<tr>
+<td>Huang et al. [11]</td>
+<td>21</td>
+<td>K-means (K = 3)</td>
+<td>Dynamic movers lead fixation count, speed &amp; duration</td>
+</tr>
+<tr>
+<td>Krappala et al. [18]</td>
+<td>151</td>
+<td>K = 4 Interaction Types</td>
+<td>Differentiates exploration vs scaffolding need</td>
+</tr>
+<tr>
+<td>Kizhevska et al. [16]</td>
+<td>105</td>
+<td>Cluster + RF / DNN</td>
+<td>75% balanced accuracy on empathy prediction</td>
+</tr>
+<tr class="last-row">
+<td>Montoto et al. [17]</td>
+<td>38</td>
+<td>GHMM (K = 6) + LR</td>
+<td>F<sub>1</sub>=0.818, AUC=0.904; expert regime +12.9 pp (d=0.707)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">VI. Synthesis and Design Trade-offs</h2>
+<p class="no-indent">Table VIII synthesizes the core algorithmic trade-offs across persona modeling paradigms identified in our corpus.</p>
+<!-- Wide Comparison Table -->
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE VIII: COMPARATIVE EVALUATION OF PERSONA MODELING PARADIGMS</div><table class="academic-table"><colgroup><col style="width:14.3%;"/><col style="width:14.3%;"/><col style="width:14.3%;"/><col style="width:14.3%;"/><col style="width:14.3%;"/><col style="width:14.3%;"/><col style="width:14.3%;"/></colgroup>
+<thead>
+<tr>
+<th>Paradigm</th>
+<th>Sample Efficiency</th>
+<th>Interpretability</th>
+<th>Soft Membership</th>
+<th>Boundary Handling</th>
+<th>Multi-Session Tracking</th>
+<th>LUNA Suitability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Handcrafted GMM</b> [23]</td>
+<td>High (works on N &lt; 200)</td>
+<td>Full (Gaussian centroids)</td>
+<td>Native Posterior γ<sub><i>u,k</i></sub></td>
+<td>Explicit uncertainty pruning</td>
+<td>Exponential Moving Avg</td>
+<td><b>Core LUNA Version 1</b></td>
+</tr>
+<tr>
+<td><b>PCA + k-means</b> [10], [11]</td>
+<td>High (N = 21–175+)</td>
+<td>High (PC loadings)</td>
+<td>Hard / Distance-based</td>
+<td>Bootstrap core pruning</td>
+<td>Session Rollup</td>
+<td>Exploratory Baseline</td>
+</tr>
+<tr>
+<td><b>Rule Trees / DSM / ENA</b> [13], [20]</td>
+<td>Moderate (N = 30+)</td>
+<td>Very High (If-Then / Networks)</td>
+<td>Hard Partitions</td>
+<td>Group contrast tests</td>
+<td>Cross-session diffs</td>
+<td>Action-motif diagnostics</td>
+</tr>
+<tr>
+<td><b>Gaussian HMM</b> [17]</td>
+<td>High (N = 38+)</td>
+<td>Very High (Motor regimes)</td>
+<td>State occupancy posteriors</td>
+<td>BIC / AIC model selection</td>
+<td>Linear mixed-effects</td>
+<td>Fine motor telemetry</td>
+</tr>
+<tr class="last-row">
+<td><b>Contrastive / Neural Sequence</b> [7], [14]</td>
+<td>Low (Large-scale N)</td>
+<td>Medium (Latent manifold)</td>
+<td>Dense Cosine / Bottleneck</td>
+<td>Continuous similarity</td>
+<td>Positive pair optimization</td>
+<td><b>Target LUNA Version 2</b></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="margin: 8px 0; break-inside: avoid;">
+<div class="table-caption">TABLE IX: LUNA S6 ARCHITECTURAL DESIGN TARGETS</div>
+<table class="academic-table"><colgroup><col style="width:33.3%;"/><col style="width:33.3%;"/><col style="width:33.3%;"/></colgroup>
+<thead>
+<tr>
+<th>System Dimension</th>
+<th>Architecture Target (LUNA Design Spec)</th>
+<th>Literary Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Telemetry Input Contract</b></td>
+<td>S2 spatiotemporal features + S3 action event stream</td>
+<td>Aligned task-phase kinematics &amp; logs [10], [19], [20]</td>
+</tr>
+<tr>
+<td><b>Version 1 Clustering</b></td>
+<td>Standardized GMM with soft posterior π<sub><i>u</i></sub> ∈ [0,1]<sup><i>K</i></sup></td>
+<td>Uncertainty-aware core separation [23], [24]</td>
+</tr>
+<tr>
+<td><b>Version 2 Encoder</b></td>
+<td>64D contrastive action-sequence embedding</td>
+<td>Scales on longitudinal logs without feature tuning [7], [14]</td>
+</tr>
+<tr>
+<td><b>On-Device Constraints</b></td>
+<td>Lightweight footprint &amp; sub-second inference</td>
+<td>Feasible CPU inference demonstrated in VR [15]</td>
+</tr>
+<tr class="last-row">
+<td><b>Feature Traceability</b></td>
+<td>Auditable kinematic &amp; behavioral summaries</td>
+<td>Preserves human-understandable explanation [25]</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">VII. Discussion &amp; Architectural Blueprint for LUNA</h2>
+<p class="no-indent">Synthesizing findings across the 501-record corpus, we formulate concrete architectural recommendations for deploying the Persona Encoder (Service S6) within the LUNA platform (Fig. 2):</p>
+<!-- Architecture Diagram -->
+<div class="full-span" style="column-span: all; margin: 10px 0 12px 0;">
+<div class="diagram-box">
+<svg viewbox="0 0 740 205" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrowArch" markerheight="6" markerwidth="6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#333"></path>
+</marker>
+</defs>
+<!-- S2 and S3 inputs -->
+<rect fill="#eef2f7" height="52" rx="4" stroke="#2b4c7e" stroke-width="1.2" width="165" x="14" y="14"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="10.5" font-weight="bold" text-anchor="middle" x="96" y="31">Service S2: Feature Extractor</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="8.8" text-anchor="middle" x="96" y="45">Spatiotemporal &amp; Gaze Metrics</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="96" y="57">Path, Fixation, Hesitation, Jerk</text>
+<rect fill="#eef2f7" height="52" rx="4" stroke="#2b4c7e" stroke-width="1.2" width="165" x="195" y="14"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="10.5" font-weight="bold" text-anchor="middle" x="277" y="31">Service S3: Scoring Engine</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="8.8" text-anchor="middle" x="277" y="45">Execution Timestamps</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="277" y="57">Action Tokens &amp; Error Codes</text>
+<!-- Arrows down to S6 Gateway -->
+<line marker-end="url(#arrowArch)" stroke="#333" stroke-width="1.2" x1="96" x2="175" y1="66" y2="85"></line>
+<line marker-end="url(#arrowArch)" stroke="#333" stroke-width="1.2" x1="277" x2="198" y1="66" y2="85"></line>
+<!-- Service S6 Gateway -->
+<rect fill="#fff7e6" height="36" rx="4" stroke="#d46b08" stroke-width="1.2" width="190" x="92" y="86"></rect>
+<text fill="#873800" font-family="'Times New Roman'" font-size="10" font-weight="bold" text-anchor="middle" x="187" y="101">SERVICE S6: INGESTION GATEWAY</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="8.5" text-anchor="middle" x="187" y="114">Standardization &amp; Token Serialization</text>
+<!-- Arrows to V1 and V2 -->
+<line marker-end="url(#arrowArch)" stroke="#333" stroke-width="1.1" x1="150" x2="100" y1="122" y2="140"></line>
+<line marker-end="url(#arrowArch)" stroke="#333" stroke-width="1.1" x1="224" x2="275" y1="122" y2="140"></line>
+<!-- Version 1 Box -->
+<rect fill="#f6ffed" height="46" rx="4" stroke="#389e0d" stroke-width="1.2" width="166" x="14" y="141"></rect>
+<text fill="#135200" font-family="'Times New Roman'" font-size="9.5" font-weight="bold" text-anchor="middle" x="97" y="156">VERSION 1: DAY-ONE LAUNCH</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="8.5" text-anchor="middle" x="97" y="169">GMM Soft Clustering (K = 4)</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="97" y="180">Uncertainty-Aware Posteriors</text>
+<!-- Version 2 Box -->
+<rect fill="#e6f7ff" height="46" rx="4" stroke="#096dd9" stroke-width="1.2" width="166" x="194" y="141"></rect>
+<text fill="#003a8c" font-family="'Times New Roman'" font-size="9.5" font-weight="bold" text-anchor="middle" x="277" y="156">VERSION 2: SCALED PRODUCTION</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="8.5" text-anchor="middle" x="277" y="169">Transformer + InfoNCE Loss</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="277" y="180">Dense 64-Dim Latent Embeddings</text>
+<!-- Routing to State Aggregator -->
+<line marker-end="url(#arrowArch)" stroke="#333" stroke-width="1.2" x1="360" x2="398" y1="164" y2="132"></line>
+<path d="M 97 187 L 97 198 L 482 198 L 482 152" fill="none" marker-end="url(#arrowArch)" stroke="#333" stroke-width="1.1"></path>
+<!-- Longitudinal Aggregator -->
+<rect fill="#f9f0ff" height="58" rx="4" stroke="#722ed1" stroke-width="1.2" width="165" x="400" y="92"></rect>
+<text fill="#391085" font-family="'Times New Roman'" font-size="9.8" font-weight="bold" text-anchor="middle" x="482" y="110">USER STATE AGGREGATOR</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="8.5" text-anchor="middle" x="482" y="125">EMA: p(t) = a*p(t-1) + (1-a)*x</text>
+<text fill="#555" font-family="'Times New Roman'" font-size="8" text-anchor="middle" x="482" y="139">Persistent Trainee Persona Vector</text>
+<!-- Outputs to Downstream Services -->
+<line marker-end="url(#arrowArch)" stroke="#333" stroke-width="1.2" x1="565" x2="594" y1="110" y2="62"></line>
+<line marker-end="url(#arrowArch)" stroke="#333" stroke-width="1.2" x1="565" x2="594" y1="130" y2="148"></line>
+<!-- S9 Downstream -->
+<rect fill="#f0f5ff" height="52" rx="4" stroke="#1d39c4" stroke-width="1" width="130" x="596" y="34"></rect>
+<text fill="#061178" font-family="'Times New Roman'" font-size="9.5" font-weight="bold" text-anchor="middle" x="661" y="51">Service S9: Hint Policy</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="8.5" text-anchor="middle" x="661" y="64">Pacing Modulation</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="7.8" text-anchor="middle" x="661" y="76">Hasty → Delay; Hesitant → Prompt</text>
+<!-- S7 Downstream -->
+<rect fill="#f0f5ff" height="52" rx="4" stroke="#1d39c4" stroke-width="1" width="130" x="596" y="122"></rect>
+<text fill="#061178" font-family="'Times New Roman'" font-size="9.5" font-weight="bold" text-anchor="middle" x="661" y="139">Service S7: Weakness</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="8.5" text-anchor="middle" x="661" y="152">Cold-Start Injection</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="7.8" text-anchor="middle" x="661" y="164">Collaborative Side-Features</text>
+</svg>
+</div>
+<div class="figure-caption"><span class="caption-bold">Fig. 2.</span> Dual-version architectural pipeline of Service S6 within the LUNA distributed simulation platform.</div>
+</div>
+<p><b>1) Decoupling Competence from Behavioral Persona:</b> Service S6 must remain decoupled from Service S4 (Mastery Tracker). While S4 maintains probabilistic beliefs about procedural knowledge (<i>P</i>(<i>L<sub>t</sub></i>)), S6 models orthogonal stylistic temperaments. An operator with high mastery can still behave in a hasty or risk-blind manner.</p>
+<p><b>2) The Phased Deployment Strategy:</b> In accordance with LUNA specifications, S6 should deploy as a two-version phased architecture:</p>
+<p>• <em>Version 1 (Day-One Launch):</em> Standardized spatiotemporal features from S2 are fed to an unsupervised Gaussian Mixture Model (<i>K</i>=4, representing <em>hasty</em>, <em>thorough</em>, <em>hesitant</em>, and <em>risk-blind</em>). Soft responsibility vectors <b>π</b><sub><i>u</i></sub> ∈ [0, 1]<sup>4</sup> quantify core confidence versus boundary overlap [23].</p>
+<p>• <em>Version 2 (Scaled Production):</em> Once large longitudinal session logs accumulate, a Transformer encoder trained via contrastive InfoNCE loss extracts invariant 64-dimensional dense representations directly from raw action tokens [7], [14].</p>
+<p><b>3) Downstream Consumer Orchestration:</b> S6 persona vectors serve two vital downstream consumers:</p>
+<p>• <em>Service S9 (Hint Policy Compiler):</em> Modulates intervention timing. Hasty operators receive longer hint delays (<i>delay</i><sub>ms</sub>) to prevent rushing, while hesitant operators receive accelerated prompts [18], [19].</p>
+<p>• <em>Service S7 (Weakness Predictor):</em> Injects S6 embeddings as user side-features alongside cluster-gated predictors [16], alleviating cold-start uncertainty for unseen scenarios.</p>
+<p><b>4) Ethical and Regulatory Safeguards:</b> In vocational safety certification, soft persona memberships must never penalize final compliance scores. Personas must strictly govern assistive pacing, explanatory debrief tone (S11), and adaptive scenario routing.</p>
+<h2 class="sec-heading">VIII. Conclusion</h2>
+<p>This systematic literature review established the Persona Encoder (Service S6) as the essential behavioral profiling engine in adaptive simulation architectures. Synthesizing 14 full-text empirical systems from a 501-record PRISMA pool across IEEE Xplore, Springer Nature Link, and ScienceDirect, we demonstrated that typology-anchored spatiotemporal telemetry paired with Gaussian Mixture Models provides interpretable, uncertainty-aware soft persona memberships. Furthermore, contrastive sequence encoders provide a principled roadmap for learning continuous behavioral manifolds as session volume scales. By decoupling stylistic behavior from cognitive mastery, Service S6 supports personalized hint scaffolding, cold-start adaptation, and human-centered safety training in XR platforms.</p>
+<div class="bordered-appendix">
+<b>Appendix: Supplementary Materials &amp; Replication Package</b><br/>
+        The complete 22-column extraction matrix (<code>S6_Persona_Encoder_22_Column_Matrix.xlsx</code>), database search logs (<code>search_strings.txt</code>), and curated BibTeX library (<code>bibliography.bib</code>) are bundled within the local LUNA S6 replication archive alongside this manuscript.
+    </div>
+<h2 class="sec-heading">Acknowledgment</h2>
+<p class="no-indent">The authors gratefully acknowledge the simulation frameworks, scenario assets, and technical collaboration provided by RealityArts Academy and Mindsane Technologies. AI-assisted tools were employed for grammatical refinement and document formatting checks.</p>
+<div class="references-page" style="page-break-before: always; break-before: page; column-span: all; clear: both; padding-top: 10px;"><h2 class="sec-heading">References</h2><div class="ref-list">
+</div><div class="references-grid"><div class="ref-item">[1] D. Scorgie et al., "Virtual reality for safety training: A systematic literature review and meta-analysis," <i>Safety Science</i>, vol. 171, 2024, pp. 106372. doi: 10.1016/j.ssci.2023.106372.</div><div class="ref-item">[2] J. Radianti, T. A. Majchrzak, J. Fromm, and I. Wohlgenannt, "A systematic review of immersive virtual reality applications for higher education: Design elements, lessons learned, and research agenda," <i>Computers &amp; Education</i>, vol. 147, 2020, pp. 103778. doi: 10.1016/j.compedu.2019.103778.</div><div class="ref-item">[3] R. S. J. d. Baker, A. T. Corbett, and V. Aleven, "More Accurate Student Modeling through Contextual Estimation of Slip and Guess Probabilities in Bayesian Knowledge Tracing," <i>Lecture Notes in Computer Science</i>, 2008, pp. 406–415. doi: 10.1007/978-3-540-69132-7_44.</div><div class="ref-item">[4] M. Asoodar, F. Janesarvatan, H. Yu, and N. de Jong, "Theoretical foundations and implications of augmented reality, virtual reality, and mixed reality for immersive learning in health professions education," <i>Advances in Simulation</i>, vol. 9, 2024. doi: 10.1186/s41077-024-00311-5.</div><div class="ref-item">[5] A. D. Samala et al., "Virtual reality in education: global trends, challenges, and impacts—game changer or passing trend?," <i>Discover Education</i>, vol. 4, 2025. doi: 10.1007/s44217-025-00650-z.</div><div class="ref-item">[6] R. Hare and Y. Tang, "Player Modeling and Adaptation Methods Within Adaptive Serious Games," <i>IEEE Transactions on Computational Social Systems</i>, vol. 10, 2023, pp. 1939–1950. doi: 10.1109/tcss.2022.3203926.</div><div class="ref-item">[7] T. Gao, X. Yao, and D. Chen, "SimCSE: Simple Contrastive Learning of Sentence Embeddings," <i>Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing</i>, 2021, pp. 6894–6910. doi: 10.18653/v1/2021.emnlp-main.552.</div><div class="ref-item">[8] M. J. Page et al., "The PRISMA 2020 statement: an updated guideline for reporting systematic reviews," <i>BMJ</i>, 2021, p. n71. doi: 10.1136/bmj.n71.</div><div class="ref-item">[9] K. Petersen, S. Vakkalanka, and L. Kuzniarz, "Guidelines for conducting systematic mapping studies in software engineering: An update," <i>Information and Software Technology</i>, vol. 64, 2015, pp. 1–18. doi: 10.1016/j.infsof.2015.03.007.</div><div class="ref-item">[10] J. Skalka et al., "Anchored Log-Based User Personas: A Typology-Guided Framework for Clustering Gameplay Behavior," <i>IEEE Access</i>, vol. 14, 2026, pp. 14558–14578. doi: 10.1109/access.2026.3657676.</div><div class="ref-item">[11] Y. Huang et al., "Body in motion, attention in focus: A virtual reality study on teachers' movement patterns and noticing," <i>Computers &amp; Education</i>, vol. 206, 2023, pp. 104912. doi: 10.1016/j.compedu.2023.104912.</div><div class="ref-item">[12] S. Yeom et al., "Virtual reality-based experimental analysis of personality and cognitive traits on task performance and safety in novice tower crane operators," <i>Automation in Construction</i>, vol. 183, 2026, pp. 106776. doi: 10.1016/j.autcon.2026.106776.</div><div class="ref-item">[13] V. E. Owen, H. J. Bang, and L. Li, "Mining Event-Stream Learner Profiles in an Educational Math Game," <i>2025 International Conference on Education Technology and Computers (ICETC)</i>, 2025, pp. 458–463. doi: 10.1109/icetc66579.2025.11387593.</div><div class="ref-item">[14] V. Bonometti, M. J. Ruiz, A. Drachen, and A. Wade, "Approximating the Manifold Structure of Attributed Incentive Salience from Large-scale Behavioural Data," <i>Computational Brain &amp; Behavior</i>, vol. 6, 2023, pp. 280–315. doi: 10.1007/s42113-022-00147-0.</div><div class="ref-item">[15] W. Jeon, C. Lim, and H. Kim, "When (Inter)actions Speak Louder Than (Pass)words: Task-Based Evaluation of Implicit Authentication in Virtual Reality," <i>2025 28th International Symposium on Research in Attacks, Intrusions and Defenses (RAID)</i>, 2025, pp. 284–297. doi: 10.1109/raid67961.2025.00069.</div><div class="ref-item">[16] E. Kizhevska, H. Gjoreski, and M. Luštrek, "A Two-Stage Methodology Combining Clustering and Predictive Models to Estimate the Levels of Participants' Empathy and Other Affective States During Virtual Reality Sessions," <i>IEEE Access</i>, vol. 14, 2026, pp. 38493–38502. doi: 10.1109/access.2026.3668967.</div><div class="ref-item">[17] J. I. G. Montoto et al., "Construct validation of a portable virtual reality simulator for 30° laparoscopic camera navigation via machine learning and latent behavioral modeling," <i>Scientific Reports</i>, vol. 16, 2026. doi: 10.1038/s41598-026-55403-1.</div><div class="ref-item">[18] K. Krappala, L. Kemppinen, and E. Kemppinen, "Achievers, explorers, wanderers, and intellectuals: Educational interaction in a Minecraft open-world action-adventure game," <i>Computers and Education Open</i>, vol. 6, 2024, pp. 100172. doi: 10.1016/j.caeo.2024.100172.</div><div class="ref-item">[19] F. Robert, H. Wu, L. Sassatelli, and M. Winckler, "Task-based methodology to characterise immersive user experience with multivariate data," <i>2024 IEEE Conference on Virtual Reality and 3D User Interfaces (VR)</i>, 2024, pp. 722–731. doi: 10.1109/vr58804.2024.00092.</div><div class="ref-item">[20] A. Prakash and R. Rajendran, "Decoding Learner Behavior in Virtual Reality Education: Insights from Epistemic Network Analysis and Differential Sequence Mining," <i>IEEE Transactions on Visualization and Computer Graphics</i>, vol. 31, 2025, pp. 2675–2683. doi: 10.1109/tvcg.2025.3549899.</div><div class="ref-item">[21] A. M. Shayan et al., "Functional Data Analysis of Hand Rotation for Open Surgical Suturing Skill Assessment," <i>IEEE Journal of Biomedical and Health Informatics</i>, vol. 29, 2025, pp. 2981–2992. doi: 10.1109/jbhi.2024.3496122.</div><div class="ref-item">[22] M. Wierzbowski et al., "Behavioural Biometrics in Virtual Reality: To What Extent Can We Identify a Person Based Solely on How They Watch 360-Degree Videos?," <i>2022 IEEE International Symposium on Mixed and Augmented Reality Adjunct (ISMAR-Adjunct)</i>, 2022, pp. 417–422. doi: 10.1109/ismar-adjunct57072.2022.00090.</div><div class="ref-item">[23] J. Skalka and M. Valko, "A stability-first framework for replicable game personas," <i>Computers in Human Behavior Reports</i>, vol. 23, 2026, pp. 101236. doi: 10.1016/j.chbr.2026.101236.</div><div class="ref-item">[24] A. Tronchot et al., "Validation of virtual reality arthroscopy simulator relevance in characterising experienced surgeons," <i>Orthopaedics &amp; Traumatology: Surgery &amp; Research</i>, vol. 107, 2021, pp. 103079. doi: 10.1016/j.otsr.2021.103079.</div><div class="ref-item">[25] S. Minn and R. Nkambou, "Enhanced Interpretable Knowledge Tracing for Students' Performance Prediction with Human-understandable Feature Space," <i>Lecture Notes in Computer Science</i>, 2025, pp. 423–430. doi: 10.1007/978-3-031-98462-4_53.</div></div></div>
+</div>
+
+
+
+</body>
+</html>

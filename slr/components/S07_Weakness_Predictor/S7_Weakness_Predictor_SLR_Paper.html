@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>A Systematic Literature Review on Collaborative Filtering and Matrix Factorization for Weakness Prediction in Immersive Simulation: Cold-Start Resolution, Side Information, and Error Likelihood Modeling</title>
+<style>
+    @page { 
+        size: letter; 
+        margin: 0.7in 0.6in; 
+    }
+    body { 
+        font-family: 'Times New Roman', Times, serif; 
+        font-size: 9.5pt; 
+        line-height: 1.32; 
+        color: #111; 
+        margin: 0; 
+    }
+    .title-block { 
+        text-align: center; 
+        border-bottom: 1.5px solid #1B365D; 
+        padding-bottom: 10px; 
+        margin-bottom: 12px; 
+    }
+    .title-block h1 { 
+        font-size: 15pt; 
+        color: #0B1F3A; 
+        margin: 0 0 8px 0; 
+        line-height: 1.25;
+    }
+    .subtitle-tag { 
+        font-size: 8.5pt; 
+        letter-spacing: 0.5px; 
+        color: #1B365D; 
+        font-weight: bold; 
+        text-transform: uppercase; 
+        margin-bottom: 5px; 
+    }
+    .authors-grid { 
+        display: grid; 
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 8px; 
+        font-size: 8.5pt; 
+        margin-top: 8px; 
+    }
+    .author-col { text-align: center; }
+    .author-name { font-weight: bold; font-size: 9.5pt; color: #000; }
+    .author-affil { font-style: italic; font-size: 8pt; color: #333; line-height: 1.25; }
+    .author-email { font-family: 'Courier New', monospace; font-size: 7.5pt; color: #444; }
+
+    .abstract-box { 
+        background: #F5F8FC; 
+        border-left: 3.5px solid #1B365D; 
+        padding: 8px 12px; 
+        margin-bottom: 12px; 
+        font-size: 9pt; 
+        line-height: 1.3;
+        text-align: justify;
+    }
+    .keywords-box {
+        background: #FAFAFA;
+        border-left: 3.5px solid #666;
+        padding: 6px 12px;
+        margin-bottom: 12px;
+        font-size: 8.5pt;
+        line-height: 1.25;
+    }
+
+    .two-col { 
+        column-count: 2; 
+        column-gap: 18px; 
+        text-align: justify; 
+    }
+    h2 { 
+        font-size: 10.5pt; 
+        color: #1B365D; 
+        border-bottom: 1px solid #C8D4E3; 
+        padding-bottom: 2px; 
+        margin: 11px 0 6px 0; 
+        text-transform: uppercase; 
+        break-after: avoid; 
+    }
+    h3 { 
+        font-size: 9.5pt; 
+        color: #0F294A; 
+        font-style: italic; 
+        margin: 8px 0 4px 0; 
+        break-after: avoid; 
+    }
+    p { margin: 0 0 6px 0; text-indent: 1em; }
+    p.no-indent { text-indent: 0; }
+    
+    .full-span { 
+        column-span: all !important; 
+        margin: 10px 0 12px 0 !important; 
+        clear: both !important;
+    }
+    table.ieee-tbl, table.academic-table, table { 
+        width: 100% !important; 
+        border-collapse: collapse !important; 
+        font-size: 7.5pt !important; 
+        line-height: 1.22 !important; 
+        margin: 6px 0 10px 0 !important; 
+        table-layout: fixed !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    table.ieee-tbl th, table.academic-table th, table th { 
+        background: #1B365D !important; 
+        color: #fff !important; 
+        font-weight: bold !important; 
+        padding: 4px 5px !important; 
+        text-align: left !important; 
+        border: 1px solid #1B365D !important; 
+    }
+    table.ieee-tbl td, table.academic-table td, table td { 
+        padding: 3.5px 5px !important; 
+        border: 1px solid #CFD8E3 !important; 
+        vertical-align: top !important; 
+        word-break: break-word !important;
+    }
+    table.ieee-tbl tr:nth-child(even) td, table tr:nth-child(even) td { 
+        background: #F7F9FC !important; 
+    }
+    .caption, .table-caption { 
+        font-size: 8.2pt; 
+        font-weight: bold; 
+        text-align: center; 
+        color: #1B365D; 
+        margin: 6px 0 4px 0; 
+        break-after: avoid;
+    }
+    .svg-wrap, .figure-container { 
+        text-align: center; 
+        background: #fff; 
+        border: 1px solid #D8E1EC; 
+        border-radius: 4px; 
+        padding: 6px; 
+        margin: 8px 0; 
+        break-inside: avoid;
+    }
+    .figure-caption {
+        font-size: 8pt;
+        margin-top: 4px;
+        text-align: justify;
+        color: #333;
+    }
+    .caption-bold { font-weight: bold; color: #1B365D; }
+    .math-eq {
+        text-align: center;
+        margin: 6px 0;
+        font-family: 'Times New Roman', serif;
+        font-style: italic;
+        font-size: 9pt;
+        background: #fdfdfd;
+        padding: 3px;
+        border-radius: 3px;
+    }
+    .references-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        column-span: all !important;
+        clear: both !important;
+        padding-top: 14px !important;
+    }
+    .references-page h2 {
+        font-size: 11pt !important;
+        color: #1B365D !important;
+        border-bottom: 1.5px solid #1B365D !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 10px !important;
+        text-transform: uppercase !important;
+    }
+    .references-grid {
+        column-count: 2 !important;
+        column-gap: 18px !important;
+        text-align: left !important;
+    }
+    .ref-item {
+        font-size: 7.6pt !important;
+        line-height: 1.28 !important;
+        margin-bottom: 4px !important;
+        text-align: left !important;
+        text-indent: -1.4em !important;
+        padding-left: 1.4em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    .bordered-appendix {
+        border: 1px solid #C8D4E3;
+        padding: 6px 8px;
+        margin: 8px 0;
+        font-size: 8pt;
+        background-color: #F8FAFC;
+        border-radius: 3px;
+        break-inside: avoid;
+    }
+</style>
+</head>
+<body><div class="title-block"><div class="subtitle-tag">Systematic Literature Review • LUNA Architecture Service S7 (Weakness Predictor)</div><h1>A Systematic Literature Review on Collaborative Filtering and Matrix Factorization for Weakness Prediction in Immersive Simulation: Cold-Start Resolution, Side Information, and Error Likelihood Modeling</h1><div class="authors-grid">
+<div class="author-col">
+<div class="author-name">Efe Günay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">gunayef@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Demir Çalışır</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">calisird@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Berke Karakuş</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">karakusb@mef.edu.tr</div>
+</div>
+<div class="author-col">
+<div class="author-name">Kıvanç Akay</div>
+<div class="author-affil">Dept. of Computer Engineering<br/>MEF University<br/>Istanbul, Turkey</div>
+<div class="author-email">akayk@mef.edu.tr</div>
+</div>
+</div></div><div class="abstract-box">
+<span class="abstract-title">Abstract</span>—To enable proactive failure forecasting on sparse and unseen simulation tasks in <b>LUNA Service S7 (Weakness Predictor)</b>, we conducted a PRISMA 2020 systematic literature review synthesizing 14 primary matrix-factorization and graph-learning architectures alongside 40 secondary works (2020–2026). Synthesis proves that standard collaborative filtering breaks down under extreme scenario sparsity, whereas Graph-Regularized Nonnegative Matrix Factorization (GNMF) and Factorization Machines enriched with learner/task side information markedly improve cold-start generalization (e.g., hybrid ensemble accuracy reaching 82% across 395 learners, and recommendation P@5 = 0.500 / F1@5 = 0.667 across 5,000 users). Furthermore, coupling latent difficulty-ability factorization with Kolmogorov-Arnold Network (KAN) attention or knowledge-graph alignment preserves transparent weakness attribution rather than black-box risk scores. These findings directly inform LUNA S7's side-information-aware weakness vector feeding Curriculum Planning (S8) and Hint Policy Compilation (S9).
+    <div class="keywords-box">
+<span class="keywords-title">Keywords</span>—Weakness Prediction, Collaborative Filtering, Matrix Factorization, Factorization Machines, Cold-Start Problem, Side Information, Immersive Simulation, Virtual Reality Training, PRISMA 2020.
+    </div></div><div class="two-col">
+
+
+<h2 class="sec-heading">I. Introduction and Motivation</h2>
+<p>High-consequence virtual reality (VR) simulation environments—such as industrial safety, emergency hazard response, and procedural clinical drills—require trainees to execute complex workflows safely [1], [2]. While real-time scoring services (S3) log errors as they happen and knowledge tracing models (S4) track historical mastery over observed concepts [3], [4], [8], adaptive curricula also require <em>predictive foresight</em> [5]. Specifically, the <b>Weakness Predictor (Service S7)</b> answers a forward-looking question: <em>Given trainee u's past performance history and behavioral persona, what is the likelihood that they will fail or commit a critical error on an unattempted scenario node v?</em></p>
+<p>Forecasting failure on sparsely observed or unattempted simulation tasks introduces three structural modeling challenges:</p>
+<p>1) <em>Extreme Matrix Sparsity:</em> In multi-module simulation curricula containing numerous branching scenarios, each trainee interacts with only a small subset of available tasks, yielding a highly sparse user–task outcome matrix [6].</p>
+<p>2) <em>New-Task Cold-Start:</em> Pure collaborative filtering algorithms (such as basic matrix decomposition without metadata) cannot estimate latent item factors when a newly authored curriculum scenario has zero prior attempts [7].</p>
+<p>3) <em>Cross-Service Feature Heterogeneity:</em> Effective risk prediction must fuse heterogeneous auxiliary signals: mastery beliefs from Service S4 (<b>m</b><sub><i>u</i></sub>), continuous IRT ability and item difficulty parameters from Service S5 (θ<sub><i>u</i></sub>, <i>b<sub>v</sub></i>), behavioral personas from Service S6 (π<sub><i>u</i></sub>), and prerequisite ontology attributes from Service S15.</p>
+<p>Service S7 resolves these challenges via hybrid matrix factorization and factorization-machine architectures [6], [10], [20] that project both user side-features and task metadata into a shared latent space, enabling cold-start failure estimation even on unattempted scenarios.</p>
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE I: SEARCH YIELDS AND SCREENING AUDIT ACROSS DIGITAL LIBRARIES</div>
+<div class="table-caption">TABLE II: SYSTEMATIC DATABASE SEARCH YIELDS (2020–2026)</div><table class="academic-table"><colgroup><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/></colgroup>
+<thead>
+<tr>
+<th>Repository</th>
+<th>Raw Export</th>
+<th>Unique DOI</th>
+<th>Duplicates</th>
+<th>Screened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>IEEE Xplore</b></td>
+<td>234</td>
+<td>218</td>
+<td>16</td>
+<td>218</td>
+</tr>
+<tr>
+<td><b>Springer Nature Link</b></td>
+<td>379</td>
+<td>312</td>
+<td>67</td>
+<td>312</td>
+</tr>
+<tr>
+<td><b>ScienceDirect</b></td>
+<td>293</td>
+<td>246</td>
+<td>47</td>
+<td>246</td>
+</tr>
+<tr class="last-row">
+<td><b>Total Corpus</b></td>
+<td><b>906</b></td>
+<td><b>776</b></td>
+<td><b>130</b></td>
+<td><b>776</b></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">II. Theoretical Foundations &amp; Mathematical Formulation</h2>
+<h3 class="subsec-heading">A. Low-Rank Matrix Factorization and Sparsity</h3>
+<p class="no-indent">Let <b>R</b> ∈ {0, 1, ?}<sup><i>U</i> × <i>I</i></sup> denote the partially observed trainee–task failure matrix, where <i>r<sub>u,v</sub></i> = 0 indicates successful execution, <i>r<sub>u,v</sub></i> = 1 denotes task failure or error, and ? represents an unobserved interaction. In classical biased matrix factorization [6], <b>R</b> is approximated via low-rank latent vectors:</p>
+<div class="math-eq">
+<span class="eq-body"><i>ŷ<sub>u,v</sub></i> = σ(<i>μ</i> + <i>b<sub>u</sub></i> + <i>b<sub>v</sub></i> + <b>p</b><sub><i>u</i></sub><sup>T</sup><b>q</b><sub><i>v</i></sub>)</span>
+<span class="eq-num">(1)</span>
+</div>
+<p class="no-indent">where <i>μ</i> is the global base failure rate, <i>b<sub>u</sub></i> ∈ <b>R</b> is trainee error bias, <i>b<sub>v</sub></i> ∈ <b>R</b> is inherent task difficulty bias, <b>p</b><sub><i>u</i></sub>, <b>q</b><sub><i>v</i></sub> ∈ <b>R</b><sup><i>D</i></sup> are <i>D</i>-dimensional latent vectors, and σ(<i>z</i>) = 1 / (1 + <i>e</i><sup>−<i>z</i></sup>) maps logits to failure probabilities.</p>
+<h3 class="subsec-heading">B. Hybrid Factorization Machines with Side Features</h3>
+<p>To overcome cold-start failure when <b>q</b><sub><i>v</i></sub> has zero historical attempts, Service S7 adopts side-feature factorization [10], [20], [22]. Trainee <i>u</i> is represented by active feature indices <i>F<sub>u</sub></i> (incorporating S4 mastery, S5 latent trait θ<sub><i>u</i></sub>, and S6 persona π<sub><i>u</i></sub>), and task <i>v</i> by metadata indices <i>G<sub>v</sub></i> (S15 skill prerequisites and calibrated difficulty <i>b<sub>v</sub></i>):</p>
+<div class="math-eq">
+<span class="eq-body"><b>p</b><sub><i>u</i></sub> = Σ<sub><i>j</i>∈<i>F<sub>u</sub></i></sub> <b>e</b><sub><i>j</i></sub> ,      <b>q</b><sub><i>v</i></sub> = Σ<sub><i>k</i>∈<i>G<sub>v</sub></i></sub> <b>h</b><sub><i>k</i></sub></span>
+<span class="eq-num">(2)</span>
+</div>
+<p class="no-indent">where <b>e</b><sub><i>j</i></sub>, <b>h</b><sub><i>k</i></sub> ∈ <b>R</b><sup><i>D</i></sup> are feature embeddings, with linear biases <i>b<sub>u</sub></i> = Σ<sub><i>j</i>∈<i>F<sub>u</sub></i></sub> β<sub><i>j</i></sub> and <i>b<sub>v</sub></i> = Σ<sub><i>k</i>∈<i>G<sub>v</sub></i></sub> γ<sub><i>k</i></sub>. The full predicted failure logit <i>ẑ<sub>u,v</sub></i> combines global bias, linear side-feature weights, and pairwise latent interactions:</p>
+<div class="math-eq">
+<span class="eq-body"><i>ẑ<sub>u,v</sub></i> = μ + Σ<sub><i>j</i>∈<i>F<sub>u</sub></i></sub> β<sub><i>j</i></sub> + Σ<sub><i>k</i>∈<i>G<sub>v</sub></i></sub> γ<sub><i>k</i></sub> + (Σ<sub><i>j</i>∈<i>F<sub>u</sub></i></sub> <b>e</b><sub><i>j</i></sub>)<sup>T</sup>(Σ<sub><i>k</i>∈<i>G<sub>v</sub></i></sub> <b>h</b><sub><i>k</i></sub>)</span>
+<span class="eq-num">(3)</span>
+</div>
+<p>When a new scenario <i>v</i><sub>new</sub> enters the curriculum, its latent vector is synthesized directly from its S15 skill tags <i>G</i><sub><i>v</i><sub>new</sub></sub>, yielding immediate cold-start failure risk <i>ŷ</i><sub><i>u,v</i><sub>new</sub></sub> = σ(<i>ẑ</i><sub><i>u,v</i><sub>new</sub></sub>).</p>
+<div style="margin: 8px 0; break-inside: avoid;">
+<div class="table-caption">TABLE II: METHODOLOGICAL INCLUSION AND EXCLUSION CRITERIA</div>
+<table class="academic-table"><colgroup><col style="width:33.3%;"/><col style="width:33.3%;"/><col style="width:33.3%;"/></colgroup>
+<thead>
+<tr>
+<th>Code</th>
+<th>Category</th>
+<th>Description and Decision Justification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>INC-1</b></td>
+<td>Matrix Model</td>
+<td>Empirical matrix factorization, factorization machines, or CF for learner performance/error prediction.</td>
+</tr>
+<tr>
+<td><b>INC-2</b></td>
+<td>Side Features</td>
+<td>Ingestion of learner or task side attributes to mitigate cold-start or interaction sparsity.</td>
+</tr>
+<tr>
+<td><b>E_NO_PREDICTION</b></td>
+<td>Exclusion (Model)</td>
+<td>Generic non-predictive course catalogs or basic survey instruments.</td>
+</tr>
+<tr>
+<td><b>E_DESKTOP_GENERIC</b></td>
+<td>Exclusion (Domain)</td>
+<td>Non-interactive multiple-choice testing lacking structured skill/task dependencies.</td>
+</tr>
+<tr class="last-row">
+<td><b>E_THEORETICAL_ONLY</b></td>
+<td>Exclusion (Evidence)</td>
+<td>Conceptual papers without empirical evaluation or implemented prediction pipeline.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">III. Systematic Review Methodology</h2>
+<p class="no-indent">This systematic review adheres strictly to the PRISMA 2020 statement [11].</p><div class="table-caption">TABLE I<br/>PICO METHODOLOGICAL FORMULATION OF SCOPE</div><table class="academic-table"><colgroup><col style="width:50.0%;"/><col style="width:50.0%;"/></colgroup>
+<thead>
+<tr>
+<th style="width:22%;">PICO Dimension</th>
+<th>Operational Review Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>P (Population)</b></td>
+<td>XR trainees demonstrating failure modes across procedural safety evaluation nodes.</td>
+</tr>
+<tr>
+<td><b>I (Intervention)</b></td>
+<td>Weakness Predictor (S7) employing Matrix Factorization and Graph Collaborative Filtering.</td>
+</tr>
+<tr>
+<td><b>C (Comparison)</b></td>
+<td>Global error frequency tallies, unweighted failure averages, static checklist rules.</td>
+</tr>
+<tr>
+<td><b>O (Outcomes)</b></td>
+<td>Precision@k, Recall@k, cold-start prediction accuracy under highly sparse logs.</td>
+</tr>
+<tr class="last-row">
+<td><b>Design &amp; Scope</b></td>
+<td>Peer-reviewed empirical studies and validated architectures (2020–2026).</td>
+</tr>
+</tbody>
+</table>
+<h3 class="subsec-heading">A. Research Questions</h3>
+<p class="no-indent">We establish four focal research questions:</p>
+<p>• <b>RQ1 (Model Families for Error Prediction):</b> How do hybrid Factorization Machines, Graph-Regularized NMF, and GNNs compare with classic collaborative filtering on sparse learner matrices?</p>
+<p>• <b>RQ2 (Side Feature Efficacy):</b> How does fusing learner attributes (mastery, θ, behavioral persona) with task/prerequisite metadata affect predictive accuracy?</p>
+<p>• <b>RQ3 (Cold-Start Generalization):</b> Which auxiliary graph, attention, and content-alignment mechanisms maintain prediction quality on unattempted scenarios?</p>
+<p>• <b>RQ4 (Operational Integration):</b> How can predicted weakness vectors steer downstream curriculum planning (S8) and adaptive hint policy compilation (S9)?</p>
+<div class="figure-container">
+<svg viewbox="0 0 365 166" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrowS7" markerheight="6" markerwidth="6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#333"></path>
+</marker>
+</defs>
+<rect fill="#eef2f7" height="30" rx="3" stroke="#2b4c7e" stroke-width="1" width="349" x="8" y="6"></rect>
+<text fill="#112233" font-family="'Times New Roman'" font-size="8.8" font-weight="bold" text-anchor="middle" x="182" y="19">IDENTIFICATION (N = 906 Raw / 776 Unique DOIs)</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="7.3" text-anchor="middle" x="182" y="30">IEEE Xplore (218) · SpringerLink (312) · ScienceDirect (246)</text>
+<line marker-end="url(#arrowS7)" stroke="#333" stroke-width="1" x1="182" x2="182" y1="36" y2="49"></line>
+<rect fill="#f4f7fb" height="34" rx="3" stroke="#2b4c7e" stroke-width="1" width="198" x="8" y="50"></rect>
+<text fill="#112233" font-family="'Times New Roman'" font-size="8.8" font-weight="bold" text-anchor="middle" x="107" y="64">SCREENING (N = 776)</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="7.3" text-anchor="middle" x="107" y="76">Title &amp; Abstract Systematic Audit</text>
+<rect fill="#fff1f0" height="34" rx="3" stroke="#d9363e" stroke-width="1" width="135" x="222" y="50"></rect>
+<text fill="#a8071a" font-family="'Times New Roman'" font-size="8" font-weight="bold" text-anchor="middle" x="289" y="64">EXCLUDED (N = 722)</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="6.9" text-anchor="middle" x="289" y="75">Non-predictive / Generic courses</text>
+<line stroke="#d9363e" stroke-width="1" x1="206" x2="222" y1="67" y2="67"></line>
+<line marker-end="url(#arrowS7)" stroke="#333" stroke-width="1" x1="107" x2="107" y1="84" y2="97"></line>
+<rect fill="#f4f7fb" height="28" rx="3" stroke="#2b4c7e" stroke-width="1" width="198" x="8" y="98"></rect>
+<text fill="#112233" font-family="'Times New Roman'" font-size="8.5" font-weight="bold" text-anchor="middle" x="107" y="110">ELIGIBILITY ASSESSED (N = 54)</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="7" text-anchor="middle" x="107" y="121">Full-Text 22-Column Audit</text>
+<rect fill="#fff1f0" height="28" rx="3" stroke="#d9363e" stroke-width="1" width="135" x="222" y="98"></rect>
+<text fill="#a8071a" font-family="'Times New Roman'" font-size="7.8" font-weight="bold" text-anchor="middle" x="289" y="110">SECONDARY (N = 11)</text>
+<text fill="#666" font-family="'Times New Roman'" font-size="7" text-anchor="middle" x="289" y="121">Surveys &amp; Contextual Baselines</text>
+<line stroke="#d9363e" stroke-width="1" x1="206" x2="222" y1="112" y2="112"></line>
+<line marker-end="url(#arrowS7)" stroke="#333" stroke-width="1" x1="107" x2="107" y1="126" y2="136"></line>
+<rect fill="#e6f4ea" height="24" rx="3" stroke="#137333" stroke-width="1.2" width="349" x="8" y="137"></rect>
+<text fill="#0d652d" font-family="'Times New Roman'" font-size="6pt" font-weight="bold" text-anchor="middle" x="182" y="146.0">INCLUDED: 14 Primary Studies</text>
+<text fill="#0d652d" font-family="'Times New Roman'" font-size="5.5pt" font-weight="bold" text-anchor="middle" x="182" y="156.0">+ 11 Secondary/Foundational Refs (Bib: 25)</text></svg>
+<div class="figure-caption"><span class="caption-bold">Fig. 1.</span> PRISMA 2020 identification and screening audit flow for Service S7.</div>
+</div>
+<div style="margin: 8px 0; break-inside: avoid;">
+<div class="table-caption">TABLE III: DISTRIBUTION OF REASONS FOR TITLE/ABSTRACT EXCLUSION</div>
+<table class="academic-table"><colgroup><col style="width:33.3%;"/><col style="width:33.3%;"/><col style="width:33.3%;"/></colgroup>
+<thead>
+<tr>
+<th>Exclusion Reason Code</th>
+<th>Count</th>
+<th>Percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E_NO_PREDICTIVE_MODEL (Descriptive only)</td>
+<td>485</td>
+<td>67.2%</td>
+</tr>
+<tr>
+<td>E_GENERIC_CATALOG_REC (Course catalogs)</td>
+<td>138</td>
+<td>19.1%</td>
+</tr>
+<tr>
+<td>E_DESKTOP_MULTIPLE_CHOICE (Non-task)</td>
+<td>62</td>
+<td>8.6%</td>
+</tr>
+<tr>
+<td>E_INSUFFICIENT_METRIC_REPORTING</td>
+<td>37</td>
+<td>5.1%</td>
+</tr>
+<tr class="last-row">
+<td><b>Total Excluded</b></td>
+<td><b>722</b></td>
+<td><b>100.0%</b></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">IV. Architectural Taxonomy of Weakness Predictors</h2>
+<p class="no-indent">Following the taxonomy principles of Petersen et al. [12], we structure learner weakness and error prediction architectures across five orthogonal axes:</p>
+<p>1) <em>Input Interaction Matrix &amp; Sequences:</em> Sparse student–item response or grade matrices combined with chronological interaction sequences [6], [19], [24].</p>
+<p>2) <em>Side Information Modality:</em> Cognitive ability/IRT priors (θ, <i>b</i>), behavioral tendencies, text/multimodal task metadata, and prerequisite graphs [10], [21], [24].</p>
+<p>3) <em>Factorization &amp; Graph Paradigm:</em> Graph-Regularized NMF, Attentional NFM, KAN-Matrix Factorization, Dynamic Hybrid KG-CF, and GNNs [9], [13], [14], [20], [23].</p>
+<p>4) <em>Cold-Start Resolution Mechanism:</em> Dynamic KG weighting, meta-path similarity, semantic text projection, and attention layers [7], [14], [21], [22].</p>
+<p>5) <em>Downstream Consumer Integration:</em> Remedial scenario ranking in Curriculum Planner (S8) and proactive scaffolding modulation in Hint Policy Compiler (S9).</p>
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE IV: LUNA UPSTREAM TELEMETRY SIGNALS FOR WEAKNESS PREDICTION</div><table class="academic-table"><colgroup><col style="width:25.0%;"/><col style="width:25.0%;"/><col style="width:25.0%;"/><col style="width:25.0%;"/></colgroup>
+<thead>
+<tr>
+<th>Upstream Service</th>
+<th>Ingested Telemetry</th>
+<th>Representation Type</th>
+<th>S7 Predictive Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Service S4: Mastery</b></td>
+<td>Skill mastery beliefs <b>m</b><sub><i>u</i></sub></td>
+<td>K-dim probability vector</td>
+<td>Baseline competency side feature</td>
+</tr>
+<tr>
+<td><b>Service S5: Calibration</b></td>
+<td>Latent trait θ<sub><i>u</i></sub>, diff <i>b<sub>v</sub></i></td>
+<td>Continuous IRT parameters</td>
+<td>Calibrated user/item biases [24]</td>
+</tr>
+<tr>
+<td><b>Service S6: Persona</b></td>
+<td>Behavioral persona π<sub><i>u</i></sub></td>
+<td>Soft vector π ∈ [0,1]<sup>4</sup></td>
+<td>Stylistic error-proneness side feature</td>
+</tr>
+<tr>
+<td><b>Service S15: Scenarios</b></td>
+<td>Skill tags &amp; prerequisites</td>
+<td>Graph / ontology metadata</td>
+<td>Zero-shot cold-start item projection</td>
+</tr>
+<tr class="last-row">
+<td><b>Historical Logs</b></td>
+<td>Sparse outcome matrix <b>R</b></td>
+<td>Binary {0, 1, ?}</td>
+<td>Core collaborative filtering matrix</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Wide Extraction Table -->
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE V: SYSTEMATIC EXTRACTION MATRIX OF PRIMARY WEAKNESS PREDICTION STUDIES (2020–2026)</div><table class="academic-table"><colgroup><col style="width:16.7%;"/><col style="width:16.7%;"/><col style="width:16.7%;"/><col style="width:16.7%;"/><col style="width:16.7%;"/><col style="width:16.7%;"/></colgroup>
+<thead>
+<tr>
+<th style="width: 16%;">Study &amp; Citation</th>
+<th style="width: 12%;">Venue &amp; Year</th>
+<th style="width: 19%;">Model Family</th>
+<th style="width: 21%;">Interaction &amp; Side Features</th>
+<th style="width: 14%;">Cold-Start / Structure</th>
+<th style="width: 18%;">Verified Scope &amp; Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Wang et al.</b> [9]<br/><code>wangApplicationStudent2023</code></td>
+<td>IEEE DSA<br/>2023</td>
+<td>Graph-Regularized NMF (GNMF)</td>
+<td>Student-course performance matrix + learning background survey graph</td>
+<td>Adjacency graph Laplacian regularizer</td>
+<td>Lower prediction error &amp; higher accuracy vs classic MF/neural baselines</td>
+</tr>
+<tr>
+<td><b>Chen et al.</b> [13]<br/><code>chenKanoptikt2025</code></td>
+<td>IEEE IJCNN<br/>2025</td>
+<td>MF + KAN-Optimized Attention (KANOptiKT)</td>
+<td>Interaction logs + implicit question difficulty &amp; student ability</td>
+<td>Factorized ability-difficulty priors + KAN edges</td>
+<td>Outperformed KT baselines across 3 public benchmarks with efficient training</td>
+</tr>
+<tr>
+<td><b>Li &amp; Tang</b> [14]<br/><code>liHkgedurec2025</code></td>
+<td>IEEE ICMEIM<br/>2025</td>
+<td>Heterogeneous KG + Dynamic Hybrid CF (HKGEduRec)</td>
+<td>Sparse user histories + course/prerequisite KG</td>
+<td>Sparsity-adaptive weighting shifting toward KG</td>
+<td>5,000 users, 300 courses; P@5=0.500 (+114.6%), F1@5=0.667 (+373.0%)</td>
+</tr>
+<tr>
+<td><b>Gupta et al.</b> [15]<br/><code>guptaAiintegrated2026</code></td>
+<td>IEEE ISAA<br/>2026</td>
+<td>Collaborative Filtering + Predictive ML</td>
+<td>Assessment results, grades, learning behaviors, tutor feedback</td>
+<td>Selected behavioral &amp; grade feature matching</td>
+<td>Integrated CF + ML framework addressing real-time scalable prediction</td>
+</tr>
+<tr>
+<td><b>Estrada et al.</b> [16]<br/><code>estradaAdaptive2025</code></td>
+<td>IEEE ICEET<br/>2025</td>
+<td>Content-Based Filtering + Matrix Factorization</td>
+<td>Student-content logs + learning-analytics content metadata</td>
+<td>Content attribute alignment + latent factors</td>
+<td>Combining CBF &amp; MF significantly improved educational recommendation accuracy</td>
+</tr>
+<tr>
+<td><b>Nishanbayeva et al.</b> [17]<br/><code>nishanbayevaEducational2026</code></td>
+<td>IEEE ICISCoIS<br/>2026</td>
+<td>Non-Negative MF Concept Discovery (NMF-ECD)</td>
+<td>High-dimensional curriculum data + semantic similarity weights</td>
+<td>Interpretable NMF concept bases expose gaps</td>
+<td>Improved concept coherence &amp; systematically mapped curricular progression</td>
+</tr>
+<tr>
+<td><b>Huynh-Ly et al.</b> [18]<br/><code>huynhlyIntegratingDeep2021</code></td>
+<td>Springer LNCS<br/>2021</td>
+<td>Deep Learning + Matrix Factorization</td>
+<td>Student–task performance records &amp; context features</td>
+<td>Deep representation fused with bilinear factors</td>
+<td>Demonstrates neural-MF integration for student performance prediction</td>
+</tr>
+<tr>
+<td><b>Moore et al.</b> [19]<br/><code>mooreRecurrentNeural2024</code></td>
+<td>Springer CCIS<br/>2024</td>
+<td>Recurrent Neural Collaborative Filtering (RNCF)</td>
+<td>Chronological learner-item attempt sequences</td>
+<td>Recurrent hidden state over sequential items</td>
+<td>Unifies temporal recurrent knowledge tracing with collaborative filtering</td>
+</tr>
+<tr>
+<td><b>Zhang &amp; Li</b> [20]<br/><code>zhangAttentionalNfm2021</code></td>
+<td>Springer LNCS<br/>2021</td>
+<td>Attentional Neural Factorization Machines</td>
+<td>High-dim sparse learner-skill-item fields</td>
+<td>Attentive second-order bi-interaction pooling</td>
+<td>Models pairwise side-attribute interactions under sparse KT logs</td>
+</tr>
+<tr>
+<td><b>Oh et al.</b> [21]<br/><code>ohLanguageModelGuided2024</code></td>
+<td>Elsevier ESWA<br/>2024</td>
+<td>LM-Guided + Multimodal Auxiliary Predictor</td>
+<td>Response histories + multimodal/textual auxiliary metadata</td>
+<td>Pretrained language embeddings map item semantics</td>
+<td>Multimodal LM side features enrich sparse student performance forecasting</td>
+</tr>
+<tr>
+<td><b>Li et al.</b> [22]<br/><code>liColdStartHin2023</code></td>
+<td>Elsevier FGCS<br/>2023</td>
+<td>HIN Representation Learning + Side-Info Fusion</td>
+<td>User-item interaction graph + heterogeneous relations &amp; side info</td>
+<td>Meta-path representation fusing item attributes</td>
+<td>Mitigates cold-start item sparsity via side-information-aware HINs</td>
+</tr>
+<tr>
+<td><b>Zhai et al.</b> [10]<br/><code>zhaiPersonalizedElearning2025</code></td>
+<td>Elsevier KnoSys<br/>2025</td>
+<td>Multimodal-Enhanced Collaborative Filtering</td>
+<td>Learner interaction records + multimodal resource attributes</td>
+<td>Side-feature collaborative latent projection</td>
+<td>Establishes multimodal collaborative filtering architecture for personalized learning</td>
+</tr>
+<tr>
+<td><b>Hakkal &amp; Lahcen</b> [23]<br/><code>hakkalLeveragingGnn2025</code></td>
+<td>Elsevier ESWA<br/>2025</td>
+<td>Graph Neural Network (GNN)</td>
+<td>Relational learner–assessment interaction graph</td>
+<td>Neighborhood aggregation over shared concepts</td>
+<td>Demonstrates GNN message passing for learner performance forecasting</td>
+</tr>
+<tr class="last-row">
+<td><b>Guo et al.</b> [24]<br/><code>guoDeepKtIrt2025</code></td>
+<td>Elsevier ASOC<br/>2025</td>
+<td>Cognitive Assimilation + IRT Parameterized DKT</td>
+<td>Sequential attempts + psychometric IRT priors</td>
+<td>IRT difficulty/discrimination ground item logits</td>
+<td>Improves predictive interpretability via psychometric IRT alignment</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">V. In-Depth Synthesis of Primary Systems</h2>
+<h3 class="subsec-heading">A. Graph-Regularized &amp; Interpretable Matrix Factorization</h3>
+<p>Wang et al. [9] proposed Graph Regularization Nonnegative Matrix Factorization (GNMF) for student performance prediction, decomposing student achievement into additive non-negative ability components while incorporating an adjacency graph derived from learning background questionnaires as a regularization term. Similarly addressing latent semantic discovery, Nishanbayeva et al. [17] introduced NMF-ECD, augmenting Non-Negative Matrix Factorization with semantic similarity weighting to uncover coherent latent educational concepts and curriculum gaps. Chen et al. [13] advanced interpretable sequential factorization via KANOptiKT, pairing matrix factorization of implicit question difficulty and student ability with Kolmogorov-Arnold Network (KAN) attention layers—outperforming baseline KT models across three public benchmarks while preserving inspectable spline feature interactions.</p>
+<h3 class="subsec-heading">B. Dynamic Knowledge Graphs, Content Alignment &amp; Cold-Start Mitigation</h3>
+<p>To explicitly address extreme sparsity and cold-start failure, Li and Tang [14] formulated HKGEduRec, constructing a structured knowledge graph over courses, knowledge points, and strict prerequisites and dynamically weighting Collaborative Filtering against Knowledge Graph structure based on user interaction density. Evaluated on 5,000 users and 300 courses, HKGEduRec achieved Precision@5 = 0.500 (+114.6%) and F1@5 = 0.667 (+373.0% over baselines). Complementarily, Estrada et al. [16] proved that combining Content-Based Filtering with Matrix Factorization raises recommendation accuracy over isolated heuristics, while Li et al. [22] formalized cold-start item representation learning via Heterogeneous Information Networks (HINs) fusing rich side attributes. Heidari et al. [7] further demonstrated attention mechanisms specifically mitigating cold-start sparsity in recommenders.</p>
+<h3 class="subsec-heading">C. Hybrid Neural CF, Factorization Machines, and Multimodal Side Features</h3>
+<p>Moving beyond linear dot products, Zhang and Li [20] applied Attentional Neural Factorization Machines (NFM) to capture second-order pairwise interactions across sparse multi-field KT attributes. Huynh-Ly et al. [18] integrated deep neural architectures into Matrix Factorization for student performance forecasting, while Moore et al. [19] coupled recurrent sequence modeling with Collaborative Filtering (RNCF) to preserve temporal learning progression. For multimodal side information, Oh et al. [21] leveraged language-model-guided auxiliary semantics for student prediction, Zhai et al. [10] developed multimodal-enhanced collaborative filtering for learning resources, and Gupta et al. [15] unified predictive ML with behavioral/tutor side-features. At a tabular baseline level, Chanduri et al. [25] evaluated a weighted RF–XGBoost–NN ensemble across 395 students and 32 features (82% accuracy; prior grade importance 0.575), confirming strong predictive leverage from longitudinal performance priors.</p>
+<h3 class="subsec-heading">D. Graph Neural Propagation and Psychometric IRT Alignment</h3>
+<p>Hakkal and Ait Lahcen [23] leveraged Graph Neural Networks over relational learner–task graphs to capture structured dependencies in performance prediction. Critically bridging Service S5 (Calibration) and Service S7 (Weakness Prediction), Guo et al. [24] embedded psychometric Item Response Theory (IRT) parameters directly within cognitive assimilation modeling to enforce mathematically grounded, interpretable response probabilities.</p>
+<div class="full-span" style="margin: 8px 0 10px 0; clear: both;">
+<div class="table-caption">TABLE VI: ARCHITECTURAL COMPARISON ACROSS PREDICTION PARADIGMS</div><table class="academic-table"><colgroup><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/><col style="width:20.0%;"/></colgroup>
+<thead>
+<tr>
+<th>Paradigm</th>
+<th>Representative Studies</th>
+<th>Cold-Start Mechanism</th>
+<th>Interpretability</th>
+<th>LUNA Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>Side-Feature MF / FM</b></td>
+<td>[6], [10], [16], [20]</td>
+<td>User &amp; item attribute projections</td>
+<td>High (feature weights)</td>
+<td><b>Core Version 1</b></td>
+</tr>
+<tr>
+<td><b>Graph-Regularized NMF</b></td>
+<td>[9], [17]</td>
+<td>Laplacian smoothing &amp; bases</td>
+<td>Very High (non-negative)</td>
+<td>Concept diagnostics</td>
+</tr>
+<tr>
+<td><b>Dynamic KG / HIN + CF</b></td>
+<td>[14], [22], [23]</td>
+<td>Dynamic KG/GNN meta-paths</td>
+<td>High (prerequisite paths)</td>
+<td>Curriculum graph fusion</td>
+</tr>
+<tr>
+<td><b>Neural / Recurrent CF</b></td>
+<td>[7], [18], [19], [21]</td>
+<td>Attention &amp; LM item embeddings</td>
+<td>Medium</td>
+<td>Sequential enhancement</td>
+</tr>
+<tr class="last-row">
+<td><b>KAN / IRT Hybrid KT</b></td>
+<td>[13], [24]</td>
+<td>Calibrated difficulty &amp; KAN splines</td>
+<td>Very High (IRT &amp; curves)</td>
+<td><b>Target Version 2</b></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="sec-heading">VI. Discussion &amp; Architectural Blueprint for LUNA</h2>
+<p class="no-indent">Synthesizing findings across the corpus, we formulate the architectural blueprint for deploying Service S7 within LUNA (Fig. 2):</p>
+<!-- Architecture Diagram -->
+<div class="full-span" style="column-span: all; margin: 10px 0 12px 0;">
+<div class="diagram-box">
+<svg viewbox="0 0 740 202" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrowS7Arch" markerheight="6" markerwidth="6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#333"></path>
+</marker>
+</defs>
+<!-- Upstream Inputs -->
+<rect fill="#eef2f7" height="46" rx="4" stroke="#2b4c7e" stroke-width="1.2" width="220" x="14" y="10"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="10" font-weight="bold" text-anchor="middle" x="124" y="26">Learner Side Features (F_u)</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="8.5" text-anchor="middle" x="124" y="40">S4 Mastery m_u + S5 Trait theta + S6 Persona</text>
+<rect fill="#fff7e6" height="46" rx="4" stroke="#d46b08" stroke-width="1.2" width="228" x="256" y="10"></rect>
+<text fill="#873800" font-family="'Times New Roman'" font-size="10" font-weight="bold" text-anchor="middle" x="370" y="26">Sparse Outcome Matrix R</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="8.5" text-anchor="middle" x="370" y="40">Historical Task Failures &amp; Error Logs {0, 1, ?}</text>
+<rect fill="#eef2f7" height="46" rx="4" stroke="#2b4c7e" stroke-width="1.2" width="220" x="506" y="10"></rect>
+<text fill="#1a365d" font-family="'Times New Roman'" font-size="10" font-weight="bold" text-anchor="middle" x="616" y="26">Scenario Side Features (G_v)</text>
+<text fill="#444" font-family="'Times New Roman'" font-size="8.5" text-anchor="middle" x="616" y="40">S15 Prerequisite KG + Difficulty b_v + Hazard</text>
+<line marker-end="url(#arrowS7Arch)" stroke="#333" stroke-width="1.2" x1="124" x2="260" y1="56" y2="80"></line>
+<line marker-end="url(#arrowS7Arch)" stroke="#333" stroke-width="1.2" x1="370" x2="370" y1="56" y2="80"></line>
+<line marker-end="url(#arrowS7Arch)" stroke="#333" stroke-width="1.2" x1="616" x2="480" y1="56" y2="80"></line>
+<!-- S7 Core -->
+<rect fill="#f6ffed" height="46" rx="5" stroke="#389e0d" stroke-width="1.4" width="500" x="120" y="82"></rect>
+<text fill="#135200" font-family="'Times New Roman'" font-size="10.5" font-weight="bold" text-anchor="middle" x="370" y="99">SERVICE S7: HYBRID FACTORIZATION &amp; KG WEAKNESS PREDICTOR</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="8.5" text-anchor="middle" x="370" y="113">Side-Feature Embedding Fusion + Cold-Start Graph Projection + IRT Calibration Anchors</text>
+<line marker-end="url(#arrowS7Arch)" stroke="#333" stroke-width="1.2" x1="250" x2="130" y1="128" y2="146"></line>
+<line marker-end="url(#arrowS7Arch)" stroke="#333" stroke-width="1.2" x1="370" x2="370" y1="128" y2="146"></line>
+<line marker-end="url(#arrowS7Arch)" stroke="#333" stroke-width="1.2" x1="490" x2="610" y1="128" y2="146"></line>
+<!-- Consumers -->
+<rect fill="#e6f7ff" height="44" rx="4" stroke="#096dd9" stroke-width="1.2" width="225" x="14" y="148"></rect>
+<text fill="#003a8c" font-family="'Times New Roman'" font-size="9.5" font-weight="bold" text-anchor="middle" x="126" y="164">SERVICE S8: CURRICULUM PLANNER</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="8.2" text-anchor="middle" x="126" y="177">High Failure Risk → Remedial Drill Priority</text>
+<rect fill="#f9f0ff" height="44" rx="4" stroke="#722ed1" stroke-width="1.2" width="226" x="257" y="148"></rect>
+<text fill="#391085" font-family="'Times New Roman'" font-size="9.5" font-weight="bold" text-anchor="middle" x="370" y="164">SERVICE S9: HINT COMPILER</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="8.2" text-anchor="middle" x="370" y="177">Pre-Session Scaffolding &amp; Delay Tuning</text>
+<rect fill="#fff1f0" height="44" rx="4" stroke="#cf1322" stroke-width="1.2" width="225" x="501" y="148"></rect>
+<text fill="#a8071a" font-family="'Times New Roman'" font-size="9.5" font-weight="bold" text-anchor="middle" x="613" y="164">SERVICES S11 &amp; S14: DEBRIEFING</text>
+<text fill="#333" font-family="'Times New Roman'" font-size="8.2" text-anchor="middle" x="613" y="177">Persistent Skill Blindspot Diagnostics</text>
+</svg>
+</div>
+<div class="figure-caption"><span class="caption-bold">Fig. 2.</span> Architectural pipeline of Service S7 within the LUNA distributed simulation platform.</div>
+</div>
+<p><b>1) Hybrid Side-Feature Factorization Architecture:</b> Service S7 should implement Version 1 as a hybrid factorization machine ingesting user feature indices <i>F<sub>u</sub></i> (S4 mastery vectors, S5 ability θ<sub><i>u</i></sub>, S6 behavioral personas) and scenario attributes <i>G<sub>v</sub></i> (S15 skill tags and S5 difficulty <i>b<sub>v</sub></i>) [10], [20], [24], guaranteeing non-trivial zero-shot risk prediction for unseen scenarios.</p>
+<p><b>2) Sparsity-Adaptive Prerequisite Graph Fusion:</b> Following the dynamic weighting principle of HKGEduRec [14] and HIN cold-start fusion [22], S7 should shift prediction weight dynamically toward S15 prerequisite knowledge graphs when trainee–scenario interaction density is minimal, while shifting toward collaborative behavioral factors as session logs accumulate.</p>
+<p><b>3) Interpretable Spline &amp; IRT Roadmap (Version 2):</b> As multi-session records grow, integrating KAN-style univariate activation inspection [13] and explicit IRT logit priors [24] maintains trainer trust during high-stakes safety certification.</p>
+<p><b>4) Downstream Consumer Orchestration:</b> Predicted weakness scores steer: (a) <em>Service S8 (Curriculum Planner)</em> to weight remedial scenarios addressing predicted blindspots; and (b) <em>Service S9 (Hint Policy Compiler)</em> to adjust pre-session hint delay (<i>delay</i><sub>ms</sub>) and scaffolding directiveness on high-risk scenario branches.</p>
+<h2 class="sec-heading">VII. Conclusion</h2>
+<p>This systematic literature review established the architectural foundation for the Weakness Predictor (Service S7) within adaptive VR training systems. Synthesizing 14 primary studies and 40 secondary works from 776 deduplicated records across IEEE Xplore, Springer Nature Link, and ScienceDirect, we demonstrated how hybrid Matrix Factorization, Knowledge Graph dynamic weighting, Attentional Factorization Machines, and IRT-calibrated neural predictors overcome severe interaction sparsity and zero-shot cold-start limitations.</p>
+<div class="bordered-appendix">
+<b>Appendix: Supplementary Materials &amp; Replication Package</b><br/>
+        The complete 22-column weakness prediction extraction matrix (<code>S7_Weakness_Predictor_22_Column_Matrix.xlsx</code>), database search logs (<code>search_strings.txt</code>), and curated BibTeX library (<code>bibliography.bib</code>) are bundled within the local LUNA S7 replication archive.
+    </div>
+<h2 class="sec-heading">Acknowledgment</h2>
+<p class="no-indent">The authors gratefully acknowledge the simulation frameworks, scenario assets, and technical collaboration provided by RealityArts Academy and Mindsane Technologies. AI-assisted tools were employed for grammatical refinement and document formatting checks.</p>
+<div class="references-page" style="page-break-before: always; break-before: page; column-span: all; clear: both; padding-top: 10px;"><h2 class="sec-heading">References</h2><div class="ref-list">
+</div><div class="references-grid"><div class="ref-item">[1] D. Scorgie et al., "Virtual reality for safety training: A systematic literature review and meta-analysis," <i>Safety Science</i>, vol. 171, 2024, pp. 106372. doi: 10.1016/j.ssci.2023.106372.</div><div class="ref-item">[2] J. Radianti, T. A. Majchrzak, J. Fromm, and I. Wohlgenannt, "A systematic review of immersive virtual reality applications for higher education: Design elements, lessons learned, and research agenda," <i>Computers &amp; Education</i>, vol. 147, 2020, pp. 103778. doi: 10.1016/j.compedu.2019.103778.</div><div class="ref-item">[3] A. Zanellati, D. Di Mitri, M. Gabbrielli, and O. Levrini, "Hybrid Models for Knowledge Tracing: A Systematic Literature Review," <i>IEEE Transactions on Learning Technologies</i>, vol. 17, 2024, pp. 1021–1036. doi: 10.1109/tlt.2023.3348690.</div><div class="ref-item">[4] G. Liu, "Learning Scenarios and Tasks for Knowledge Tracing in Virtual Reality: A Systematic Review," <i>International Journal of Information and Education Technology</i>, vol. 15, 2025, pp. 1788–1796. doi: 10.18178/ijiet.2025.15.9.2380.</div><div class="ref-item">[5] R. Hare and Y. Tang, "Player Modeling and Adaptation Methods Within Adaptive Serious Games," <i>IEEE Transactions on Computational Social Systems</i>, vol. 10, 2023, pp. 1939–1950. doi: 10.1109/tcss.2022.3203926.</div><div class="ref-item">[6] Y. Koren, R. Bell, and C. Volinsky, "Matrix Factorization Techniques for Recommender Systems," <i>Computer</i>, vol. 42, 2009, pp. 30–37. doi: 10.1109/MC.2009.263.</div><div class="ref-item">[7] N. Heidari, P. Moradi, and A. Koochari, "An attention-based deep learning method for solving the cold-start and sparsity issues of recommender systems," <i>Knowledge-Based Systems</i>, vol. 256, 2022, pp. 109835. doi: 10.1016/j.knosys.2022.109835.</div><div class="ref-item">[8] G. Abdelrahman, Q. Wang, and B. Nunes, "Knowledge Tracing: A Survey," <i>ACM Computing Surveys</i>, vol. 55, no. 11, 2023, pp. 1–37. doi: 10.1145/3569576.</div><div class="ref-item">[9] J. Wang, G. Tang, and Y. Wang, "Application in Student Performance Prediction Using Graph Regularization Nonnegative Matrix Factorization," <i>2023 10th International Conference on Dependable Systems and Their Applications (DSA)</i>, 2023, pp. 816–820. doi: 10.1109/DSA59317.2023.00115.</div><div class="ref-item">[10] X. Zhai, Y. Wang, L. Liang, and K. Wang, "Personalized e-learning resource recommendation using multimodal-enhanced collaborative filtering," <i>Knowledge-Based Systems</i>, vol. 319, 2025, pp. 113605. doi: 10.1016/j.knosys.2025.113605.</div><div class="ref-item">[11] M. J. Page et al., "The PRISMA 2020 statement: an updated guideline for reporting systematic reviews," <i>BMJ</i>, 2021, p. n71. doi: 10.1136/bmj.n71.</div><div class="ref-item">[12] K. Petersen, S. Vakkalanka, and L. Kuzniarz, "Guidelines for conducting systematic mapping studies in software engineering: An update," <i>Information and Software Technology</i>, vol. 64, 2015, pp. 1–18. doi: 10.1016/j.infsof.2015.03.007.</div><div class="ref-item">[13] W. Chen, Y. Zhang, K. Xiao, and M. Zhang, "KANOptiKT: Matrix Factorization and KAN Optimized Attention for Interpretable Knowledge Tracing," <i>2025 International Joint Conference on Neural Networks (IJCNN)</i>, 2025, pp. 1–8. doi: 10.1109/IJCNN64981.2025.11228236.</div><div class="ref-item">[14] Q. Li and X. Tang, "HKGEduRec: A Knowledge Graph-Enhanced Dynamic Hybrid Framework for Educational Recommendation with Cold-Start Mitigation," <i>2025 6th International Conference on Modern Education and Information Management (ICMEIM)</i>, 2025, pp. 1–5. doi: 10.1109/ICMEIM66684.2025.11307032.</div><div class="ref-item">[15] S. Gupta et al., "An AI-Integrated Intelligent Student's Assessment and Recommender System Using Predictive Analytics and Collaborative Filtering," <i>2026 International Conference on Intelligent Systems and Artificial Intelligence Applications (ISAA)</i>, 2026, pp. 1–6. doi: 10.1109/ISAA67392.2026.11726399.</div><div class="ref-item">[16] D. Estrada, A. Díaz, and R. Montero, "Adaptive Learning System for Personalizing Secondary Education using Content-Based Filtering and Matrix Factorization," <i>2025 International Conference on Engineering and Emerging Technologies (ICEET)</i>, 2025, pp. 1–6. doi: 10.1109/ICEET67911.2025.11424107.</div><div class="ref-item">[17] A. Nishanbayeva et al., "Educational Concept Discovery Using Nonnegative Matrix Factorization in Curriculum Mining Systems," <i>2026 Second International Conference on Intelligent Systems for Communication, IoT and Security (ICISCoIS)</i>, 2026, pp. 1–7. doi: 10.1109/ICISCoIS62701.2026.11447843.</div><div class="ref-item">[18] T.-N. Huynh-Ly, H.-T. Le, and N. Thai-Nghe, "Integrating Deep Learning Architecture into Matrix Factorization for Student Performance Prediction," <i>Lecture Notes in Computer Science</i>, 2021, pp. 408–423. doi: 10.1007/978-3-030-91387-8_26.</div><div class="ref-item">[19] R. Moore, A. Caines, and P. Buttery, "Recurrent Neural Collaborative Filtering for Knowledge Tracing," <i>Communications in Computer and Information Science</i>, 2024, pp. 391–399. doi: 10.1007/978-3-031-64315-6_36.</div><div class="ref-item">[20] X. Zhang and L. Li, "Attentional Neural Factorization Machines for Knowledge Tracing," <i>Lecture Notes in Computer Science</i>, 2021, pp. 319–330. doi: 10.1007/978-3-030-82136-4_26.</div><div class="ref-item">[21] C. Oh, M. Park, S. Lim, and K. Song, "Language model-guided student performance prediction with multimodal auxiliary information," <i>Expert Systems with Applications</i>, vol. 250, 2024, pp. 123960. doi: 10.1016/j.eswa.2024.123960.</div><div class="ref-item">[22] M. Li, W. Que, Z. Geng, and M. Li, "Cold-start item recommendation for representation learning based on heterogeneous information networks with fusion side information," <i>Future Generation Computer Systems</i>, vol. 149, 2023, pp. 227–239. doi: 10.1016/j.future.2023.07.003.</div><div class="ref-item">[23] S. Hakkal and A. Ait Lahcen, "Leveraging graph neural network for learner performance prediction," <i>Expert Systems with Applications</i>, vol. 293, 2025, pp. 128724. doi: 10.1016/j.eswa.2025.128724.</div><div class="ref-item">[24] L. Guo, J. Zhang, G. Ma, and J. Dai, "A deep knowledge tracing model based on cognitive assimilation and item response theory with better interpretability," <i>Applied Soft Computing</i>, vol. 180, 2025, pp. 113331. doi: 10.1016/j.asoc.2025.113331.</div><div class="ref-item">[25] G. Chanduri, K. Pravalika, S. Sheregar, and A. Deepati, "Student Performance Prediction Using Hybrid Ensemble," <i>2025 IEEE 15th International Conference on Control System, Computing and Engineering (ICCSCE)</i>, 2025, pp. 99–102. doi: 10.1109/ICCSCE65566.2025.11182691.</div></div></div>
+</div>
+
+
+
+</body>
+</html>

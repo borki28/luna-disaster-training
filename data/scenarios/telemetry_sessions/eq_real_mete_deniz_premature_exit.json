@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "eq_real_mete_deniz_premature_exit",
+  "user_id": "real_case_reconstruction",
+  "scenario": "earthquake",
+  "control_mode": "wasd_walk",
+  "room_size_m": { "width": 3.8, "depth": 3.5, "height": 2.7 },
+  "started_at_utc": "2011-10-23T10:41:21Z",
+  "duration_sec": 14.0,
+  "events": [
+    {
+      "t_sec": 0.0,
+      "action_id": "SIM_START",
+      "zone": "bedroom",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "23 Ekim 2011 Van Ercis M7.2 depremi basladi (Mete Deniz 7. kat vakasi rekonstrüksiyonu)"
+    },
+    {
+      "t_sec": 3.2,
+      "action_id": "EVACUATE_EXIT",
+      "zone": "exit_door",
+      "is_error": true,
+      "target_object": "ExitDoor",
+      "details": "KRITIK HATA: Sarsinti surerken ayaga kalkip disari kacmaya calisti; dusen beton parcalarina maruz kaldi"
+    },
+    {
+      "t_sec": 14.0,
+      "action_id": "SHAKING_STOPPED",
+      "zone": "corridor",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "Ana sarsinti durdu; basi iki kolu arasinda sikismis halde sabit kalarak hayatta kaldi"
+    }
+  ],
+  "pose_samples": [
+    { "t_sec": 0.0, "x": -0.9, "y": 0.75, "z": -0.8, "yaw_deg": 45.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 0.0, "hazard_distance_m": 1.4 },
+    { "t_sec": 2.0, "x": -0.3, "y": 1.72, "z": 0.4, "yaw_deg": 170.0, "pitch_deg": 5.0, "is_crouching": false, "speed_mps": 1.8, "hazard_distance_m": 1.1 },
+    { "t_sec": 3.2, "x": 0.0, "y": 1.72, "z": 1.5, "yaw_deg": 180.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 1.5, "hazard_distance_m": 0.6 },
+    { "t_sec": 14.0, "x": 0.0, "y": 0.45, "z": 1.4, "yaw_deg": 175.0, "pitch_deg": -45.0, "is_crouching": true, "speed_mps": 0.0, "hazard_distance_m": 0.6 }
+  ]
+}

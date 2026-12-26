@@ -1,0 +1,73 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{A Systematic Literature Review on Post-Simulation Debrief Agents and After-Action Review (AAR) Explainers in Immersive Virtual Environments: Multimodal Replay Grounding, Causal Attribution, and AI Sycophancy Mitigation}
+
+\author{
+    \IEEEauthorblockN{Berke Karaku\c{s}}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    karakusb@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{K{\i}van\c{c} Akay}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    akayk@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Efe G\"unay}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    gunayef@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Demir \c{C}al\i\c{s}\i r}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    calisird@mef.edu.tr}
+}\maketitle
+
+\begin{abstract}
+To ground post-simulation reflection in objective evidence for LUNA Service S11 (Debrief Agent / AAR Explainer), we conducted a PRISMA 2020 systematic literature review synthesizing 14 primary empirical systems and 11 secondary benchmarks (2020--2026). Cross-study findings expose a critical failure mode in uncalibrated LLM debriefers: generative agents exhibit severe \textit{AI sycophancy}, producing significantly warmer sentiment than human mentors (958 statements, $N=45$) and omitting trainee weaknesses or giving overly positive praise in 23\% of clinical audits while missing nuanced pedagogical gaps. Conversely, anchoring feedback in interactive Review-and-Redo 3D replay ($N=14$), high-accuracy speaker diarization (97.78\%), RAG-grounded standards, multi-agent role separation (Teacher--Expert--Student), and structured Gibbs reflective cycles ($N=93$ RCT, $p<0.001$) restores diagnostic rigor under faculty-in-the-loop supervision. These outcomes directly shape LUNA S11's causal DAG backtracking and sentiment-penalty guardrail.
+\end{abstract}
+
+\begin{IEEEkeywords}
+After-Action Review (AAR), Debriefing Agent, Virtual Reality Simulation, Causal Attribution, Replay Grounding, AI Sycophancy Mitigation, Socratic Dialogue, PRISMA 2020, LUNA Architecture.
+\end{IEEEkeywords}
+
+\section{Introduction \& System Context}
+Post-simulation debriefing and After-Action Review (AAR) constitute the pedagogical core of simulation-based training \cite{reverseDebrief2026, aiDebriefSycophancy2026, duffSimDebrief2024}. While virtual reality (VR) environments provide interactive kinesthetic practice, structured post-hoc reflection is essential for trainees to reconstruct decisions and examine procedural weaknesses \cite{aiDebriefChatbotRAG2025, aiVsHumanFeedbackMr2025, reflectiveLearningConv2025}. Scaling human-led facilitation remains challenging across distributed XR platforms \cite{speechDebriefAnalytics2024, createLmClinicalReasoning2026, aiDebriefScopingReview2026}.
+
+LUNA Service S11 (Debrief Agent) operates downstream of Service S1 (Replay Telemetry), Service S3 (Scoring Engine), and Service S10 (Runtime Hint Agent) \cite{reverseDebrief2026, surgicalAiInstruction2025, minottiImmersiveVrDebrief2024}. Crucially, automated debriefing must serve as a supportive co-pilot alongside educators rather than an unmoderated substitute \cite{aiDebriefSubstitute2026, khanAiXrDebrief2026}, guarding against generative sycophancy \cite{aiDebriefSycophancy2026, virtualPatientsDialogueFeedback2025} and domain knowledge errors \cite{nursingReflectiveAiAgent2026}.
+
+\section{Systematic Review Methodology}
+Adhering to PRISMA 2020, database queries across IEEE Xplore (36), SpringerLink (336), and ScienceDirect (145) identified 517 records. Screening yielded 342 title/abstract passes, 14 core primary empirical studies \cite{reverseDebrief2026, aiDebriefSycophancy2026, aiDebriefChatbotRAG2025, aiVsHumanFeedbackMr2025, speechDebriefAnalytics2024, createLmClinicalReasoning2026, ragFeedbackConstruction2026, vrCounselingDebrief2026, nursingPitchFeedback2026, surgicalAiInstruction2025, virtualPatientsDialogueFeedback2025, nursingReflectiveAiAgent2026, sharedMrGroupReflection2026, reflectiveThinkingPressureInjury2026}, and 11 secondary reviews and analytical benchmarks \cite{reflectiveLearningConv2025, aiDebriefScopingReview2026, aiDebriefSubstitute2026, llmReflectivePracticeDyad2025, aiGradingSimulationRoi2025, khanAiXrDebrief2026, minottiImmersiveVrDebrief2024, evalStudentWritingLlm2026, virtualCaseReasoning2025, thematicAnalysisStudentReflect2026, duffSimDebrief2024}.
+
+\section{Comprehensive Findings \& Synthesis}
+Empirical findings establish four engineering principles for Service S11: (1) interactive VR replay and multi-perspective inspection ground retrospective explanations \cite{reverseDebrief2026, sharedMrGroupReflection2026, minottiImmersiveVrDebrief2024}, complemented by speaker-diarized team interaction analytics \cite{speechDebriefAnalytics2024}; (2) RAG standards retrieval \cite{aiDebriefChatbotRAG2025, ragFeedbackConstruction2026}, closed-loop retrieval-reflection agents \cite{nursingReflectiveAiAgent2026}, and multi-agent Teacher-Expert-Student pipelines \cite{createLmClinicalReasoning2026} reduce reasoning hallucinations; (3) because LLM debriefers exhibit significant positivity bias \cite{aiDebriefSycophancy2026}, omit weaknesses in 23\% of encounters \cite{virtualPatientsDialogueFeedback2025}, and miss nuanced pedagogical gaps \cite{aiVsHumanFeedbackMr2025}, prompts must enforce explicit deficiency quotas coupled with automated rubric scoring \cite{nursingPitchFeedback2026, evalStudentWritingLlm2026, aiGradingSimulationRoi2025}; and (4) structured dialogic cycles such as the Gibbs Reflective Cycle \cite{reflectiveThinkingPressureInjury2026}, chatbot-guided reflection parity \cite{vrCounselingDebrief2026}, reflective dyad prompting \cite{llmReflectivePracticeDyad2025}, thematic reflection analysis \cite{thematicAnalysisStudentReflect2026}, virtual diagnostic reasoning \cite{virtualCaseReasoning2025}, and AI-augmented coaching \cite{surgicalAiInstruction2025} deliver measurable gains under faculty supervision \cite{khanAiXrDebrief2026, aiDebriefSubstitute2026}.
+
+\section{LUNA S11 Component Specification}
+Service S11 is deployed as an asynchronous FastAPI microservice connecting via WebSocket and Redis Pub/Sub to Unreal Engine 5 and the Faculty Dashboard \cite{minottiImmersiveVrDebrief2024, reverseDebrief2026}. It ingests replay telemetry from S1, rubric penalties from S3, and hint traces from S10, executes backward DAG attribution grounded in RAG standards, enforces a sentiment penalty guardrail ($L_{\mathrm{sentiment}}$), and structures post-session dialogue using the Gibbs Reflective Cycle \cite{reflectiveThinkingPressureInjury2026, duffSimDebrief2024}.
+
+\section{Conclusion}
+Synthesizing 14 primary studies across 22 technical dimensions alongside 11 contextual benchmarks establishes a rigorous, non-sycophantic, replay-grounded After-Action Review specification for LUNA Service S11.
+
+\bibliographystyle{IEEEtran}
+\bibliography{bibliography}
+
+\end{document}

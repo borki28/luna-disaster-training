@@ -1,0 +1,25 @@
+Exact Search Strings Used Across the Four Scientific Databases
+Component: S2 Feature Extraction Engine
+Target Period: 2020 - 2026
+Filters: English, Peer-reviewed Conference & Journal
+
+1. IEEE Xplore:
+("Abstract":"virtual reality" OR "Abstract":"VR" OR "Abstract":"immersive" OR "Abstract":"extended reality") AND ("Abstract":"emergency" OR "Abstract":"disaster" OR "Abstract":"evacuation" OR "Abstract":"fire" OR "Abstract":"safety training") AND ("Abstract":"feature extraction" OR "Abstract":"performance assessment" OR "Abstract":"behavioral analysis" OR "Abstract":"eye tracking" OR "Abstract":"gaze" OR "Abstract":"learning analytics")
+Raw Hits: 198
+
+2. ACM Digital Library:
+Abstract:("virtual reality" OR "VR" OR "immersive" OR "extended reality") AND Abstract:("emergency" OR "disaster" OR "evacuation" OR "safety training") AND Abstract:("feature extraction" OR "performance metric" OR "behavioral analysis" OR "eye tracking" OR "assessment")
+Raw Hits: 200
+
+3. SpringerLink / Nature:
+("virtual reality" OR "VR") AND ("emergency training" OR "disaster training" OR "evacuation" OR "safety training") AND ("behavioral analysis" OR "eye tracking" OR "gaze" OR "performance assessment" OR "feature extraction")
+Raw Hits: 338
+
+4. ScienceDirect (Elsevier):
+("virtual reality" OR "immersive") AND ("evacuation" OR "safety training" OR "hazard") AND ("eye-tracking" OR "gaze" OR "trajectory" OR "assessment" OR "feature extraction")
+Raw Hits: 196
+
+Total Records Identified: 932
+De-duplicated Records Retained (Identification Phase): 825
+Included Primary Studies: 18
+Contextual Related Surveys: 20

@@ -1,0 +1,57 @@
+================================================================================
+LUNA SYSTEMATIC LITERATURE REVIEW - SERVICE S7: WEAKNESS PREDICTOR
+SEARCH STRINGS AND QUERY PROTOCOL (PRISMA 2020)
+Target Window: 2020–2026 (Focus 2023–2026)
+Conducted: October 05, 2026
+Institutional Affiliation: MEF University Department of Computer Engineering
+In Collaboration with RealityArts Academy & Mindsane Technologies
+================================================================================
+
+1. IEEE XPLORE DIGITAL LIBRARY
+--------------------------------------------------------------------------------
+Search Query 1 (Matrix Factorization & Performance Prediction):
+("matrix factorization" OR "collaborative filtering" OR "factorization machine") AND ("student performance" OR "failure prediction" OR "weakness prediction") AND (educational OR learning OR training OR simulation)
+- Total Exported: 113 records (Filename: export2026.11.11-09.18.03.csv)
+
+Search Query 2 (Cold-Start & Side Information Recommendation):
+("cold start" OR "side information" OR "side features" OR "hybrid recommendation") AND ("collaborative filtering" OR "matrix factorization") AND ("learning path" OR "skill assessment" OR "performance prediction")
+- Total Exported: 121 records (Filename: export2026.11.19.27.csv)
+
+2. SPRINGER NATURE LINK
+--------------------------------------------------------------------------------
+Search Query 1 (Collaborative Filtering & Performance Prediction):
+"matrix factorization" "student performance prediction" adaptive learning
+- Total Exported: 311 records (Filename: SearchResults (11).csv)
+
+Search Query 2 (Factorization Machines & Cold-Start in Education):
+"factorization machines" "cold start" "educational recommendation"
+- Total Exported: 68 records (Filename: SearchResults (12).csv)
+
+3. SCIENCEDIRECT (ELSEVIER)
+--------------------------------------------------------------------------------
+Search Query 1 (Multimodal Side Information & Student Performance):
+("matrix factorization" OR "collaborative filtering") AND "student performance prediction" AND "side information"
+- Total Exported: 57 records (Filename: ScienceDirect_citations_1794407205538.bib)
+
+Search Query 2 (Knowledge Tracing & Collaborative Filtering Hybrids):
+("knowledge tracing" OR "performance prediction") AND ("collaborative filtering" OR "matrix factorization") AND "cold start"
+- Total Exported: 100 records (Filename: ScienceDirect_citations_1794407139002.bib)
+
+Search Query 3 (Graph-Based Performance Prediction & Side Information):
+"graph neural network" AND "student performance prediction" AND "educational recommendation"
+- Total Exported: 100 records (Filename: ScienceDirect_citations_1794407148175.bib)
+
+Search Query 4 (Interpretable Matrix Factorization in Educational Mining):
+"interpretable" AND ("matrix factorization" OR "collaborative filtering") AND "knowledge tracing"
+- Total Exported: 36 records (Filename: ScienceDirect_citations_1794407158468.bib)
+
+================================================================================
+SYNTHESIS AUDIT:
+Total Raw Exported Entries: 906
+Entries with Verified DOI: 904
+Unique DOI Identifiers: 776
+Duplicate DOI Occurrences across Database Queries: 128
+Missing DOI Identifiers: 2 (manually retrieved and verified)
+Unique Candidates Screened (Title/Abstract): 776
+Assessed for Full-Text Eligibility: 54 candidate pool -> 14 primary included studies
+================================================================================

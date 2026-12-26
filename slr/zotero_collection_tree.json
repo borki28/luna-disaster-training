@@ -1,0 +1,30 @@
+{
+  "zotero_library_url": "https://www.zotero.org/bork1/library",
+  "exported_at": "2026-12-21",
+  "my_library_total_view": 1632,
+  "prisma_stages": [
+    "01_Identification_Stage",
+    "02_Screening_Stage",
+    "03_Eligibility_Stage",
+    "04_Included_Studies",
+    "05_Excluded_Studies"
+  ],
+  "component_collections": [
+    "feature extraction",
+    "Scoring Engine",
+    "Calibration Service",
+    "Mastery Tracker",
+    "Curriculum Planner",
+    "Hint Policy Compiler",
+    "Voice Gateway",
+    "agentic-ai"
+  ],
+  "exported_non_empty_collections": {
+    "ACM_S2_Zotero_Export": 200,
+    "SpringerNature_Query3_Zotero_Export": 192,
+    "IEEE_S2_Zotero_Export": 192,
+    "identification_phase_825_papers": 440,
+    "references": 18
+  },
+  "unique_deduplicated_papers": 590
+}

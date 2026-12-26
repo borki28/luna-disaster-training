@@ -1,0 +1,56 @@
+================================================================================
+LUNA SYSTEMATIC LITERATURE REVIEW - SERVICE S9: HINT POLICY COMPILER
+SEARCH STRINGS AND QUERY PROTOCOL (PRISMA 2020)
+Target Window: 2020–2026 (Focus 2023–2026)
+Conducted: October 18, 2026
+Institutional Affiliation: MEF University Department of Computer Engineering
+In Collaboration with RealityArts Academy & Mindsane Technologies
+================================================================================
+
+1. IEEE XPLORE DIGITAL LIBRARY
+--------------------------------------------------------------------------------
+Search Field: All Metadata
+Search Query:
+("virtual reality" OR immersive OR "extended reality" OR "mixed reality" OR "serious game*" OR "simulation-based training") AND (hint OR hints OR scaffold* OR "virtual instructor" OR "virtual tutor" OR "pedagogical agent*" OR "adaptive guidance" OR "adaptive feedback" OR "assistance level*" OR "level of assistance") AND (adaptive OR adaptation OR personali* OR "learner model*" OR "user model*" OR "student model*" OR mastery OR expertise OR "knowledge tracing")
+
+Filters Applied:
+- Publication Years: 2020–2026
+- Content Types: Conferences, Journals
+Total Records Exported: 152 records
+
+2. SPRINGER NATURE LINK
+--------------------------------------------------------------------------------
+Search Field: Full Text
+Search Query:
+("virtual reality" OR "serious game" OR "serious games" OR "simulation-based training") AND ("adaptive hint" OR "adaptive hints" OR "adaptive scaffolding" OR "adaptive guidance" OR "hint timing" OR "level of assistance" OR "graduated prompting" OR "faded scaffolding" OR "scaffolding fading") AND ("learner model" OR "student model" OR "knowledge tracing" OR "mastery" OR "skill level" OR "expertise level")
+
+Filters Applied:
+- Publication Years: 2020–2026
+- Content Types: Article, Conference paper; Language: English
+Total Records Exported: 108 records
+
+3. SCIENCEDIRECT (ELSEVIER)
+--------------------------------------------------------------------------------
+Search Field: Title, abstract, keywords
+Search Query:
+("virtual reality" OR "serious game" OR "simulation-based training") AND (hint OR scaffolding OR guidance) AND (adaptive OR personalized)
+
+Filters Applied:
+- Publication Years: 2020–2026
+- Content Types: Research articles
+Total Records Exported: 94 records
+
+================================================================================
+SYNTHESIS AUDIT:
+Total Records Identified: 354
+Title and Abstract Exclusions: 281
+  - E_OFF_TOPIC: 70
+  - E_NOT_TRAINING: 51
+  - E_NOT_IMMERSIVE: 61
+  - E_NO_GUIDANCE_POLICY: 99
+Survey / Review Articles (Related Work): 11
+Secondary Baseline Records: 53
+Candidates Sought for Full-Text Assessment: 16
+Final Primary Included Studies: 8 (6 IEEE, 2 Springer)
+Final Secondary Studies in Matrix: 8
+================================================================================

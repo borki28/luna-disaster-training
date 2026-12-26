@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "eq_sit_sleeping_night_cover",
+  "user_id": "real_case_reconstruction",
+  "scenario": "earthquake",
+  "control_mode": "wasd_walk",
+  "room_size_m": { "width": 4.0, "depth": 3.6, "height": 2.7 },
+  "started_at_utc": "2026-12-21T01:15:00Z",
+  "duration_sec": 42.0,
+  "events": [
+    {
+      "t_sec": 0.0,
+      "action_id": "SIM_START",
+      "zone": "bedroom",
+      "is_error": false,
+      "target_object": "Bed",
+      "details": "Gece uykuda siddetli sarsintiyla uyanildi (yatak odasi durumu)"
+    },
+    {
+      "t_sec": 2.8,
+      "action_id": "MOVE_AWAY_FROM_WINDOW",
+      "zone": "bed_inner",
+      "is_error": false,
+      "target_object": "Window",
+      "details": "Yataktan karanlikta kirik cam riskine kosmadan pencereden uzak tarafta kalindi"
+    },
+    {
+      "t_sec": 5.0,
+      "action_id": "DROP_COVER_HOLD",
+      "zone": "bedside_zone",
+      "is_error": false,
+      "target_object": "BedAndPillow",
+      "details": "Yatakta veya yaninda cenin pozisyonuna gecilip bas ve ense yastik/kollarla korundu"
+    },
+    {
+      "t_sec": 22.0,
+      "action_id": "SHAKING_STOPPED",
+      "zone": "bedside_zone",
+      "is_error": false,
+      "target_object": "Room",
+      "details": "Ana sarsinti tamamen sona erdi; yatak basindaki terlik ve fener giyilip alindi"
+    },
+    {
+      "t_sec": 29.0,
+      "action_id": "CHECK_HAZARDS",
+      "zone": "corridor",
+      "is_error": false,
+      "target_object": "GasAndBreaker",
+      "details": "Gaz kokusu kontrol edildi, kivilcim cikarmadan dogalgaz ve elektrik kontrolu yapildi"
+    },
+    {
+      "t_sec": 35.0,
+      "action_id": "GRAB_EMERGENCY_BAG",
+      "zone": "door_side",
+      "is_error": false,
+      "target_object": "EmergencyKit",
+      "details": "Cikis yanindaki afet ve acil durum cantasi alindi"
+    },
+    {
+      "t_sec": 42.0,
+      "action_id": "EVACUATE_EXIT",
+      "zone": "exit_door",
+      "is_error": false,
+      "target_object": "ExitDoor",
+      "details": "Asansore binmeden merdivenlerden guvenli toplanma alanina inildi"
+    }
+  ],
+  "pose_samples": [
+    { "t_sec": 0.0, "x": -0.9, "y": 0.72, "z": -0.9, "yaw_deg": 90.0, "pitch_deg": 0.0, "is_crouching": true, "speed_mps": 0.0, "hazard_distance_m": 1.6 },
+    { "t_sec": 5.0, "x": -0.9, "y": 0.65, "z": -0.9, "yaw_deg": 90.0, "pitch_deg": -30.0, "is_crouching": true, "speed_mps": 0.1, "hazard_distance_m": 1.8 },
+    { "t_sec": 29.0, "x": 0.4, "y": 1.65, "z": 0.8, "yaw_deg": 170.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 1.0, "hazard_distance_m": 2.0 },
+    { "t_sec": 42.0, "x": 0.0, "y": 1.65, "z": 1.7, "yaw_deg": 180.0, "pitch_deg": 0.0, "is_crouching": false, "speed_mps": 1.2, "hazard_distance_m": 2.7 }
+  ]
+}

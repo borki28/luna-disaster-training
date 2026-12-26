@@ -1,0 +1,75 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{A Systematic Literature Review on Real-Time Runtime Hint Agents and Adaptive Scaffolding in Immersive Virtual Simulation: State Tracking, Multimodal Intervention Escalation, and Cognitive Workload Guardrails}
+
+\author{
+    \IEEEauthorblockN{Efe G\"unay}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    gunayef@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Demir \c{C}al\i\c{s}\i r}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    calisird@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{Berke Karaku\c{s}}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    karakusb@mef.edu.tr}
+    \and
+    \IEEEauthorblockN{K{\i}van\c{c} Akay}
+    \IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+    \textit{MEF University}\\
+    Istanbul, Turkey \\
+    akayk@mef.edu.tr}
+}\maketitle
+
+\begin{abstract}
+To engineer low-latency, non-intrusive live guidance for LUNA Service S10 (Runtime Hint Agent), we conducted a PRISMA 2020 systematic literature review synthesizing 14 primary real-time tutoring systems and 11 contextual benchmarks (2020--2026). Our synthesis exposes three decisive runtime laws: first, purely pull-based conversational tutors are rarely invoked during stressful VR tasks, making proactive hesitation/gaze-triggered intervention essential, whereas delayed signaling and refractory cooldowns prevent premature cueing; second, adaptive multi-level scaffolding ladders (subtle spatial glow $\rightarrow$ concise LLM voice prompt $<500$\,ms latency $\rightarrow$ 3D ghost-hand demonstration) outperform static text popups without inducing sensory crowding; and third, real-time cognitive-load indicators (EEG/fNIRS/idle telemetry) must be coupled with hard deterministic safety overrides during critical hazard breaches. These findings directly govern LUNA S10's event-driven execution loop.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Intelligent Tutoring Systems, Runtime Hint Agent, Virtual Reality Simulation, Adaptive Scaffolding, Hesitation Detection, Multimodal Feedback, PRISMA 2020, LUNA Architecture.
+\end{IEEEkeywords}
+
+\section{Introduction \& System Context}
+Immersive virtual simulation has emerged as a gold-standard modality for high-consequence technical training, spanning medical emergency interventions, industrial robotic manufacturing, and aviation cockpit operations \cite{repaevrGuidance2023, ammaTaskGuidance2024}. Unlike conventional desktop computerized tutoring systems, extended reality (XR) places trainees within six-degree-of-freedom (6-DoF) physical environments where kinesthetic errors, spatial disorientation, and cognitive fatigue dynamically interact in real time \cite{realtimeVoiceLlm2026, delayedSignalingVr2026}. In unguided virtual environments, novices frequently suffer from productive paralysis or cognitive overload. Conversely, continuous instructional prompts induce the classical expertise reversal effect, eroding long-term motor skill retention \cite{adaptiveScaffoldingIndicators2023, xraptRoboticProg2026}.
+
+To reconcile this trade-off, adaptive simulation architectures require autonomous Runtime Hint Agents capable of executing state-aware scaffolding. In the LUNA framework developed at MEF University in partnership with RealityArts Academy and Mindsane Technologies, this responsibility is assigned to Service S10 (Runtime Hint Agent). Service S10 acts as the execution-time counterpart to Service S9 (Hint Policy Compiler). Whereas S9 pre-compiles pedagogical state charts and difficulty thresholds based on learner mastery models from S4 and calibration data from S5, Service S10 operates strictly on the high-frequency runtime event bus. It consumes real-time telemetry streams from Service S15 (Sensor \& Telemetry Processing)---comprising 60 Hz head/hand trajectories, eye-tracking gaze fixations, and biosignals---and deterministically decides when, how, and through which sensory channel to intervene \cite{caredVrEnforcement2026, embeddedInstructorNursing2025}.
+
+\section{Systematic Review Methodology}
+This review adheres strictly to the PRISMA 2020 framework across IEEE Xplore (455 records), SpringerLink (468 records), and ScienceDirect (100 records), totaling 1,023 identified records. Screening funnels resulted in 675 passes, 188 pre-2023 archival baselines, 405 secondary studies, 19 surveys, and 14 deep-synthesized primary studies \cite{repaevrGuidance2023, ammaTaskGuidance2024, realtimeVoiceLlm2026, delayedSignalingVr2026, adaptiveScaffoldingIndicators2023, xraptRoboticProg2026, caredVrEnforcement2026, embeddedInstructorNursing2025, adaptiveVrAsdIntervention2026, adaptiveCoPilot2025, cladVrEeg2025, multimodalUserGuidanceMr2026, spatialTutorMed2026, actrItsVr2024}.
+
+\section{Comprehensive Findings \& Synthesis}
+The primary benchmarks establish four foundational principles: (1) state tracking requires continuous 60 Hz kinematic and gaze fusion; (2) trigger mechanisms must combine CUSUM hesitation detection with action DAG matching; (3) scaffolding must escalate through a graduated assistance ladder ($L_1 \rightarrow L_3$); and (4) mandatory exploration delays ($\tau_{delay} \ge 10\text{ s}$) and refractory cooldowns ($T_{cool} \ge 12\text{ s}$) prevent intervention chatter and cognitive channel interference \cite{delayedSignalingVr2026, adaptiveCoPilot2025}.
+
+Additionally, secondary studies and systematic reviews enrich LUNA S10's modality and conversational guardrails: attentional flicker sampling \cite{attentionalSamplingGuidance2026}, clarifying questioning \cite{agentQuestioningGuidance2026}, adaptive empathy calibration \cite{aeceEmpathyCalibration2026}, NLP real-time explanations \cite{nlpPedagogicalAgentsVr2024}, DQN pedagogical policy tuning \cite{rlPedagogicalAgent2025}, personality-aligned dialogue \cite{mathVrPersonality2026}, concise $\le 6$-word voice prompting \cite{llmVoiceAgentAsd2026}, VRLE ITS prototypes \cite{itsVrle2023}, and macro-level embodied/XR ITS meta-reviews \cite{embodiedAiTutorsXr2026, paImpactReview2025, lampropoulosArVrIts2025}.
+
+\section{LUNA S10 Component Specification}
+Service S10 is deployed as an asynchronous FastAPI microservice connecting via WebSocket and Redis Pub/Sub to Unreal Engine 5. It ingests 60 Hz telemetry, evaluates policy constraints compiled by S9, enforces statistical delay and cooldown bounds, and dispatches multimodal interventions while persisting audit traces for Service S3 scoring and Service S11 causal debriefing.
+
+\section{Conclusion}
+This SLR delivers the theoretical and empirical grounding for LUNA Service S10. By synthesizing 14 primary studies across 22 technical facets, the project advances a robust, low-latency, and cognitively safeguarded runtime tutoring engine for immersive simulation.
+
+\bibliographystyle{IEEEtran}
+\bibliography{bibliography}
+
+\end{document}

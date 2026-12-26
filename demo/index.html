@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LUNA — 3D Afet Simülasyonu, Gerçek Pencere & Tahliye Merdivenleri</title>
+  <title>LUNA · Afet simülasyonu</title>
+  <link rel="icon" href="data:,">
   <style>
     :root {
       color-scheme: dark;
@@ -55,7 +56,11 @@
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
     }
     .hud-pill h1 { font-size: 15px; color: var(--accent); margin-bottom: 3px; }
-    .scenario-btns { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .scenario-btns { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; align-items: center; }
+    #variationSelect {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
     button {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
       border-radius: 7px; padding: 6px 11px; font-size: 12px; font-weight: 600;
@@ -161,6 +166,85 @@
       background: rgba(8,13,23,0.55); border-left: 3px solid var(--warn); margin-bottom: 6px;
     }
     .rag-item strong { display: block; color: #fde68a; margin-bottom: 2px; }
+    .status-banner { top: 132px; max-width: 94%; white-space: normal; text-align: center; pointer-events: none; }
+    .hud-pill { max-width: 100%; background: #0b1422e6; }
+    .hud-pill h1 { display:inline; font-size:16px; letter-spacing:2px; color:#9edcff; }
+    #hudMeta { display:inline; margin-left:14px; font-size:12px; color:#e0e9f6; }
+    .card-title { letter-spacing:1px; font-weight:600; }
+    .checklist li { font-size:14px; padding:7px 10px; }
+    .ev-item { font-family:"Segoe UI", sans-serif; font-size:13px; }
+    .status-banner { width:max-content; font-size:12px; }
+    .rag-item summary { cursor:pointer; }
+    .hud-top { right:14px; }
+    #hint { font-size: 14px; line-height: 1.5; color: #c6ebff; }
+    #planText { font-size: 13px; line-height: 1.6; margin-bottom: 9px; }
+    #player { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px; }
+    #profileStats { color: var(--muted); font-size: 12px; margin: 10px 0; }
+    #coach { border-color: #25678b; background: #112c42; }
+    #directorCard { border-color: #3b4f8c; background: #121c36; }
+    .director-metrics { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin: 6px 0; }
+    #directorReason { font-size: 12px; line-height: 1.45; color: #dbeafe; margin-bottom: 8px; }
+    .real-case-row { display: flex; gap: 6px; margin-top: 6px; }
+    #realCaseSelect {
+      flex: 1; min-width: 0; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px; font-size: 11.5px;
+    }
+    #realCaseBrief {
+      margin-top: 7px; padding: 7px 9px; border-radius: 7px; font-size: 11.5px; line-height: 1.45;
+      background: rgba(245,158,11,0.12); border-left: 3px solid var(--warn); color: #fef3c7;
+    }
+    #voiceCard { border-color: #1e4b6e; background: #102438; }
+    .voice-row { display: flex; gap: 6px; margin-top: 8px; }
+    .voice-row input {
+      flex: 1; min-width: 0; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; font-size: 12.5px;
+    }
+    .voice-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .voice-chip { font-size: 11px; padding: 4px 8px; background: rgba(14,165,233,0.12); border-color: rgba(56,189,248,0.3); }
+    #voiceTranscript { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 6px; min-height: 16px; }
+    #voiceReply { font-size: 13px; line-height: 1.5; color: #dff3ff; margin-top: 5px; }
+    #voiceCitation { font-size: 11px; color: #fde68a; margin-top: 5px; }
+    #labDifficulty { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 12px; }
+    #labOutput { font-size: 12px; line-height: 1.5; color: #cbd5e1; margin-top: 8px; }
+    .real-parallel-box {
+      margin-top: 8px; padding: 10px 12px; border-radius: 8px;
+      background: rgba(245,158,11,0.1); border-left: 3px solid var(--warn); font-size: 13px;
+    }
+    .card { flex-shrink: 0; }
+    #summary { margin: auto; width: min(560px, 95vw); max-height: 90vh; padding: 24px; border-radius: 16px; border: 1px solid #35506b; background: var(--panel); color: var(--text); }
+    #summary::backdrop { background: #030912bf; }
+    #summary h2 { font-size: 21px; }
+    #summary h3 { color: var(--accent); font-size: 14px; margin: 18px 0 4px; }
+    #summary p { line-height: 1.55; font-size: 14px; }
+    #summary .scenario-btns { margin-top: 20px; }
+    #summaryScore { font-size: 32px; color: var(--ok); padding: 12px 0; }
+    .guardian-pill {
+      display: inline-block; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; background: rgba(34,197,94,0.16); color: #4ade80;
+      border: 1px solid rgba(34,197,94,0.35);
+    }
+    .guardian-pill.warn { background: rgba(245,158,11,0.16); color: #fbbf24; border-color: rgba(245,158,11,0.35); }
+    .debrief-card {
+      margin-top: 8px; padding: 9px 11px; border-radius: 8px;
+      background: rgba(8,13,23,0.65); border-left: 3px solid var(--accent);
+    }
+    .debrief-cite { font-size: 11.5px; color: #fde68a; margin-top: 4px; }
+    .reflect-box {
+      margin-top: 8px; padding: 10px 12px; border-radius: 8px;
+      background: rgba(14,165,233,0.12); border: 1px solid rgba(56,189,248,0.32);
+      font-style: italic; color: #dff3ff;
+    }
+    @media(max-width: 1300px) {
+      body { grid-template-columns: minmax(0,1fr) 330px; }
+      .status-banner { top: 165px; }
+      .keys-hint { max-width: 65%; }
+    }
+    @media print {
+      body { display:block; height: auto; overflow: visible; }
+      body > :not(dialog), #summary button { display:none; }
+      #summary[open] { display:block; position:static; width:100%; max-height:none; color:black; background:white; border:0; }
+      #summary h3, #summaryScore { color:black; }
+    }
   </style>
 </head>
 <body>
@@ -173,31 +257,95 @@
 
     <div class="hud-top">
       <div class="hud-pill">
-        <h1>LUNA — 3D Afet Eğitim Dairesi & Tahliye Merdivenleri</h1>
+        <h1>LUNA</h1>
         <div id="hudMeta">Senaryo: DEPREM | Konum: ANA ODA | Süre: 0.0s</div>
         <div class="scenario-btns">
           <button id="btnEq" class="active">[1] Deprem</button>
           <button id="btnFire">[2] Yangın</button>
+          <select id="variationSelect" aria-label="Senaryo varyasyonu">
+            <option value="random">🎲 Rastgele Varyasyon</option>
+          </select>
           <button id="btnCrouch">[C] Çömel</button>
+          <button id="btnCrawl">[X] Sürün</button>
+          <button id="btnFlashlight">[F] Fener</button>
           <button id="btnAudio">Ses: Açık</button>
+          <button id="btnVoice">[V] Sesli Asistan</button>
+          <button id="btnMotion">Sarsıntı</button>
+          <button id="btnQuality">Grafik</button>
           <button id="btnExport">JSON Kaydet</button>
+          <button id="btnReport">[R] Rapor</button>
+          <button id="btnDashboard" onclick="window.open('./dashboard.html','_blank')">Kurumsal Panel</button>
+          <button id="btnVR" hidden>VR</button>
         </div>
       </div>
     </div>
 
     <div class="controls-bar">
       <div class="keys-hint">
-        Tıkla (Fare bakış) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Yürü ·
-        <kbd>←</kbd><kbd>→</kbd> Dön · <kbd>C</kbd> Çömel · <kbd>E</kbd> Etkileşim (Kapıyı aç → Merdivenden in!) · <kbd>Esc</kbd> İmleç
+        Tıkla (Fare bakış) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Yürü · <kbd>Shift</kbd> Koş ·
+        <kbd>C</kbd> Çömel · <kbd>X</kbd> Sürün · <kbd>F</kbd> Fener · <kbd>E</kbd> Etkileşim · <kbd>Esc</kbd> İmleç
       </div>
       <canvas id="minimap" width="158" height="190"></canvas>
     </div>
   </div>
 
   <aside class="sidebar">
+    <section class="card" id="coach">
+      <div class="card-title">Sıradaki adım <button id="btnHint">[H] İpucu</button></div>
+      <p id="hint" aria-live="polite"></p>
+    </section>
+    <section class="card" id="directorCard">
+      <div class="card-title">
+        <span>AI Yönetmen · Adaptif Motor</span>
+        <span id="directorStateBadge" class="badge ok">Sakin & İlerliyor</span>
+      </div>
+      <div class="director-metrics">
+        <span id="dirPanic">Panik: 0%</span>
+        <span id="dirPressure">Gerçekçilik: 50%</span>
+        <span id="dirHesit">Tereddüt: 0.0 sn</span>
+      </div>
+      <div class="director-metrics" style="margin-top:2px;color:#a5f3fc">
+        <span id="dirPersona">S6 Persona: Analiz…</span>
+        <span id="dirHintLadder">S9/S10: L0</span>
+      </div>
+      <p id="directorReason">Canlı davranış telemetrisi ve BKT ustalığı izleniyor…</p>
+      <div class="real-case-row">
+        <select id="realCaseSelect" aria-label="18 Gerçek Afet Vakası">
+          <option value="">18 Gerçek Vakadan Seç…</option>
+        </select>
+        <button id="btnPlayRealCase">Başlat</button>
+      </div>
+      <div class="scenario-btns" style="margin-top:6px">
+        <button id="btnAiRecommendCase" class="active">AI Önersin (BKT)</button>
+      </div>
+      <div id="realCaseBrief" hidden></div>
+    </section>
+    <section class="card" id="voiceCard">
+      <div class="card-title">
+        <span>Sesli Asistan · S12</span>
+        <span id="voiceStatus" class="badge">Bağlanıyor…</span>
+      </div>
+      <div class="scenario-btns" style="margin-top:0">
+        <button id="voiceMicBtn">[V] Konuş (TR)</button>
+        <button id="voiceCoachToggle">Sesli Koç: Açık</button>
+      </div>
+      <p id="voiceTranscript"></p>
+      <p id="voiceReply" aria-live="polite">Mikrofona basıp Türkçe soru sorabilir veya komut verebilirsin.</p>
+      <p id="voiceCitation" hidden></p>
+      <div class="voice-row">
+        <input id="voiceInput" type="text" placeholder="Örn: Asansör kullanabilir miyim?" aria-label="Sesli asistana sor" />
+        <button id="voiceSendBtn">Sor</button>
+      </div>
+      <div class="voice-chips">
+        <button class="voice-chip" data-q="Şimdi ne yapmalıyım?">Ne yapmalıyım?</button>
+        <button class="voice-chip" data-q="Asansöre binebilir miyim?">Asansör?</button>
+        <button class="voice-chip" data-q="Yangın tüpü PASS yöntemi nedir?">PASS nedir?</button>
+        <button class="voice-chip" data-q="6 Şubat depreminde gerçek vaka örneği ver">6 Şubat Vakası</button>
+      </div>
+    </section>
     <div class="card">
       <div class="card-title">
-        <span>Component 2 — DAG Scoring Engine</span>
+        <span>Senaryo puanı</span>
         <span id="apiStatus" class="badge ok">Python API Bağlı</span>
       </div>
       <div class="score-row">
@@ -216,7 +364,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Canlı Telemetri Event Log</span>
+        <span>Oturum akışı</span>
         <span id="sampleCount" class="badge">0 pose</span>
       </div>
       <div id="eventLog" class="event-log"></div>
@@ -224,7 +372,21 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Component 4 — BKT Mastery Tracker</span>
+        <span>Çalışma planı</span>
+        <select id="player" aria-label="Oyuncu profili">
+          <option value="vscode_demo_user">Oyuncu 1</option>
+          <option value="player_2">Oyuncu 2</option>
+          <option value="player_3">Oyuncu 3</option>
+          <option value="player_4">Oyuncu 4</option>
+        </select>
+      </div>
+      <p id="profileStats"></p>
+      <p id="planText"></p>
+      <button id="nextPractice" hidden>Alıştırmayı başlat</button>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span>Beceri takibi · BKT</span>
         <span id="bktAuc" class="badge ok">AUC: --</span>
       </div>
       <div id="masteryBars"></div>
@@ -232,33 +394,76 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Component 10 — AFAD RAG Referansları</span>
-        <span class="badge">PDF Grounding</span>
+        <span>Senaryo Lab · S15–S18</span>
+        <select id="labDifficulty" aria-label="Senaryo zorluğu">
+          <option value="beginner">Başlangıç</option>
+          <option value="standard" selected>Standart</option>
+          <option value="advanced">İleri</option>
+        </select>
+      </div>
+      <div class="scenario-btns" style="margin-top:0">
+        <button id="btnCompileScenario">Derle & Denetle</button>
+        <button id="btnRunBootstrap">Sentetik Kohort</button>
+        <button id="btnApplyScenario" hidden>3B Sahneye Uygula</button>
+      </div>
+      <div id="labOutput">Zorluk seçip S15+S17 ile senaryo denetleyebilir veya S16+S18 sentetik ajan kohortu çalıştırabilirsin.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>AFAD kaynakları</span>
       </div>
       <div id="ragBox"></div>
     </div>
   </aside>
 
+  <dialog id="summary" aria-labelledby="summaryTitle">
+    <h2 id="summaryTitle">Oturum raporu</h2>
+    <div id="summaryScore"></div>
+    <section id="summaryBody"></section>
+    <div class="scenario-btns">
+      <button id="resume" class="active">Devam et</button>
+      <button id="speakReport">Sesli Dinle</button>
+      <button id="printReport">Yazdır / PDF</button>
+      <button id="restart">Yeniden dene</button>
+    </div>
+  </dialog>
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
   <script type="module">
-    import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
+    import * as THREE from 'three';
+    import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+    import { dressRoom, particleTexture, makeWoodBumpTexture, makePlasterBumpTexture, createRoomEnvMap } from './interior.js';
 
-    // === ARCHITECTURAL DIMENSIONS ===
-    // Main Room: 6.0m wide (x: -3..+3) x 5.2m deep (z: -2.6..+2.6) x 3.1m high
-    // Hallway:   x: -3..+3, z: +2.6..+5.4 (Elevator on West/left, Evacuation Staircase on East/right)
-    // Stairwell: x: +1.1..+2.9, z: +5.4..+9.4 descending 10 real 3D steps (y: 0 -> -2.0m) to Safe Landing!
-    const ROOM_W = 6.0, ROOM_D = 5.2;
-    const HALF_W = ROOM_W / 2;   // 3.0
-    const HALF_D = ROOM_D / 2;   // 2.6
-    const WALL_H = 3.1;
-    const DOOR_W = 1.12, DOOR_H = 2.22;
-    const HALL_END_Z = HALF_D + 2.8; // 5.4
-    const STAIR_START_Z = HALL_END_Z; // 5.4
-    const STAIR_STEPS = 10;
-    const STEP_DEPTH = 0.34;
-    const STEP_DROP = 0.19;
-    const STAIR_END_Z = STAIR_START_Z + STAIR_STEPS * STEP_DEPTH; // 8.8
-    const LANDING_END_Z = STAIR_END_Z + 1.8; // 10.6
-    const STAIR_MIN_X = 1.1, STAIR_MAX_X = 2.9;
+    import { neighborhood } from './neighborhood.js';
+    import { furnish } from './living.js';
+    import { createVR } from './vr.js';
+    import { createPhysicsWorld } from './physics.js';
+    import { createVoiceAssistant } from './voice.js';
+    import { createRealismEffects } from './realism.js';
+    import { SCENARIO_VARIATIONS, pickVariation } from './scenarios.js';
+    import { createFirstPersonArms } from './arms.js';
+    import { applyVisualTheme, createBosphorusSkyMaterial } from './themes.js';
+    import { upgradeSceneWithGLB } from './models.js';
+    import { EffectComposer } from './vendor/postprocessing/EffectComposer.js';
+    import { RenderPass } from './vendor/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from './vendor/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from './vendor/postprocessing/OutputPass.js';
+
+    const layout = await (await fetch('./apartment.json')).json();
+    const {width: ROOM_W, depth: ROOM_D, height: WALL_H} = layout.room;
+    const HALF_W = ROOM_W / 2, HALF_D = ROOM_D / 2;
+    const {width: DOOR_W, height: DOOR_H} = layout.door;
+    const HALL_END_Z = HALF_D + layout.hallDepth;
+    const STAIR_START_Z = HALL_END_Z;
+    const {count: STAIR_STEPS, run: STEP_DEPTH, rise: STEP_DROP} = layout.stairs;
+    const STAIR_END_Z = STAIR_START_Z + STAIR_STEPS * STEP_DEPTH;
+    const LANDING_END_Z = STAIR_END_Z + layout.stairs.landing;
+    const furniture = Object.fromEntries(layout.furniture.map(item => [item.id, item]));
+    function locationOf(id) {
+      const {x,z} = furniture[id];
+      return new THREE.Vector3(x,0,z);
+    }
+    const {left: STAIR_MIN_X, right: STAIR_MAX_X} = layout.stairs;
 
     // --- Procedural Web Audio ---
     let audioCtx = null, audioEnabled = true, rumbleOsc = null, rumbleGain = null;
@@ -290,8 +495,63 @@
       src.connect(filt); filt.connect(g); g.connect(ctx.destination);
       src.start();
     }
+    let lastImpactAudio = 0;
+    function playImpactSound(material = 'wood', intensity = 0.6) {
+      const now = performance.now();
+      if (now - lastImpactAudio < 90) return;
+      lastImpactAudio = now;
+      const ctx = ensureAudio(); if (!ctx) return;
+      const vol = Math.min(0.14, 0.03 + intensity * 0.1);
+      if (material === 'ceramic') {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(1150 + Math.random() * 480, ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.12);
+        g.gain.setValueAtTime(vol, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 0.14);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.14);
+      } else {
+        const dur = material === 'book' ? 0.14 : 0.11;
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.032));
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const filt = ctx.createBiquadFilter(); filt.type = 'lowpass';
+        filt.frequency.value = material === 'book' ? 320 : 540;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol * 1.4, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        src.connect(filt); filt.connect(g); g.connect(ctx.destination);
+        src.start();
+      }
+    }
+    let lastFootstepAt = 0;
+    function playFootstep(onStairs = false, posture = 'stand', sprinting = false) {
+      const now = performance.now();
+      const cadence = sprinting ? 235 : (posture === 'crawl' ? 560 : (posture === 'crouch' ? 460 : 340));
+      if (now - lastFootstepAt < cadence) return;
+      lastFootstepAt = now;
+      const ctx = ensureAudio(); if (!ctx) return;
+      const dur = 0.065;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.015));
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const filt = ctx.createBiquadFilter(); filt.type = 'lowpass';
+      filt.frequency.value = onStairs ? 460 : (posture === 'crawl' ? 190 : 280);
+      const g = ctx.createGain();
+      const vol = sprinting ? 0.065 : (posture === 'crawl' ? 0.018 : (posture === 'crouch' ? 0.026 : 0.044));
+      g.gain.setValueAtTime(vol, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + dur);
+      src.connect(filt); filt.connect(g); g.connect(ctx.destination);
+      src.start();
+    }
+    let rumbling = false;
     function setRumble(active) {
+      if (rumbling === (active && audioEnabled)) return;
       if (!audioEnabled || !active) {
+        rumbling = false;
         if (rumbleGain && audioCtx) rumbleGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.1);
         return;
       }
@@ -303,6 +563,7 @@
         rumbleOsc.connect(filt); filt.connect(rumbleGain); rumbleGain.connect(ctx.destination);
         rumbleOsc.start();
       }
+      rumbling = true;
       rumbleGain.gain.setTargetAtTime(0.09, ctx.currentTime, 0.15);
     }
 
@@ -323,7 +584,7 @@
           g.beginPath(); g.moveTo(x, row * 64); g.lineTo(x, (row + 1) * 64); g.stroke();
         }
       }
-      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       return tex;
     }
     function makeTileTexture(base = '#cbd5e1', line = '#94a3b8') {
@@ -334,7 +595,7 @@
         g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
         g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
       }
-      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 2);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 2);
       return tex;
     }
     function makeRugTexture() {
@@ -356,7 +617,7 @@
         g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.035)';
         g.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
       }
-      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       return tex;
     }
     function makeSignTexture(text, bg, fg, fontSize = 30) {
@@ -365,18 +626,6 @@
       g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(6, 6, 372, 88);
       g.fillStyle = fg; g.font = `bold ${fontSize}px Segoe UI, sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 192, 52);
-      return new THREE.CanvasTexture(c);
-    }
-    function makeBuildingFacadeTexture() {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 512;
-      const g = c.getContext('2d'); g.fillStyle = '#141e30'; g.fillRect(0, 0, 256, 512);
-      for (let y = 18; y < 490; y += 36) {
-        for (let x = 18; x < 235; x += 36) {
-          const lit = Math.random() > 0.42;
-          g.fillStyle = lit ? (Math.random() > 0.35 ? '#fef08a' : '#bae6fd') : '#0b111e';
-          g.fillRect(x, y, 22, 24);
-        }
-      }
       return new THREE.CanvasTexture(c);
     }
     function makeAfadPosterTexture() {
@@ -396,9 +645,27 @@
 
     // --- Three.js Setup ---
     const canvas = document.getElementById('canvas3d');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const quality = document.getElementById('btnQuality');
+    const motion = document.getElementById('btnMotion');
+    let detailed = localStorage.getItem('lunaQuality') !== 'fast';
+    let shakeEnabled = localStorage.getItem('lunaShake') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function updateGraphics() {
+      renderer.setPixelRatio(detailed ? Math.min(devicePixelRatio, 1.5) : Math.min(1, 1600 / canvas.parentElement.clientWidth));
+      renderer.shadowMap.enabled = detailed;
+      quality.textContent = detailed ? 'Grafik: Yüksek' : 'Grafik: Akıcı';
+      motion.textContent = shakeEnabled ? 'Kamera: Hafif sarsıntı' : 'Kamera: Sabit';
+    }
+    quality.onclick = () => {
+      detailed = !detailed;
+      localStorage.setItem('lunaQuality', detailed ? 'high' : 'fast');
+      resize();
+    };
+    motion.onclick = () => {
+      shakeEnabled = !shakeEnabled;
+      localStorage.setItem('lunaShake', shakeEnabled ? 'on' : 'off');
+      updateGraphics();
+    };
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
@@ -406,28 +673,46 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b1930);
     scene.fog = new THREE.FogExp2(0x0b1930, 0.018);
+    scene.environment = createRoomEnvMap(renderer);
 
-    const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 80);
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x3b3026, 0.72));
+    const camera = new THREE.PerspectiveCamera(76, 1, 0.05, 80);
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(1280, 720), 0.22, 0.35, 0.9);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3b3026, 0.58);
+    scene.add(hemiLight);
 
     // Room lighting
-    const roomLight1 = new THREE.PointLight(0xfff2dc, 3.0, 14, 1.35);
+    const roomLight1 = new THREE.PointLight(0xffdaac, 3.0, 14, 1.35);
     roomLight1.position.set(-1.3, WALL_H - 0.25, -0.4);
     roomLight1.castShadow = true; roomLight1.shadow.mapSize.set(1024, 1024);
+    roomLight1.shadow.bias = -0.0003;
+    roomLight1.shadow.normalBias = 0.018;
     scene.add(roomLight1);
 
-    const roomLight2 = new THREE.PointLight(0xeef6ff, 2.4, 14, 1.35);
+    const roomLight2 = new THREE.PointLight(0xffebd7, 2.1, 14, 1.35);
     roomLight2.position.set(1.4, WALL_H - 0.25, 0.6);
     scene.add(roomLight2);
 
     // Warm floor lamp light near sofa
-    const sofaLampLight = new THREE.PointLight(0xffcf87, 1.8, 6, 1.6);
-    sofaLampLight.position.set(-2.4, 1.55, 1.35);
+    const sofaLampLight = new THREE.PointLight(0xffb76b, 2.4, 6, 1.6);
+    sofaLampLight.position.set(furniture.lamp.x, 1.55, furniture.lamp.z);
     scene.add(sofaLampLight);
 
-    // Moonlight streaming through the real open window!
-    const moonLight = new THREE.DirectionalLight(0x93c5fd, 0.85);
+    // Sun / Moonlight streaming through the real open window with soft furniture shadows!
+    const moonLight = new THREE.DirectionalLight(0x96bcff, 0.95);
     moonLight.position.set(4, 9, -16);
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.set(1024, 1024);
+    moonLight.shadow.camera.near = 2;
+    moonLight.shadow.camera.far = 36;
+    moonLight.shadow.camera.left = -7;
+    moonLight.shadow.camera.right = 7;
+    moonLight.shadow.camera.top = 7;
+    moonLight.shadow.camera.bottom = -7;
+    moonLight.shadow.bias = -0.0005;
     scene.add(moonLight);
 
     // Hallway & Stairwell lighting
@@ -443,6 +728,26 @@
     alarmLight.position.set(1.15, 1.8, HALF_D - 0.25);
     scene.add(alarmLight);
 
+    // Player emergency flashlight (SpotLight aligned to right hand 3D torch)
+    const flashlight = new THREE.SpotLight(0xfff4d6, 0, 14, Math.PI / 5.2, 0.45, 1.2);
+    flashlight.position.set(0.21, -0.15, -0.46);
+    flashlight.target.position.set(0.05, -0.18, -3.5);
+    camera.add(flashlight);
+    camera.add(flashlight.target);
+    const arms = createFirstPersonArms(camera);
+    let flashlightOn = false;
+    let realism = null;
+    function setFlashlight(on) {
+      flashlightOn = Boolean(on);
+      flashlight.intensity = flashlightOn ? 5.5 : 0;
+      realism?.setConeVisible(flashlightOn);
+      const btn = document.getElementById('btnFlashlight');
+      if (btn) {
+        btn.classList.toggle('active', flashlightOn);
+        btn.textContent = flashlightOn ? '[F] Fener: Açık' : '[F] Fener';
+      }
+    }
+
     function addMesh(geo, mat, x, y, z, parent = scene, shadow = true) {
       const m = new THREE.Mesh(geo, mat);
       m.position.set(x, y, z);
@@ -451,62 +756,39 @@
       return m;
     }
 
-    const floorTex = makeWoodTexture('#9d724c', '#603f23', true); floorTex.repeat.set(4, 3.5);
-    const wallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#e6ecf4'), roughness: 0.84 });
-    const accentWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#d1dbe8'), roughness: 0.84 });
-    const hallWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#dbeafe'), roughness: 0.85 });
-    const stairWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#d1fae5'), roughness: 0.85 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+    const floorTex = makeWoodTexture('#9d724c', '#603f23', true); floorTex.repeat.set(ROOM_W / 1.5, ROOM_D / 1.5);
+    const floorBump = makeWoodBumpTexture(true); floorBump.repeat.set(ROOM_W / 1.5, ROOM_D / 1.5);
+    const plasterBump = makePlasterBumpTexture();
+    const wallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#e6ecf4'), bumpMap: plasterBump, bumpScale: 0.008, roughness: 0.86 });
+    const accentWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#d1dbe8'), bumpMap: plasterBump, bumpScale: 0.008, roughness: 0.86 });
+    const hallWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#dbeafe'), bumpMap: plasterBump, bumpScale: 0.006, roughness: 0.85 });
+    const stairWallMat = new THREE.MeshStandardMaterial({ map: makePlasterTexture('#d1fae5'), bumpMap: plasterBump, bumpScale: 0.006, roughness: 0.85 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.36 });
     const concreteMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#94a3b8', '#64748b'), roughness: 0.75 });
 
-    // === 1. REAL 3D OUTDOOR CITYSCAPE OUTSIDE THE NORTH WINDOW (z < -2.6) ===
-    const outdoorGroup = new THREE.Group();
-    scene.add(outdoorGroup);
-    // Distant street ground
-    addMesh(new THREE.PlaneGeometry(80, 50), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.95 }), 0, -4.5, -24, outdoorGroup, false).rotation.x = -Math.PI / 2;
-    // Glowing full moon
-    addMesh(new THREE.SphereGeometry(1.1, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfef9c3 }), 5.5, 9.5, -34, outdoorGroup, false);
-    // Distant 3D illuminated buildings (real parallax when walking left/right!)
-    const buildingSpecs = [
-      [-12, 14, 5, 5, -18], [-6, 18, 4.5, 5, -21], [-0.8, 12, 4.2, 4.5, -16],
-      [4.5, 20, 5.2, 5.5, -22], [10.5, 15, 5, 5, -17], [-9, 10, 4, 4, -12],
-      [7.5, 11, 4, 4, -13]
-    ];
-    for (const [bx, bh, bw, bd, bz] of buildingSpecs) {
-      const bMat = new THREE.MeshStandardMaterial({
-        map: makeBuildingFacadeTexture(), emissive: 0x1e293b, emissiveIntensity: 0.55, roughness: 0.7
-      });
-      addMesh(new THREE.BoxGeometry(bw, bh, bd), bMat, bx, -4.5 + bh / 2, bz, outdoorGroup, false);
-    }
-    // Street lamps outside
-    for (const lx of [-5, 1.5, 7]) {
-      addMesh(new THREE.CylinderGeometry(0.06, 0.08, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0x334155 }), lx, -2.4, -8.5, outdoorGroup, false);
-      addMesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfde047 }), lx, -0.3, -8.5, outdoorGroup, false);
-    }
-    // Starfield points
-    const starGeo = new THREE.BufferGeometry();
-    const starVerts = [];
-    for (let i = 0; i < 160; i++) starVerts.push((Math.random() - 0.5) * 60, 2 + Math.random() * 20, -28 - Math.random() * 20);
-    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.14 })));
+    const skyline = new THREE.TextureLoader().load('./bosphorus.png');
+    skyline.colorSpace = THREE.SRGBColorSpace;
+    const cityMaterial = createBosphorusSkyMaterial(skyline);
+    const city = new THREE.CylinderGeometry(30, 30, 29, 96, 1, true, Math.PI * 0.5, Math.PI);
+    const cityUV = city.attributes.uv;
+    for (let i = 0; i < cityUV.count; i++) cityUV.setX(i, 1 - cityUV.getX(i));
+    addMesh(city, cityMaterial, layout.window.center, 1.55, -HALF_D, scene, false);
+    const updateStreet = neighborhood(scene, layout);
 
-    // === 2. MAIN ROOM SHELL (6.0m x 5.2m x 3.1m) WITH REAL WINDOW OPENING ===
-    addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, ROOM_D), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.55 }), 0, -0.04, 0, scene, false);
+    // Apartment shell
+    addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, ROOM_D), new THREE.MeshStandardMaterial({ map: floorTex, bumpMap: floorBump, bumpScale: 0.014, roughness: 0.48, metalness: 0.04 }), 0, -0.04, 0, scene, false);
     addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, ROOM_D), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.9 }), 0, WALL_H + 0.04, 0, scene, false);
     // East & West walls
     addMesh(new THREE.BoxGeometry(0.12, WALL_H, ROOM_D), accentWallMat, HALF_W, WALL_H / 2, 0, scene, false);
     addMesh(new THREE.BoxGeometry(0.12, WALL_H, ROOM_D), accentWallMat, -HALF_W, WALL_H / 2, 0, scene, false);
 
-    // North Wall WITH REAL OPEN WINDOW (x: -0.4 to +2.0 => width 2.4m, y: 0.95 to 2.45 => height 1.5m)
-    const WIN_X1 = -0.4, WIN_X2 = 2.0, WIN_Y1 = 0.95, WIN_Y2 = 2.45;
+    const WIN_X1 = layout.window.center - layout.window.width / 2;
+    const WIN_X2 = layout.window.center + layout.window.width / 2;
+    const WIN_Y1 = layout.window.sill, WIN_Y2 = layout.window.top;
     const winW = WIN_X2 - WIN_X1, winH = WIN_Y2 - WIN_Y1, winCX = (WIN_X1 + WIN_X2) / 2, winCY = (WIN_Y1 + WIN_Y2) / 2;
-    // Left of window (-3.0 to -0.4)
     addMesh(new THREE.BoxGeometry(WIN_X1 - (-HALF_W), WALL_H, 0.14), wallMat, (-HALF_W + WIN_X1) / 2, WALL_H / 2, -HALF_D, scene, false);
-    // Right of window (+2.0 to +3.0)
     addMesh(new THREE.BoxGeometry(HALF_W - WIN_X2, WALL_H, 0.14), wallMat, (WIN_X2 + HALF_W) / 2, WALL_H / 2, -HALF_D, scene, false);
-    // Below window sill (y: 0 to 0.95)
     addMesh(new THREE.BoxGeometry(winW, WIN_Y1, 0.14), wallMat, winCX, WIN_Y1 / 2, -HALF_D, scene, false);
-    // Above window lintel (y: 2.45 to 3.1)
     addMesh(new THREE.BoxGeometry(winW, WALL_H - WIN_Y2, 0.14), wallMat, winCX, (WIN_Y2 + WALL_H) / 2, -HALF_D, scene, false);
     // 3D Window Frame, Sill, Mullions & Real Transparent Glass!
     addMesh(new THREE.BoxGeometry(winW + 0.14, 0.07, 0.24), trimMat, winCX, WIN_Y1, -HALF_D + 0.04, scene, false); // Sill
@@ -516,11 +798,10 @@
     addMesh(new THREE.BoxGeometry(0.045, winH, 0.1), trimMat, winCX, winCY, -HALF_D, scene, false); // Center mullion
     addMesh(
       new THREE.PlaneGeometry(winW - 0.08, winH - 0.08),
-      new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.14, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide }),
+      new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.045, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide }),
       winCX, winCY, -HALF_D, scene, false
     );
 
-    // South Wall WITH REAL OPEN DOORWAY (x: -0.56 to +0.56)
     const sideW = (ROOM_W - DOOR_W) / 2;
     addMesh(new THREE.BoxGeometry(sideW, WALL_H, 0.14), wallMat, -(DOOR_W / 2 + sideW / 2), WALL_H / 2, HALF_D, scene, false);
     addMesh(new THREE.BoxGeometry(sideW, WALL_H, 0.14), wallMat, (DOOR_W / 2 + sideW / 2), WALL_H / 2, HALF_D, scene, false);
@@ -540,7 +821,6 @@
     addMesh(new THREE.BoxGeometry(ROOM_W, 0.08, hallD), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 }), 0, WALL_H + 0.04, hallCenterZ, scene, false);
     addMesh(new THREE.BoxGeometry(0.12, WALL_H, hallD), hallWallMat, -HALF_W, WALL_H / 2, hallCenterZ, scene, false);
     addMesh(new THREE.BoxGeometry(0.12, WALL_H, hallD), hallWallMat, HALF_W, WALL_H / 2, hallCenterZ, scene, false);
-    // Back hallway wall ONLY on left side (x: -3.0 to +1.1), leaving x: +1.1..+2.9 OPEN for the Stairwell!
     const hallBackW = STAIR_MIN_X - (-HALF_W); // 4.1m
     addMesh(new THREE.BoxGeometry(hallBackW, WALL_H, 0.14), hallWallMat, (-HALF_W + STAIR_MIN_X) / 2, WALL_H / 2, HALL_END_Z, scene, false);
 
@@ -548,6 +828,10 @@
     addMesh(new THREE.BoxGeometry(0.9, 0.05, 0.3), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdcfce7, emissiveIntensity: 0.95 }), 0, WALL_H - 0.03, hallCenterZ, scene, false);
     const stairDirSign = makeSignTexture('TAHLİYE MERDİVENİ →', '#14532d', '#bbf7d0', 26);
     addMesh(new THREE.BoxGeometry(1.45, 0.36, 0.04), new THREE.MeshStandardMaterial({ map: stairDirSign, emissive: 0x16a34a, emissiveIntensity: 0.55 }), 0.1, 2.25, HALL_END_Z - 0.09, scene, false);
+
+    const rightWallWidth = HALF_W - STAIR_MAX_X;
+    addMesh(new THREE.BoxGeometry(rightWallWidth, WALL_H, 0.14), hallWallMat,
+      STAIR_MAX_X + rightWallWidth / 2, WALL_H / 2, HALL_END_Z, scene, false);
 
     // ELEVATOR on West/Left side of hallway (AFAD Critical Error Trap if used!)
     const elevGroup = new THREE.Group();
@@ -560,7 +844,6 @@
     const noElevSign = makeSignTexture('ASANSÖR — KULLANMA!', '#991b1b', '#fecaca', 24);
     addMesh(new THREE.BoxGeometry(1.25, 0.32, 0.04), new THREE.MeshStandardMaterial({ map: noElevSign, emissive: 0xdc2626, emissiveIntensity: 0.5 }), 0, 2.4, -0.02, elevGroup, false);
 
-    // REAL 3D DESCENDING EVACUATION STAIRCASE (x: 1.1..2.9, z: 5.4..10.6)
     const stairW = STAIR_MAX_X - STAIR_MIN_X; // 1.8m
     const stairCX = (STAIR_MIN_X + STAIR_MAX_X) / 2; // 2.0m
     const stairTotalLen = LANDING_END_Z - STAIR_START_Z; // 5.2m
@@ -589,7 +872,6 @@
       rail.rotation.x = Math.PI / 2 + stairPitch;
     }
 
-    // Bottom Safe Assembly Landing (z: 8.8..10.6, y: -1.9m)
     const landingCenterZ = (STAIR_END_Z + LANDING_END_Z) / 2;
     addMesh(new THREE.BoxGeometry(stairW, 0.12, LANDING_END_Z - STAIR_END_Z), concreteMat, stairCX, bottomY - 0.06, landingCenterZ, scene, false);
     const safePad = addMesh(
@@ -605,47 +887,158 @@
     scene.add(bottomLight);
 
     // === 4. ROOM FURNISHINGS (Spacious Layout) ===
-    const rug = addMesh(new THREE.PlaneGeometry(2.8, 2.1), new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.95 }), 0, 0.01, 0.1, scene, false);
+    const rug = addMesh(new THREE.PlaneGeometry(3.15, 3.4), new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.95 }), -2.72, 0.01, 0.42, scene, false);
     rug.rotation.x = -Math.PI / 2;
 
     // AFAD Poster on West wall
     addMesh(new THREE.BoxGeometry(0.03, 0.92, 0.68), new THREE.MeshStandardMaterial({ map: makeAfadPosterTexture(), roughness: 0.4 }), -HALF_W + 0.08, 1.65, -0.2, scene, false);
 
     // Sturdy Desk + Monitor + Chair (NW corner — Earthquake Safe Zone)
-    const deskGroup = new THREE.Group(); deskGroup.position.set(-1.95, 0, -1.75); scene.add(deskGroup);
+    const deskGroup = new THREE.Group(); deskGroup.position.copy(locationOf('desk')); scene.add(deskGroup);
+    const deskFallback = new THREE.Group(); deskGroup.add(deskFallback);
     const deskWood = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#6b4226', '#4a2c16', false), roughness: 0.5 });
     const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.35 });
-    addMesh(new THREE.BoxGeometry(1.5, 0.06, 0.78), deskWood, 0, 0.76, 0, deskGroup);
-    for (const lx of [-0.68, 0.68]) for (const lz of [-0.33, 0.33]) addMesh(new THREE.BoxGeometry(0.055, 0.76, 0.055), darkMetal, lx, 0.38, lz, deskGroup);
+    addMesh(new THREE.BoxGeometry(1.5, 0.06, 0.78), deskWood, 0, 0.76, 0, deskFallback);
+    for (const lx of [-0.68, 0.68]) for (const lz of [-0.33, 0.33]) addMesh(new THREE.BoxGeometry(0.055, 0.76, 0.055), darkMetal, lx, 0.38, lz, deskFallback);
     const monitorGroup = new THREE.Group(); monitorGroup.position.set(-0.05, 0.79, -0.15); deskGroup.add(monitorGroup);
     addMesh(new THREE.BoxGeometry(0.58, 0.35, 0.03), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 }), 0, 0.24, 0, monitorGroup);
-    addMesh(new THREE.PlaneGeometry(0.54, 0.31), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55 }), 0, 0.24, 0.018, monitorGroup, false);
+    addMesh(new THREE.PlaneGeometry(0.54, 0.31), new THREE.MeshBasicMaterial({map: skyline, toneMapped:false}), 0, 0.24, 0.018, monitorGroup, false);
     addMesh(new THREE.BoxGeometry(0.045, 0.1, 0.045), darkMetal, 0, 0.05, 0, monitorGroup);
     addMesh(new THREE.BoxGeometry(0.22, 0.015, 0.14), darkMetal, 0, 0.008, 0, monitorGroup);
 
     // Modern Sofa + Standing Floor Lamp (West Wall)
-    const sofaGroup = new THREE.Group(); sofaGroup.position.set(-2.4, 0, 0.45); scene.add(sofaGroup);
-    const sofaMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
-    addMesh(new THREE.BoxGeometry(0.85, 0.4, 1.85), sofaMat, 0, 0.2, 0, sofaGroup);
-    addMesh(new THREE.BoxGeometry(0.2, 0.55, 1.85), sofaMat, -0.33, 0.62, 0, sofaGroup);
-    addMesh(new THREE.BoxGeometry(0.85, 0.3, 0.18), sofaMat, 0, 0.5, -0.84, sofaGroup);
-    addMesh(new THREE.BoxGeometry(0.85, 0.3, 0.18), sofaMat, 0, 0.5, 0.84, sofaGroup);
-    // Floor lamp next to sofa
-    addMesh(new THREE.CylinderGeometry(0.025, 0.025, 1.65, 10), darkMetal, -2.5, 0.825, 1.55);
-    addMesh(new THREE.CylinderGeometry(0.16, 0.22, 0.26, 16), new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0.65 }), -2.5, 1.65, 1.55, scene, false);
+    const sofaGroup = new THREE.Group(); sofaGroup.position.copy(locationOf('sofa')); scene.add(sofaGroup);
+    const sofaFallback = new THREE.Group(); sofaGroup.add(sofaFallback);
+    const fabric = new THREE.MeshStandardMaterial({ color: 0x31525b, roughness: 0.94 });
+    addMesh(new RoundedBoxGeometry(0.88, 0.23, 1.88, 3, 0.045), fabric, 0, 0.21, 0, sofaFallback);
+    for (const side of [-1, 1]) {
+      addMesh(new RoundedBoxGeometry(0.87, 0.38, 0.15, 3, 0.055), fabric, 0, 0.45, side * 0.86, sofaFallback);
+      addMesh(new RoundedBoxGeometry(0.69, 0.16, 0.78, 3, 0.065), fabric, 0.085, 0.385, side * 0.395, sofaFallback);
+      const back = addMesh(new RoundedBoxGeometry(0.21, 0.6, 0.81, 3, 0.08), fabric, -0.32, 0.61, side * 0.399, sofaFallback);
+      back.rotation.z = 0.13;
+      const linen = new THREE.MeshStandardMaterial({color: side > 0 ? 0xc26836 : 0xd9be8c});
+      const cushion = addMesh(new RoundedBoxGeometry(0.17, 0.39, 0.42, 4, 0.08), linen, -0.07, 0.62, side * 0.51, sofaFallback);
+      cushion.rotation.set(side * 0.23, side * 0.27, 0.45);
+      for (const x of [-0.32, 0.32]) addMesh(new THREE.CylinderGeometry(0.04, 0.03, 0.13), deskWood, x, 0.065, side * 0.78, sofaFallback);
+    }
+    // Floor lamp next to sofa (grouped for spring-damper seismic sway)
+    const lampGroup = new THREE.Group();
+    lampGroup.position.set(furniture.lamp.x, 0, furniture.lamp.z);
+    scene.add(lampGroup);
+    addMesh(new THREE.CylinderGeometry(0.16, 0.18, 0.035, 20), darkMetal, 0, 0.018, 0, lampGroup);
+    addMesh(new THREE.CylinderGeometry(0.025, 0.025, 1.65, 10), darkMetal, 0, 0.825, 0, lampGroup);
+    addMesh(new THREE.CylinderGeometry(0.16, 0.22, 0.26, 16), new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0.65, roughness: 0.7 }), 0, 1.65, 0, lampGroup, false);
 
-    // Tall Bookshelf (East Wall — rattles during earthquake!)
-    const shelfGroup = new THREE.Group(); shelfGroup.position.set(HALF_W - 0.28, 0, -0.45); scene.add(shelfGroup);
-    addMesh(new THREE.BoxGeometry(0.38, 2.0, 1.05), deskWood, 0, 1.0, 0, shelfGroup);
-    const bookColors = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xa855f7];
-    for (let r = 0; r < 3; r++) for (let b = 0; b < 5; b++) {
-      addMesh(new THREE.BoxGeometry(0.24, 0.26, 0.13), new THREE.MeshStandardMaterial({ color: bookColors[(r + b) % 5] }), -0.05, 0.5 + r * 0.48, -0.32 + b * 0.16, shelfGroup);
+    // Tall Bookshelf (East Wall — rattles and drops books via rigid-body physics!)
+    const shelfGroup = new THREE.Group(); shelfGroup.position.copy(locationOf('shelf')); scene.add(shelfGroup);
+    const shelfFallback = new THREE.Group(); shelfGroup.add(shelfFallback);
+    const looseBooks = [];
+    addMesh(new THREE.BoxGeometry(0.035, 2.0, 1.05), deskWood, 0.17, 1.0, 0, shelfFallback);
+    for (const z of [-0.51, 0.51]) addMesh(new THREE.BoxGeometry(0.38, 2, 0.035), deskWood, 0, 1, z, shelfFallback);
+    const covers = [0x183c4b, 0x98482b, 0x33594e, 0xc09852, 0xe0ccb4].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.65 }));
+    for (let row = 0; row <= 4; row++) {
+      const level = 0.06 + row * 0.48;
+      addMesh(new THREE.BoxGeometry(0.38, 0.04, 1.02), deskWood, 0, level, 0, shelfFallback);
+      if (row === 4) break;
+      for (let b = 0; b < 8; b++) {
+        const h = 0.23 + 0.11 * ((row * 3 + b * 7) % 5) / 4;
+        const book = addMesh(new THREE.BoxGeometry(0.24, h, 0.074), covers[(row + b) % 5], -0.03, level + 0.02 + h / 2, -0.43 + b * 0.08, shelfGroup);
+        if (row > 0 && (b === 7 || b === 6 || (row === 3 && b === 5))) {
+          looseBooks.push({ book, row, b, halfHeight: h / 2, shelfY: level + 0.02 });
+        }
+      }
     }
 
-    // Potted Plant (NE corner)
-    const plantGroup = new THREE.Group(); plantGroup.position.set(2.45, 0, -2.05); scene.add(plantGroup);
-    addMesh(new THREE.CylinderGeometry(0.18, 0.13, 0.36, 16), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 }), 0, 0.18, 0, plantGroup);
-    addMesh(new THREE.DodecahedronGeometry(0.32, 1), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 }), 0, 0.58, 0, plantGroup);
+    const plantGroup = new THREE.Group(); plantGroup.position.copy(locationOf('plant')); scene.add(plantGroup);
+    const plantFallback = new THREE.Group(); plantFallback.scale.setScalar(0.74); plantGroup.add(plantFallback);
+    addMesh(new THREE.CylinderGeometry(0.18, 0.13, 0.36, 16), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 }), 0, 0.18, 0, plantFallback);
+    const { curtains, wallFrames, deskProps } = dressRoom({ layout, furniture, scene, addMesh, deskGroup, plantGroup, plantFallback, darkMetal, trimMat, deskWood });
+
+    const {
+      pendant, pendantFallback, cabinetHinges, diningProps, coffeeProps, kitchenProps,
+      coffeeGroup, coffeeFallback, diningChairs, vaseGroup, vaseFallback
+    } = furnish({ scene, addMesh, furniture, deskWood, darkMetal, trimMat, height: WALL_H });
+
+    // === 4B. RIGID-BODY & PENDULUM EARTHQUAKE PHYSICS WORLD ===
+    const physics = createPhysicsWorld({ scene, layout, onImpact: playImpactSound });
+    physics.addPendulum(pendant, { length: 1.08, damping: 0.42, gain: 1.35, maxAngle: 0.42 });
+    for (const curtain of curtains) {
+      physics.addPendulum(curtain, { length: 1.5, damping: 0.85, gain: 0.55, axisX: false, axisZ: true, maxAngle: 0.18 });
+    }
+    wallFrames.forEach((frame, idx) => {
+      physics.addPendulum(frame, { length: 0.55, damping: 0.9, gain: 0.6 + idx * 0.15, axisX: false, axisZ: true, maxAngle: 0.24 });
+    });
+    physics.addTilt(shelfGroup, { stiffness: 34, damping: 4.0, gain: 0.015, maxAngle: 0.075, phase: 0.2 });
+    physics.addTilt(monitorGroup, { stiffness: 46, damping: 4.8, gain: 0.022, maxAngle: 0.14, phase: 0.9 });
+    physics.addTilt(lampGroup, { stiffness: 26, damping: 3.1, gain: 0.025, maxAngle: 0.14, phase: 1.7 });
+    physics.addTilt(plantGroup, { stiffness: 32, damping: 3.8, gain: 0.018, maxAngle: 0.11, phase: 2.3 });
+    for (const h of cabinetHinges) {
+      physics.addHinge(h.pivot, { minAngle: 0, maxAngle: 1.05, direction: h.direction, damping: 1.6, gain: 0.42, latchThreshold: 2.5 });
+    }
+    for (const { book, row, b, halfHeight, shelfY } of looseBooks) {
+      physics.addBody(book, {
+        halfHeight, radius: 0.042, friction: 0.22 + (7 - b) * 0.04, restitution: 0.24,
+        material: 'book', tippable: false, releaseDelay: 1.1 + (3 - row) * 1.3 + (7 - b) * 0.85,
+        pushDir: [-1.0, 0, (row - 2) * 0.3],
+        support: {
+          minX: furniture.shelf.x - 0.19, maxX: furniture.shelf.x + 0.19,
+          minZ: furniture.shelf.z - 0.51, maxZ: furniture.shelf.z + 0.51,
+          y: shelfY
+        }
+      });
+    }
+    const deskSupport = {
+      minX: furniture.desk.x - 0.75, maxX: furniture.desk.x + 0.75,
+      minZ: furniture.desk.z - 0.39, maxZ: furniture.desk.z + 0.39, y: 0.79
+    };
+    for (const p of deskProps) physics.addBody(p.mesh, { ...p, support: deskSupport });
+    const diningSupport = {
+      minX: furniture.dining.x - 0.93, maxX: furniture.dining.x + 0.93,
+      minZ: furniture.dining.z - 0.435, maxZ: furniture.dining.z + 0.435, y: 0.794
+    };
+    for (const p of diningProps) physics.addBody(p.mesh, { ...p, support: diningSupport });
+    const coffeeSupport = {
+      minX: furniture.coffee.x - 0.35, maxX: furniture.coffee.x + 0.35,
+      minZ: furniture.coffee.z - 0.63, maxZ: furniture.coffee.z + 0.63, y: 0.444
+    };
+    for (const p of coffeeProps) physics.addBody(p.mesh, { ...p, support: coffeeSupport });
+    const kitchenSupport = {
+      minX: furniture.kitchen.x - 0.76, maxX: furniture.kitchen.x + 1.54,
+      minZ: furniture.kitchen.z - 0.345, maxZ: furniture.kitchen.z + 0.345, y: 0.943
+    };
+    for (const p of kitchenProps) physics.addBody(p.mesh, { ...p, support: kitchenSupport });
+
+    // Indoor seismic plaster dust motes (drifting down during tremor)
+    const dustSpriteMat = new THREE.SpriteMaterial({
+      map: particleTexture(false), color: 0xe2d8cc, transparent: true, opacity: 0.0, depthWrite: false
+    });
+    const indoorDust = Array.from({ length: 22 }, (_, i) => {
+      const mote = new THREE.Sprite(dustSpriteMat.clone());
+      mote.scale.setScalar(0.18 + (i % 4) * 0.11);
+      mote.visible = false;
+      mote.userData = {
+        x: ((i * 1.93) % (ROOM_W - 1.2)) - (HALF_W - 0.6),
+        z: ((i * 2.41) % (ROOM_D - 1.2)) - (HALF_D - 0.6),
+        phase: (i * 0.37) % 1,
+        speed: 0.14 + (i % 5) * 0.03
+      };
+      scene.add(mote);
+      return mote;
+    });
+
+    // PASS Fire Extinguisher foam/powder jet particles
+    let sprayTimer = 0;
+    const sprayOrigin = new THREE.Vector3();
+    const sprayMat = new THREE.SpriteMaterial({
+      map: particleTexture(false), color: 0xf8fafc, transparent: true, opacity: 0.78, depthWrite: false
+    });
+    const sprayParticles = Array.from({ length: 24 }, (_, i) => {
+      const sp = new THREE.Sprite(sprayMat);
+      sp.visible = false;
+      sp.userData = { offset: i / 24, spreadX: (Math.random() - 0.5) * 0.42, spreadY: (Math.random() - 0.5) * 0.32 };
+      scene.add(sp);
+      return sp;
+    });
 
     // === 5. SAFETY INTERACTABLES ===
     // Breaker Box (East Wall)
@@ -654,7 +1047,7 @@
     addMesh(new THREE.BoxGeometry(0.02, 0.045, 0.045), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.0 }), -0.05, 0.12, 0.08, breakerGroup, false);
 
     // AFAD Emergency Go-Bag (SW near exit)
-    const kitGroup = new THREE.Group(); kitGroup.position.set(-1.35, 0, 2.05); scene.add(kitGroup);
+    const kitGroup = new THREE.Group(); kitGroup.position.copy(locationOf('kit')); scene.add(kitGroup);
     addMesh(new THREE.BoxGeometry(0.38, 0.46, 0.24), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65 }), 0, 0.23, 0, kitGroup);
     const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.25 });
     addMesh(new THREE.BoxGeometry(0.16, 0.045, 0.02), whiteMat, 0, 0.26, -0.125, kitGroup, false);
@@ -666,13 +1059,27 @@
     const alarmLed = addMesh(new THREE.SphereGeometry(0.028, 12, 12), new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff0000, emissiveIntensity: 0.4 }), 0, 0.06, -0.04, alarmGroup, false);
 
     // Fire Extinguisher (SE corner)
-    const extGroup = new THREE.Group(); extGroup.position.set(2.1, 0, 1.95); scene.add(extGroup);
+    const extGroup = new THREE.Group(); extGroup.position.copy(locationOf('ext')); scene.add(extGroup);
+    const extFallback = new THREE.Group(); extGroup.add(extFallback);
     const extRed = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.35, roughness: 0.25 });
     const extBlack = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4 });
-    addMesh(new THREE.CylinderGeometry(0.1, 0.1, 0.54, 20), extRed, 0, 0.27, 0, extGroup);
-    addMesh(new THREE.SphereGeometry(0.1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), extRed, 0, 0.54, 0, extGroup);
-    addMesh(new THREE.CylinderGeometry(0.025, 0.025, 0.09, 12), extBlack, 0, 0.63, 0, extGroup);
-    addMesh(new THREE.BoxGeometry(0.15, 0.03, 0.032), extBlack, -0.06, 0.65, 0, extGroup);
+    addMesh(new THREE.CylinderGeometry(0.1, 0.1, 0.54, 20), extRed, 0, 0.27, 0, extFallback);
+    addMesh(new THREE.SphereGeometry(0.1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), extRed, 0, 0.54, 0, extFallback);
+    addMesh(new THREE.CylinderGeometry(0.025, 0.025, 0.09, 12), extBlack, 0, 0.63, 0, extFallback);
+    addMesh(new THREE.BoxGeometry(0.15, 0.03, 0.032), extBlack, -0.06, 0.65, 0, extFallback);
+
+    // Async upgrade of apartment furniture & props with CC0 GLB 3D PBR models
+    upgradeSceneWithGLB({
+      sofaGroup, sofaFallback,
+      deskGroup, deskFallback,
+      shelfGroup, shelfFallback,
+      plantGroup, plantFallback,
+      extGroup, extFallback,
+      coffeeGroup, coffeeFallback,
+      diningChairs,
+      vaseGroup, vaseFallback,
+      pendantGroup: pendant, pendantFallback,
+    });
 
     // Exit Door (Swings outward into the hallway!)
     const doorPivot = new THREE.Group(); doorPivot.position.set(-DOOR_W / 2, 0, HALF_D); scene.add(doorPivot);
@@ -682,26 +1089,53 @@
     const exitSignTex = makeSignTexture('ÇIKIŞ / EXIT', '#15803d', '#ffffff', 32);
     addMesh(new THREE.BoxGeometry(0.62, 0.2, 0.04), new THREE.MeshStandardMaterial({ map: exitSignTex, emissive: 0x16a34a, emissiveIntensity: 0.65 }), 0, DOOR_H + 0.3, HALF_D - 0.09, scene, false);
 
+    // Branching Fire Crisis Visuals: Hot-Door thermal seam glow & 3D Wet Towel door-gap seal
+    const hotDoorGlowMat = new THREE.MeshBasicMaterial({ color: 0xff3b1f, transparent: true, opacity: 0.0 });
+    const hotDoorSeam = addMesh(new THREE.BoxGeometry(DOOR_W, 0.05, 0.04), hotDoorGlowMat, 0, 0.03, HALF_D - 0.07, scene, false);
+    const hotDoorLight = new THREE.PointLight(0xff3300, 0, 3.2);
+    hotDoorLight.position.set(0, 1.0, HALF_D - 0.25);
+    scene.add(hotDoorLight);
+    const wetTowelMesh = addMesh(
+      new RoundedBoxGeometry(DOOR_W - 0.06, 0.085, 0.14, 3, 0.032),
+      new THREE.MeshStandardMaterial({ color: 0x3b6e8c, roughness: 0.92 }),
+      0, 0.045, HALF_D - 0.11, scene, true
+    );
+    wetTowelMesh.visible = false;
+
     // --- Fire & Smoke Particle Systems ---
-    const fireGroup = new THREE.Group(); fireGroup.position.set(1.95, 0, -1.55); scene.add(fireGroup);
+    const fireGroup = new THREE.Group(); fireGroup.position.copy(locationOf('fire')); scene.add(fireGroup);
     addMesh(new THREE.CylinderGeometry(0.2, 0.15, 0.34, 16), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.7 }), 0, 0.17, 0, fireGroup);
-    const fireLight = new THREE.PointLight(0xff6a00, 4.5, 9); fireLight.position.set(0, 0.7, 0); fireGroup.add(fireLight);
+    // Keep the light count stable so changing scenarios reuses the same shaders.
+    const fireLight = new THREE.PointLight(0xff6a00, 0, 9);
+    fireLight.position.copy(fireGroup.position);
+    fireLight.position.y += 0.7;
+    scene.add(fireLight);
 
     const flameParticles = [];
-    for (let i = 0; i < 30; i++) {
-      const m = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.09 + Math.random() * 0.08, 0),
-        new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xfef08a : (i % 2 === 0 ? 0xf97316 : 0xef4444), transparent: true, opacity: 0.88 })
-      );
+    const flameMap = particleTexture(true);
+    const flameMaterial = new THREE.SpriteMaterial({
+      map: flameMap, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.65
+    });
+    for (let i = 0; i < 24; i++) {
+      const m = new THREE.Sprite(flameMaterial);
       m.userData = { phase: Math.random() * Math.PI * 2, speed: 1.2 + Math.random() * 1.5, ox: (Math.random() - 0.5) * 0.28, oz: (Math.random() - 0.5) * 0.28 };
       fireGroup.add(m); flameParticles.push(m);
     }
 
     const smokeGroup = new THREE.Group(); scene.add(smokeGroup);
     const smokePuffs = [];
-    const smokeMat = new THREE.MeshStandardMaterial({ color: 0x262d3a, transparent: true, opacity: 0.36, roughness: 1.0, depthWrite: false });
-    for (let i = 0; i < 36; i++) {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.45 + Math.random() * 0.32, 10, 10), smokeMat);
+    const smokeMat = new THREE.SpriteMaterial({
+      map: particleTexture(false), transparent: true, opacity: 0.58, depthWrite: false
+    });
+    const plume = [];
+    for (let i = 0; i < 12; i++) {
+      const wisp = new THREE.Sprite(smokeMat);
+      fireGroup.add(wisp);
+      plume.push(wisp);
+    }
+    for (let i = 0; i < 32; i++) {
+      const puff = new THREE.Sprite(smokeMat);
+      puff.scale.setScalar(1.8 + Math.random() * 0.9);
       puff.position.set((Math.random() - 0.5) * 4.8, 2.2 + Math.random() * 0.7, (Math.random() - 0.5) * 4.2);
       puff.userData = { vx: (Math.random() - 0.5) * 0.2, vz: (Math.random() - 0.5) * 0.2 };
       smokeGroup.add(puff); smokePuffs.push(puff);
@@ -714,22 +1148,34 @@
     highlightRing.rotation.x = -Math.PI / 2; highlightRing.position.y = 0.025; highlightRing.visible = false;
     scene.add(highlightRing);
 
+    // S10 Runtime Hint Agent — L1 Spatial Glow Beacon Ring (subtle non-intrusive guidance)
+    const spatialBeaconRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.36, 0.48, 36),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+    );
+    spatialBeaconRing.rotation.x = -Math.PI / 2; spatialBeaconRing.position.y = 0.03; spatialBeaconRing.visible = false;
+    scene.add(spatialBeaconRing);
+    const BEACON_POSITIONS = {
+      desk: locationOf('desk'),
+      breaker: new THREE.Vector3(HALF_W - 0.35, 0, 1.05),
+      kit: locationOf('kit'),
+      alarm: new THREE.Vector3(1.1, 0, HALF_D - 0.3),
+      ext: locationOf('ext'),
+      door: new THREE.Vector3(0, 0, HALF_D - 0.32),
+      window: new THREE.Vector3(layout.window.center, 0, -HALF_D + 0.55),
+    };
+
     // === 6. SOLID COLLISION SYSTEM (AABB + Stairwell Bounds) ===
     const PLAYER_RADIUS = 0.26;
     const STATIC_COLLIDERS = [
-      { id: 'desk', minX: -2.72, maxX: -1.18, minZ: -2.16, maxZ: -1.34 },
-      { id: 'sofa', minX: -2.84, maxX: -1.96, minZ: -0.49, maxZ: 1.39 },
-      { id: 'lamp', minX: -2.68, maxX: -2.32, minZ: 1.37, maxZ: 1.73 },
-      { id: 'shelf', minX: 2.52, maxX: 2.95, minZ: -0.99, maxZ: 0.09 },
-      { id: 'plant', minX: 2.20, maxX: 2.70, minZ: -2.30, maxZ: -1.80 },
-      { id: 'kit', minX: -1.55, maxX: -1.15, minZ: 1.92, maxZ: 2.18 },
-      { id: 'ext', minX: 1.96, maxX: 2.24, minZ: 1.81, maxZ: 2.09 },
+      ...layout.furniture.map(({id,x,z,width,depth}) => ({
+        id, minX:x-width/2, maxX:x+width/2, minZ:z-depth/2, maxZ:z+depth/2
+      })),
+      { id:'hall_right', minX:STAIR_MAX_X, maxX:HALF_W+0.2, minZ:HALL_END_Z-0.08, maxZ:LANDING_END_Z+0.2 },
       // South Wall left & right of doorway
       { id: 'wall_s_l', minX: -HALF_W - 0.2, maxX: -DOOR_W / 2, minZ: HALF_D - 0.08, maxZ: HALF_D + 0.08 },
       { id: 'wall_s_r', minX: DOOR_W / 2, maxX: HALF_W + 0.2, minZ: HALF_D - 0.08, maxZ: HALF_D + 0.08 },
-      // Hallway back wall (left of stairwell opening x: -3.0..+1.1)
       { id: 'hall_back', minX: -HALF_W - 0.2, maxX: STAIR_MIN_X, minZ: HALL_END_Z - 0.08, maxZ: HALL_END_Z + 0.12 },
-      // Stairwell left wall (x = 1.1, z: 5.4..10.6)
       { id: 'stair_l', minX: STAIR_MIN_X - 0.14, maxX: STAIR_MIN_X, minZ: STAIR_START_Z, maxZ: LANDING_END_Z + 0.2 }
     ];
 
@@ -741,12 +1187,9 @@
       if (!state.doorOpened) {
         boxes.push({ id: 'closed_door', minX: -DOOR_W / 2, maxX: DOOR_W / 2, minZ: HALF_D - 0.08, maxZ: HALF_D + 0.08 });
       }
-      if (state.scenario === 'fire') {
-        boxes.push({ id: 'fire_bin', minX: 1.70, maxX: 2.20, minZ: -1.80, maxZ: -1.30 });
-      }
-
       for (let pass = 0; pass < 2; pass++) {
         for (const b of boxes) {
+          if (b.id === 'fire' && state.scenario !== 'fire') continue;
           if (b.id === 'kit' && !kitGroup.visible) continue;
           const cx = Math.max(b.minX, Math.min(rx, b.maxX));
           const cz = Math.max(b.minZ, Math.min(rz, b.maxZ));
@@ -781,12 +1224,14 @@
     }
 
     const interactables = [
-      { id: 'DROP_COVER_HOLD', name: 'Sağlam Masa (Çök-Kapan-Tutun)', zone: 'desk_safe_zone', pos: new THREE.Vector3(-1.95, 0, -1.75), scenarios: ['earthquake'] },
+      { id: 'DROP_COVER_HOLD', name: 'Sağlam Masa (Çök-Kapan-Tutun)', zone: 'desk_safe_zone', pos: locationOf('desk'), scenarios: ['earthquake'] },
       { id: 'CHECK_HAZARDS', name: 'Sigorta Kutusu (Tehlike Kontrol)', zone: 'east_wall', pos: new THREE.Vector3(HALF_W - 0.25, 0, 1.05), scenarios: ['earthquake'] },
-      { id: 'GRAB_EMERGENCY_BAG', name: 'AFAD Afet Çantası', zone: 'door_side', pos: new THREE.Vector3(-1.35, 0, 2.05), scenarios: ['earthquake'] },
+      { id: 'GRAB_EMERGENCY_BAG', name: 'AFAD Afet Çantası', zone: 'door_side', pos: locationOf('kit'), scenarios: ['earthquake'] },
       { id: 'TRIGGER_FIRE_ALARM', name: 'Yangın Alarm Butonu', zone: 'door_side', pos: new THREE.Vector3(1.1, 0, HALF_D - 0.22), scenarios: ['fire'] },
-      { id: 'USE_EXTINGUISHER', name: 'Yangın Söndürücü (PASS)', zone: 'fire_corner', pos: new THREE.Vector3(2.1, 0, 1.95), scenarios: ['fire'] },
+      { id: 'USE_EXTINGUISHER', name: 'Yangın Söndürücü (PASS)', zone: 'fire_corner', pos: locationOf('ext'), scenarios: ['fire'] },
       { id: 'CHECK_DOOR_TEMP', name: 'Çıkış Kapısı Sıcaklık Kontrol', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.22), scenarios: ['fire'] },
+      { id: 'SEAL_DOOR_GAP', name: 'Kapı Altını Islak Havluyla Kapat (Oda İzolasyonu)', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.22), scenarios: ['fire'] },
+      { id: 'SIGNAL_AT_WINDOW', name: 'Pencereden 112 / İtfaiyeye Sinyal Ver', zone: 'window_rescue', pos: new THREE.Vector3(layout.window.center, 0, -HALF_D + 0.55), scenarios: ['fire'] },
       { id: 'OPEN_EXIT_DOOR', name: 'Çıkış Kapısını Aç (Koridora Çık)', zone: 'exit_door', pos: new THREE.Vector3(0, 0, HALF_D - 0.22), scenarios: ['earthquake', 'fire'] },
       { id: 'USE_ELEVATOR', name: 'Asansör Çağır (TEHLİKELİ!)', zone: 'hallway_elevator', pos: new THREE.Vector3(-1.65, 0, HALL_END_Z - 0.25), scenarios: ['earthquake', 'fire'] }
     ];
@@ -809,37 +1254,78 @@
       ]
     };
 
+    const player = document.getElementById('player');
+    player.value = localStorage.getItem('lunaPlayer') || 'vscode_demo_user';
+    if (!player.value) player.selectedIndex = 0;
+    let hintDelay = 6;
     const state = {
       scenario: 'earthquake', sessionId: '', startMs: 0,
       shakingActive: true, shakingStoppedLogged: false, windowClearedLogged: false,
       crouchSmokeLogged: false, alarmTriggered: false, fireExtinguished: false,
       doorChecked: false, doorOpened: false, doorOpenAngle: 0, completed: false,
+      blackoutActive: false, walkPhase: 0, posture: 'stand', sprinting: false, stamina: 1.0,
       x: 0.45, z: -0.9, yaw: 0.15, pitch: -0.04, curCamY: 1.65,
-      crouching: false, keys: new Set(), events: [], poseSamples: [], lastPoseAt: 0, nearby: null, ragChunks: []
+      crouching: false, keys: new Set(), events: [], poseSamples: [], lastPoseAt: 0, nearby: null
     };
+    const variationSelect = document.getElementById('variationSelect');
+    let activeVariation = null;
 
-    function tSec() { return Number(((performance.now() - state.startMs) / 1000).toFixed(2)); }
+    function syncVariationMenu(sc, selectedValue = 'random') {
+      variationSelect.innerHTML = '<option value="random">🎲 Rastgele Varyasyon</option>';
+      for (const v of SCENARIO_VARIATIONS[sc] || []) {
+        const opt = document.createElement('option');
+        opt.value = v.id;
+        opt.textContent = v.label;
+        variationSelect.appendChild(opt);
+      }
+      variationSelect.value = selectedValue;
+    }
+
+    function setPosture(next) {
+      state.posture = next;
+      state.crouching = next !== 'stand';
+      if (state.crouching) state.sprinting = false;
+      document.getElementById('btnCrouch')?.classList.toggle('active', next === 'crouch');
+      document.getElementById('btnCrawl')?.classList.toggle('active', next === 'crawl');
+    }
+
+    const summary = document.getElementById('summary');
+    const hint = document.getElementById('hint');
+    let pausedAt = null;
+    let lastProgress = 0;
+    let hintRequested = false;
+    let lastHud = 0;
+    let scoreVersion = 0;
+    function tSec() {
+      return Number((((pausedAt ?? performance.now()) - state.startMs) / 1000).toFixed(2));
+    }
 
     function buildSessionPayload() {
       return {
-        schema_version: '1.0.0', session_id: state.sessionId, user_id: 'vscode_demo_user',
-        scenario: state.scenario, control_mode: 'wasd_walk',
+        schema_version: '1.0.0', session_id: state.sessionId, user_id: player.value,
+        scenario: state.scenario, control_mode: state.controlMode,
         room_size_m: { width: ROOM_W, depth: ROOM_D, height: WALL_H },
-        started_at_utc: new Date(Date.now() - (performance.now() - state.startMs)).toISOString(),
-        duration_sec: tSec(), events: state.events, pose_samples: state.poseSamples
+        started_at_utc: state.startedAt,
+        duration_sec: tSec(), events: state.events, pose_samples: state.poseSamples,
+        real_case: state.realCase || null,
       };
     }
 
     async function refreshScore() {
+      const version = ++scoreVersion;
       try {
-        const res = await fetch('/api/score', {
+        const res = await fetch('/api/live', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(buildSessionPayload())
+          body: JSON.stringify({session_id: state.sessionId, scenario: state.scenario, events: state.events})
         });
         const report = await res.json();
+        if (version !== scoreVersion) return;
+        if (!res.ok) throw new Error(report.error);
+        document.getElementById('apiStatus').textContent = 'Python API Bağlı';
+        document.getElementById('apiStatus').className = 'badge ok';
         document.getElementById('scoreVal').textContent = report.final_score;
         document.getElementById('penaltyVal').textContent = report.total_penalty;
-                const gate = document.getElementById('criticalGate');
+        const gate = document.getElementById('criticalGate');
         const count = report.penalized_error_count;
         const limit = report.critical_error_limit;
 
@@ -855,6 +1341,7 @@
           : 'badge err';
         renderChecklist(new Set(report.completed_actions || []));
       } catch (e) {
+        if (version !== scoreVersion) return;
         document.getElementById('apiStatus').textContent = 'API Hatası';
         document.getElementById('apiStatus').className = 'badge err';
       }
@@ -864,12 +1351,18 @@
       if (!isError && state.events.some(e => e.action_id === actionId && !e.is_error)) return;
       const ev = { t_sec: tSec(), action_id: actionId, zone, is_error: isError, target_object: target, details };
       state.events.push(ev);
+      if (!isError) lastProgress = ev.t_sec;
+      hintRequested = isError;
       if (actionId !== 'SIM_START') playBeep(isError ? 190 : 780, isError ? 0.3 : 0.12, isError ? 'sawtooth' : 'triangle', 0.08);
       const log = document.getElementById('eventLog');
       const div = document.createElement('div');
       div.className = 'ev-item' + (isError ? ' err' : '');
-      div.textContent = `[${ev.t_sec.toFixed(1)}s] ${actionId} — ${details}`;
+      div.textContent = `${ev.t_sec.toFixed(1)} sn · ${details}`;
+      div.title = actionId;
       log.prepend(div);
+      if (isError) voice?.announce(details.replace(/^KRİTİK HATA \(-25\):\s*/i, 'Dikkat! '), { urgent: true });
+      else if (actionId === 'SHAKING_STOPPED') voice?.announce('Sarsıntı durdu. Sigorta kontrolünü yapıp çantanı al ve merdivenlerden tahliye ol.');
+      else if (actionId === 'EVACUATE_EXIT') voice?.announce('Tebrikler! Tahliye merdivenlerinden güvenli çıkışa ulaştın.');
       refreshScore();
     }
 
@@ -879,29 +1372,127 @@
         const li = document.createElement('li');
         const done = doneSet.has(id);
         li.className = done ? 'done' : '';
-        li.innerHTML = `<span>${done ? '✓' : '○'} ${label}</span><span style="opacity:.6;font-size:10.5px">${id}</span>`;
+        li.textContent = (done ? '✓  ' : '○  ') + label;
+        li.title = id;
         ul.appendChild(li);
       }
     }
 
-    function renderRag() {
-      const boxEl = document.getElementById('ragBox'); boxEl.innerHTML = '';
-      state.ragChunks.filter(c => c.scenario === state.scenario).forEach(c => {
-        const d = document.createElement('div'); d.className = 'rag-item';
-        d.innerHTML = `<strong>${c.section}</strong>${c.text}`;
-        boxEl.appendChild(d);
-      });
+    const sources = new Map();
+    async function renderRag() {
+      const scenario = state.scenario;
+      const box = document.getElementById('ragBox');
+      box.textContent = 'Kaynaklar yükleniyor…';
+      try {
+        if (!sources.has(scenario)) {
+          const response = await fetch('/api/references?scenario=' + scenario);
+          if (!response.ok) throw new Error();
+          sources.set(scenario, (await response.json()).chunks);
+        }
+        if (state.scenario !== scenario) return;
+        box.replaceChildren();
+        for (const item of sources.get(scenario)) {
+          const row = document.createElement('details');
+          row.className = 'rag-item';
+          const title = document.createElement('summary');
+          title.textContent = item.source_pdf.replaceAll('_', ' ') + ' · s. ' + item.page_start;
+          row.append(title, item.text);
+          box.append(row);
+        }
+        if (!box.childElementCount) box.textContent = 'Kaynak bulunamadı.';
+      } catch {
+        if (state.scenario === scenario) box.textContent = 'Kaynaklara erişilemedi.';
+      }
     }
 
-    function startScenario(sc) {
+    let cachedMasteryBySkill = {};
+    let directorLastTick = 0;
+    let directorBusy = false;
+    let directorInjects = new Set();
+    let directorAftershockUntil = 0;
+    let directorCognitiveState = 'CALM_PROGRESSING';
+    let directorSmokeBoost = 0;
+    let directorGrowthBoost = 0;
+    let lastDirectorHintAt = -20;
+    let activeBeaconTarget = null;
+
+    function startScenario(sc, requestedVariationId = null, customVariation = null, realCase = null) {
+      pausedAt = null;
+      const prevScenario = state.scenario;
+      const keepSelection = requestedVariationId ?? (prevScenario === sc ? variationSelect.value : 'random');
+      syncVariationMenu(sc, customVariation ? 'random' : keepSelection);
+      activeVariation = customVariation || pickVariation(sc, keepSelection);
+      state.realCase = realCase || null;
+      directorLastTick = 0;
+      directorBusy = false;
+      directorInjects = new Set();
+      directorAftershockUntil = 0;
+      directorCognitiveState = 'CALM_PROGRESSING';
+      directorSmokeBoost = 0;
+      directorGrowthBoost = 0;
+      lastDirectorHintAt = -20;
+      activeBeaconTarget = null;
+      spatialBeaconRing.visible = false;
+      const briefEl = document.getElementById('realCaseBrief');
+      if (briefEl) {
+        if (realCase) {
+          briefEl.hidden = false;
+          briefEl.textContent = `Gerçek Vaka: ${realCase.event_name} (${realCase.event_date}) · ${realCase.narrator} — ${realCase.lessons?.[0] || realCase.title}`;
+        } else {
+          briefEl.hidden = true;
+          briefEl.textContent = '';
+        }
+      }
+      if (sc === 'earthquake' && activeVariation.shakingSeconds) {
+        layout.shakingSeconds = activeVariation.shakingSeconds;
+      }
+      physics.configure(activeVariation);
+
+      state.startedAt = new Date().toISOString();
+      state.keys.clear();
+      state.nearby = null;
+      fireLight.intensity = 0;
+      state.blackoutActive = false;
+      state.walkPhase = 0;
+      state.sprinting = false;
+      state.stamina = 1.0;
+      setPosture('stand');
+      setFlashlight(false);
+      const lightMul = activeVariation.ambientLight ?? 1.0;
+      applyVisualTheme(activeVariation.theme, {
+        scene, renderer, hemiLight, sunLight: moonLight,
+        roomLight1, roomLight2, wallMat, accentWallMat, cityMaterial,
+        setStreetTheme: updateStreet.setTheme,
+      });
+      roomLight1.intensity = 3.0 * lightMul;
+      roomLight2.intensity = 2.1 * lightMul;
+      sofaLampLight.intensity = 2.4;
+      scene.fog.density = 0.018;
+      physics.reset();
+      realism?.reset();
+      sprayTimer = 0;
+      for (const sp of sprayParticles) sp.visible = false;
+      for (const mote of indoorDust) mote.visible = false;
+      alarmLed.material.emissiveIntensity = 0;
+      const banner = document.getElementById('statusBanner');
+      banner.style.display = 'none';
+      document.getElementById('sampleCount').textContent = '0 pose';
       state.scenario = sc; state.sessionId = `${sc}_${Date.now()}`; state.startMs = performance.now();
       state.shakingActive = sc === 'earthquake'; state.shakingStoppedLogged = false;
       state.windowClearedLogged = false; state.crouchSmokeLogged = false;
       state.alarmTriggered = false; state.fireExtinguished = false;
+      state.extinguisherEmptyBypass = false; state.hotDoorDetected = false;
+      state.doorSealed = false; state.aftershockProtectedLogged = false;
+      wetTowelMesh.visible = false; hotDoorGlowMat.opacity = 0; hotDoorLight.intensity = 0;
       state.doorChecked = false; state.doorOpened = false; state.doorOpenAngle = 0;
       doorPivot.rotation.y = 0; state.completed = false;
-      state.x = 0.45; state.z = -0.9; state.yaw = 0.15; state.pitch = -0.04; state.curCamY = 1.65;
-      state.crouching = false; state.events = []; state.poseSamples = []; state.lastPoseAt = 0;
+      const spawn = activeVariation.spawn || layout.spawn[sc];
+      state.x = spawn.x;
+      state.z = spawn.z;
+      state.yaw = spawn.yaw;
+      state.controlMode = renderer.xr.isPresenting ? 'vr_xr' : 'wasd_walk';
+      state.pitch = -0.22; state.curCamY = 1.65;
+      state.events = []; state.poseSamples = []; state.lastPoseAt = 0;
 
       fireGroup.visible = sc === 'fire'; smokeGroup.visible = sc === 'fire';
       kitGroup.visible = true; alarmLight.intensity = 0;
@@ -911,12 +1502,239 @@
       document.getElementById('eventLog').innerHTML = '';
       document.getElementById('saveNote').textContent = '';
 
-      recordEvent('SIM_START', 'center', false, 'Room', `${sc.toUpperCase()} senaryosu başladı`);
+      recordEvent('SIM_START', 'center', false, 'Room', `${sc === 'fire' ? 'Yangın' : 'Deprem'} · ${activeVariation.label}`);
       renderRag();
     }
 
+    const guidance = {
+      MOVE_AWAY_FROM_WINDOW: 'WASD ile pencerenin önünden masaya doğru ilerle.',
+      DROP_COVER_HOLD: 'Ahşap masaya yaklaş ve E tuşuna bas.',
+      SHAKING_STOPPED: 'Geri sayımı izle. Sarsıntı bitince sonraki adım açılacak.',
+      CHECK_HAZARDS: 'Kitaplığın yanındaki kontrol kutusuna yaklaş ve E tuşuna bas.',
+      GRAB_EMERGENCY_BAG: 'Kapının yanındaki çantaya yaklaş ve E tuşuna bas.',
+      TRIGGER_FIRE_ALARM: 'Kapının yanındaki alarm düğmesine yaklaş ve E tuşuna bas.',
+      CROUCH_BELOW_SMOKE: 'Bu adım için C tuşuyla çömel.',
+      USE_EXTINGUISHER: 'Simülasyonda tüple etkileşmek için yanına yaklaş ve E tuşuna bas.',
+      CHECK_DOOR_TEMP: 'Kapıya yaklaş ve E ile kapı kontrolünü yap.',
+      SEAL_DOOR_GAP: 'Kapı aşırı sıcak! Kapı altını E tuşuyla ıslak havluyla kapat.',
+      SIGNAL_AT_WINDOW: 'Kuzey penceresine yaklaş ve E tuşuyla 112/itfaiyeye sinyal ver.',
+      EVACUATE_EXIT: 'Kapıyı E ile aç ve koridordaki merdivenlerden aşağı in.'
+    };
+
+    function updateHint(elapsed) {
+      const done = new Set(state.events.filter(e => !e.is_error).map(e => e.action_id));
+      const next = EXPECTED_STEPS[state.scenario].find(([id]) => !done.has(id) &&
+        !(state.scenario === 'earthquake' && !state.shakingActive &&
+          ['MOVE_AWAY_FROM_WINDOW','DROP_COVER_HOLD'].includes(id)));
+      let message = 'Tahliye tamamlandı. R ile raporu açabilirsin.';
+      if (!state.completed && state.hotDoorDetected && !state.doorSealed) {
+        message = guidance.SEAL_DOOR_GAP;
+      } else if (!state.completed && state.hotDoorDetected && state.doorSealed) {
+        message = guidance.SIGNAL_AT_WINDOW;
+      } else if (!state.completed && state.doorOpened) {
+        message = 'Koridordan merdivenlere gir. Yeşil alana kadar ilerle.';
+      } else if (!state.completed && next) {
+        const expand = !renderer.xr.isPresenting && (hintRequested || elapsed - lastProgress >= hintDelay);
+        message = expand ? guidance[next[0]] : next[1];
+      }
+      if (hint.textContent !== message) hint.textContent = message;
+    }
+
+    function requestHint() {
+      hintRequested = true;
+      updateHint(tSec());
+    }
+    document.getElementById('btnHint').onclick = requestHint;
+
+    function recommendation(plan) {
+      const name = plan.next_scenario === 'fire' ? 'Yangın' : 'Deprem';
+      if (plan.focus) {
+        const label = new Map(EXPECTED_STEPS[plan.next_scenario]).get(plan.focus.action);
+        return name + ' · ' + label + ' becerisini tekrar çalış.';
+      }
+      return name + ' · ' + (plan.attempts[plan.next_scenario] ? 'Bir tekrar daha yap.' : 'İlk denemeni tamamla.');
+    }
+
+    function displayPlan(plan) {
+      const profiles = {guided: 'Destekli', standard: 'Standart', independent: 'Bağımsız'};
+      hintDelay = plan.hint_delay;
+      const stats = document.getElementById('profileStats');
+      stats.textContent = `${plan.completed} tahliye · ${profiles[plan.profile]} · ${hintDelay} sn sonra ipucu`;
+      if (plan.completed) {
+        stats.textContent += ` · Elo puanı: Deprem ${plan.ratings.earthquake}, Yangın ${plan.ratings.fire}`;
+      }
+      document.getElementById('planText').textContent = recommendation(plan);
+      const next = document.getElementById('nextPractice');
+      next.hidden = false;
+      next.onclick = () => startScenario(plan.next_scenario);
+    }
+
+    player.onchange = () => {
+      localStorage.setItem('lunaPlayer', player.value);
+      hintDelay = 6;
+      document.getElementById('nextPractice').hidden = true;
+      for (const id of ['masteryBars','profileStats','planText']) document.getElementById(id).replaceChildren();
+      startScenario(state.scenario);
+      loadBackendData();
+      player.blur();
+    };
+
+    let lastDebriefSpeech = '';
+    function describeReport(report) {
+      const metrics = report.metrics;
+      const labels = new Map(EXPECTED_STEPS[report.scenario]);
+      const body = document.getElementById('summaryBody');
+      body.replaceChildren();
+      function section(label, value) {
+        const heading = document.createElement('h3');
+        heading.textContent = label;
+        const text = document.createElement('p');
+        text.textContent = value;
+        body.append(heading, text);
+      }
+      document.getElementById('summaryScore').textContent = report.final_score + ' / 100';
+
+      // S11 Debrief Agent + S13 Guardian Verification Block
+      const debrief = report.debrief;
+      lastDebriefSpeech = '';
+      if (debrief) {
+        const g = debrief.guardian || {};
+        const pill = document.createElement('div');
+        pill.className = 'guardian-pill' + (g.passed === false ? ' warn' : '');
+        const citeCount = g.grounded_citation_count || 0;
+        pill.textContent = g.passed === false
+          ? `S13 Guardian Düzeltildi · ${citeCount} AFAD kaynağı`
+          : `✓ S13 Guardian Doğrulandı · ${citeCount} AFAD kaynağı`;
+        body.append(pill);
+
+        section('Kişiselleştirilmiş AFAD değerlendirmesi (S11)', debrief.summary_text);
+        lastDebriefSpeech = debrief.summary_text;
+
+        if (debrief.behavioral_profile) {
+          section('Davranışsal & bilişsel analiz (AI Yönetmen)', debrief.behavioral_profile.summary_tr);
+        }
+
+        for (const item of debrief.coaching_items || []) {
+          const card = document.createElement('div');
+          card.className = 'debrief-card';
+          const title = document.createElement('strong');
+          title.textContent = `${item.category} · ${item.title}`;
+          const adv = document.createElement('p');
+          adv.textContent = item.advice;
+          card.append(title, adv);
+          if (item.citation) {
+            const cite = document.createElement('div');
+            cite.className = 'debrief-cite';
+            cite.textContent = `AFAD Kaynak: ${item.citation.source_pdf.replaceAll('_', ' ')} · s. ${item.citation.page_start}`;
+            card.append(cite);
+          }
+          body.append(card);
+        }
+
+        if (debrief.reflective_question) {
+          const rHead = document.createElement('h3');
+          rHead.textContent = 'Yansıtıcı koçluk sorusu (ReVeRse)';
+          const rBox = document.createElement('div');
+          rBox.className = 'reflect-box';
+          rBox.textContent = debrief.reflective_question;
+          body.append(rHead, rBox);
+          lastDebriefSpeech += ' ' + debrief.reflective_question;
+        }
+
+        if (debrief.real_life_parallel) {
+          const rp = debrief.real_life_parallel;
+          const pHead = document.createElement('h3');
+          pHead.textContent = 'Gerçek Hayattan Karşılık (Doğrulanmış Vaka)';
+          const pBox = document.createElement('div');
+          pBox.className = 'real-parallel-box';
+          const strong = document.createElement('strong');
+          strong.textContent = `${rp.event_name} (${rp.event_date}) · ${rp.narrator}`;
+          const ex = document.createElement('p');
+          ex.textContent = rp.excerpt;
+          const src = document.createElement('div');
+          src.className = 'debrief-cite';
+          src.textContent = `Kaynak: ${rp.publisher || 'Doğrulanmış Tanıklık'}${rp.location ? ' · ' + rp.location : ''}`;
+          pBox.append(strong, ex, src);
+          body.append(pHead, pBox);
+        }
+      }
+
+      const distance = metrics.distance_m === null ? 'Ölçüm bekleniyor' : metrics.distance_m + ' m';
+      const reaction = metrics.first_action_sec === null ? 'Henüz yok' : metrics.first_action_sec + ' sn';
+      section('Oturum analizi', `Süre ${metrics.duration_sec} sn · Yaklaşık yol ${distance} · İlk eylem ${reaction}`);
+      const completed = report.completed_actions.filter(id => id !== 'SHAKING_STOPPED');
+      section('Tamamlanan adımlar', completed.map(id => labels.get(id)).join(' · ') || 'Henüz adım tamamlanmadı.');
+      const missing = report.missing_actions.map(id => labels.get(id));
+      section('Eksik adımlar', missing.join(' · ') || 'Tüm adımlar tamamlandı.');
+      section('Kritik hatalar', `${report.penalized_error_count} / ${report.critical_error_limit} · ${report.critical_error_gate_passed ? 'Barajın altında' : 'Baraj aşıldı'}`);
+      for (const text of new Set(report.critical_errors)) section('Olay', text);
+      const mistakes = [...report.order_violations, ...report.time_penalties];
+      for (const message of mistakes) {
+        const action = message.split(' ')[0];
+        const reason = message.includes('delayed') ? 'Hedef süre aşıldı' : 'Ön koşul tamamlanmadı';
+        section(reason, labels.get(action) || action);
+      }
+      section('Puan hesabı', `Adımlardan ${report.raw_dag_score} puan · Süre ve hata kesintisi ${report.total_penalty} puan`);
+      const priority = mistakes[0]?.split(' ')[0] || report.missing_actions[0];
+      if (priority) section('Tekrar çalış', guidance[priority]);
+      if (report.plan) {
+        section('Sonraki alıştırma', recommendation(report.plan));
+        section('Kayıt', 'Tamamlanan oturum bu bilgisayara kaydedildi.');
+      }
+    }
+
+    let reportVersion = 0;
+    async function showReport() {
+      if (summary.open) return;
+      if (renderer.xr.isPresenting) await renderer.xr.getSession().end();
+      const version = ++reportVersion;
+      pausedAt ??= performance.now();
+      state.keys.clear();
+      document.exitPointerLock?.();
+      setRumble(false);
+      const name = state.scenario === 'fire' ? 'Yangın' : 'Deprem';
+      document.getElementById('summaryTitle').textContent = name + (state.completed ? ' · Oturum sonu' : ' · Ara rapor');
+      document.getElementById('resume').textContent = state.completed ? 'Kapat' : 'Devam et';
+      document.getElementById('summaryScore').textContent = '';
+      const body = document.getElementById('summaryBody');
+      body.textContent = 'Hesaplanıyor…';
+      summary.showModal();
+      try {
+        const user = player.value;
+        const response = await fetch(state.completed ? '/api/complete' : '/api/summary', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(buildSessionPayload())
+        });
+        if (!response.ok) throw new Error();
+        const report = await response.json();
+        if (version === reportVersion) describeReport(report);
+        if (report.plan && user === player.value) loadBackendData();
+      } catch {
+        if (version === reportVersion) body.textContent = 'Rapor alınamadı. Sunucuyu kontrol edip R ile yeniden dene.';
+      }
+    }
+    document.getElementById('btnReport').onclick = showReport;
+    document.getElementById('resume').onclick = () => summary.close();
+    document.getElementById('speakReport').onclick = () => {
+      if (lastDebriefSpeech) voice.announce(lastDebriefSpeech, { urgent: true });
+    };
+    document.getElementById('printReport').onclick = () => window.print();
+    document.getElementById('restart').onclick = () => summary.close('restart');
+    summary.onclose = () => {
+      reportVersion++;
+      prevTime = performance.now();
+      const restart = summary.returnValue === 'restart';
+      summary.returnValue = '';
+      if (restart) startScenario(state.scenario);
+      else if (!state.completed) {
+        state.startMs += prevTime - pausedAt;
+        pausedAt = null;
+      }
+    };
+
     function interactNearby() {
       if (!state.nearby || state.completed) return;
+      arms.triggerInteract();
       const item = state.nearby;
       if (item.id === 'USE_ELEVATOR') {
         recordEvent('USE_ELEVATOR', item.zone, true, 'Elevator', 'KRİTİK HATA (-25): Afette asansör kullanılmaz! Tahliye merdivenini kullanın.');
@@ -928,13 +1746,62 @@
         return;
       }
       if (item.id === 'USE_EXTINGUISHER') {
+        if (activeVariation?.crisisTwists?.emptyExtinguisher && !state.extinguisherEmptyBypass) {
+          state.extinguisherEmptyBypass = true;
+          playBeep(240, 0.16, 'square', 0.08);
+          recordEvent(
+            'EXTINGUISHER_EMPTY_BYPASS',
+            item.zone,
+            false,
+            item.name,
+            'SÜRPRİZ KRİZ: Yangın tüpü basınçsız/boş çıktı! Müdahaleyi bırakıp hemen tahliyeye geç.'
+          );
+          voice?.announce('Dikkat! Yangın tüpü boş çıktı! Zaman kaybetmeden eşyasız tahliyeye geç ve kapı sıcaklığını kontrol et.', { urgent: true });
+          return;
+        }
         state.fireExtinguished = true; playSpraySound(); fireGroup.visible = false;
+        fireLight.intensity = 0;
+        sprayTimer = 1.35;
+        sprayOrigin.set(state.x, state.curCamY - 0.28, state.z);
         recordEvent('USE_EXTINGUISHER', item.zone, false, item.name, 'PASS yöntemiyle başlangıç yangını söndürüldü');
         return;
       }
       if (item.id === 'CHECK_DOOR_TEMP') {
         state.doorChecked = true;
-        recordEvent('CHECK_DOOR_TEMP', item.zone, false, item.name, 'Kapı yüzeyi sıcaklığı kontrol edildi — güvenli');
+        if (activeVariation?.crisisTwists?.hotDoor) {
+          state.hotDoorDetected = true;
+          hotDoorGlowMat.opacity = 0.85;
+          hotDoorLight.intensity = 2.6;
+          playBeep(175, 0.28, 'sawtooth', 0.09);
+          recordEvent(
+            'CHECK_DOOR_TEMP',
+            item.zone,
+            false,
+            item.name,
+            'KAPI AŞIRI SICAK! Koridorda yoğun duman/alev var — KAPIYI AÇMA, Oda İzolasyonu uygula!'
+          );
+          voice?.announce('Kapı aşırı sıcak! Kapıyı kesinlikle açma. Kapı altını E ile ıslak havluyla kapatıp pencereden yardım sinyali ver.', { urgent: true });
+        } else {
+          recordEvent('CHECK_DOOR_TEMP', item.zone, false, item.name, 'Kapı yüzeyi sıcaklığı kontrol edildi — güvenli');
+        }
+        return;
+      }
+      if (item.id === 'SEAL_DOOR_GAP') {
+        state.doorSealed = true;
+        wetTowelMesh.visible = true;
+        directorSmokeBoost = Math.max(-0.04, directorSmokeBoost - 0.035);
+        playBeep(680, 0.14, 'triangle', 0.08);
+        recordEvent('SEAL_DOOR_GAP', item.zone, false, 'WetTowel', 'Kapı altı ıslak havluyla izole edildi — duman sızması yavaşlatıldı');
+        voice?.announce('Kapı altı ıslak havluyla izole edildi. Şimdi pencereye yaklaşıp E tuşuyla 112 ve itfaiyeye sinyal ver.');
+        return;
+      }
+      if (item.id === 'SIGNAL_AT_WINDOW') {
+        state.completed = true;
+        setFlashlight(true);
+        playBeep(880, 0.22, 'sine', 0.09);
+        recordEvent('SIGNAL_AT_WINDOW', item.zone, false, 'WindowSignal', 'Pencereden 112/itfaiyeye görünür sinyal verildi — AFAD Oda İzolasyonu başarıyla tamamlandı!');
+        voice?.announce('Tebrikler! Sıcak kapıyı açmadan oda izolasyonu yapıp pencereden kurtarma ekiplerine konumunu bildirdin.');
+        showReport();
         return;
       }
       if (item.id === 'OPEN_EXIT_DOOR') {
@@ -942,11 +1809,16 @@
           recordEvent('EVACUATE_EXIT', item.zone, true, item.name, 'KRİTİK HATA (-25): Sarsıntı bitmeden çıkış kapısı açıldı!');
           return;
         }
+        if (state.scenario === 'fire' && state.hotDoorDetected) {
+          directorSmokeBoost += 0.08;
+          recordEvent('HOT_DOOR_OPENED', item.zone, true, item.name, 'KRİTİK HATA (-25): Aşırı sıcak kapı açıldı — koridor dumanı odaya doldu!');
+          return;
+        }
         state.doorOpened = true; state.doorOpenAngle = -1.48;
         playBeep(620, 0.18, 'sine', 0.08);
         return;
       }
-      if (item.id === 'DROP_COVER_HOLD') state.crouching = true;
+      if (item.id === 'DROP_COVER_HOLD') setPosture(state.posture === 'crawl' ? 'crawl' : 'crouch');
       if (item.id === 'GRAB_EMERGENCY_BAG') kitGroup.visible = false;
       recordEvent(item.id, item.zone, false, item.name, `${item.name} tamamlandı`);
     }
@@ -958,44 +1830,124 @@
         state.pitch = Math.max(-1.1, Math.min(1.1, state.pitch - e.movementY * 0.0026));
       }
     });
+    const labDifficulty = document.getElementById('labDifficulty');
+    const labOutput = document.getElementById('labOutput');
+    const btnApplyScenario = document.getElementById('btnApplyScenario');
+    let lastCompiledSpec = null;
+
+    document.getElementById('btnCompileScenario').onclick = async () => {
+      labOutput.textContent = 'S15 derleniyor ve S17 Critic 4 AI oyuncu ile denetliyor…';
+      btnApplyScenario.hidden = true;
+      try {
+        const res = await fetch('/api/scenario/compile', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ scenario: state.scenario, difficulty: labDifficulty.value })
+        });
+        if (!res.ok) throw new Error();
+        const { spec, critic } = await res.json();
+        lastCompiledSpec = spec;
+        const ps = critic.persona_scores;
+        labOutput.textContent =
+          `${critic.approved ? '✓ S17 Onaylı' : '⚠ Gözden Geçir'} (${critic.quality_score}/100) · ` +
+          `${spec.difficulty_label} · Uzman: ${ps.expert}, Acemi: ${ps.cautious_novice}, Aceleci: ${ps.rushed}, Panik: ${ps.panicked}`;
+        btnApplyScenario.hidden = false;
+      } catch {
+        labOutput.textContent = 'Senaryo derlenemedi.';
+      }
+    };
+
+    btnApplyScenario.onclick = () => {
+      if (!lastCompiledSpec) return;
+      if (lastCompiledSpec.shaking_seconds > 0) layout.shakingSeconds = lastCompiledSpec.shaking_seconds;
+      layout.spawn[lastCompiledSpec.scenario] = { ...lastCompiledSpec.spawn };
+      startScenario(lastCompiledSpec.scenario);
+      labOutput.textContent += ' · 3B sahneye uygulandı!';
+    };
+
+    document.getElementById('btnRunBootstrap').onclick = async () => {
+      labOutput.textContent = 'S16 AI ajanları + S18 sentetik kohort çalıştırılıyor…';
+      try {
+        const res = await fetch('/api/scenario/bootstrap', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ difficulty: labDifficulty.value, students_per_persona: 4 })
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const auc = data.bkt_bootstrap_metrics?.roc_auc ?? '--';
+        const passPct = Math.round((data.critical_gate_pass_rate || 0) * 100);
+        labOutput.textContent =
+          `S18 Kohort: ${data.total_students} AI öğrenci / ${data.total_sessions} oturum · ` +
+          `Ort. Puan: ${data.mean_score_overall} · Baraj Geçiş: %${passPct} · BKT AUC: ${auc}`;
+      } catch {
+        labOutput.textContent = 'Sentetik kohort çalıştırılamadı.';
+      }
+    };
+
+    variationSelect.onchange = () => {
+      ensureAudio();
+      startScenario(state.scenario, variationSelect.value);
+      variationSelect.blur();
+    };
+
     window.addEventListener('keydown', e => {
-      const k = e.key.toLowerCase(); state.keys.add(k);
-      if (k === 'c') state.crouching = !state.crouching;
+      if (summary.open || e.target === player || e.target === voice.inputEl || e.target === labDifficulty || e.target === variationSelect || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (state.completed && !['1', '2', 'r', 'v', 'f'].includes(k)) return;
+      state.keys.add(k);
+      if (k === 'h') requestHint();
+      if (k === 'v') voice.toggleListening();
+      if (k === 'f') setFlashlight(!flashlightOn);
+      if (k === 'r') showReport();
+      if (k === 'c') setPosture(state.posture === 'crouch' ? 'stand' : 'crouch');
+      if (k === 'x' || k === 'z') setPosture(state.posture === 'crawl' ? 'stand' : 'crawl');
       if (k === '1') startScenario('earthquake');
       if (k === '2') startScenario('fire');
       if (k === 'e') interactNearby();
     });
     window.addEventListener('keyup', e => state.keys.delete(e.key.toLowerCase()));
+    window.addEventListener('blur', () => state.keys.clear());
 
     document.getElementById('btnEq').onclick = () => { ensureAudio(); startScenario('earthquake'); };
     document.getElementById('btnFire').onclick = () => { ensureAudio(); startScenario('fire'); };
-    document.getElementById('btnCrouch').onclick = () => { state.crouching = !state.crouching; };
+    document.getElementById('btnCrouch').onclick = () => { setPosture(state.posture === 'crouch' ? 'stand' : 'crouch'); };
+    document.getElementById('btnCrawl').onclick = () => { setPosture(state.posture === 'crawl' ? 'stand' : 'crawl'); };
+    document.getElementById('btnFlashlight').onclick = () => { ensureAudio(); setFlashlight(!flashlightOn); };
     document.getElementById('btnAudio').onclick = (e) => {
       audioEnabled = !audioEnabled;
       e.target.textContent = audioEnabled ? 'Ses: Açık' : 'Ses: Kapalı';
       e.target.classList.toggle('muted', !audioEnabled);
-      if (!audioEnabled) setRumble(false);
+      if (!audioEnabled) { setRumble(false); voice.stopSpeaking(); }
     };
     document.getElementById('btnExport').onclick = async () => {
-      const res = await fetch('/api/export', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildSessionPayload())
-      });
-      const out = await res.json();
-      document.getElementById('saveNote').textContent = `Kaydedildi: ${out.saved_to}`;
-            await loadBackendData();
+      const session = buildSessionPayload();
+      const note = document.getElementById('saveNote');
+      try {
+        const res = await fetch('/api/export', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(session)
+        });
+        if (!res.ok) throw new Error();
+        if (state.sessionId === session.session_id) note.textContent = 'JSON kaydedildi';
+      } catch {
+        if (state.sessionId === session.session_id) note.textContent = 'Kayıt başarısız';
+        return;
+      }
+      await loadBackendData();
     };
 
+    let profileVersion = 0;
     async function loadBackendData() {
-      const [mRes, rRes] = await Promise.all([
-        fetch('/api/mastery'),
-        fetch('/api/rag')
-      ]);
-
-      const mData = await mRes.json();
-      const rData = await rRes.json();
-
-      state.ragChunks = rData.chunks || [];
+      const version = ++profileVersion;
+      let mData;
+      try {
+        const response = await fetch('/api/mastery?user_id=' + encodeURIComponent(player.value));
+        if (!response.ok) throw new Error();
+        mData = await response.json();
+      } catch {
+        if (version === profileVersion) document.getElementById('planText').textContent = 'Profil yüklenemedi.';
+        return;
+      }
+      if (version !== profileVersion) return;
 
       const personal = mData.personal_mastery;
       const bars = document.getElementById('masteryBars');
@@ -1004,6 +1956,16 @@
         `Mock AUC: ${mData.test_metrics?.roc_auc ?? '--'}`;
 
       if (personal) {
+        cachedMasteryBySkill = personal.mastery_by_skill || {};
+        if (personal.plan) displayPlan(personal.plan);
+        if (personal.calibration_s5) {
+          const th = personal.calibration_s5.theta_by_scenario || {};
+          const topW = personal.weakness_s7?.top_weakness_skill || '--';
+          const psEl = document.getElementById('profileStats');
+          if (psEl) {
+            psEl.textContent += ` · S5 2PL-IRT θ(Deprem=${th.earthquake ?? 0}, Yangın=${th.fire ?? 0}) · S7 Odak: ${topW}`;
+          }
+        }
         bars.innerHTML = `
           <div class="bar-head">
             <span>Kişisel BKT Tahmini</span>
@@ -1034,7 +1996,6 @@
         }
       }
 
-      renderRag();
     }
 
     // Minimap (Main Room + Hallway + Elevator + Descending Stairs)
@@ -1062,10 +2023,12 @@
       mm.fillStyle = '#60a5fa'; mm.fillRect(mx(WIN_X1), mz(-HALF_D) - 2, mx(WIN_X2) - mx(WIN_X1), 4);
       mm.fillStyle = state.doorOpened ? '#22c55e' : '#f59e0b';
       mm.fillRect(mx(-DOOR_W / 2), mz(HALF_D) - 2, mx(DOOR_W / 2) - mx(-DOOR_W / 2), 4);
-      // Desk & Fire
-      mm.fillStyle = '#92400e'; mm.fillRect(mx(-2.7), mz(-2.14), 30, 14);
-      if (state.scenario === 'fire' && !state.fireExtinguished) {
-        mm.fillStyle = '#f97316'; mm.beginPath(); mm.arc(mx(1.95), mz(-1.55), 5.5, 0, Math.PI * 2); mm.fill();
+      for (const item of layout.furniture) {
+        if (item.id === 'kit' && !kitGroup.visible) continue;
+        if (item.id === 'fire' && (state.scenario !== 'fire' || state.fireExtinguished)) continue;
+        mm.fillStyle = item.id === 'fire' ? '#ff7628' : '#72849c';
+        mm.fillRect(mx(item.x-item.width/2), mz(item.z-item.depth/2),
+          item.width*124/ROOM_W, item.depth*170/totalZ);
       }
       const px = mx(state.x), pz = mz(state.z);
       mm.fillStyle = '#38bdf8'; mm.beginPath(); mm.arc(px, pz, 4.2, 0, Math.PI * 2); mm.fill();
@@ -1074,19 +2037,223 @@
     }
 
     function resize() {
+      if (renderer.xr.isPresenting) return;
+      updateGraphics();
       const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
-      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      composer.setSize(w, h);
+      bloomPass.resolution.set(w, h);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
     }
     window.addEventListener('resize', resize); resize();
 
     let prevTime = performance.now();
-    function animate(now) {
-      requestAnimationFrame(animate);
+    function setBanner(element, message) {
+      if (element.textContent !== message) element.textContent = message;
+    }
+
+    const voice = createVoiceAssistant({
+      getState: () => ({
+        scenario: state.scenario,
+        completed_actions: state.events.filter(e => !e.is_error).map(e => e.action_id),
+        shaking_active: state.shakingActive,
+        door_opened: state.doorOpened,
+        crouching: state.crouching,
+        completed: state.completed,
+        blackout_active: state.blackoutActive,
+        flashlight_on: flashlightOn,
+        aftershock_active: tSec() < directorAftershockUntil,
+        hot_door_detected: state.hotDoorDetected,
+        door_sealed: state.doorSealed,
+        cognitive_state: directorCognitiveState,
+      }),
+      onAction: action => {
+        if (action === 'hint') requestHint();
+        else if (action === 'crouch') setPosture('crouch');
+        else if (action === 'stand') setPosture('stand');
+        else if (action === 'scenario:fire') startScenario('fire');
+        else if (action === 'scenario:earthquake') startScenario('earthquake');
+        else if (action === 'report') showReport();
+      },
+      isAudioEnabled: () => audioEnabled,
+    });
+
+    realism = createRealismEffects({
+      scene, camera, layout, hallEndZ: HALL_END_Z, ensureAudio,
+      roomLight1, roomLight2, sofaLampLight, setFlashlight,
+      onBlackout: () => {
+        playBeep(140, 0.22, 'sawtooth', 0.07);
+        voice?.announce('Elektrikler kesildi! Acil el feneri açıldı, masanın yanında kal ve sarsıntı bitince yeşil çıkışa yönel.');
+      },
+    });
+
+    async function loadRealCasesMenu() {
+      const sel = document.getElementById('realCaseSelect');
+      if (!sel) return;
+      try {
+        const res = await fetch('/api/real-scenarios');
+        if (!res.ok) return;
+        const { scenarios } = await res.json();
+        sel.innerHTML = '<option value="">18 Gerçek Vakadan Seç…</option>';
+        for (const item of scenarios || []) {
+          const opt = document.createElement('option');
+          opt.value = item.scenario_id;
+          const tag = item.scenario === 'fire' ? '🔥' : '🌍';
+          opt.textContent = `${tag} ${item.event_name.slice(0, 26)} · ${item.narrator}`;
+          sel.appendChild(opt);
+        }
+      } catch {}
+    }
+
+    async function launchRealCase(scenarioId) {
+      const reasonEl = document.getElementById('directorReason');
+      if (reasonEl) reasonEl.textContent = 'Gerçek vaka 3B senaryoya derleniyor ve S17 Critic ile denetleniyor…';
+      try {
+        const res = await fetch('/api/scenario/compile-real', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ scenario_id: scenarioId, user_id: player.value }),
+        });
+        if (!res.ok) throw new Error();
+        const { spec, critic } = await res.json();
+        const sel = document.getElementById('realCaseSelect');
+        if (sel && spec.scenario_id) sel.value = spec.scenario_id;
+        startScenario(spec.scenario, 'random', spec.variation_3d, spec.real_case);
+        if (reasonEl) {
+          if (spec.curriculum_s8?.rationale_tr) {
+            reasonEl.textContent = `✓ S17 (${critic.quality_score}/100) · ${spec.curriculum_s8.rationale_tr}`;
+          } else {
+            const recNote = spec.recommended_for_skill ? ` · BKT Hedef: ${spec.recommended_for_skill}` : '';
+            reasonEl.textContent = `✓ S17 Onay (${critic.quality_score}/100)${recNote} · ${spec.real_case.title}`;
+          }
+        }
+        voice?.announce(`Gerçek vaka başlatıldı: ${spec.real_case.event_name}. ${spec.real_case.lessons?.[0] || ''}`);
+      } catch {
+        if (reasonEl) reasonEl.textContent = 'Gerçek vaka derlenemedi.';
+      }
+    }
+
+    document.getElementById('btnPlayRealCase')?.addEventListener('click', () => {
+      const sid = document.getElementById('realCaseSelect')?.value;
+      if (sid) launchRealCase(sid);
+    });
+    document.getElementById('btnAiRecommendCase')?.addEventListener('click', () => launchRealCase('auto'));
+
+    async function pollAIDirector(elapsed) {
+      if (directorBusy || state.completed || pausedAt !== null || elapsed < 2.2) return;
+      directorBusy = true;
+      try {
+        const dWin = Math.hypot(state.x - THREE.MathUtils.clamp(state.x, WIN_X1, WIN_X2), state.z + HALF_D);
+        const dDesk = Math.hypot(state.x - deskGroup.position.x, state.z - deskGroup.position.z);
+        const dElev = Math.hypot(state.x - (-1.65), state.z - (HALL_END_Z - 0.25));
+        const dFire = Math.hypot(state.x - fireGroup.position.x, state.z - fireGroup.position.z);
+        const res = await fetch('/api/director/tick', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            scenario: state.scenario,
+            elapsed_sec: elapsed,
+            shaking_active: state.shakingActive,
+            blackout_active: state.blackoutActive,
+            fire_extinguished: state.fireExtinguished,
+            door_opened: state.doorOpened,
+            hot_door_detected: state.hotDoorDetected,
+            door_sealed: state.doorSealed,
+            posture: state.posture,
+            error_count: state.events.filter(e => e.is_error).length,
+            seconds_since_last_hint: elapsed - lastDirectorHintAt,
+            completed_actions: state.events.filter(e => !e.is_error).map(e => e.action_id),
+            fired_injects: [...directorInjects],
+            recent_poses: state.poseSamples.slice(-18),
+            mastery_by_skill: cachedMasteryBySkill,
+            real_case: state.realCase || null,
+            x: state.x, z: state.z,
+            dist_window: dWin, dist_desk: dDesk, dist_elevator: dElev, dist_fire: dFire,
+          }),
+        });
+        if (!res.ok) return;
+        const dec = await res.json();
+        directorCognitiveState = dec.cognitive_state;
+
+        const badge = document.getElementById('directorStateBadge');
+        if (badge) {
+          badge.textContent = dec.cognitive_label_tr;
+          badge.className = 'badge ' + (
+            dec.cognitive_state === 'HIGH_RISK_EXPOSURE' || dec.cognitive_state === 'PANIC_ERRATIC'
+              ? 'err'
+              : (dec.cognitive_state === 'HESITATING_FREEZE' ? '' : 'ok')
+          );
+        }
+        const pEl = document.getElementById('dirPanic');
+        const prEl = document.getElementById('dirPressure');
+        const hEl = document.getElementById('dirHesit');
+        const perEl = document.getElementById('dirPersona');
+        const hlEl = document.getElementById('dirHintLadder');
+        const rEl = document.getElementById('directorReason');
+        if (pEl) pEl.textContent = `Panik: ${Math.round((dec.panic_index || 0) * 100)}%`;
+        if (prEl) prEl.textContent = `Gerçekçilik: ${Math.round((dec.difficulty_pressure || 0.5) * 100)}%`;
+        if (hEl) hEl.textContent = `Tereddüt: ${(dec.hesitation_sec || 0).toFixed(1)} sn`;
+        if (perEl && dec.persona?.dominant_label_tr) {
+          const domProb = Math.round((dec.persona.posteriors?.[dec.persona.dominant_persona] || 0) * 100);
+          perEl.textContent = `S6: ${dec.persona.dominant_label_tr} (${domProb}%)`;
+        }
+        if (hlEl && dec.runtime_hint) {
+          const dtH = dec.hint_policy?.first_hint_delay_sec ?? 7.0;
+          hlEl.textContent = `S9/S10: L${dec.runtime_hint.level} (Δt=${dtH}s)`;
+        }
+        if (rEl && dec.reason_tr) rEl.textContent = dec.reason_tr;
+
+        // S10 Runtime Hint Ladder execution (L1 spatial glow, L2 concise guidance, L3 safety override)
+        if (dec.runtime_hint && dec.runtime_hint.level >= 1 && dec.runtime_hint.target_object) {
+          activeBeaconTarget = dec.runtime_hint.target_object;
+        } else {
+          activeBeaconTarget = null;
+        }
+        if (dec.runtime_hint && dec.runtime_hint.level === 2 && dec.runtime_hint.prompt_tr && !dec.inject_event) {
+          lastDirectorHintAt = elapsed;
+          voice?.announce(dec.runtime_hint.prompt_tr);
+        }
+
+        const tag = dec.inject_payload?.tag || dec.inject_event;
+        if (dec.inject_event && tag && !directorInjects.has(tag)) {
+          directorInjects.add(tag);
+          const log = document.getElementById('eventLog');
+          const div = document.createElement('div');
+          div.className = 'ev-item';
+          div.style.borderLeftColor = '#f59e0b';
+          div.textContent = `${elapsed.toFixed(1)} sn · [AI] ${dec.reason_tr}`;
+          log?.prepend(div);
+
+          if (dec.inject_event === 'INJECT_BLACKOUT') {
+            realism?.triggerBlackout(state);
+          } else if (dec.inject_event === 'INJECT_AFTERSHOCK') {
+            directorAftershockUntil = elapsed + (dec.inject_payload?.duration_sec || 3.8);
+            playBeep(110, 0.3, 'sawtooth', 0.08);
+          } else if (dec.inject_event === 'INJECT_SMOKE_SURGE') {
+            directorSmokeBoost += dec.inject_payload?.fog_boost || 0.04;
+            directorGrowthBoost += dec.inject_payload?.growth_boost || 0.015;
+          }
+          if (dec.coach_message) {
+            voice?.announce(dec.coach_message, { urgent: dec.inject_payload?.urgency === 'high' });
+          }
+        }
+      } catch {
+        // Non-blocking live telemetry tick
+      } finally {
+        directorBusy = false;
+      }
+    }
+
+    loadRealCasesMenu();
+    const vr = createVR({renderer, scene, camera, state, startScenario, interact:interactNearby, resize});
+    function animate(now, frame) {
+      if (pausedAt !== null) return;
       const dt = Math.min(0.05, (now - prevTime) / 1000);
       prevTime = now;
 
-      if (state.keys.has('arrowleft')) state.yaw += 1.9 * dt;
-      if (state.keys.has('arrowright')) state.yaw -= 1.9 * dt;
+      const inVR = renderer.xr.isPresenting;
+      if (!inVR && state.keys.has('arrowleft')) state.yaw += 1.9 * dt;
+      if (!inVR && state.keys.has('arrowright')) state.yaw -= 1.9 * dt;
 
       let fwd = 0, right = 0;
       if (state.keys.has('w') || state.keys.has('arrowup')) fwd += 1;
@@ -1094,38 +2261,123 @@
       if (state.keys.has('d')) right += 1;
       if (state.keys.has('a')) right -= 1;
 
-      const speed = state.crouching ? 1.2 : 2.55;
+      if (inVR) {
+        const input = vr.read(frame, resolveCollisions);
+        fwd = input.forward;
+        right = input.right;
+      }
+      const moving = fwd !== 0 || right !== 0;
+      const wantsSprint = !inVR && state.posture === 'stand' && state.keys.has('shift') && moving;
+      if (wantsSprint && state.stamina > 0.08) {
+        state.sprinting = true;
+        state.stamina = Math.max(0, state.stamina - dt * 0.24);
+      } else {
+        state.sprinting = false;
+        state.stamina = Math.min(1, state.stamina + dt * 0.18);
+      }
+      let speed = state.posture === 'crawl' ? 0.72 : (state.posture === 'crouch' ? 1.35 : (inVR ? 1.65 : (state.sprinting ? 4.15 : 2.55)));
+      // Running during strong S-wave tremor reduces stability/speed realistically
+      if (state.sprinting && state.scenario === 'earthquake' && state.shakingActive && tSec() >= (activeVariation?.pWaveSec ?? 2.2)) {
+        speed = 2.65;
+      }
       let speedMps = 0;
-      if (fwd !== 0 || right !== 0) {
-        const len = Math.hypot(fwd, right); fwd /= len; right /= len;
+      if (moving) {
+        const len = Math.max(1, Math.hypot(fwd, right)); fwd /= len; right /= len;
         const nx = state.x + (-Math.sin(state.yaw) * fwd + Math.cos(state.yaw) * right) * speed * dt;
         const nz = state.z + (-Math.cos(state.yaw) * fwd - Math.sin(state.yaw) * right) * speed * dt;
         const [rx, rz] = resolveCollisions(nx, nz);
         speedMps = Math.hypot(rx - state.x, rz - state.z) / Math.max(dt, 1e-4);
         state.x = rx; state.z = rz;
+        if (speedMps > 0.3) {
+          const bobRate = state.sprinting ? 13.5 : (state.posture === 'crawl' ? 5.0 : (state.posture === 'crouch' ? 6.8 : 9.5));
+          state.walkPhase += dt * bobRate;
+          playFootstep(state.z >= STAIR_START_Z, state.posture, state.sprinting);
+        }
+      }
+      if (!inVR) {
+        const targetFov = state.sprinting ? 82 : 76;
+        if (Math.abs(camera.fov - targetFov) > 0.05) {
+          camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
+          camera.updateProjectionMatrix();
+        }
       }
 
       // Complete evacuation when walking DOWN the stairs onto the green safe landing!
-      if (state.doorOpened && !state.completed && state.z > STAIR_END_Z - 0.1) {
+      if (state.doorOpened && !state.completed && state.z > STAIR_END_Z && state.x >= STAIR_MIN_X && state.x <= STAIR_MAX_X) {
         state.completed = true;
         recordEvent('EVACUATE_EXIT', 'evacuation_stairs_bottom', false, 'SafeLanding', 'Tahliye merdivenlerinden inilerek güvenli çıkışa ulaşıldı!');
+        showReport();
       }
 
       const elapsed = tSec();
+      const dynamicAftershock = elapsed < directorAftershockUntil;
+      const active = (state.shakingActive && elapsed < layout.shakingSeconds) || dynamicAftershock;
+      updateStreet(elapsed, active);
+      physics.step(dt, elapsed, active);
+      if (elapsed - directorLastTick >= 1.8) {
+        directorLastTick = elapsed;
+        pollAIDirector(elapsed);
+      }
+
+      // Update indoor seismic dust motes
+      const showDust = state.scenario === 'earthquake' && elapsed > 0.6 && elapsed < layout.shakingSeconds + 4.5;
+      for (const mote of indoorDust) {
+        mote.visible = showDust;
+        if (!showDust) continue;
+        const cycle = (mote.userData.phase + elapsed * mote.userData.speed) % 1;
+        const fade = active ? 0.34 : Math.max(0, 0.34 * (1 - (elapsed - layout.shakingSeconds) / 4.5));
+        mote.position.set(
+          mote.userData.x + Math.sin(elapsed * 2.1 + mote.userData.phase * 10) * 0.14,
+          WALL_H - 0.15 - cycle * (WALL_H - 0.45),
+          mote.userData.z + Math.cos(elapsed * 1.7 + mote.userData.phase * 8) * 0.14
+        );
+        mote.material.opacity = fade * Math.sin(cycle * Math.PI);
+      }
+
+      // Update PASS fire extinguisher foam/powder jet
+      if (sprayTimer > 0) {
+        sprayTimer = Math.max(0, sprayTimer - dt);
+        const progress = 1 - sprayTimer / 1.35;
+        for (const sp of sprayParticles) {
+          sp.visible = sprayTimer > 0;
+          const u = (progress * 1.9 + sp.userData.offset) % 1;
+          sp.position.lerpVectors(sprayOrigin, fireGroup.position, u);
+          sp.position.y += 0.32 * (1 - u) + Math.sin(u * Math.PI) * 0.18 + sp.userData.spreadY * u;
+          sp.position.x += sp.userData.spreadX * u;
+          sp.scale.setScalar(0.16 + u * 0.55);
+        }
+      }
+
+      // Real-life disaster realism & sensory engine (window cracks, blackout, stack smoke, creaks)
+      realism.update({ dt, now, elapsed, state, active, speedMps, variation: activeVariation });
+
+      // Dynamic stratified smoke visibility in Fire scenario (clearer when crouching, clearest when crawling!)
+      if (state.scenario === 'fire') {
+        const inRoomSmoke = state.z < HALF_D && !state.fireExtinguished;
+        const standingFog = (activeVariation?.smokeFogStanding ?? 0.095) + directorSmokeBoost;
+        const targetFog = !inRoomSmoke ? 0.018 : (state.posture === 'crawl' ? 0.013 : (state.posture === 'crouch' ? 0.024 : standingFog));
+        scene.fog.density += (targetFog - scene.fog.density) * Math.min(1, dt * 3.0);
+      } else {
+        scene.fog.density += (0.018 - scene.fog.density) * Math.min(1, dt * 3.0);
+      }
+
       const banner = document.getElementById('statusBanner');
       const smokeVig = document.getElementById('smokeVignette');
 
       if (state.scenario === 'earthquake') {
         smokeVig.style.opacity = '0';
-        if (state.shakingActive && elapsed < 12) {
+        if (state.shakingActive && elapsed < layout.shakingSeconds) {
           setRumble(true);
           banner.style.display = 'block'; banner.className = 'status-banner';
-          banner.textContent = `DEPREM SARSINTISI (${(12 - elapsed).toFixed(0)}s) — PENCEREDEN UZAKLAŞ & MASAYA ÇÖMEL!`;
-          monitorGroup.rotation.z = Math.sin(now * 0.045) * 0.08;
-          shelfGroup.rotation.z = Math.sin(now * 0.038) * 0.035;
-          roomLight1.intensity = 2.6 + (Math.random() > 0.9 ? -1.4 : 0);
+          const waveLabel = elapsed < (activeVariation?.pWaveSec ?? 2.2) ? 'İLK SARSINTI (P-DALGASI)' : 'ŞİDDETLİ DEPREM (S-DALGASI)';
+          setBanner(banner, `${waveLabel} (${(layout.shakingSeconds - elapsed).toFixed(0)}s) — PENCEREDEN UZAKLAŞ & MASAYA ÇÖMEL!`);
+          if (!state.blackoutActive) {
+            const flicker = (shakeEnabled && !inVR && Math.sin(now * 0.037) * Math.sin(now * 0.091) > 0.78) ? 0.55 : 1.0;
+            roomLight1.intensity = (2.65 + (shakeEnabled ? Math.sin(now * 0.009) * 0.14 : 0)) * flicker;
+            roomLight2.intensity = 2.1 * (0.85 + 0.15 * flicker);
+          }
 
-          const dWin = Math.hypot(state.x - winCX, state.z - (-HALF_D));
+          const dWin = Math.hypot(state.x - THREE.MathUtils.clamp(state.x, WIN_X1, WIN_X2), state.z + HALF_D);
           if (!state.windowClearedLogged && dWin > 2.2) {
             state.windowClearedLogged = true;
             recordEvent('MOVE_AWAY_FROM_WINDOW', 'safe_inner', false, 'Window', 'Pencere cam riskinden uzaklaşıldı');
@@ -1136,32 +2388,55 @@
           }
         } else if (state.shakingActive) {
           state.shakingActive = false; state.shakingStoppedLogged = true;
-          setRumble(false); monitorGroup.rotation.z = 0; shelfGroup.rotation.z = 0; roomLight1.intensity = 3.0;
+          setRumble(false); roomLight1.intensity = 3.0; roomLight2.intensity = 2.1;
           recordEvent('SHAKING_STOPPED', 'room', false, 'Room', 'Sarsıntı durdu; kontrol sonrası merdivenlerden tahliye olun');
           banner.style.display = 'block'; banner.className = 'status-banner safe';
-          banner.textContent = 'SARSINTI DURDU — SİGORTA/ÇANTA KONTROLÜ YAP & MERDİVENLERDEN TAHLİYE OL!';
+          setBanner(banner, 'SARSINTI DURDU — SİGORTA/ÇANTA KONTROLÜ YAP & MERDİVENLERDEN TAHLİYE OL!');
         } else if (state.completed) {
           banner.style.display = 'block'; banner.className = 'status-banner safe';
-          banner.textContent = 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!';
+          setBanner(banner, 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!');
+        } else if (dynamicAftershock || (activeVariation?.aftershockAt && elapsed >= activeVariation.aftershockAt && elapsed <= activeVariation.aftershockAt + 3.6)) {
+          setRumble(true);
+          banner.style.display = 'block'; banner.className = 'status-banner';
+          setBanner(banner, 'ARTÇI SARSINTI! SABİT KAL, ÇÖMEL & EŞYALARA DİKKAT ET!');
+          if (state.crouching && !state.aftershockProtectedLogged) {
+            state.aftershockProtectedLogged = true;
+            recordEvent('AFTERSHOCK_PROTECTED', 'room', false, 'Posture', 'Artçı sarsıntıda anında Çök-Kapan pozisyonu alındı!');
+          }
+        } else if (state.hotDoorDetected && !state.doorSealed) {
+          banner.className = 'status-banner';
+          setBanner(banner, 'KAPI AŞIRI SICAK! AÇMA — KAPI ALTINI ISLAK HAVLUYLA KAPAT [E]!');
+        } else if (state.hotDoorDetected && state.doorSealed) {
+          banner.className = 'status-banner safe';
+          setBanner(banner, 'KAPI İZOLE EDİLDİ — PENCEREYE GİDİP 112 / İTFAİYEYE SİNYAL VER [E]!');
         } else if (state.doorOpened) {
+          setRumble(false);
           banner.style.display = 'block'; banner.className = 'status-banner safe';
-          banner.textContent = 'ASANSÖR KULLANMA! SAĞDAKİ TAHLİYE MERDİVENİNDEN AŞAĞI İNİN →';
+          setBanner(banner, 'ASANSÖR KULLANMA! SAĞDAKİ TAHLİYE MERDİVENİNDEN AŞAĞI İNİN →');
+        } else {
+          setRumble(false);
         }
       } else {
         setRumble(false); roomLight1.intensity = 2.2;
         banner.style.display = 'block';
         if (state.completed) {
           banner.className = 'status-banner safe';
-          banner.textContent = 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!';
+          setBanner(banner, 'TAHLİYE TAMAMLANDI — MERDİVENLERDEN GÜVENLİ ÇIKIŞA ULAŞTINIZ!');
+        } else if (state.hotDoorDetected && !state.doorSealed) {
+          banner.className = 'status-banner';
+          setBanner(banner, 'KAPI AŞIRI SICAK! AÇMA — KAPI ALTINI ISLAK HAVLUYLA KAPAT [E]!');
+        } else if (state.hotDoorDetected && state.doorSealed) {
+          banner.className = 'status-banner safe';
+          setBanner(banner, 'KAPI İZOLE EDİLDİ — PENCEREYE GİDİP 112 / İTFAİYEYE SİNYAL VER [E]!');
         } else if (state.doorOpened) {
           banner.className = 'status-banner safe';
-          banner.textContent = 'ASANSÖR KULLANMA! SAĞDAKİ TAHLİYE MERDİVENİNDEN AŞAĞI İNİN →';
+          setBanner(banner, 'ASANSÖR KULLANMA! SAĞDAKİ TAHLİYE MERDİVENİNDEN AŞAĞI İNİN →');
         } else if (state.fireExtinguished) {
           banner.className = 'status-banner safe';
-          banner.textContent = 'YANGIN KONTROL ALTINDA — KAPIYI KONTROL EDİP MERDİVENLERE YÖNELİN';
+          setBanner(banner, 'YANGIN KONTROL ALTINDA — KAPIYI KONTROL EDİP MERDİVENLERE YÖNELİN');
         } else {
           banner.className = 'status-banner';
-          banner.textContent = 'YANGIN ALARMI — ALARMA BAS, DUMAN ALTINDA ÇÖMEL, PASS UYGULA!';
+          setBanner(banner, 'YANGIN ALARMI — ALARMA BAS, DUMAN ALTINDA ÇÖMEL, PASS UYGULA!');
         }
 
         const inMainRoom = state.z < HALF_D;
@@ -1172,17 +2447,24 @@
           recordEvent('CROUCH_BELOW_SMOKE', 'center', false, 'Room', 'Duman tabakasının altında çömelerek hareket edildi');
         }
         if (!state.fireExtinguished) {
-          fireLight.intensity = 3.8 + Math.sin(now * 0.025) * 1.3;
+          const growth = 1.0 + Math.min(0.65, elapsed * ((activeVariation?.fireGrowthRate ?? 0.018) + directorGrowthBoost));
+          fireLight.intensity = (3.8 + Math.sin(now * 0.025) * 1.3) * growth;
+          for (let i = 0; i < plume.length; i++) {
+            const rise = (now * 0.00052 + i / plume.length) % 1;
+            const drift = now * 0.002 + rise * 6;
+            plume[i].position.set(Math.sin(drift) * rise * 0.25, 0.86 + rise * 1.96, rise * 0.24);
+            plume[i].scale.setScalar((0.25 + rise * 1.25) * growth);
+          }
           for (const p of flameParticles) {
             const cyc = ((now * 0.001 * p.userData.speed + p.userData.phase) % 1);
-            p.position.set(p.userData.ox * (1 - cyc * 0.5), 0.24 + cyc * 0.78, p.userData.oz * (1 - cyc * 0.5));
-            const s = (1 - cyc) * 1.2 + 0.15; p.scale.set(s, s * 1.45, s);
+            p.position.set(p.userData.ox * (1 - cyc * 0.5) * growth, 0.24 + cyc * 0.78 * growth, p.userData.oz * (1 - cyc * 0.5) * growth);
+            const s = ((1 - cyc) * 1.2 + 0.15) * growth; p.scale.set(s * 0.25, s * 0.60, 1);
           }
         }
         for (const puff of smokePuffs) {
           puff.position.x += puff.userData.vx * dt; puff.position.z += puff.userData.vz * dt;
-          if (Math.abs(puff.position.x) > 2.5) puff.userData.vx *= -1;
-          if (Math.abs(puff.position.z) > 2.2) puff.userData.vz *= -1;
+          if (Math.abs(puff.position.x) > HALF_W - 0.4) puff.userData.vx *= -1;
+          if (Math.abs(puff.position.z) > HALF_D - 0.4) puff.userData.vz *= -1;
         }
         if (state.alarmTriggered) {
           const pulse = Math.sin(now * 0.015) > 0 ? 2.8 : 0.1;
@@ -1192,21 +2474,37 @@
 
       doorPivot.rotation.y += (state.doorOpenAngle - doorPivot.rotation.y) * Math.min(1, dt * 4.5);
 
-      // Smooth crouch + real 3D descending staircase floor height!
+      // Smooth posture (stand / crouch / crawl) + real 3D descending staircase floor height!
       const floorY = getFloorHeightAt(state.x, state.z);
-      const targetCamY = floorY + (state.crouching ? 0.92 : 1.66);
+      const eyeH = state.posture === 'crawl' ? 0.48 : (state.posture === 'crouch' ? 0.94 : 1.66);
+      const targetCamY = floorY + eyeH;
       state.curCamY += (targetCamY - state.curCamY) * Math.min(1, dt * 10);
-      const shakeX = state.shakingActive ? (Math.random() - 0.5) * 0.055 : 0;
-      const shakeY = state.shakingActive ? (Math.random() - 0.5) * 0.055 : 0;
-      camera.position.set(state.x + shakeX, state.curCamY + shakeY, state.z);
-      camera.rotation.order = 'YXZ'; camera.rotation.y = state.yaw; camera.rotation.x = state.pitch;
+      const amplitude = state.shakingActive && shakeEnabled ? 0.009 * Math.min(1, Math.max(0, layout.shakingSeconds - elapsed)) : 0;
+      const shakeX = amplitude * Math.sin(now * 0.023);
+      const shakeY = amplitude * Math.sin(now * 0.031);
+      const bobAmp = state.sprinting ? 0.032 : (state.posture === 'crawl' ? 0.012 : 0.018);
+      const headBob = (!inVR && shakeEnabled && speedMps > 0.3) ? Math.sin(state.walkPhase) * bobAmp : 0;
+      if (!inVR) {
+        camera.position.set(state.x + shakeX, state.curCamY + shakeY + headBob, state.z);
+        camera.rotation.order = 'YXZ'; camera.rotation.y = state.yaw; camera.rotation.x = state.pitch;
+      }
+      const dDeskNow = Math.hypot(state.x - deskGroup.position.x, state.z - deskGroup.position.z);
+      const dropCoverActive = state.scenario === 'earthquake' && state.shakingActive && state.crouching && dDeskNow < 1.65;
+      arms.update({
+        dt, now, posture: state.posture, sprinting: state.sprinting,
+        speedMps, walkPhase: state.walkPhase, flashlightOn, dropCoverActive, inVR
+      });
 
       // Nearest interactable
-      state.nearby = null; let best = 1.55;
+      state.nearby = null; let best = layout.interactionRadius;
       for (const item of interactables) {
+        if (state.z > HALF_D && item.id !== 'USE_ELEVATOR') continue;
         if (!item.scenarios.includes(state.scenario)) continue;
         if (item.id === 'CHECK_DOOR_TEMP' && state.doorChecked) continue;
-        if (item.id === 'OPEN_EXIT_DOOR' && (state.doorOpened || (state.scenario === 'fire' && !state.doorChecked))) continue;
+        if (item.id === 'SEAL_DOOR_GAP' && (!state.hotDoorDetected || state.doorSealed)) continue;
+        if (item.id === 'SIGNAL_AT_WINDOW' && (!state.hotDoorDetected || !state.doorSealed)) continue;
+        if (item.id === 'OPEN_EXIT_DOOR' && (state.doorOpened || (state.scenario === 'fire' && (!state.doorChecked || state.hotDoorDetected)))) continue;
+        if (item.id === 'USE_EXTINGUISHER' && (state.fireExtinguished || state.extinguisherEmptyBypass)) continue;
         if (item.id === 'GRAB_EMERGENCY_BAG' && !kitGroup.visible) continue;
         const d = Math.hypot(state.x - item.pos.x, state.z - item.pos.z);
         if (d < best) { best = d; state.nearby = item; }
@@ -1214,18 +2512,31 @@
       const promptEl = document.getElementById('interactPrompt'), chEl = document.getElementById('crosshair');
       if (state.nearby && !state.completed) {
         promptEl.style.display = 'block';
-        promptEl.textContent = `[E] Etkileşim: ${state.nearby.name}`;
+        const prompt = `[E] Etkileşim: ${state.nearby.name}`;
+        if (promptEl.textContent !== prompt) promptEl.textContent = prompt;
         chEl.classList.add('target');
         highlightRing.visible = true;
         highlightRing.position.set(state.nearby.pos.x, 0.025, state.nearby.pos.z);
         const s = 1 + Math.sin(now * 0.008) * 0.12; highlightRing.scale.set(s, s, 1);
       } else {
         promptEl.style.display = 'none'; chEl.classList.remove('target'); highlightRing.visible = false;
+        if (promptEl.textContent) promptEl.textContent = '';
       }
 
+      if (activeBeaconTarget && BEACON_POSITIONS[activeBeaconTarget] && !state.completed) {
+        const bp = BEACON_POSITIONS[activeBeaconTarget];
+        spatialBeaconRing.visible = true;
+        spatialBeaconRing.position.set(bp.x, 0.03, bp.z);
+        const bs = 1.0 + Math.sin(now * 0.006) * 0.16;
+        spatialBeaconRing.scale.set(bs, bs, 1);
+      } else {
+        spatialBeaconRing.visible = false;
+      }
+
+      if (inVR) vr.place(floorY, hint.textContent);
       if (!state.completed && elapsed - state.lastPoseAt >= 0.2) {
         state.lastPoseAt = elapsed;
-        const hAnchor = state.scenario === 'fire' ? fireGroup.position : new THREE.Vector3(winCX, 1.5, -HALF_D);
+        const hAnchor = state.scenario === 'fire' ? fireGroup.position : new THREE.Vector3(THREE.MathUtils.clamp(state.x, WIN_X1, WIN_X2), 1.5, -HALF_D);
         state.poseSamples.push({
           t_sec: elapsed, x: Number(state.x.toFixed(3)), y: Number(state.curCamY.toFixed(2)), z: Number(state.z.toFixed(3)),
           yaw_deg: Number(((state.yaw * 180) / Math.PI).toFixed(1)), pitch_deg: Number(((state.pitch * 180) / Math.PI).toFixed(1)),
@@ -1235,17 +2546,26 @@
         document.getElementById('sampleCount').textContent = `${state.poseSamples.length} pose`;
       }
 
-      const zoneLabel = state.z >= STAIR_START_Z ? 'TAHLİYE MERDİVENİ' : (state.z > HALF_D ? 'KORİDOR' : 'ANA ODA');
-      document.getElementById('hudMeta').textContent =
-        `Senaryo: ${state.scenario.toUpperCase()} | Konum: ${zoneLabel} | Süre: ${elapsed.toFixed(1)}s | Duruş: ${state.crouching ? 'ÇÖMELİK' : 'AYAKTA'}`;
+      if (now - lastHud >= 100) {
+        lastHud = now;
+        updateHint(elapsed);
+        const zoneLabel = state.z >= STAIR_START_Z ? 'TAHLİYE MERDİVENİ' : (state.z > HALF_D ? 'KORİDOR' : 'ANA ODA');
+        const scenarioName = state.scenario === 'fire' ? 'YANGIN' : 'DEPREM';
+        const postureLabel = state.posture === 'crawl' ? 'SÜRÜNÜYOR' : (state.posture === 'crouch' ? 'ÇÖMELİK' : (state.sprinting ? 'KOŞUYOR' : 'AYAKTA'));
+        const varLabel = activeVariation ? ` · ${activeVariation.label}` : '';
+        document.getElementById('hudMeta').textContent =
+          `${scenarioName}${varLabel} · ${zoneLabel} · ${elapsed.toFixed(1)} sn · ${postureLabel}`;
 
-      drawMinimap();
-      renderer.render(scene, camera);
+        drawMinimap();
+      }
+      if (detailed && !inVR) composer.render();
+      else renderer.render(scene, camera);
     }
 
     loadBackendData();
+    renderer.compile(scene, camera);
     startScenario('earthquake');
-    requestAnimationFrame(animate);
+    renderer.setAnimationLoop(animate);
   </script>
 </body>
 </html>

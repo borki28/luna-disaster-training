@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/><title>LUNA S4 Mastery Tracker SLR</title><style>
+    @page { 
+        size: letter; 
+        margin: 0.7in 0.6in; 
+    }
+    body { 
+        font-family: 'Times New Roman', Times, serif; 
+        font-size: 9.5pt; 
+        line-height: 1.32; 
+        color: #111; 
+        margin: 0; 
+    }
+    .header-block, .title-block { 
+        text-align: center; 
+        border-bottom: 1.5px solid #1B365D; 
+        padding-bottom: 10px; 
+        margin-bottom: 12px; 
+    }
+    .header-block h1, .title-block h1 { 
+        font-size: 15pt; 
+        color: #0B1F3A; 
+        margin: 0 0 6px 0; 
+    }
+    .subtitle-tag { 
+        font-size: 8.5pt; 
+        letter-spacing: 0.5px; 
+        color: #1B365D; 
+        font-weight: bold; 
+        text-transform: uppercase; 
+        margin-bottom: 5px; 
+    }
+    .authors-grid { 
+        display: grid; 
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 8px; 
+        font-size: 8.5pt; 
+        margin-top: 8px; 
+    }
+    .author-col { text-align: center; }
+    .author-name { font-weight: bold; font-size: 9.5pt; color: #000; }
+    .author-affil { font-style: italic; font-size: 8pt; color: #333; }
+    .author-email { font-family: 'Courier New', monospace; font-size: 7.5pt; color: #444; }
+
+    .abstract-box { 
+        background: #F5F8FC; 
+        border-left: 3.5px solid #1B365D; 
+        padding: 8px 12px; 
+        margin-bottom: 8px; 
+        font-size: 8.8pt; 
+        line-height: 1.3;
+        text-align: justify;
+    }
+    .abstract-title { font-weight: bold; color: #1B365D; }
+    .keywords-box {
+        background: #FAFAFA;
+        border-left: 3.5px solid #666;
+        padding: 6px 12px;
+        margin-bottom: 12px;
+        font-size: 8.5pt;
+        line-height: 1.25;
+    }
+    .keywords-title { font-weight: bold; }
+
+    .two-col, .content-wrapper { 
+        column-count: 2; 
+        column-gap: 18px; 
+        text-align: justify; 
+    }
+    h2.sec-heading, h2 { 
+        font-size: 10.5pt; 
+        color: #1B365D; 
+        border-bottom: 1px solid #C8D4E3; 
+        padding-bottom: 2px; 
+        margin: 11px 0 6px 0; 
+        text-transform: uppercase; 
+        break-after: avoid; 
+    }
+    h3.subsec-heading, h3 { 
+        font-size: 9.5pt; 
+        color: #0F294A; 
+        font-style: italic; 
+        margin: 8px 0 4px 0; 
+        break-after: avoid; 
+    }
+    p { margin: 0 0 6px 0; text-indent: 1em; }
+    p.no-indent { text-indent: 0; }
+    
+    .full-span, .full-span-table { 
+        column-span: all !important; 
+        margin: 10px 0 12px 0 !important; 
+        clear: both !important;
+    }
+    
+    /* Table Styling */
+    table.academic-table, table.ieee-tbl, table { 
+        width: 100% !important; 
+        border-collapse: collapse !important; 
+        font-size: 7.2pt !important; 
+        line-height: 1.22 !important; 
+        margin: 6px 0 10px 0 !important; 
+        table-layout: fixed !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    table.academic-table th, table.ieee-tbl th, table th { 
+        background: #1B365D !important; 
+        color: #fff !important; 
+        font-weight: bold !important; 
+        padding: 4px 4px !important; 
+        text-align: left !important; 
+        border: 1px solid #1B365D !important; 
+    }
+    table.academic-table td, table.ieee-tbl td, table td { 
+        padding: 3.5px 4px !important; 
+        border: 1px solid #CFD8E3 !important; 
+        vertical-align: top !important; 
+        word-break: break-word !important;
+    }
+    table.academic-table tr:nth-child(even) td, table.ieee-tbl tr:nth-child(even) td, table tr:nth-child(even) td { 
+        background: #F7F9FC !important; 
+    }
+    
+    .table-caption, .caption { 
+        font-size: 8.2pt; 
+        font-weight: bold; 
+        text-align: center; 
+        color: #1B365D; 
+        margin-bottom: 4px; 
+    }
+    .figure-container, .svg-wrap { 
+        text-align: center; 
+        background: #fff; 
+        border: 1px solid #D8E1EC; 
+        border-radius: 4px; 
+        padding: 6px; 
+        margin: 8px 0; 
+        break-inside: avoid;
+    }
+    .figure-caption {
+        font-size: 8pt;
+        margin-top: 4px;
+        text-align: justify;
+        color: #333;
+    }
+    .caption-bold { font-weight: bold; color: #1B365D; }
+    
+    .math-eq {
+        text-align: center;
+        margin: 6px 0;
+        font-family: 'Times New Roman', serif;
+        font-style: italic;
+        font-size: 9pt;
+        background: #fdfdfd;
+        padding: 3px;
+        border-radius: 3px;
+    }
+    
+    /* References Clean Hanging Indent */
+    .ref-item, ol.ref-ol li {
+        font-size: 7.6pt !important;
+        line-height: 1.25 !important;
+        margin-bottom: 3.5px !important;
+        text-align: left !important;
+        text-indent: -1.4em !important;
+        padding-left: 1.4em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    .bordered-appendix {
+        border: 1px solid #C8D4E3;
+        padding: 6px 8px;
+        margin: 8px 0;
+        font-size: 8pt;
+        background-color: #F8FAFC;
+        border-radius: 3px;
+        break-inside: avoid;
+    }
+
+
+    .references-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        column-span: all !important;
+        clear: both !important;
+        padding-top: 14px !important;
+    }
+    .references-page h2 {
+        font-size: 11pt !important;
+        color: #1B365D !important;
+        border-bottom: 1.5px solid #1B365D !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 10px !important;
+        text-transform: uppercase !important;
+    }
+    .references-page .ref-item, .references-page ol.ref-ol li {
+        font-size: 8.2pt !important;
+        line-height: 1.38 !important;
+        margin-bottom: 6px !important;
+        text-align: left !important;
+        text-indent: -1.6em !important;
+        padding-left: 1.6em !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    </style></head>
+<body>
+<div class="title-block">
+<div class="subtitle-tag">Systematic Literature Review • LUNA Architecture Service S4 (Mastery Tracker)</div>
+<h1>A Systematic Literature Review on Mastery Tracking in Immersive Simulation and Adaptive Learning: Bayesian Knowledge Tracing, Deep Architectures, and Forgetting Dynamics</h1>
+<div class="authors-grid">
+<div><b>Efe Günay</b><br/>MEF University<br/><i>gunayef@mef.edu.tr</i></div>
+<div><b>Demir Çalışır</b><br/>MEF University<br/><i>calisird@mef.edu.tr</i></div>
+<div><b>Berke Karakuş</b><br/>MEF University<br/><i>karakusb@mef.edu.tr</i></div>
+<div><b>Kıvanç Akay</b><br/>MEF University<br/><i>akayk@mef.edu.tr</i></div>
+</div>
+<div style="font-size:8pt; color:#444; margin-top:6px;">Department of Computer Engineering, MEF University, Istanbul • In collaboration with RealityArts Academy &amp; Mindsane Technologies</div>
+</div>
+<div class="abstract-box">
+<b>Abstract—</b>To architect durable longitudinal competence estimation for <b>LUNA Service S4 (Mastery Tracker)</b>, we conducted a PRISMA 2020 systematic literature review synthesizing 12 primary knowledge-tracing architectures and 13 foundational works (2020–2026). Empirical evidence demonstrates that isolated trial scores fail to capture skill decay across spaced VR drills, whereas hybridizing interpretable Bayesian Knowledge Tracing (BKT) priors with LSTM sequence transitions reaches 90% prediction accuracy (0.974 AUC). Furthermore, Bayesian Deep KT with prerequisite Gaussian covariance nearly halves expected calibration error (0.04 vs. 0.07) to quantify mastery uncertainty, while fuzzy reasoning maps continuous [0, 100] rubric outputs from Service S3 directly into latent mastery states without lossy binary thresholding. Incorporating personalized prerequisite-aware forgetting curves prevents false mastery retention over multi-day gaps, establishing the exact longitudinal state-update engine for LUNA S4.
+</div>
+<div class="two-col">
+<h2>I. Introduction &amp; LUNA S4 Scope</h2>
+<p>Within LUNA, <b>Service S4 (Mastery Tracker)</b> maintains each trainee’s longitudinal belief vector <i>P</i>(<i>L<sub>t</sub></i>) downstream of S2 Feature Extraction and S3 Scoring, operating reciprocally with S5 IRT Calibration, S8 Curriculum Planner, and S9/S10 Hint Policies. Because physical VR safety drills exhibit motor noise, spaced skill decay [16], prerequisite dependencies, and strict certification auditability, S4 cannot rely on uncalibrated black-box predictors.</p>
+<h2>II. Mathematical Foundations (BKT &amp; Guardrails)</h2>
+<p>Following Corbett &amp; Anderson [19], latent skill mastery <i>L<sub>t</sub></i> ∈ {0, 1} evolves via four probabilities: initial prior <i>P</i>(<i>L</i><sub>0</sub>), transition <i>P</i>(<i>T</i>) = <i>P</i>(<i>L<sub>t+1</sub></i> = 1 | <i>L<sub>t</sub></i> = 0), guess <i>P</i>(<i>G</i>) = <i>P</i>(<i>O<sub>t</sub></i> = 1 | <i>L<sub>t</sub></i> = 0), and slip <i>P</i>(<i>S</i>) = <i>P</i>(<i>O<sub>t</sub></i> = 0 | <i>L<sub>t</sub></i> = 1). Given observation <i>O<sub>t</sub></i> ∈ {0, 1}, posterior mastery is:</p>
+<div class="table-caption">TABLE I<br/>PICO METHODOLOGICAL FORMULATION OF SCOPE</div>
+<table class="academic-table">
+<thead>
+<tr>
+<th style="width:22%;">PICO Dimension</th>
+<th>Operational Review Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b>P (Population)</b></td>
+<td>Trainees executing procedural safety tasks across longitudinal XR sessions.</td>
+</tr>
+<tr>
+<td><b>I (Intervention)</b></td>
+<td>Mastery Tracker (S4) utilizing Extended BKT with Ebbinghaus forgetting dynamics.</td>
+</tr>
+<tr>
+<td><b>C (Comparison)</b></td>
+<td>Static score averaging, standard non-temporal KT, heuristic skill checkmarks.</td>
+</tr>
+<tr>
+<td><b>O (Outcomes)</b></td>
+<td>Mastery state estimation accuracy (AUC), parameter interpretability, cold-start stability.</td>
+</tr>
+<tr class="last-row">
+<td><b>Design &amp; Scope</b></td>
+<td>Peer-reviewed empirical studies and validated architectures (2020–2026).</td>
+</tr>
+</tbody>
+</table>
+<div class="math-eq"><i>P</i>(<i>L<sub>t</sub></i> | <i>O<sub>t</sub></i> = 1) = [<i>P</i>(<i>L<sub>t-1</sub></i>)·(1 − <i>P</i>(<i>S</i>))] / [<i>P</i>(<i>L<sub>t-1</sub></i>)·(1 − <i>P</i>(<i>S</i>)) + (1 − <i>P</i>(<i>L<sub>t-1</sub></i>))·<i>P</i>(<i>G</i>)] <span class="eq-num">(1)</span></div>
+<div class="math-eq"><i>P</i>(<i>L<sub>t</sub></i> | <i>O<sub>t</sub></i> = 0) = [<i>P</i>(<i>L<sub>t-1</sub></i>)·<i>P</i>(<i>S</i>)] / [<i>P</i>(<i>L<sub>t-1</sub></i>)·<i>P</i>(<i>S</i>) + (1 − <i>P</i>(<i>L<sub>t-1</sub></i>))·(1 − <i>P</i>(<i>G</i>))] <span class="eq-num">(2)</span></div>
+<div class="math-eq"><i>P</i>(<i>L<sub>t+1</sub></i>) = <i>P</i>(<i>L<sub>t</sub></i> | <i>O<sub>t</sub></i>) + (1 − <i>P</i>(<i>L<sub>t</sub></i> | <i>O<sub>t</sub></i>))·<i>P</i>(<i>T</i>) <span class="eq-num">(3)</span></div>
+<p>As Baker et al. [15] and Yudelson et al. [20] establish, unconstrained EM fitting risks degeneracy (<i>P</i>(<i>G</i>) + <i>P</i>(<i>S</i>) ≥ 1 triggers inverse learning). S4 enforces hard parameter bounds (<i>P</i>(<i>G</i>) ≤ 0.25, <i>P</i>(<i>S</i>) ≤ 0.20, <i>P</i>(<i>T</i>) ≤ 0.40) and Ebbinghaus-style exponential time decay <i>P</i>(<i>L<sub>t,Δt</sub></i>) = <i>P</i>(<i>L<sub>t</sub></i>)·exp(−λ·Δ<i>t</i>) between sessions.</p>
+<h2>III. Review Methodology &amp; PRISMA Flow</h2>
+<p class="no-indent">Systematic searches across IEEE Xplore, SpringerLink, and ScienceDirect retrieved 374 initial records (347 unique DOIs), screening 54 full-text articles against procedural telemetry and empirical rigor criteria to include <b>12 Primary Studies</b> [1]–[12] plus <b>13 Foundational/Survey References</b> (summarized in Fig. 1 and Fig. 2).</p>
+<div class="full-span">
+<div class="caption">Fig. 1. PRISMA 2020 Screening Workflow for LUNA Service S4 Mastery Tracker</div>
+<div class="svg-wrap">
+<svg font-family="Arial, sans-serif" viewbox="0 0 820 205" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ar4" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0 1 L10 5 L0 9 z" fill="#1B365D"></path></marker></defs>
+<rect fill="#EBF3FA" height="58" rx="5" stroke="#1B365D" stroke-width="1.5" width="248" x="12" y="12"></rect>
+<text fill="#1B365D" font-size="10.2" font-weight="bold" text-anchor="middle" x="136" y="30">1. IDENTIFICATION (2020-2026)</text>
+<text fill="#222" font-size="8.8" text-anchor="middle" x="136" y="45">IEEE (138) + Springer (157) + ScienceDirect (79)</text>
+<text fill="#0B1F3A" font-size="9.4" font-weight="bold" text-anchor="middle" x="136" y="60">Raw n = 374 → Unique Dedup: n = 347</text>
+<line marker-end="url(#ar4)" stroke="#1B365D" stroke-width="1.5" x1="260" x2="290" y1="41" y2="41"></line>
+<rect fill="#EBF3FA" height="58" rx="5" stroke="#1B365D" stroke-width="1.5" width="228" x="294" y="12"></rect>
+<text fill="#1B365D" font-size="10.2" font-weight="bold" text-anchor="middle" x="408" y="30">2. SCREENING &amp; ELIGIBILITY</text>
+<text fill="#222" font-size="8.8" text-anchor="middle" x="408" y="46">Title/Abstract Pool: n = 347</text>
+<text fill="#0B1F3A" font-size="9.2" font-weight="bold" text-anchor="middle" x="408" y="60">Assessed Full-Text: n = 54</text>
+<line marker-end="url(#ar4)" stroke="#B02A37" stroke-width="1.5" x1="522" x2="552" y1="41" y2="41"></line>
+<rect fill="#FDECEA" height="58" rx="5" stroke="#B02A37" stroke-width="1.4" width="250" x="556" y="12"></rect>
+<text fill="#842029" font-size="10" font-weight="bold" text-anchor="middle" x="681" y="30">EXCLUDED (OUT OF SCOPE)</text>
+<text fill="#333" font-size="8.8" text-anchor="middle" x="681" y="46">Non-procedural / Preprints / Off-domain</text>
+<text fill="#842029" font-size="9.4" font-weight="bold" text-anchor="middle" x="681" y="60">n = 335 Excluded Total (T&amp;A + FT)</text>
+<line marker-end="url(#ar4)" stroke="#1B365D" stroke-width="1.5" x1="408" x2="220" y1="70" y2="128"></line>
+<line marker-end="url(#ar4)" stroke="#1B365D" stroke-width="1.5" x1="408" x2="590" y1="70" y2="128"></line>
+<rect fill="#D4EDDA" height="54" rx="5" stroke="#155724" stroke-width="1.7" width="350" x="40" y="132"></rect>
+<text fill="#155724" font-size="10.5" font-weight="bold" text-anchor="middle" x="215" y="154">4A. INCLUDED PRIMARY STUDIES (22-Col Matrix)</text>
+<text fill="#0B3D16" font-size="9.6" font-weight="bold" text-anchor="middle" x="215" y="172">n = 12 Peer-Reviewed KT Architectures</text>
+<rect fill="#E2E8F0" height="54" rx="5" stroke="#334E68" stroke-width="1.5" width="350" x="425" y="132"></rect>
+<text fill="#243B53" font-size="10.5" font-weight="bold" text-anchor="middle" x="600" y="154">4B. FOUNDATIONAL, SURVEY &amp; METHOD REFS</text>
+<text fill="#102A43" font-size="9.6" font-weight="bold" text-anchor="middle" x="600" y="172">n = 13 Peer-Reviewed Refs (0 Preprints)</text>
+</svg>
+</div>
+</div>
+<div class="full-span">
+<div class="caption">Fig. 2. Five-Axis Architectural Taxonomy of Mastery Tracking Models</div>
+<div class="svg-wrap">
+<svg font-family="Arial, sans-serif" viewbox="0 0 920 265" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#EBF3FA" height="88" rx="6" stroke="#1B365D" stroke-width="1.6" width="160" x="10" y="85"></rect>
+<text fill="#1B365D" font-size="10.2" font-weight="bold" text-anchor="middle" x="90" y="118">5-Axis S4 Mastery</text>
+<text fill="#1B365D" font-size="10.2" font-weight="bold" text-anchor="middle" x="90" y="134">Taxonomy</text>
+<text fill="#333" font-size="9.2" text-anchor="middle" x="90" y="152">(n = 12 Primary)</text>
+<path d="M170 129 L208 129 M208 32 L208 228 M208 32 L228 32 M208 82 L228 82 M208 129 L228 129 M208 180 L228 180 M208 228 L228 228" fill="none" stroke="#1B365D" stroke-width="1.4"></path>
+<rect fill="#FFF8E1" height="36" rx="4" stroke="#B7791F" width="215" x="228" y="14"></rect>
+<text fill="#744210" font-size="9.5" font-weight="bold" text-anchor="middle" x="335" y="36">Axis 1: Latent State Modeling</text>
+<text fill="#111" font-size="8.8" x="458" y="36">Probabilistic BKT [P03, P07], BKT-LSTM [P01], Bayesian DKT w/ Uncertainty [P02], Fuzzy DKT [P10]</text>
+<rect fill="#E8F0FE" height="36" rx="4" stroke="#1A56DB" width="215" x="228" y="64"></rect>
+<text fill="#1E429F" font-size="9.5" font-weight="bold" text-anchor="middle" x="335" y="86">Axis 2: Temporal &amp; Forgetting</text>
+<text fill="#111" font-size="8.8" x="458" y="86">Personalized forgetting curves [P05], Cluster decay [P06, P09], Graph forget gate [P08]</text>
+<rect fill="#F3E8FF" height="36" rx="4" stroke="#6B21A8" width="215" x="228" y="111"></rect>
+<text fill="#581C87" font-size="9.5" font-weight="bold" text-anchor="middle" x="335" y="133">Axis 3: Multimodal &amp; Continuous Input</text>
+<text fill="#111" font-size="8.8" x="458" y="133">VR affective &amp; skill logs [P03, P04], Fuzzy continuous S3 score mapping [P10, P12]</text>
+<rect fill="#E6FFFA" height="36" rx="4" stroke="#0D9488" width="215" x="228" y="162"></rect>
+<text fill="#115E59" font-size="9.5" font-weight="bold" text-anchor="middle" x="335" y="184">Axis 4: Prerequisite Topology</text>
+<text fill="#111" font-size="8.8" x="458" y="184">Gaussian multi-skill covariance [P02], Precursor-successor concept matrix [P05, P08, P12]</text>
+<rect fill="#D4EDDA" height="36" rx="4" stroke="#155724" width="215" x="228" y="210"></rect>
+<text fill="#155724" font-size="9.5" font-weight="bold" text-anchor="middle" x="335" y="232">Axis 5: Explainability &amp; Reliability</text>
+<text fill="#111" font-size="8.8" x="458" y="232">Reliability coefficient [P07], Uncertainty ECE gating [P02], Human feature space [P11, P12]</text>
+</svg>
+</div>
+</div>
+<h2>IV. Synthesis of Verified Primary Studies</h2>
+<p>Cross-study analysis across all 12 peer-reviewed systems reveals four architectural findings directly governing LUNA S4:</p>
+<p><b>1) Hybrid Probabilistic-Neural Calibration:</b> Jebbari &amp; Ouassil [1] feed BKT belief estimates into a DKT-LSTM network, achieving 90% overall accuracy, 0.95 precision, and <b>0.974 AUC</b> over standalone BKT, DKT, and AKT baselines. Crucially for uncertainty-gated interventions, BDKT [2] models latent knowledge via posterior distributions + graph-informed Gaussian skill covariance across 500k+ interactions (30 skills), outperforming DKT (<b>AUC 0.87 vs. 0.83</b>, <i>p</i>&lt;0.01) while cutting expected calibration error nearly in half (<b>ECE 0.04 vs. 0.07</b>).</p>
+<p><b>2) VR &amp; Continuous Rubric Adaptation:</b> For immersive VR simulation tasks, VR-BKT [3] and Liu [4] (synthesizing 27 empirical VR KT studies) demonstrate how affective/interaction patterns anchor latent skill updates. Because LUNA S3 emits continuous scores rather than binary pass/fail, FDKT [10] replaces rigid threshold loss with fuzzy cognitive reasoning rules.</p>
+<p><b>3) Personalized &amp; Prerequisite-Aware Forgetting:</b> CPF [5] couples individual learner forgetting dynamics with a precursor-successor concept matrix so forgetting an upstream foundation skill propagates appropriately to dependent procedures. Complementing graph memory gating (DGMN [8]), CEBKT [6] and Cluster-KT [9] link behavioral clusters (synergistic with LUNA S6 Persona Encoder) to multi-factor forgetting.</p>
+<p><b>4) Certification Reliability &amp; Auditability:</b> Addressing regulatory audit requirements [14], [22], longitudinal psychometric reliability coefficients [7] quantify BKT measurement stability over time, while Minn &amp; Nkambou [11] and Dual-Level KT [12] guarantee human-auditable micro-to-macro skill attribution.</p>
+<div class="full-span">
+<div class="caption">Table VI. Verified Extraction Matrix Summary of the 12 Primary Mastery Tracking Studies</div>
+<table class="ieee-tbl"><colgroup><col style="width:14.3%;"/><col style="width:14.3%;"/><col style="width:14.3%;"/><col style="width:14.3%;"/><col style="width:14.3%;"/><col style="width:14.3%;"/><col style="width:14.3%;"/></colgroup>
+<thead><tr><th>ID [Ref]</th><th>Authors &amp; Year</th><th>Venue</th><th>Architecture / Model</th><th>Forgetting / Decay Mechanism</th><th>Explainability / Guardrail</th><th>Verified Reported Outcome</th></tr></thead>
+<tbody><tr><td><b>P01 [1]</b></td><td>Jebbari et al. (2026)</td><td>2026 6th International Conferenc</td><td><b>Hybrid BKT + DKT-LSTM</b></td><td>No explicit decay parameter reported</td><td>BKT priors yield transparent latent inputs</td><td>Overall Acc 90%, Precision 0.95, AUC 0.974</td></tr><tr><td><b>P02 [2]</b></td><td>Narovanjanahary et al. (2026)</td><td>2026 12th International Conferen</td><td><b>Bayesian Deep Knowledge Tracing (BDKT)</b></td><td>Sequential step propagation</td><td>Posterior uncertainty avoids overconfident hints</td><td>AUC 0.87 (vs 0.83 DKT), ECE 0.04 (vs 0.07, p &lt; 0.01)</td></tr><tr><td><b>P03 [3]</b></td><td>Argasinski et al. (2023)</td><td>29th ACM Symposium on Virtual Re</td><td><b>BKT + Pattern-Based VR Adaptive Loop</b></td><td>Inter-trial adaptive progression</td><td>Direct skill belief updates driving VR adaptation</td><td>Validated design pattern for adaptive VR serious games</td></tr><tr><td><b>P04 [4]</b></td><td>Liu (2025)</td><td>International Journal of Informa</td><td><b>VR Knowledge Tracing Taxonomic Framework</b></td><td>Task-coupled multimodal windows</td><td>Task-level latent skill alignment</td><td>Synthesizes 27 empirical VR KT studies across domains</td></tr><tr><td><b>P05 [5]</b></td><td>Wang et al. (2026)</td><td>ACM Transactions on Intelligent </td><td><b>Concept-Driven Personalized Forgetting (CPF)</b></td><td>Personalized per-learner forgetting rate lambda</td><td>Explicit forgetting &amp; prerequisite attribution</td><td>Outperforms forgetting-curve baselines; open-source code</td></tr><tr><td><b>P06 [6]</b></td><td>Zi et al. (2026)</td><td>Journal of King Saud University </td><td><b>Cluster-Enhanced Behavioral KT (CEBKT)</b></td><td>Multi-factor temporal forgetting mechanism</td><td>Interpretable knowledge evolution trajectory</td><td>Consistent improvements over strong KT baselines</td></tr><tr><td><b>P07 [7]</b></td><td>Shimada et al. (2026)</td><td>Technology, Knowledge and Learni</td><td><b>Time-Series BKT Psychometric Reliability</b></td><td>Step-wise longitudinal consistency</td><td>Formal psychometric certification defensibility</td><td>Validates empirical reliability estimator on real logs</td></tr><tr><td><b>P08 [8]</b></td><td>Abdelrahman et al. (2022)</td><td>IEEE Transactions on Knowledge a</td><td><b>Deep Graph Memory Network (DGMN)</b></td><td>Attention-driven dynamic forget gate</td><td>Concept-graph memory state inspection</td><td>Forgetting-robust predictions over standard memory KT</td></tr><tr><td><b>P09 [9]</b></td><td>Luo et al. (2025)</td><td>Expert Systems with Applications</td><td><b>Cluster-Driven Joint Learn-Forget KT</b></td><td>Joint learn-forget interval transition</td><td>Cluster-level decay interpretability</td><td>Improved robustness over multi-session time gaps</td></tr><tr><td><b>P10 [10]</b></td><td>Liu et al. (2024)</td><td>ACM Transactions on Information </td><td><b>Fuzzy Deep Knowledge Tracing (FDKT)</b></td><td>Sequential step progression</td><td>Intrinsic rule-traceable cognitive deduction</td><td>Outperforms continuous/binary KT baselines</td></tr><tr><td><b>P11 [11]</b></td><td>Minn et al. (2025)</td><td>Lecture Notes in Computer Scienc</td><td><b>Human-Understandable Feature Space KT</b></td><td>Session history feature aggregation</td><td>High psychological &amp; cognitive alignment</td><td>Improves predictive accuracy while preserving interpretability</td></tr><tr><td><b>P12 [12]</b></td><td>Li et al. (2026)</td><td>Expert Systems with Applications</td><td><b>Dual-Level Interpretable KT</b></td><td>Temporal step sequences</td><td>Explicit causal attribution to micro-skills</td><td>Competitive predictive performance with hierarchy attribution</td></tr></tbody>
+</table>
+</div>
+<div class="full-span">
+<div class="caption">Fig. 3. Distributed Architecture Pipeline of LUNA Service S4 Integrating Tier-1 Temporal BKT and Tier-2 Concept DAG Audits</div>
+<div class="svg-wrap">
+<svg font-family="Arial, sans-serif" viewbox="0 0 820 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="pa4" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0 1 L10 5 L0 9 z" fill="#1B365D"></path></marker></defs>
+<rect fill="#EBF3FA" height="114" rx="6" stroke="#1B365D" stroke-width="1.5" width="155" x="8" y="18"></rect>
+<text fill="#1B365D" font-size="9.8" font-weight="bold" text-anchor="middle" x="85" y="40">Inputs: S2 &amp; S3</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="85" y="58">S3 Continuous Score [0,100]</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="85" y="74">Critical-Error Flags</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="85" y="90">S2 Motor Noise Indicator</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="85" y="106">Inter-Trial Delta t</text>
+<line marker-end="url(#pa4)" stroke="#1B365D" stroke-width="1.5" x1="163" x2="195" y1="75" y2="75"></line>
+<rect fill="#FFF8E1" height="114" rx="6" stroke="#B7791F" stroke-width="1.5" width="215" x="198" y="18"></rect>
+<text fill="#744210" font-size="9.8" font-weight="bold" text-anchor="middle" x="305" y="40">Tier 1: Real-Time S4 Core</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="305" y="58">Bounded Temporal BKT (P(G)≤0.25, P(S)≤0.20)</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="305" y="74">Personalized Forgetting Decay exp(-λΔt)</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="305" y="90">Epistemic Uncertainty Check (BDKT)</text>
+<text fill="#744210" font-size="8.4" font-weight="bold" text-anchor="middle" x="305" y="106">Runtime Inference &lt;10 ms</text>
+<line marker-end="url(#pa4)" stroke="#1B365D" stroke-width="1.5" x1="413" x2="445" y1="75" y2="75"></line>
+<rect fill="#F3E8FF" height="114" rx="6" stroke="#6B21A8" stroke-width="1.5" width="185" x="448" y="18"></rect>
+<text fill="#581C87" font-size="9.8" font-weight="bold" text-anchor="middle" x="540" y="40">Tier 2: Concept &amp; Debrief</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="540" y="58">Prerequisite DAG Propagation</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="540" y="74">Dual-Level Micro-to-Macro State</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="540" y="90">Continuous Fuzzy Rubric Map</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="540" y="106">Psychometric Reliability Audit</text>
+<line marker-end="url(#pa4)" stroke="#155724" stroke-width="1.5" x1="633" x2="665" y1="75" y2="75"></line>
+<rect fill="#D4EDDA" height="114" rx="6" stroke="#155724" stroke-width="1.5" width="144" x="668" y="18"></rect>
+<text fill="#155724" font-size="9.8" font-weight="bold" text-anchor="middle" x="740" y="40">Downstream S5-S14</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="740" y="60">S5 Calibration Sync</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="740" y="76">S8 Curriculum Routing</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="740" y="92">S9/S10 Hint Thresholds</text>
+<text fill="#222" font-size="8.4" text-anchor="middle" x="740" y="108">S11/S14 Mastery Logs</text>
+</svg>
+</div>
+</div>
+<h2>V. Conclusion &amp; Architectural Blueprint</h2>
+<p>Deploying LUNA Service S4 with bounded Temporal BKT (runtime Tier 1, &lt;10 ms) paired with prerequisite-aware forgetting, continuous fuzzy rubric mapping, and Bayesian calibration uncertainty (Tier 2) reconciles sub-second VR adaptation with audit-ready safety certification. All BibTeX exports, Zotero collections, and 22-column extraction spreadsheets are bundled directly inside the project submission archive.</p>
+<div class="references-page" style="page-break-before: always; break-before: page; column-span: all; clear: both; padding-top: 10px;"><h2>References</h2><ol class="ref-ol"><li><b>[1]</b> M. Jebbari et al., “Modeling Student Knowledge with BKT and Deep LSTM-based Knowledge Tracing,” <i>2026 6th International Conference on Innovative Research in Applied Science, Engineering and Technology (IRASET)</i>, pp. 1-7, 2026. DOI: <a href="https://doi.org/10.1109/iraset68627.2026.11538648">10.1109/iraset68627.2026.11538648</a>.</li><li><b>[2]</b> M. E. Narovanjanahary et al., “Bayesian Deep Knowledge Tracing: A Hybrid Bayesian-Neural Approach to Student Modeling,” <i>2026 12th International Conference on Control, Decision and Information Technologies (CoDIT)</i>, pp. 1842-1847, 2026. DOI: <a href="https://doi.org/10.1109/codit70676.2026.11630778">10.1109/codit70676.2026.11630778</a>.</li><li><b>[3]</b> J. K. Argasinski and N. Lipp, “Enhancing VR Based Serious Games and Simulations Design: Bayesian Knowledge Tracing and Pattern-Based Approaches,” <i>29th ACM Symposium on Virtual Reality Software and Technology</i>, pp. 1-2, 2023. DOI: <a href="https://doi.org/10.1145/3611659.3616900">10.1145/3611659.3616900</a>.</li><li><b>[4]</b> G. Liu, “Learning Scenarios and Tasks for Knowledge Tracing in Virtual Reality: A Systematic Review,” <i>International Journal of Information and Education Technology</i>, vol. 15, pp. 1788-1796, 2025. DOI: <a href="https://doi.org/10.18178/ijiet.2025.15.9.2380">10.18178/ijiet.2025.15.9.2380</a>.</li><li><b>[5]</b> S. Wang et al., “Personalized Forgetting Mechanism with Concept-Driven Knowledge Tracing,” <i>ACM Transactions on Intelligent Systems and Technology</i>, vol. 17, pp. 1-23, 2026. DOI: <a href="https://doi.org/10.1145/3810940">10.1145/3810940</a>.</li><li><b>[6]</b> L. Zi, J. Liang, and X. Cong, “Cluster-enhanced behavioral knowledge tracing for interpretable knowledge evolution,” <i>Journal of King Saud University Computer and Information Sciences</i>, vol. 38, 2026. DOI: <a href="https://doi.org/10.1007/s44443-026-01335-9">10.1007/s44443-026-01335-9</a>.</li><li><b>[7]</b> D. Shimada and K. Okada, “Reliability Coefficient for Bayesian Knowledge Tracing Models,” <i>Technology, Knowledge and Learning</i>, vol. 31, pp. 585-604, 2026. DOI: <a href="https://doi.org/10.1007/s10758-025-09829-7">10.1007/s10758-025-09829-7</a>.</li><li><b>[8]</b> G. Abdelrahman and Q. Wang, “Deep Graph Memory Networks for Forgetting-Robust Knowledge Tracing,” <i>IEEE Transactions on Knowledge and Data Engineering</i>, pp. 1-13, 2022. DOI: <a href="https://doi.org/10.1109/tkde.2022.3206447">10.1109/tkde.2022.3206447</a>.</li><li><b>[9]</b> H. Luo et al., “Cluster-driven knowledge tracing: Joint learning-forgetting effects modeling via state dependency,” <i>Expert Systems with Applications</i>, vol. 292, pp. 128619, 2025. DOI: <a href="https://doi.org/10.1016/j.eswa.2025.128619">10.1016/j.eswa.2025.128619</a>.</li><li><b>[10]</b> F. Liu et al., “FDKT: Towards an Interpretable Deep Knowledge Tracing via Fuzzy Reasoning,” <i>ACM Transactions on Information Systems</i>, vol. 42, pp. 1-26, 2024. DOI: <a href="https://doi.org/10.1145/3656167">10.1145/3656167</a>.</li><li><b>[11]</b> S. Minn and R. Nkambou, “Enhanced Interpretable Knowledge Tracing for Students’ Performance Prediction with Human-understandable Feature Space,” <i>Lecture Notes in Computer Science</i>, pp. 423-430, 2025. DOI: <a href="https://doi.org/10.1007/978-3-031-98462-4_53">10.1007/978-3-031-98462-4_53</a>.</li><li><b>[12]</b> Y. Li, T. Zhou, T. Cai, and S. Ju, “Interpretable knowledge tracing with dual-level knowledge states,” <i>Expert Systems with Applications</i>, vol. 298, pp. 129658, 2026. DOI: <a href="https://doi.org/10.1016/j.eswa.2025.129658">10.1016/j.eswa.2025.129658</a>.</li><li><b>[13]</b> D. Scorgie et al., “Virtual reality for safety training: A systematic literature review and meta-analysis,” <i>Safety Science</i>, vol. 171, pp. 106372, 2024. DOI: <a href="https://doi.org/10.1016/j.ssci.2023.106372">10.1016/j.ssci.2023.106372</a>.</li><li><b>[14]</b> A. Zanellati, D. D. Mitri, M. Gabbrielli, and O. Levrini, “Hybrid Models for Knowledge Tracing: A Systematic Literature Review,” <i>IEEE Transactions on Learning Technologies</i>, vol. 17, pp. 1021-1036, 2024. DOI: <a href="https://doi.org/10.1109/tlt.2023.3348690">10.1109/tlt.2023.3348690</a>.</li><li><b>[15]</b> R. S. J. d. Baker, A. T. Corbett, and V. Aleven, “More Accurate Student Modeling through Contextual Estimation of Slip and Guess Probabilities in Bayesian Knowledge Tracing,” <i>Lecture Notes in Computer Science</i>, pp. 406-415, 2008. DOI: <a href="https://doi.org/10.1007/978-3-540-69132-7_44">10.1007/978-3-540-69132-7_44</a>.</li><li><b>[16]</b> H. Ebbinghaus, “Memory: A contribution to experimental psychology.,” <i>Conference Proceedings</i>, 1913. DOI: <a href="https://doi.org/10.1037/10011-000">10.1037/10011-000</a>.</li><li><b>[17]</b> C. Papakostas, C. Troussas, A. Krouska, and C. Sgouropoulou, “Integrating Bayesian Knowledge Tracing and Human Plausible Reasoning in an Adaptive Augmented Reality System for Spatial Skill Development,” <i>Information</i>, vol. 16, pp. 429, 2025. DOI: <a href="https://doi.org/10.3390/info16060429">10.3390/info16060429</a>.</li><li><b>[18]</b> J. Radianti, T. A. Majchrzak, J. Fromm, and I. Wohlgenannt, “A systematic review of immersive virtual reality applications for higher education: Design elements, lessons learned, and research agenda,” <i>Computers &amp; Education</i>, vol. 147, pp. 103778, 2020. DOI: <a href="https://doi.org/10.1016/j.compedu.2019.103778">10.1016/j.compedu.2019.103778</a>.</li><li><b>[19]</b> A. T. Corbett and J. R. Anderson, “Knowledge tracing: Modeling the acquisition of procedural knowledge,” <i>User Modelling and User-Adapted Interaction</i>, vol. 4, pp. 253-278, 1995. DOI: <a href="https://doi.org/10.1007/bf01099821">10.1007/bf01099821</a>.</li><li><b>[20]</b> M. V. Yudelson, K. R. Koedinger, and G. J. Gordon, “Individualized Bayesian Knowledge Tracing Models,” <i>Lecture Notes in Computer Science</i>, pp. 171-180, 2013. DOI: <a href="https://doi.org/10.1007/978-3-642-39112-5_18">10.1007/978-3-642-39112-5_18</a>.</li><li><b>[21]</b> A. Tato and R. Nkambou, “Can LLMs Generate Accurate Bayesian Networks to Enhance Knowledge Tracing ?,” <i>Lecture Notes in Computer Science</i>, pp. 319-332, 2025. DOI: <a href="https://doi.org/10.1007/978-3-031-98420-4_23">10.1007/978-3-031-98420-4_23</a>.</li><li><b>[22]</b> G. Abdelrahman, Q. Wang, and B. Nunes, “Knowledge Tracing: A Survey,” <i>ACM Computing Surveys</i>, vol. 55, pp. 1-37, 2023. DOI: <a href="https://doi.org/10.1145/3569576">10.1145/3569576</a>.</li><li><b>[23]</b> Y. Choi et al., “Towards an Appropriate Query, Key, and Value Computation for Knowledge Tracing,” <i>Proceedings of the Seventh ACM Conference on Learning @ Scale</i>, pp. 341-344, 2020. DOI: <a href="https://doi.org/10.1145/3386527.3405945">10.1145/3386527.3405945</a>.</li><li><b>[24]</b> M. J. Page et al., “The PRISMA 2020 statement: an updated guideline for reporting systematic reviews,” <i>BMJ</i>, pp. n71, 2021. DOI: <a href="https://doi.org/10.1136/bmj.n71">10.1136/bmj.n71</a>.</li><li><b>[25]</b> K. Petersen, S. Vakkalanka, and L. Kuzniarz, “Guidelines for conducting systematic mapping studies in software engineering: An update,” <i>Information and Software Technology</i>, vol. 64, pp. 1-18, 2015. DOI: <a href="https://doi.org/10.1016/j.infsof.2015.03.007">10.1016/j.infsof.2015.03.007</a>.</li></ol></div>
+
+</div>
+</body></html>
