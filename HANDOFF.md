@@ -16,15 +16,10 @@ git clone https://github.com/borki28/luna-disaster-training.git
 cd luna-disaster-training
 git checkout feature/luna-vr-apartment
 
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
-
-pip install -r requirements.txt
-pytest -v
-python demo/server.py 8787
+uv sync --all-extras
+uv run prek install
+uv run pytest
+uv run python demo/server.py 8787
 ```
 
 - **3B Simülasyon & AI Yönetmen:** `http://127.0.0.1:8787`

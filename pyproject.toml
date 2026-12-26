@@ -1,0 +1,126 @@
+[project]
+name = "luna-disaster-training"
+version = "0.1.0"
+description = "LUNA VR natural disaster awareness and training platform: Unity telemetry simulation, AFAD RAG pipeline and AI components."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    # Shared by every component
+    "numpy>=1.26.0",
+]
+
+# ============================================================
+# Component Specific Dependencies
+# ============================================================
+[project.optional-dependencies]
+rag = [
+    # AFAD PDFs, chunking, embeddings, FAISS + ChromaDB search
+    "pypdf>=4.0.0",
+    "fpdf2>=2.7.0",
+    "requests>=2.31.0",
+    "truststore>=0.10.0",
+    "faiss-cpu>=1.8.0",
+    "chromadb>=0.5.0",
+    "onnxruntime>=1.18.0",
+    "tokenizers>=0.19.0",
+    "huggingface-hub>=0.23.0",
+    "jsonschema>=4.20.0",
+]
+demo = [
+    # demo/server.py skips .env without an error when this is missing
+    "python-dotenv>=1.0.0",
+]
+datasets = [
+    # Kaggle / Hugging Face sample preparation
+    "pandas>=2.2.0",
+    "pyarrow>=15.0.0",
+    "requests>=2.31.0",
+    "truststore>=0.10.0",
+]
+# mastery_tracker and scoring_engine only need the base today.
+# Give a component its own extra as soon as it needs a package of its own.
+
+# ============================================================
+# Development Phase Dependencies
+# ============================================================
+[dependency-groups]
+dev = ["ipykernel", "jupyter", "matplotlib"]
+test = ["pytest>=8.0", "pytest-cov", "pytest-xdist"]
+tools = ["poethepoet", "commitizen", "ruff", "ty", "prek"]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "test", "tools"]
+
+# ============================================================
+# Poe: Task Runner
+# ============================================================
+[tool.poe.tasks]
+# Run
+demo = "python demo/server.py"
+mastery = "python components/mastery_tracker/run_baseline.py"
+score = "python components/scoring_engine/run_scorer.py"
+rag-build = "python data/scripts/ingest_pdfs_to_chunks.py"
+rag-search = "python data/scripts/rag_search.py"
+# Quality
+lint = "ruff check --fix"
+format = "ruff format"
+typecheck = "ty check"
+test = "pytest -n auto --dist loadscope --cov --cov-report=term-missing"
+hooks = "prek run --all-files"
+check = ["lint", "format", "typecheck", "test"]
+# Commits
+commit = "cz commit"
+
+# ============================================================
+# Commitizen: commit messages only, no releases
+# ============================================================
+[tool.commitizen]
+name = "cz_conventional_commits"
+
+# ============================================================
+# Ruff: Linting & Formatting
+# ============================================================
+[tool.ruff]
+line-length = 120
+extend-exclude = ["artifacts", "unity-sim"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+ignore = [
+    "E501",   # line too long
+    "RUF001", # Turkish characters in strings
+    "RUF002", # Turkish characters in docstrings
+    "RUF003", # Turkish characters in comments
+]
+
+[tool.ruff.lint.per-file-ignores]
+# These files extend sys.path before importing LUNA modules
+"components/mastery_tracker/run_session_assessment.py" = ["E402"]
+"demo/server.py" = ["E402"]
+"scripts/run_academic_validation.py" = ["E402"]
+"tests/test_luna_pipeline.py" = ["E402"]
+
+# ============================================================
+# ty: Type Checking
+# ============================================================
+[tool.ty.src]
+exclude = ["tests", "artifacts", "unity-sim", "notebooks"]
+
+[tool.ty.environment]
+python = "./.venv"
+extra-paths = ["components/mastery_tracker", "components/scoring_engine", "data/scripts"]
+
+[tool.ty.analysis]
+# Optional: asr.py only checks whether they are installed
+allowed-unresolved-imports = ["faster_whisper", "torch"]
+
+# ============================================================
+# pytest & coverage
+# ============================================================
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-v", "--tb=short", "--strict-markers"]
+
+[tool.coverage.run]
+source = ["components", "data"]
