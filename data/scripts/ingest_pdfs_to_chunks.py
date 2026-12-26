@@ -38,9 +38,15 @@ LEGACY_TR_MAP = str.maketrans(
         "û": "Ş",
         "À": "fi",
         "‹": "İ",
+        "›": "ı",
+        "¤": "ğ",
+        "⁄": "Ğ",
+        "ﬂ": "ş",
+        "ﬁ": "Ş",
+        "Ġ": "İ",
     }
 )
-LEGACY_MARKERS = set("Èèë×ùúûÀ‹")
+LEGACY_MARKERS = set("Èèë×ùúûÀ‹›¤⁄ﬂﬁĠ")
 
 BOILERPLATE_PATTERNS = (
     re.compile(r"\.fh\d+\b", re.I),

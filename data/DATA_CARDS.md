@@ -10,7 +10,7 @@ Bu belge, LUNA platformu için `feat/data-rag-pipeline` kapsamında hazırlanan 
 |---|---|
 | **Kaynak** | T.C. İçişleri Bakanlığı AFAD Resmi Yayınları (`afad.gov.tr/brosurler`, `afad.gov.tr/kitaplar`, `afad.gov.tr/temel-egitim-kitaplari`) + LUNA rubrik örnek PDF'leri |
 | **Belge Sayısı** | 9 gerçek resmi AFAD PDF'i + 2 rubrik referans örnek PDF'i (toplam **11 PDF**, **653+ sayfa**) |
-| **Kapsanan Konular** | Deprem (`earthquake`: 766 chunk), Yangın (`fire`: 530 chunk), Hazırlık & Sabitleme (`preparedness`: 133 chunk), Tahliye (`evacuation`: 128 chunk), İlk Yardım (`first_aid`: 101 chunk) |
+| **Kapsanan Konular** | Deprem (`earthquake`: 764 chunk), Yangın (`fire`: 532 chunk), Hazırlık & Sabitleme (`preparedness`: 133 chunk), Tahliye (`evacuation`: 128 chunk), İlk Yardım (`first_aid`: 101 chunk) |
 | **Toplam Chunk** | **1.658 chunk** (`data/processed/afad_rag_chunks.jsonl`) — `scenario` alanı `earthquake` (1.097) ve `fire` (561) olarak `dag_scorer.py` ile uyumludur |
 | **Ön İşleme & Temizlik** | `pypdf` ile sayfa bazlı metin çıkarımı; eski FreeHand/Quark Türkçe karakter kodlamalarının (`È->ı, è->ğ, ë->ş, é->İ, ê->Ş` vb.) düzeltilmesi; içindekiler nokta liderleri (`....`), baskı/kapak üstbilgileri ve tireli satır sonu kesmelerinin temizlenmesi; ~650 karakter hedef, 120 karakter örtüşmeli cümle sınırı chunking |
 | **Vektör İndeksleri** | **FAISS:** `data/processed/afad_faiss.index` (`IndexFlatIP`, 384-boyutlu L2-normalize `Xenova/multilingual-e5-small` ONNX) <br>**ChromaDB:** `data/processed/afad_chroma/` (`afad_rules` koleksiyonu, kosinüs metriği) |
