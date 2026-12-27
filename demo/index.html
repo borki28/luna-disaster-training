@@ -2400,9 +2400,23 @@
         const dec = await res.json();
         directorCognitiveState = dec.cognitive_state;
 
+        const en = currentLang === 'en';
+        const COG_EN = {
+          CALM_PROGRESSING: 'Calm & Progressing',
+          CONTROLLED_MASTERY: 'Controlled & Fast (Mastery)',
+          HIGH_RISK_EXPOSURE: 'High Hazard Exposure',
+          HESITATING_FREEZE: 'Hesitating / Freeze',
+          PANIC_ERRATIC: 'Panic / Erratic',
+        };
+        const PER_EN = {
+          thorough: 'Thorough',
+          hasty: 'Hasty',
+          hesitant: 'Hesitant',
+          risk_blind: 'Risk-Blind',
+        };
         const badge = document.getElementById('directorStateBadge');
         if (badge) {
-          badge.textContent = dec.cognitive_label_tr;
+          badge.textContent = en ? (COG_EN[dec.cognitive_state] || dec.cognitive_state) : dec.cognitive_label_tr;
           badge.className = 'badge ' + (
             dec.cognitive_state === 'HIGH_RISK_EXPOSURE' || dec.cognitive_state === 'PANIC_ERRATIC'
               ? 'err'
@@ -2415,18 +2429,25 @@
         const perEl = document.getElementById('dirPersona');
         const hlEl = document.getElementById('dirHintLadder');
         const rEl = document.getElementById('directorReason');
-        if (pEl) pEl.textContent = `Panik: ${Math.round((dec.panic_index || 0) * 100)}%`;
-        if (prEl) prEl.textContent = `Gerçekçilik: ${Math.round((dec.difficulty_pressure || 0.5) * 100)}%`;
-        if (hEl) hEl.textContent = `Tereddüt: ${(dec.hesitation_sec || 0).toFixed(1)} sn`;
+        if (pEl) pEl.textContent = `${en ? 'Panic' : 'Panik'}: ${Math.round((dec.panic_index || 0) * 100)}%`;
+        if (prEl) prEl.textContent = `${en ? 'Realism' : 'Gerçekçilik'}: ${Math.round((dec.difficulty_pressure || 0.5) * 100)}%`;
+        if (hEl) hEl.textContent = `${en ? 'Hesitation' : 'Tereddüt'}: ${(dec.hesitation_sec || 0).toFixed(1)} ${en ? 's' : 'sn'}`;
         if (perEl && dec.persona?.dominant_label_tr) {
           const domProb = Math.round((dec.persona.posteriors?.[dec.persona.dominant_persona] || 0) * 100);
-          perEl.textContent = `S6: ${dec.persona.dominant_label_tr} (${domProb}%)`;
+          const pName = en ? (PER_EN[dec.persona.dominant_persona] || dec.persona.dominant_persona) : dec.persona.dominant_label_tr;
+          perEl.textContent = `S6: ${pName} (${domProb}%)`;
         }
         if (hlEl && dec.runtime_hint) {
           const dtH = dec.hint_policy?.first_hint_delay_sec ?? 7.0;
           hlEl.textContent = `S9/S10: L${dec.runtime_hint.level} (Δt=${dtH}s)`;
         }
-        if (rEl && dec.reason_tr) rEl.textContent = dec.reason_tr;
+        if (rEl && dec.reason_tr) {
+          rEl.textContent = en
+            ? (dec.inject_event
+                ? `Adaptive event triggered: ${dec.inject_event.replaceAll('_', ' ')}`
+                : 'Monitoring live trainee flow; no extra intervention required.')
+            : dec.reason_tr;
+        }
 
         // S10 Runtime Hint Ladder execution (L1 spatial glow, L2 concise guidance, L3 safety override)
         if (dec.runtime_hint && dec.runtime_hint.level >= 1 && dec.runtime_hint.target_object) {
@@ -2871,13 +2892,48 @@
         if (firstSpan) firstSpan.textContent = t.titles[i];
         else if (ct.firstChild && ct.firstChild.nodeType === 3) ct.firstChild.textContent = t.titles[i] + ' ';
       });
+      const en = currentLang === 'en';
       if (typeof voice !== 'undefined' && voice?.setLang) voice.setLang(currentLang);
       renderChecklist(new Set(state.events.filter(e => !e.is_error).map(e => e.action_id)));
       updateHint(tSec());
       const gateLbl = document.querySelector('.bar-head span');
-      if (gateLbl) gateLbl.textContent = currentLang === 'en' ? 'Critical Error Gate' : 'Kritik Hata Barajı';
+      if (gateLbl) gateLbl.textContent = en ? 'Critical Error Gate' : 'Kritik Hata Barajı';
       const apiEl = document.getElementById('apiStatus');
-      if (apiEl && apiEl.classList.contains('ok')) apiEl.textContent = currentLang === 'en' ? 'Python API Connected' : 'Python API Bağlı';
+      if (apiEl && apiEl.classList.contains('ok')) apiEl.textContent = en ? 'Python API Connected' : 'Python API Bağlı';
+      const btnAud = document.getElementById('btnAudio');
+      if (btnAud) btnAud.textContent = en ? (audioEnabled ? 'Audio: On' : 'Audio: Off') : (audioEnabled ? 'Ses: Açık' : 'Ses: Kapalı');
+      const btnMot = document.getElementById('btnMotion');
+      if (btnMot) btnMot.textContent = en ? (subtleShake ? 'Camera: Subtle' : 'Camera: Steady') : (subtleShake ? 'Kamera: Hafif sarsıntı' : 'Kamera: Sabit');
+      const btnQual = document.getElementById('btnQuality');
+      if (btnQual) btnQual.textContent = en ? (detailed ? 'Graphics: High' : 'Graphics: Smooth') : (detailed ? 'Grafik: Yüksek' : 'Grafik: Akıcı');
+      const varFirst = document.querySelector('#variationSelect option[value="random"]');
+      if (varFirst) varFirst.textContent = en ? '🎲 Random Variation' : '🎲 Rastgele Varyasyon';
+      const rcFirst = document.querySelector('#realCaseSelect option[value=""]');
+      if (rcFirst) rcFirst.textContent = en ? 'Select from 20 Real Cases…' : '20 Gerçek Vakadan Seç…';
+      const btnComp = document.getElementById('btnCompileScenario');
+      if (btnComp) btnComp.textContent = en ? 'Compile & Audit' : 'Derle & Denetle';
+      const btnBoot = document.getElementById('btnRunBootstrap');
+      if (btnBoot) btnBoot.textContent = en ? 'Synthetic Cohort' : 'Sentetik Kohort';
+      const btnApp = document.getElementById('btnApplyScenario');
+      if (btnApp) btnApp.textContent = en ? 'Apply to 3D Scene' : '3B Sahneye Uygula';
+      const labOut = document.getElementById('labOutput');
+      if (labOut && (labOut.textContent.includes('Zorluk seçip') || labOut.textContent.includes('Select difficulty'))) {
+        labOut.textContent = en
+          ? 'Select difficulty to audit scenarios with S15+S17 or run S16+S18 synthetic AI player cohorts.'
+          : 'Zorluk seçip S15+S17 ile senaryo denetleyebilir veya S16+S18 sentetik ajan kohortu çalıştırabilirsin.';
+      }
+      const gateEl = document.getElementById('criticalGate');
+      if (gateEl && gateEl.textContent.includes('/')) {
+        const parts = gateEl.textContent.split(' - ');
+        if (parts.length === 2) {
+          const ok = gateEl.classList.contains('ok');
+          gateEl.textContent = `${parts[0]} - ${en ? (ok ? 'Under limit' : 'Gate triggered') : (ok ? 'Baraj altında' : 'Baraj tetiklendi')}`;
+        }
+      }
+      const penWrap = document.getElementById('penaltyVal')?.parentElement;
+      if (penWrap && penWrap.firstChild && penWrap.firstChild.nodeType === 3) {
+        penWrap.firstChild.textContent = en ? 'Penalty: ' : 'Ceza: ';
+      }
     }
     document.getElementById('btnLang').onclick = () => applyLanguage(currentLang === 'tr' ? 'en' : 'tr');
     applyLanguage(currentLang);

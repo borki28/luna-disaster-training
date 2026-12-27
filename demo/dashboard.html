@@ -180,9 +180,38 @@
         ]
       }
     };
+    let lastDashData = null;
+    const SKILL_EN = {
+      'Deprem · Pencereden Uzaklaşma': 'Earthquake · Window Avoidance',
+      'Deprem · Çök-Kapan-Tutun': 'Earthquake · Drop, Cover & Hold',
+      'Deprem · Sigorta/Tehlike Kontrolü': 'Earthquake · Utility / Hazard Check',
+      'Deprem · Güvenli Tahliye': 'Earthquake · Safe Evacuation',
+      'Yangın · Alarm & 112': 'Fire · Alarm & Emergency Call',
+      'Yangın · PASS Söndürücü': 'Fire · PASS Extinguisher',
+      'Yangın · Duman Altı Tahliye': 'Fire · Low-Smoke Evacuation',
+      'Yangın · Kapı Sıcaklığı Kontrolü': 'Fire · Door Thermal Check',
+    };
+    const PERSONA_EN = {
+      thorough: 'Thorough & Systematic',
+      hasty: 'Hasty / High-Risk',
+      hesitant: 'Hesitant / Freezing',
+      risk_blind: 'Risk-Blind',
+      'Soğukkanlı & Sistemli': 'Thorough & Systematic',
+      'Aceleci / Hızlı Risk Alan': 'Hasty / High-Risk',
+      'Tereddütlü / Donan': 'Hesitant / Freezing',
+      'Risk Körlüğü': 'Risk-Blind',
+    };
+    const RISK_EN = { 'Düşük Risk': 'Low Risk', 'Orta Risk': 'Medium Risk', 'Yüksek Risk': 'High Risk' };
+    const BRANCH_EN = {
+      'Sıcak Kapı · Oda İzolasyonu (Shelter-in-Place)': 'Hot Door · Shelter-in-Place',
+      'Boş Tüp · Eşyasız Hızlı Tahliye': 'Empty Extinguisher · Rapid Evacuation',
+      'Standart Güvenli Tahliye': 'Standard Safe Evacuation',
+    };
+
     function applyDashLang(lang) {
       dashLang = lang === 'en' ? 'en' : 'tr';
       localStorage.setItem('lunaLang', dashLang);
+      const en = dashLang === 'en';
       const t = DASH_I18N[dashLang];
       document.getElementById('btnDashLang').textContent = t.btn;
       document.getElementById('dashTitle').textContent = t.title;
@@ -196,17 +225,38 @@
         if (sp) sp.textContent = t.h2s[i];
         else h.textContent = t.h2s[i];
       });
+      const tables = document.querySelectorAll('table');
+      if (tables[0]) {
+        const ths = en
+          ? ['Trainee', 'Sessions', 'Avg Score', 'θ (2PL-IRT)', 'S6 Persona', 'Critical Errors', 'Risk']
+          : ['Öğrenci', 'Oturum', 'Ort. Puan', 'θ (2PL-IRT)', 'S6 Persona', 'Kritik Hata', 'Risk'];
+        tables[0].querySelectorAll('thead th').forEach((el, i) => { if (ths[i]) el.textContent = ths[i]; });
+      }
+      if (tables[1]) {
+        const ths = en
+          ? ['Dataset', 'Train / Test Users', 'Skills', 'ROC-AUC', 'Accuracy', 'Brier', 'RMSE']
+          : ['Veri Seti', 'Eğitim / Test Kullanıcı', 'Beceri', 'ROC-AUC', 'Doğruluk', 'Brier', 'RMSE'];
+        tables[1].querySelectorAll('thead th').forEach((el, i) => { if (ths[i]) el.textContent = ths[i]; });
+      }
+      if (lastDashData) renderAllDash(lastDashData);
     }
     document.getElementById('btnDashLang').onclick = () => applyDashLang(dashLang === 'tr' ? 'en' : 'tr');
     applyDashLang(dashLang);
 
     function renderKPIs(kpis) {
+      const en = dashLang === 'en';
       const grid = document.getElementById('kpiGrid');
       const passPct = Math.round((kpis.critical_gate_pass_rate ?? 1) * 100);
       const eq = kpis.earthquake_mean_score !== null ? kpis.earthquake_mean_score : '--';
       const fi = kpis.fire_mean_score !== null ? kpis.fire_mean_score : '--';
-      const react = kpis.mean_first_action_sec !== null ? `${kpis.mean_first_action_sec} sn` : '--';
-      const items = [
+      const react = kpis.mean_first_action_sec !== null ? `${kpis.mean_first_action_sec} ${en ? 's' : 'sn'}` : '--';
+      const items = en ? [
+        ['Total Trainees', kpis.total_students, 'SQLite + JSON records'],
+        ['Completed Sessions', kpis.total_sessions, `Earthquake: ${eq} · Fire: ${fi}`],
+        ['Overall Mean Score', `${kpis.mean_score}`, 'DAG score out of 100'],
+        ['Critical Gate Pass Rate', `${passPct}%`, 'Under critical error limit'],
+        ['Mean First Reaction', react, 'Start to first action'],
+      ] : [
         ['Toplam Öğrenci', kpis.total_students, 'SQLite + JSON kayıtları'],
         ['Tamamlanan Oturum', kpis.total_sessions, `Deprem: ${eq} · Yangın: ${fi}`],
         ['Genel Ortalama Puan', `${kpis.mean_score}`, '100 üzerinden DAG puanı'],
@@ -223,20 +273,27 @@
     }
 
     function renderSkills(skills, weakest) {
+      const en = dashLang === 'en';
       const alertBox = document.getElementById('weakestAlert');
       if (weakest) {
         alertBox.hidden = false;
-        alertBox.textContent = `Kurumsal Odak Uyarısı: En düşük başarı oranı "${weakest.label}" becerisinde (%${Math.round(weakest.pass_rate * 100)}).`;
+        const wLbl = en ? (SKILL_EN[weakest.label] || weakest.label) : weakest.label;
+        alertBox.textContent = en
+          ? `Institutional Focus Alert: Lowest pass rate in "${wLbl}" (${Math.round(weakest.pass_rate * 100)}%).`
+          : `Kurumsal Odak Uyarısı: En düşük başarı oranı "${weakest.label}" becerisinde (%${Math.round(weakest.pass_rate * 100)}).`;
       } else {
         alertBox.hidden = true;
       }
       const box = document.getElementById('skillBars');
       box.innerHTML = skills.map(s => {
         const pct = s.pass_rate === null ? 0 : Math.round(s.pass_rate * 100);
-        const labelVal = s.pass_rate === null ? 'Henüz gözlem yok' : `%${pct} (${s.observations} gözlem)`;
+        const lbl = en ? (SKILL_EN[s.label] || s.label) : s.label;
+        const labelVal = s.pass_rate === null
+          ? (en ? 'No observations yet' : 'Henüz gözlem yok')
+          : (en ? `${pct}% (${s.observations} obs)` : `%${pct} (${s.observations} gözlem)`);
         return `
           <div class="bar-row">
-            <div class="bar-head"><span>${s.label}</span><span>${labelVal}</span></div>
+            <div class="bar-head"><span>${lbl}</span><span>${labelVal}</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
           </div>
         `;
@@ -244,29 +301,33 @@
     }
 
     function renderStudents(students) {
+      const en = dashLang === 'en';
       const body = document.getElementById('studentBody');
       if (!students.length) {
-        body.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">Henüz kaydedilmiş öğrenci oturumu yok.</td></tr>';
+        body.innerHTML = `<tr><td colspan="7" style="color:var(--muted)">${en ? 'No recorded trainee sessions yet.' : 'Henüz kaydedilmiş öğrenci oturumu yok.'}</td></tr>`;
         return;
       }
       body.innerHTML = students.map(st => {
         const cls = st.risk_level === 'Yüksek Risk' ? 'err' : (st.risk_level === 'Orta Risk' ? 'warn' : 'ok');
         const thetaVal = st.global_theta !== undefined ? Number(st.global_theta).toFixed(2) : '0.00';
+        const pLbl = en ? (PERSONA_EN[st.dominant_persona_tr] || st.dominant_persona_tr || '--') : (st.dominant_persona_tr || '--');
+        const rLbl = en ? (RISK_EN[st.risk_level] || st.risk_level) : st.risk_level;
         return `
           <tr>
             <td><strong>${st.user_id}</strong></td>
             <td>${st.session_count}</td>
             <td>${st.avg_score}</td>
             <td><code>${thetaVal}</code></td>
-            <td style="font-size:12px;color:var(--muted)">${st.dominant_persona_tr || '--'}</td>
+            <td style="font-size:12px;color:var(--muted)">${pLbl}</td>
             <td>${st.critical_errors}</td>
-            <td><span class="badge ${cls}">${st.risk_level}</span></td>
+            <td><span class="badge ${cls}">${rLbl}</span></td>
           </tr>
         `;
       }).join('');
     }
 
     function renderPersonasAndBranches(personas, branches) {
+      const en = dashLang === 'en';
       const pColors = {
         thorough: 'linear-gradient(90deg, #22c55e, #4ade80)',
         hasty: 'linear-gradient(90deg, #f59e0b, #fbbf24)',
@@ -275,9 +336,11 @@
       };
       document.getElementById('personaBars').innerHTML = (personas || []).map(p => {
         const pct = Math.round((p.share || 0) * 100);
+        const lbl = en ? (PERSONA_EN[p.persona_id] || PERSONA_EN[p.label_tr] || p.label_tr) : p.label_tr;
+        const cnt = en ? `${pct}% (${p.count} sessions)` : `%${pct} (${p.count} oturum)`;
         return `
           <div class="bar-row">
-            <div class="bar-head"><span>${p.label_tr}</span><span>%${pct} (${p.count} oturum)</span></div>
+            <div class="bar-head"><span>${lbl}</span><span>${cnt}</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${pColors[p.persona_id] || ''}"></div></div>
           </div>
         `;
@@ -285,10 +348,13 @@
 
       document.getElementById('branchBars').innerHTML = (branches || []).map(b => {
         const pct = b.pass_rate === null ? 0 : Math.round(b.pass_rate * 100);
-        const label = b.pass_rate === null ? 'Henüz oturum yok' : `%${pct} (${b.passes}/${b.sessions} başarılı)`;
+        const lbl = en ? (BRANCH_EN[b.label_tr] || b.label_tr) : b.label_tr;
+        const val = b.pass_rate === null
+          ? (en ? 'No sessions yet' : 'Henüz oturum yok')
+          : (en ? `${pct}% (${b.passes}/${b.sessions} passed)` : `%${pct} (${b.passes}/${b.sessions} başarılı)`);
         return `
           <div class="bar-row">
-            <div class="bar-head"><span>${b.label_tr}</span><span>${label}</span></div>
+            <div class="bar-head"><span>${lbl}</span><span>${val}</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#a855f7,#38bdf8)"></div></div>
           </div>
         `;
@@ -296,10 +362,11 @@
     }
 
     function renderThetaChart(items, meanTheta) {
-      document.getElementById('thetaMeanBadge').textContent = `Ort. θ: ${Number(meanTheta || 0).toFixed(2)}`;
+      const en = dashLang === 'en';
+      document.getElementById('thetaMeanBadge').textContent = `${en ? 'Mean θ' : 'Ort. θ'}: ${Number(meanTheta || 0).toFixed(2)}`;
       const box = document.getElementById('thetaChart');
       if (!items || !items.length) {
-        box.innerHTML = '<p style="color:var(--muted);font-size:13px">Henüz 2PL-IRT θ verisi yok.</p>';
+        box.innerHTML = `<p style="color:var(--muted);font-size:13px">${en ? 'No 2PL-IRT θ data yet.' : 'Henüz 2PL-IRT θ verisi yok.'}</p>`;
         return;
       }
       const w = 520, rowH = 38, padL = 130, padR = 44, padT = 24, padB = 26;
@@ -324,36 +391,37 @@
         return `
           <text x="${padL - 8}" y="${y + 13}" fill="#eaf1fb" font-size="12" text-anchor="end">${it.user_id.slice(0, 16)}</text>
           <rect x="${bx}" y="${y}" width="${bw}" height="16" rx="4" fill="${fill}" opacity="0.88" />
-          <circle cx="${xOf(it.theta_earthquake)}" cy="${y + 8}" r="4" fill="#38bdf8"><title>Deprem θ: ${it.theta_earthquake}</title></circle>
-          <circle cx="${xOf(it.theta_fire)}" cy="${y + 8}" r="4" fill="#ef4444"><title>Yangın θ: ${it.theta_fire}</title></circle>
+          <circle cx="${xOf(it.theta_earthquake)}" cy="${y + 8}" r="4" fill="#38bdf8"><title>${en ? 'Earthquake' : 'Deprem'} θ: ${it.theta_earthquake}</title></circle>
+          <circle cx="${xOf(it.theta_fire)}" cy="${y + 8}" r="4" fill="#ef4444"><title>${en ? 'Fire' : 'Yangın'} θ: ${it.theta_fire}</title></circle>
           <text x="${w - 6}" y="${y + 13}" fill="#94a8c8" font-size="11" text-anchor="end">${Number(it.global_theta).toFixed(2)}</text>
         `;
       }).join('');
       box.innerHTML = `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="S5 2PL-IRT Yetenek Grafiği">
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="S5 2PL-IRT Ability Plot">
           <rect x="${xOf(-0.6)}" y="${padT - 6}" width="${xOf(0.6) - xOf(-0.6)}" height="${h - padT - padB + 6}" fill="rgba(56,189,248,0.08)" />
           ${gridLines}
           ${bars}
         </svg>
         <div style="display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin-top:6px">
           <span><strong style="color:#22c55e">■</strong> Global θ</span>
-          <span><strong style="color:#38bdf8">●</strong> Deprem θ</span>
-          <span><strong style="color:#ef4444">●</strong> Yangın θ</span>
-          <span>Mavi bant: ZPD Akış Bölgesi</span>
+          <span><strong style="color:#38bdf8">●</strong> ${en ? 'Earthquake θ' : 'Deprem θ'}</span>
+          <span><strong style="color:#ef4444">●</strong> ${en ? 'Fire θ' : 'Yangın θ'}</span>
+          <span>${en ? 'Blue band: ZPD Flow Zone' : 'Mavi bant: ZPD Akış Bölgesi'}</span>
         </div>
       `;
     }
 
     function renderTrainingRuns(runs) {
+      const en = dashLang === 'en';
       const body = document.getElementById('trainBody');
       const status = document.getElementById('trainStatus');
       if (!runs || !runs.length) {
-        status.textContent = 'Henüz eğitim çalıştırılmadı';
-        body.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">Çoklu veri seti BKT karşılaştırması için yukarıdaki "Model Eğitimini Başlat (S19)" butonuna tıkla.</td></tr>';
+        status.textContent = en ? 'No training run yet' : 'Henüz eğitim çalıştırılmadı';
+        body.innerHTML = `<tr><td colspan="7" style="color:var(--muted)">${en ? 'Click "Start Model Training (S19)" above to run multi-dataset BKT benchmarks.' : 'Çoklu veri seti BKT karşılaştırması için yukarıdaki "Model Eğitimini Başlat (S19)" butonuna tıkla.'}</td></tr>`;
         return;
       }
       const latest = runs[0];
-      status.textContent = `Son koşu: ${latest.run_id} (${latest.total_duration_ms} ms)`;
+      status.textContent = `${en ? 'Last run' : 'Son koşu'}: ${latest.run_id} (${latest.total_duration_ms} ms)`;
       body.innerHTML = (latest.benchmarks || []).map(b => {
         const m = b.metrics || {};
         return `
@@ -370,15 +438,20 @@
       }).join('');
     }
 
-    async function loadDashboard() {
-      const res = await fetch('/api/analytics/institutional');
-      const data = await res.json();
+    function renderAllDash(data) {
       renderKPIs(data.kpis);
       renderSkills(data.skill_breakdown, data.weakest_skill);
       renderStudents(data.students);
       renderPersonasAndBranches(data.persona_distribution_s6, data.branching_crisis_stats);
       renderThetaChart(data.irt_theta_s5, data.kpis.mean_global_theta);
       renderTrainingRuns(data.recent_training_runs);
+    }
+
+    async function loadDashboard() {
+      const res = await fetch('/api/analytics/institutional');
+      const data = await res.json();
+      lastDashData = data;
+      renderAllDash(data);
     }
 
     document.getElementById('btnRunTrain').onclick = async () => {

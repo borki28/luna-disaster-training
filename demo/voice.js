@@ -35,15 +35,19 @@ export function createVoiceAssistant({
 
   function pickVoices() {
     if (!synth) return;
-    const voices = synth.getVoices();
+    const voices = synth.getVoices() || [];
     turkishVoice =
+      voices.find(v => /microsoft.*emel|google.*türk|google.*turkish/i.test(v.name)) ||
       voices.find(v => /^tr(-|_)?TR$/i.test(v.lang)) ||
       voices.find(v => /^tr/i.test(v.lang)) ||
       null;
+    // Strict native American English (en-US) priority — never fall back to a Turkish voice
     englishVoice =
-      voices.find(v => /^en(-|_)?US$/i.test(v.lang)) ||
-      voices.find(v => /^en(-|_)?GB$/i.test(v.lang)) ||
-      voices.find(v => /^en/i.test(v.lang)) ||
+      voices.find(v => /google us english/i.test(v.name)) ||
+      voices.find(v => /microsoft.*(aria|jenny|guy|andrew|brian|emma|ava).*online.*english.*united states/i.test(v.name)) ||
+      voices.find(v => /microsoft.*(aria|jenny|guy|mark|david|zira)/i.test(v.name) && /^en[-_]US/i.test(v.lang)) ||
+      voices.find(v => /^en[-_]US$/i.test(v.lang) && !/turkish|türk/i.test(v.name)) ||
+      voices.find(v => /^en[-_]/i.test(v.lang) && !/turkish|türk/i.test(v.name)) ||
       null;
   }
   if (synth) {
@@ -91,13 +95,16 @@ export function createVoiceAssistant({
     if (!text || !synth) return;
     if (!force && (!coachEnabled || !isAudioEnabled())) return;
     stopSpeaking();
+    pickVoices();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = isEn() ? 'en-US' : 'tr-TR';
-    utter.rate = 1.03;
+    utter.rate = isEn() ? 1.0 : 1.04;
     utter.pitch = 1.0;
-    if (!turkishVoice || !englishVoice) pickVoices();
     const chosen = isEn() ? englishVoice : turkishVoice;
-    if (chosen) utter.voice = chosen;
+    if (chosen) {
+      utter.voice = chosen;
+      utter.lang = chosen.lang || utter.lang;
+    }
     utter.onstart = () => setStatus(isEn() ? 'Speaking…' : 'Konuşuyor…', 'badge ok');
     utter.onend = () => setStatus(listening ? (isEn() ? 'Listening…' : 'Dinliyor…') : readyLabel(), 'badge ok');
     utter.onerror = () => setStatus(readyLabel(), 'badge ok');
