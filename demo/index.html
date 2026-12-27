@@ -2903,7 +2903,7 @@
       const btnAud = document.getElementById('btnAudio');
       if (btnAud) btnAud.textContent = en ? (audioEnabled ? 'Audio: On' : 'Audio: Off') : (audioEnabled ? 'Ses: Açık' : 'Ses: Kapalı');
       const btnMot = document.getElementById('btnMotion');
-      if (btnMot) btnMot.textContent = en ? (subtleShake ? 'Camera: Subtle' : 'Camera: Steady') : (subtleShake ? 'Kamera: Hafif sarsıntı' : 'Kamera: Sabit');
+      if (btnMot) btnMot.textContent = en ? (shakeEnabled ? 'Camera: Subtle' : 'Camera: Steady') : (shakeEnabled ? 'Kamera: Hafif sarsıntı' : 'Kamera: Sabit');
       const btnQual = document.getElementById('btnQuality');
       if (btnQual) btnQual.textContent = en ? (detailed ? 'Graphics: High' : 'Graphics: Smooth') : (detailed ? 'Grafik: Yüksek' : 'Grafik: Akıcı');
       const varFirst = document.querySelector('#variationSelect option[value="random"]');
