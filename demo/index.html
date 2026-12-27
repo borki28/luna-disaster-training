@@ -493,6 +493,10 @@
     import { RenderPass } from './vendor/postprocessing/RenderPass.js';
     import { UnrealBloomPass } from './vendor/postprocessing/UnrealBloomPass.js';
     import { OutputPass } from './vendor/postprocessing/OutputPass.js';
+    import { CASE_SUMMARIES_EN, L } from './i18n.js';
+
+    let currentLang = localStorage.getItem('lunaLang') === 'en' ? 'en' : 'tr';
+    document.documentElement.lang = currentLang;
 
     const layout = await (await fetch('./apartment.json')).json();
     const {width: ROOM_W, depth: ROOM_D, height: WALL_H} = layout.room;
@@ -698,8 +702,8 @@
     function updateGraphics() {
       renderer.setPixelRatio(detailed ? Math.min(devicePixelRatio, 1.5) : Math.min(1, 1600 / canvas.parentElement.clientWidth));
       renderer.shadowMap.enabled = detailed;
-      quality.textContent = detailed ? 'Grafik: Yüksek' : 'Grafik: Akıcı';
-      motion.textContent = shakeEnabled ? 'Kamera: Hafif sarsıntı' : 'Kamera: Sabit';
+      quality.textContent = L(detailed ? 'Grafik: Yüksek' : 'Grafik: Akıcı');
+      motion.textContent = L(shakeEnabled ? 'Kamera: Hafif sarsıntı' : 'Kamera: Sabit');
     }
     quality.onclick = () => {
       detailed = !detailed;
@@ -789,7 +793,7 @@
       const btn = document.getElementById('btnFlashlight');
       if (btn) {
         btn.classList.toggle('active', flashlightOn);
-        btn.textContent = flashlightOn ? '[F] Fener: Açık' : '[F] Fener';
+        btn.textContent = L(flashlightOn ? '[F] Fener: Açık' : '[F] Fener');
       }
     }
 
@@ -1316,11 +1320,11 @@
     let activeVariation = null;
 
     function syncVariationMenu(sc, selectedValue = 'random') {
-      variationSelect.innerHTML = '<option value="random">🎲 Rastgele Varyasyon</option>';
+      variationSelect.innerHTML = `<option value="random">${L('🎲 Rastgele Varyasyon')}</option>`;
       for (const v of SCENARIO_VARIATIONS[sc] || []) {
         const opt = document.createElement('option');
         opt.value = v.id;
-        opt.textContent = v.label;
+        opt.textContent = L(v.label);
         variationSelect.appendChild(opt);
       }
       variationSelect.value = selectedValue;
@@ -1366,7 +1370,7 @@
         const report = await res.json();
         if (version !== scoreVersion) return;
         if (!res.ok) throw new Error(report.error);
-        document.getElementById('apiStatus').textContent = 'Python API Bağlı';
+        document.getElementById('apiStatus').textContent = L('Python API Bağlı');
         document.getElementById('apiStatus').className = 'badge ok';
         document.getElementById('scoreVal').textContent = report.final_score;
         document.getElementById('penaltyVal').textContent = report.total_penalty;
@@ -1376,9 +1380,9 @@
 
         gate.textContent =
           `${count}/${limit} - ${
-            report.critical_error_gate_passed
+            L(report.critical_error_gate_passed
               ? 'Baraj altında'
-              : 'Baraj tetiklendi'
+              : 'Baraj tetiklendi')
           }`;
 
         gate.className = report.critical_error_gate_passed
@@ -1387,9 +1391,15 @@
         renderChecklist(new Set(report.completed_actions || []));
       } catch (e) {
         if (version !== scoreVersion) return;
-        document.getElementById('apiStatus').textContent = 'API Hatası';
+        document.getElementById('apiStatus').textContent = L('API Hatası');
         document.getElementById('apiStatus').className = 'badge err';
       }
+    }
+
+    // Turkish source text stays on the row so that a language switch can redraw it.
+    function writeLogRow(div, t, text, prefix = '') {
+      Object.assign(div.dataset, { t, text, prefix });
+      div.textContent = `${t} ${L('sn')} · ${prefix}${L(text)}`;
     }
 
     function recordEvent(actionId, zone, isError, target, details) {
@@ -1402,7 +1412,7 @@
       const log = document.getElementById('eventLog');
       const div = document.createElement('div');
       div.className = 'ev-item' + (isError ? ' err' : '');
-      div.textContent = `${ev.t_sec.toFixed(1)} sn · ${details}`;
+      writeLogRow(div, ev.t_sec.toFixed(1), details);
       div.title = actionId;
       log.prepend(div);
       if (isError) {
@@ -1440,7 +1450,7 @@
     async function renderRag() {
       const scenario = state.scenario;
       const box = document.getElementById('ragBox');
-      box.textContent = 'Kaynaklar yükleniyor…';
+      box.textContent = L('Kaynaklar yükleniyor…');
       try {
         if (!sources.has(scenario)) {
           const response = await fetch('/api/references?scenario=' + scenario);
@@ -1453,13 +1463,13 @@
           const row = document.createElement('details');
           row.className = 'rag-item';
           const title = document.createElement('summary');
-          title.textContent = item.source_pdf.replaceAll('_', ' ') + ' · s. ' + item.page_start;
+          title.textContent = item.source_pdf.replaceAll('_', ' ') + (currentLang === 'en' ? ' · p. ' : ' · s. ') + item.page_start;
           row.append(title, item.text);
           box.append(row);
         }
-        if (!box.childElementCount) box.textContent = 'Kaynak bulunamadı.';
+        if (!box.childElementCount) box.textContent = L('Kaynak bulunamadı.');
       } catch {
-        if (state.scenario === scenario) box.textContent = 'Kaynaklara erişilemedi.';
+        if (state.scenario === scenario) box.textContent = L('Kaynaklara erişilemedi.');
       }
     }
 
@@ -1473,6 +1483,15 @@
     let directorGrowthBoost = 0;
     let lastDirectorHintAt = -20;
     let activeBeaconTarget = null;
+
+    function renderRealCaseBrief() {
+      const briefEl = document.getElementById('realCaseBrief');
+      const rc = state.realCase;
+      briefEl.hidden = !rc;
+      briefEl.textContent = rc
+        ? `${currentLang === 'en' ? 'Real Case' : 'Gerçek Vaka'}: ${L(rc.event_name)} (${rc.event_date}) · ${L(rc.narrator)} — ${L(rc.lessons?.[0] || rc.title)}`
+        : '';
+    }
 
     function startScenario(sc, requestedVariationId = null, customVariation = null, realCase = null) {
       pausedAt = null;
@@ -1491,16 +1510,7 @@
       lastDirectorHintAt = -20;
       activeBeaconTarget = null;
       spatialBeaconRing.visible = false;
-      const briefEl = document.getElementById('realCaseBrief');
-      if (briefEl) {
-        if (realCase) {
-          briefEl.hidden = false;
-          briefEl.textContent = `Gerçek Vaka: ${realCase.event_name} (${realCase.event_date}) · ${realCase.narrator} — ${realCase.lessons?.[0] || realCase.title}`;
-        } else {
-          briefEl.hidden = true;
-          briefEl.textContent = '';
-        }
-      }
+      renderRealCaseBrief();
       if (sc === 'earthquake' && activeVariation.shakingSeconds) {
         layout.shakingSeconds = activeVariation.shakingSeconds;
       }
@@ -1611,11 +1621,11 @@
       EVACUATE_EXIT: 'Open the door with E and take the stairs down to the green assembly zone.'
     };
     function getExpectedSteps(sc) {
-      return (typeof currentLang !== 'undefined' && currentLang === 'en' ? EXPECTED_STEPS_EN : EXPECTED_STEPS)[sc];
+      return (currentLang === 'en' ? EXPECTED_STEPS_EN : EXPECTED_STEPS)[sc];
     }
 
     function updateHint(elapsed) {
-      const en = typeof currentLang !== 'undefined' && currentLang === 'en';
+      const en = currentLang === 'en';
       const gMap = en ? guidanceEn : guidance;
       const done = new Set(state.events.filter(e => !e.is_error).map(e => e.action_id));
       const next = getExpectedSteps(state.scenario).find(([id]) => !done.has(id) &&
@@ -1642,21 +1652,29 @@
     document.getElementById('btnHint').onclick = requestHint;
 
     function recommendation(plan) {
-      const name = plan.next_scenario === 'fire' ? 'Yangın' : 'Deprem';
+      const en = currentLang === 'en';
+      const name = L(plan.next_scenario === 'fire' ? 'Yangın' : 'Deprem');
       if (plan.focus) {
-        const label = new Map(EXPECTED_STEPS[plan.next_scenario]).get(plan.focus.action);
-        return name + ' · ' + label + ' becerisini tekrar çalış.';
+        const label = new Map(getExpectedSteps(plan.next_scenario)).get(plan.focus.action);
+        return en ? `${name} · Practice "${label}" again.` : name + ' · ' + label + ' becerisini tekrar çalış.';
       }
-      return name + ' · ' + (plan.attempts[plan.next_scenario] ? 'Bir tekrar daha yap.' : 'İlk denemeni tamamla.');
+      return name + ' · ' + (plan.attempts[plan.next_scenario]
+        ? (en ? 'Do one more repetition.' : 'Bir tekrar daha yap.')
+        : (en ? 'Complete your first attempt.' : 'İlk denemeni tamamla.'));
     }
 
     function displayPlan(plan) {
-      const profiles = {guided: 'Destekli', standard: 'Standart', independent: 'Bağımsız'};
+      const en = currentLang === 'en';
+      const profiles = en
+        ? {guided: 'Guided', standard: 'Standard', independent: 'Independent'}
+        : {guided: 'Destekli', standard: 'Standart', independent: 'Bağımsız'};
       hintDelay = plan.hint_delay;
       const stats = document.getElementById('profileStats');
-      stats.textContent = `${plan.completed} tahliye · ${profiles[plan.profile]} · ${hintDelay} sn sonra ipucu`;
+      stats.textContent = en
+        ? `Evacuations: ${plan.completed} · ${profiles[plan.profile]} · hint after ${hintDelay} s`
+        : `${plan.completed} tahliye · ${profiles[plan.profile]} · ${hintDelay} sn sonra ipucu`;
       if (plan.completed) {
-        stats.textContent += ` · Elo puanı: Deprem ${plan.ratings.earthquake}, Yangın ${plan.ratings.fire}`;
+        stats.textContent += ` · ${en ? 'Elo rating' : 'Elo puanı'}: ${L('Deprem')} ${plan.ratings.earthquake}, ${L('Yangın')} ${plan.ratings.fire}`;
       }
       document.getElementById('planText').textContent = recommendation(plan);
       const next = document.getElementById('nextPractice');
@@ -1676,13 +1694,14 @@
 
     let lastDebriefSpeech = '';
     function describeReport(report) {
+      const en = currentLang === 'en';
       const metrics = report.metrics;
-      const labels = new Map(EXPECTED_STEPS[report.scenario]);
+      const labels = new Map(getExpectedSteps(report.scenario));
       const body = document.getElementById('summaryBody');
       body.replaceChildren();
       function section(label, value) {
         const heading = document.createElement('h3');
-        heading.textContent = label;
+        heading.textContent = L(label);
         const text = document.createElement('p');
         text.textContent = value;
         body.append(heading, text);
@@ -1698,29 +1717,29 @@
         pill.className = 'guardian-pill' + (g.passed === false ? ' warn' : '');
         const citeCount = g.grounded_citation_count || 0;
         pill.textContent = g.passed === false
-          ? `S13 Guardian Düzeltildi · ${citeCount} AFAD kaynağı`
-          : `✓ S13 Guardian Doğrulandı · ${citeCount} AFAD kaynağı`;
+          ? (en ? `S13 Guardian Corrected · AFAD sources: ${citeCount}` : `S13 Guardian Düzeltildi · ${citeCount} AFAD kaynağı`)
+          : (en ? `✓ S13 Guardian Verified · AFAD sources: ${citeCount}` : `✓ S13 Guardian Doğrulandı · ${citeCount} AFAD kaynağı`);
         body.append(pill);
 
-        section('Kişiselleştirilmiş AFAD değerlendirmesi (S11)', debrief.summary_text);
-        lastDebriefSpeech = debrief.summary_text;
+        section('Kişiselleştirilmiş AFAD değerlendirmesi (S11)', L(debrief.summary_text));
+        lastDebriefSpeech = L(debrief.summary_text);
 
         if (debrief.behavioral_profile) {
-          section('Davranışsal & bilişsel analiz (AI Yönetmen)', debrief.behavioral_profile.summary_tr);
+          section('Davranışsal & bilişsel analiz (AI Yönetmen)', L(debrief.behavioral_profile.summary_tr));
         }
 
         for (const item of debrief.coaching_items || []) {
           const card = document.createElement('div');
           card.className = 'debrief-card';
           const title = document.createElement('strong');
-          title.textContent = `${item.category} · ${item.title}`;
+          title.textContent = `${L(item.category)} · ${L(item.title)}`;
           const adv = document.createElement('p');
-          adv.textContent = item.advice;
+          adv.textContent = L(item.advice);
           card.append(title, adv);
           if (item.citation) {
             const cite = document.createElement('div');
             cite.className = 'debrief-cite';
-            cite.textContent = `AFAD Kaynak: ${item.citation.source_pdf.replaceAll('_', ' ')} · s. ${item.citation.page_start}`;
+            cite.textContent = `${en ? 'AFAD source' : 'AFAD Kaynak'}: ${item.citation.source_pdf.replaceAll('_', ' ')} · ${en ? 'p.' : 's.'} ${item.citation.page_start}`;
             card.append(cite);
           }
           body.append(card);
@@ -1728,53 +1747,57 @@
 
         if (debrief.reflective_question) {
           const rHead = document.createElement('h3');
-          rHead.textContent = 'Yansıtıcı koçluk sorusu (ReVeRse)';
+          rHead.textContent = L('Yansıtıcı koçluk sorusu (ReVeRse)');
           const rBox = document.createElement('div');
           rBox.className = 'reflect-box';
-          rBox.textContent = debrief.reflective_question;
+          rBox.textContent = L(debrief.reflective_question);
           body.append(rHead, rBox);
-          lastDebriefSpeech += ' ' + debrief.reflective_question;
+          lastDebriefSpeech += ' ' + L(debrief.reflective_question);
         }
 
         if (debrief.real_life_parallel) {
           const rp = debrief.real_life_parallel;
           const pHead = document.createElement('h3');
-          pHead.textContent = 'Gerçek Hayattan Karşılık (Doğrulanmış Vaka)';
+          pHead.textContent = L('Gerçek Hayattan Karşılık (Doğrulanmış Vaka)');
           const pBox = document.createElement('div');
           pBox.className = 'real-parallel-box';
           const strong = document.createElement('strong');
-          strong.textContent = `${rp.event_name} (${rp.event_date}) · ${rp.narrator}`;
+          strong.textContent = `${L(rp.event_name)} (${rp.event_date}) · ${L(rp.narrator)}`;
           const ex = document.createElement('p');
-          ex.textContent = rp.excerpt;
+          ex.textContent = (en && CASE_SUMMARIES_EN[rp.scenario_id]) || rp.excerpt;
           const src = document.createElement('div');
           src.className = 'debrief-cite';
-          src.textContent = `Kaynak: ${rp.publisher || 'Doğrulanmış Tanıklık'}${rp.location ? ' · ' + rp.location : ''}`;
+          src.textContent = `${en ? 'Source' : 'Kaynak'}: ${L(rp.publisher || 'Doğrulanmış Tanıklık')}${rp.location ? ' · ' + L(rp.location) : ''}`;
           pBox.append(strong, ex, src);
           body.append(pHead, pBox);
         }
       }
 
-      const distance = metrics.distance_m === null ? 'Ölçüm bekleniyor' : metrics.distance_m + ' m';
-      const reaction = metrics.first_action_sec === null ? 'Henüz yok' : metrics.first_action_sec + ' sn';
-      section('Oturum analizi', `Süre ${metrics.duration_sec} sn · Yaklaşık yol ${distance} · İlk eylem ${reaction}`);
+      const distance = metrics.distance_m === null ? L('Ölçüm bekleniyor') : metrics.distance_m + ' m';
+      const reaction = metrics.first_action_sec === null ? L('Henüz yok') : metrics.first_action_sec + ' ' + L('sn');
+      section('Oturum analizi', en
+        ? `Duration ${metrics.duration_sec} s · Approx. distance ${distance} · First action ${reaction}`
+        : `Süre ${metrics.duration_sec} sn · Yaklaşık yol ${distance} · İlk eylem ${reaction}`);
       const completed = report.completed_actions.filter(id => id !== 'SHAKING_STOPPED');
-      section('Tamamlanan adımlar', completed.map(id => labels.get(id)).join(' · ') || 'Henüz adım tamamlanmadı.');
+      section('Tamamlanan adımlar', completed.map(id => labels.get(id)).join(' · ') || L('Henüz adım tamamlanmadı.'));
       const missing = report.missing_actions.map(id => labels.get(id));
-      section('Eksik adımlar', missing.join(' · ') || 'Tüm adımlar tamamlandı.');
-      section('Kritik hatalar', `${report.penalized_error_count} / ${report.critical_error_limit} · ${report.critical_error_gate_passed ? 'Barajın altında' : 'Baraj aşıldı'}`);
-      for (const text of new Set(report.critical_errors)) section('Olay', text);
+      section('Eksik adımlar', missing.join(' · ') || L('Tüm adımlar tamamlandı.'));
+      section('Kritik hatalar', `${report.penalized_error_count} / ${report.critical_error_limit} · ${L(report.critical_error_gate_passed ? 'Barajın altında' : 'Baraj aşıldı')}`);
+      for (const text of new Set(report.critical_errors)) section('Olay', L(text));
       const mistakes = [...report.order_violations, ...report.time_penalties];
       for (const message of mistakes) {
         const action = message.split(' ')[0];
         const reason = message.includes('delayed') ? 'Hedef süre aşıldı' : 'Ön koşul tamamlanmadı';
         section(reason, labels.get(action) || action);
       }
-      section('Puan hesabı', `Adımlardan ${report.raw_dag_score} puan · Süre ve hata kesintisi ${report.total_penalty} puan`);
+      section('Puan hesabı', en
+        ? `${report.raw_dag_score} points from steps · ${report.total_penalty} points deducted for time and errors`
+        : `Adımlardan ${report.raw_dag_score} puan · Süre ve hata kesintisi ${report.total_penalty} puan`);
       const priority = mistakes[0]?.split(' ')[0] || report.missing_actions[0];
-      if (priority) section('Tekrar çalış', guidance[priority]);
+      if (priority) section('Tekrar çalış', (en ? guidanceEn : guidance)[priority]);
       if (report.plan) {
         section('Sonraki alıştırma', recommendation(report.plan));
-        section('Kayıt', 'Tamamlanan oturum bu bilgisayara kaydedildi.');
+        section('Kayıt', L('Tamamlanan oturum bu bilgisayara kaydedildi.'));
       }
     }
 
@@ -1787,25 +1810,28 @@
       state.keys.clear();
       document.exitPointerLock?.();
       setRumble(false);
-      const name = state.scenario === 'fire' ? 'Yangın' : 'Deprem';
-      document.getElementById('summaryTitle').textContent = name + (state.completed ? ' · Oturum sonu' : ' · Ara rapor');
-      document.getElementById('resume').textContent = state.completed ? 'Kapat' : 'Devam et';
+      const en = currentLang === 'en';
+      const name = L(state.scenario === 'fire' ? 'Yangın' : 'Deprem');
+      document.getElementById('summaryTitle').textContent = name + (state.completed
+        ? (en ? ' · Session end' : ' · Oturum sonu')
+        : (en ? ' · Interim report' : ' · Ara rapor'));
+      document.getElementById('resume').textContent = L(state.completed ? 'Kapat' : 'Devam et');
       document.getElementById('summaryScore').textContent = '';
       const body = document.getElementById('summaryBody');
-      body.textContent = 'Hesaplanıyor…';
+      body.textContent = L('Hesaplanıyor…');
       summary.showModal();
       try {
         const user = player.value;
         const response = await fetch(state.completed ? '/api/complete' : '/api/summary', {
           method: 'POST', headers: {'Content-Type':'application/json'},
-          body: JSON.stringify(buildSessionPayload())
+          body: JSON.stringify({ ...buildSessionPayload(), lang: currentLang })
         });
         if (!response.ok) throw new Error();
         const report = await response.json();
         if (version === reportVersion) describeReport(report);
         if (report.plan && user === player.value) loadBackendData();
       } catch {
-        if (version === reportVersion) body.textContent = 'Rapor alınamadı. Sunucuyu kontrol edip R ile yeniden dene.';
+        if (version === reportVersion) body.textContent = L('Rapor alınamadı. Sunucuyu kontrol edip R ile yeniden dene.');
       }
     }
     document.getElementById('btnReport').onclick = showReport;
@@ -1829,7 +1855,7 @@
 
     function startReplay() {
       if (!state.poseSamples.length) {
-        alert('Tekrar izlemek için en az birkaç saniyelik oturum kaydı gerekiyor.');
+        alert(L('Tekrar izlemek için en az birkaç saniyelik oturum kaydı gerekiyor.'));
         return;
       }
       replay.duration = Math.max(state.poseSamples[state.poseSamples.length - 1].t_sec, 0.5);
@@ -1839,7 +1865,7 @@
       replay.lastPos = { x: state.x, z: state.z, y: state.curCamY, yaw: state.yaw, pitch: state.pitch };
       replayScrub.max = replay.duration.toFixed(2);
       replayScrub.value = '0';
-      replayPlayPause.textContent = 'Duraklat';
+      replayPlayPause.textContent = L('Duraklat');
       replayBar.classList.add('open');
       replayOverlay.className = 'active';
       summary.close('replay');
@@ -1863,12 +1889,12 @@
       const errEv = [...state.events].reverse().find(
         e => e.is_error && t >= e.t_sec - 0.25 && t <= e.t_sec + 2.6
       );
-      if (errEv) return { level: 'red', label: en ? 'CRITICAL ERROR' : 'KRİTİK HATA', text: errEv.details };
+      if (errEv) return { level: 'red', label: en ? 'CRITICAL ERROR' : 'KRİTİK HATA', text: L(errEv.details) };
 
       const okEv = [...state.events].reverse().find(
         e => !e.is_error && e.action_id !== 'SIM_START' && t >= e.t_sec - 0.2 && t <= e.t_sec + 2.2
       );
-      if (okEv) return { level: 'green', label: en ? 'CORRECT ACTION' : 'DOĞRU HAREKET', text: okEv.details };
+      if (okEv) return { level: 'green', label: en ? 'CORRECT ACTION' : 'DOĞRU HAREKET', text: L(okEv.details) };
 
       const dist = pose.hazard_distance_m ?? 9.9;
       if (dist < 1.25 && (state.scenario === 'fire' || t < layout.shakingSeconds)) {
@@ -1891,7 +1917,7 @@
         if (replay.time >= replay.duration) {
           replay.time = replay.duration;
           replay.playing = false;
-          replayPlayPause.textContent = 'Baştan Oynat';
+          replayPlayPause.textContent = L('Baştan Oynat');
         }
       }
       let idx = 0;
@@ -1916,7 +1942,7 @@
       replayBadge.textContent = hl.label;
       replayNote.textContent = hl.text;
       replayScrub.value = replay.time.toFixed(2);
-      replayTime.textContent = `${replay.time.toFixed(1)} / ${replay.duration.toFixed(1)} sn`;
+      replayTime.textContent = `${replay.time.toFixed(1)} / ${replay.duration.toFixed(1)} ${L('sn')}`;
       drawMinimap();
     }
 
@@ -1924,7 +1950,7 @@
     replayPlayPause.onclick = () => {
       if (replay.time >= replay.duration) replay.time = 0;
       replay.playing = !replay.playing;
-      replayPlayPause.textContent = replay.playing ? 'Duraklat' : 'Oynat';
+      replayPlayPause.textContent = L(replay.playing ? 'Duraklat' : 'Oynat');
     };
     replaySpeedBtn.onclick = () => {
       replay.speed = replay.speed === 1.0 ? 1.5 : (replay.speed === 1.5 ? 2.0 : 1.0);
@@ -2061,7 +2087,7 @@
     let lastCompiledSpec = null;
 
     document.getElementById('btnCompileScenario').onclick = async () => {
-      labOutput.textContent = 'S15 derleniyor ve S17 Critic 4 AI oyuncu ile denetliyor…';
+      labOutput.textContent = L('S15 derleniyor ve S17 Critic 4 AI oyuncu ile denetliyor…');
       btnApplyScenario.hidden = true;
       try {
         const res = await fetch('/api/scenario/compile', {
@@ -2072,12 +2098,14 @@
         const { spec, critic } = await res.json();
         lastCompiledSpec = spec;
         const ps = critic.persona_scores;
-        labOutput.textContent =
-          `${critic.approved ? '✓ S17 Onaylı' : '⚠ Gözden Geçir'} (${critic.quality_score}/100) · ` +
+        labOutput.textContent = currentLang === 'en'
+          ? `${critic.approved ? '✓ S17 Approved' : '⚠ Needs Review'} (${critic.quality_score}/100) · ` +
+          `${L(spec.difficulty_label)} · Expert: ${ps.expert}, Novice: ${ps.cautious_novice}, Rushed: ${ps.rushed}, Panicked: ${ps.panicked}`
+          : `${critic.approved ? '✓ S17 Onaylı' : '⚠ Gözden Geçir'} (${critic.quality_score}/100) · ` +
           `${spec.difficulty_label} · Uzman: ${ps.expert}, Acemi: ${ps.cautious_novice}, Aceleci: ${ps.rushed}, Panik: ${ps.panicked}`;
         btnApplyScenario.hidden = false;
       } catch {
-        labOutput.textContent = 'Senaryo derlenemedi.';
+        labOutput.textContent = L('Senaryo derlenemedi.');
       }
     };
 
@@ -2086,11 +2114,11 @@
       if (lastCompiledSpec.shaking_seconds > 0) layout.shakingSeconds = lastCompiledSpec.shaking_seconds;
       layout.spawn[lastCompiledSpec.scenario] = { ...lastCompiledSpec.spawn };
       startScenario(lastCompiledSpec.scenario);
-      labOutput.textContent += ' · 3B sahneye uygulandı!';
+      labOutput.textContent += L(' · 3B sahneye uygulandı!');
     };
 
     document.getElementById('btnRunBootstrap').onclick = async () => {
-      labOutput.textContent = 'S16 AI ajanları + S18 sentetik kohort çalıştırılıyor…';
+      labOutput.textContent = L('S16 AI ajanları + S18 sentetik kohort çalıştırılıyor…');
       try {
         const res = await fetch('/api/scenario/bootstrap', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -2100,11 +2128,13 @@
         const data = await res.json();
         const auc = data.bkt_bootstrap_metrics?.roc_auc ?? '--';
         const passPct = Math.round((data.critical_gate_pass_rate || 0) * 100);
-        labOutput.textContent =
-          `S18 Kohort: ${data.total_students} AI öğrenci / ${data.total_sessions} oturum · ` +
+        labOutput.textContent = currentLang === 'en'
+          ? `S18 Cohort: ${data.total_students} AI students / ${data.total_sessions} sessions · ` +
+          `Mean score: ${data.mean_score_overall} · Gate pass: ${passPct}% · BKT AUC: ${auc}`
+          : `S18 Kohort: ${data.total_students} AI öğrenci / ${data.total_sessions} oturum · ` +
           `Ort. Puan: ${data.mean_score_overall} · Baraj Geçiş: %${passPct} · BKT AUC: ${auc}`;
       } catch {
-        labOutput.textContent = 'Sentetik kohort çalıştırılamadı.';
+        labOutput.textContent = L('Sentetik kohort çalıştırılamadı.');
       }
     };
 
@@ -2139,7 +2169,7 @@
     document.getElementById('btnFlashlight').onclick = () => { ensureAudio(); setFlashlight(!flashlightOn); };
     document.getElementById('btnAudio').onclick = (e) => {
       audioEnabled = !audioEnabled;
-      e.target.textContent = audioEnabled ? 'Ses: Açık' : 'Ses: Kapalı';
+      e.target.textContent = L(audioEnabled ? 'Ses: Açık' : 'Ses: Kapalı');
       e.target.classList.toggle('muted', !audioEnabled);
       if (!audioEnabled) { setRumble(false); voice.stopSpeaking(); }
     };
@@ -2152,9 +2182,9 @@
           body: JSON.stringify(session)
         });
         if (!res.ok) throw new Error();
-        if (state.sessionId === session.session_id) note.textContent = 'JSON kaydedildi';
+        if (state.sessionId === session.session_id) note.textContent = L('JSON kaydedildi');
       } catch {
-        if (state.sessionId === session.session_id) note.textContent = 'Kayıt başarısız';
+        if (state.sessionId === session.session_id) note.textContent = L('Kayıt başarısız');
         return;
       }
       await loadBackendData();
@@ -2169,7 +2199,7 @@
         if (!response.ok) throw new Error();
         mData = await response.json();
       } catch {
-        if (version === profileVersion) document.getElementById('planText').textContent = 'Profil yüklenemedi.';
+        if (version === profileVersion) document.getElementById('planText').textContent = L('Profil yüklenemedi.');
         return;
       }
       if (version !== profileVersion) return;
@@ -2188,13 +2218,13 @@
           const topW = personal.weakness_s7?.top_weakness_skill || '--';
           const psEl = document.getElementById('profileStats');
           if (psEl) {
-            psEl.textContent += ` · S5 2PL-IRT θ(Deprem=${th.earthquake ?? 0}, Yangın=${th.fire ?? 0}) · S7 Odak: ${topW}`;
+            psEl.textContent += ` · S5 2PL-IRT θ(${L('Deprem')}=${th.earthquake ?? 0}, ${L('Yangın')}=${th.fire ?? 0}) · S7 ${currentLang === 'en' ? 'Focus' : 'Odak'}: ${topW}`;
           }
         }
         bars.innerHTML = `
           <div class="bar-head">
-            <span>Kişisel BKT Tahmini</span>
-            <span>${personal.session_count} oturum</span>
+            <span>${currentLang === 'en' ? 'Personal BKT Estimate' : 'Kişisel BKT Tahmini'}</span>
+            <span>${currentLang === 'en' ? 'Sessions:' : ''} ${personal.session_count} ${currentLang === 'en' ? '' : 'oturum'}</span>
           </div>
         `;
 
@@ -2273,7 +2303,8 @@
     window.addEventListener('resize', resize); resize();
 
     let prevTime = performance.now();
-    function setBanner(element, message) {
+    function setBanner(element, turkish) {
+      const message = L(turkish);
       if (element.textContent !== message) element.textContent = message;
     }
 
@@ -2308,7 +2339,7 @@
       roomLight1, roomLight2, sofaLampLight, setFlashlight,
       onBlackout: () => {
         playBeep(140, 0.22, 'sawtooth', 0.07);
-        voice?.announce('Elektrikler kesildi! Acil el feneri açıldı, masanın yanında kal ve sarsıntı bitince yeşil çıkışa yönel.');
+        voice?.announce(L('Elektrikler kesildi! Acil el feneri açıldı, masanın yanında kal ve sarsıntı bitince yeşil çıkışa yönel.'));
       },
     });
 
@@ -2319,20 +2350,22 @@
         const res = await fetch('/api/real-scenarios');
         if (!res.ok) return;
         const { scenarios } = await res.json();
-        sel.innerHTML = '<option value="">18 Gerçek Vakadan Seç…</option>';
+        const selected = sel.value;
+        sel.innerHTML = `<option value="">${L('20 Gerçek Vakadan Seç…')}</option>`;
         for (const item of scenarios || []) {
           const opt = document.createElement('option');
           opt.value = item.scenario_id;
           const tag = item.scenario === 'fire' ? '🔥' : '🌍';
-          opt.textContent = `${tag} ${item.event_name.slice(0, 26)} · ${item.narrator}`;
+          opt.textContent = `${tag} ${L(item.event_name).slice(0, 26)} · ${L(item.narrator)}`;
           sel.appendChild(opt);
         }
+        sel.value = selected;
       } catch {}
     }
 
     async function launchRealCase(scenarioId) {
       const reasonEl = document.getElementById('directorReason');
-      if (reasonEl) reasonEl.textContent = 'Gerçek vaka 3B senaryoya derleniyor ve S17 Critic ile denetleniyor…';
+      if (reasonEl) reasonEl.textContent = L('Gerçek vaka 3B senaryoya derleniyor ve S17 Critic ile denetleniyor…');
       try {
         const res = await fetch('/api/scenario/compile-real', {
           method: 'POST',
@@ -2346,15 +2379,17 @@
         startScenario(spec.scenario, 'random', spec.variation_3d, spec.real_case);
         if (reasonEl) {
           if (spec.curriculum_s8?.rationale_tr) {
-            reasonEl.textContent = `✓ S17 (${critic.quality_score}/100) · ${spec.curriculum_s8.rationale_tr}`;
+            reasonEl.textContent = `✓ S17 (${critic.quality_score}/100) · ${L(spec.curriculum_s8.rationale_tr)}`;
           } else {
-            const recNote = spec.recommended_for_skill ? ` · BKT Hedef: ${spec.recommended_for_skill}` : '';
-            reasonEl.textContent = `✓ S17 Onay (${critic.quality_score}/100)${recNote} · ${spec.real_case.title}`;
+            const recNote = spec.recommended_for_skill ? ` · BKT ${currentLang === 'en' ? 'Target' : 'Hedef'}: ${spec.recommended_for_skill}` : '';
+            reasonEl.textContent = currentLang === 'en'
+              ? `✓ S17 Approved (${critic.quality_score}/100)${recNote} · ${L(spec.real_case.event_name)}`
+              : `✓ S17 Onay (${critic.quality_score}/100)${recNote} · ${spec.real_case.title}`;
           }
         }
-        voice?.announce(`Gerçek vaka başlatıldı: ${spec.real_case.event_name}. ${spec.real_case.lessons?.[0] || ''}`);
+        voice?.announce(`${currentLang === 'en' ? 'Real case started' : 'Gerçek vaka başlatıldı'}: ${L(spec.real_case.event_name)}. ${L(spec.real_case.lessons?.[0] || '')}`);
       } catch {
-        if (reasonEl) reasonEl.textContent = 'Gerçek vaka derlenemedi.';
+        if (reasonEl) reasonEl.textContent = L('Gerçek vaka derlenemedi.');
       }
     }
 
@@ -2401,22 +2436,9 @@
         directorCognitiveState = dec.cognitive_state;
 
         const en = currentLang === 'en';
-        const COG_EN = {
-          CALM_PROGRESSING: 'Calm & Progressing',
-          CONTROLLED_MASTERY: 'Controlled & Fast (Mastery)',
-          HIGH_RISK_EXPOSURE: 'High Hazard Exposure',
-          HESITATING_FREEZE: 'Hesitating / Freeze',
-          PANIC_ERRATIC: 'Panic / Erratic',
-        };
-        const PER_EN = {
-          thorough: 'Thorough',
-          hasty: 'Hasty',
-          hesitant: 'Hesitant',
-          risk_blind: 'Risk-Blind',
-        };
         const badge = document.getElementById('directorStateBadge');
         if (badge) {
-          badge.textContent = en ? (COG_EN[dec.cognitive_state] || dec.cognitive_state) : dec.cognitive_label_tr;
+          badge.textContent = L(dec.cognitive_label_tr);
           badge.className = 'badge ' + (
             dec.cognitive_state === 'HIGH_RISK_EXPOSURE' || dec.cognitive_state === 'PANIC_ERRATIC'
               ? 'err'
@@ -2434,7 +2456,7 @@
         if (hEl) hEl.textContent = `${en ? 'Hesitation' : 'Tereddüt'}: ${(dec.hesitation_sec || 0).toFixed(1)} ${en ? 's' : 'sn'}`;
         if (perEl && dec.persona?.dominant_label_tr) {
           const domProb = Math.round((dec.persona.posteriors?.[dec.persona.dominant_persona] || 0) * 100);
-          const pName = en ? (PER_EN[dec.persona.dominant_persona] || dec.persona.dominant_persona) : dec.persona.dominant_label_tr;
+          const pName = L(dec.persona.dominant_label_tr);
           perEl.textContent = `S6: ${pName} (${domProb}%)`;
         }
         if (hlEl && dec.runtime_hint) {
@@ -2442,11 +2464,7 @@
           hlEl.textContent = `S9/S10: L${dec.runtime_hint.level} (Δt=${dtH}s)`;
         }
         if (rEl && dec.reason_tr) {
-          rEl.textContent = en
-            ? (dec.inject_event
-                ? `Adaptive event triggered: ${dec.inject_event.replaceAll('_', ' ')}`
-                : 'Monitoring live trainee flow; no extra intervention required.')
-            : dec.reason_tr;
+          rEl.textContent = L(dec.reason_tr);
         }
 
         // S10 Runtime Hint Ladder execution (L1 spatial glow, L2 concise guidance, L3 safety override)
@@ -2457,10 +2475,7 @@
         }
         if (dec.runtime_hint && dec.runtime_hint.level === 2 && dec.runtime_hint.prompt_tr && !dec.inject_event) {
           lastDirectorHintAt = elapsed;
-          const hintMsg = currentLang === 'en'
-            ? (guidanceEn[dec.runtime_hint.target_object] || 'Stay calm and follow the highlighted next step.')
-            : dec.runtime_hint.prompt_tr;
-          voice?.announce(hintMsg);
+          voice?.announce(L(dec.runtime_hint.prompt_tr));
         }
 
         const tag = dec.inject_payload?.tag || dec.inject_event;
@@ -2470,7 +2485,7 @@
           const div = document.createElement('div');
           div.className = 'ev-item';
           div.style.borderLeftColor = '#f59e0b';
-          div.textContent = `${elapsed.toFixed(1)} ${currentLang === 'en' ? 's' : 'sn'} · [AI] ${dec.reason_tr}`;
+          writeLogRow(div, elapsed.toFixed(1), dec.reason_tr, '[AI] ');
           log?.prepend(div);
 
           if (dec.inject_event === 'INJECT_BLACKOUT') {
@@ -2483,14 +2498,7 @@
             directorGrowthBoost += dec.inject_payload?.growth_boost || 0.015;
           }
           if (dec.coach_message) {
-            const enCoach = dec.inject_event === 'INJECT_BLACKOUT'
-              ? 'Power outage! Press F for your flashlight and stay calm.'
-              : dec.inject_event === 'INJECT_AFTERSHOCK'
-                ? 'Aftershock! Crouch immediately with C and protect your head.'
-                : dec.inject_event === 'INJECT_SMOKE_SURGE'
-                  ? 'Dense smoke surge! Crouch or crawl low below the smoke.'
-                  : 'Stay calm. Follow the next AFAD safety step on your screen.';
-            voice?.announce(currentLang === 'en' ? enCoach : dec.coach_message, { urgent: dec.inject_payload?.urgency === 'high' });
+            voice?.announce(L(dec.coach_message), { urgent: dec.inject_payload?.urgency === 'high' });
           }
         }
       } catch {
@@ -2776,7 +2784,7 @@
       const promptEl = document.getElementById('interactPrompt'), chEl = document.getElementById('crosshair');
       if (state.nearby && !state.completed) {
         promptEl.style.display = 'block';
-        const prompt = `[E] Etkileşim: ${state.nearby.name}`;
+        const prompt = `[E] ${currentLang === 'en' ? 'Interact' : 'Etkileşim'}: ${L(state.nearby.name)}`;
         if (promptEl.textContent !== prompt) promptEl.textContent = prompt;
         chEl.classList.add('target');
         highlightRing.visible = true;
@@ -2821,7 +2829,7 @@
         const postureLabel = state.posture === 'crawl'
           ? (en ? 'CRAWLING' : 'SÜRÜNÜYOR')
           : (state.posture === 'crouch' ? (en ? 'CROUCHING' : 'ÇÖMELİK') : (state.sprinting ? (en ? 'SPRINTING' : 'KOŞUYOR') : (en ? 'STANDING' : 'AYAKTA')));
-        const varLabel = activeVariation ? ` · ${activeVariation.label}` : '';
+        const varLabel = activeVariation ? ` · ${L(activeVariation.label)}` : '';
         document.getElementById('hudMeta').textContent =
           `${scenarioName}${varLabel} · ${zoneLabel} · ${elapsed.toFixed(1)} ${en ? 's' : 'sn'} · ${postureLabel}`;
 
@@ -2832,7 +2840,6 @@
     }
 
     // Bilingual UI Switcher (TR / EN)
-    let currentLang = localStorage.getItem('lunaLang') === 'en' ? 'en' : 'tr';
     const I18N = {
       tr: {
         btnLang: '🌐 EN', btnEq: '[1] Deprem', btnFire: '[2] Yangın',
@@ -2848,7 +2855,7 @@
         printReport: 'Yazdır / PDF', restart: 'Yeniden dene',
         replayPlayPause: 'Duraklat', replayExit: 'Rapora Dön',
         keysHint: 'Tıkla (Fare bakış) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Yürü · <kbd>Shift</kbd> Koş · <kbd>C</kbd> Çömel · <kbd>X</kbd> Sürün · <kbd>F</kbd> Fener · <kbd>E</kbd> Etkileşim · <kbd>Esc</kbd> İmleç',
-        titles: ['Sıradaki adım', 'AI Yönetmen · Adaptif Motor', 'Sesli Asistan · S12', 'Senaryo puanı', 'Oturum akışı', 'Çalışma planı', 'Senaryo laboratuvarı · S15–S18', 'AFAD kaynakları'],
+        titles: ['Sıradaki adım', 'AI Yönetmen · Adaptif Motor', 'Sesli Asistan · S12', 'Senaryo puanı', 'Oturum akışı', 'Çalışma planı', 'Beceri takibi · BKT', 'Senaryo laboratuvarı · S15–S18', 'AFAD kaynakları'],
         chips: ['Ne yapmalıyım?', 'Asansör?', 'PASS nedir?', '6 Şubat Vakası']
       },
       en: {
@@ -2865,7 +2872,7 @@
         printReport: 'Print / PDF', restart: 'Try Again',
         replayPlayPause: 'Pause', replayExit: 'Back to Report',
         keysHint: 'Click (Mouse look) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move · <kbd>Shift</kbd> Sprint · <kbd>C</kbd> Crouch · <kbd>X</kbd> Crawl · <kbd>F</kbd> Flashlight · <kbd>E</kbd> Interact · <kbd>Esc</kbd> Cursor',
-        titles: ['Next Step', 'AI Director · Adaptive Engine', 'Voice Assistant · S12', 'Scenario Score', 'Session Event Log', 'Study Plan', 'Scenario Lab · S15–S18', 'AFAD Sources'],
+        titles: ['Next Step', 'AI Director · Adaptive Engine', 'Voice Assistant · S12', 'Scenario Score', 'Session Event Log', 'Study Plan', 'Skill Tracking · BKT', 'Scenario Lab · S15–S18', 'AFAD Sources'],
         chips: ['What should I do?', 'Elevator?', 'What is PASS?', 'Feb 6 Case']
       }
     };
@@ -2900,10 +2907,18 @@
       if (gateLbl) gateLbl.textContent = en ? 'Critical Error Gate' : 'Kritik Hata Barajı';
       const apiEl = document.getElementById('apiStatus');
       if (apiEl && apiEl.classList.contains('ok')) apiEl.textContent = en ? 'Python API Connected' : 'Python API Bağlı';
+      for (const el of document.querySelectorAll('title, #player option, #labDifficulty option, #nextPractice, #replayNote, #replayTime, #directorStateBadge, #directorReason, .director-metrics span')) {
+        el.dataset.tr ??= el.textContent;
+        el.textContent = L(el.dataset.tr);
+      }
+      for (const el of document.querySelectorAll('[aria-label]')) {
+        el.dataset.trLabel ??= el.getAttribute('aria-label');
+        el.setAttribute('aria-label', L(el.dataset.trLabel));
+      }
       const btnAud = document.getElementById('btnAudio');
       if (btnAud) btnAud.textContent = en ? (audioEnabled ? 'Audio: On' : 'Audio: Off') : (audioEnabled ? 'Ses: Açık' : 'Ses: Kapalı');
       const btnMot = document.getElementById('btnMotion');
-      if (btnMot) btnMot.textContent = en ? (subtleShake ? 'Camera: Subtle' : 'Camera: Steady') : (subtleShake ? 'Kamera: Hafif sarsıntı' : 'Kamera: Sabit');
+      if (btnMot) btnMot.textContent = L(shakeEnabled ? 'Kamera: Hafif sarsıntı' : 'Kamera: Sabit');
       const btnQual = document.getElementById('btnQuality');
       if (btnQual) btnQual.textContent = en ? (detailed ? 'Graphics: High' : 'Graphics: Smooth') : (detailed ? 'Grafik: Yüksek' : 'Grafik: Akıcı');
       const varFirst = document.querySelector('#variationSelect option[value="random"]');
@@ -2935,7 +2950,18 @@
         penWrap.firstChild.textContent = en ? 'Penalty: ' : 'Ceza: ';
       }
     }
-    document.getElementById('btnLang').onclick = () => applyLanguage(currentLang === 'tr' ? 'en' : 'tr');
+    document.getElementById('btnLang').onclick = () => {
+      applyLanguage(currentLang === 'tr' ? 'en' : 'tr');
+      syncVariationMenu(state.scenario, variationSelect.value);
+      setFlashlight(flashlightOn);
+      for (const row of document.querySelectorAll('#eventLog .ev-item')) {
+        writeLogRow(row, row.dataset.t, row.dataset.text, row.dataset.prefix);
+      }
+      renderRealCaseBrief();
+      renderRag();
+      loadRealCasesMenu();
+      loadBackendData();
+    };
     applyLanguage(currentLang);
 
     loadBackendData();

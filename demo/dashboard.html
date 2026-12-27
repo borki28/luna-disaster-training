@@ -182,14 +182,12 @@
     };
     let lastDashData = null;
     const SKILL_EN = {
-      'Deprem · Pencereden Uzaklaşma': 'Earthquake · Window Avoidance',
       'Deprem · Çök-Kapan-Tutun': 'Earthquake · Drop, Cover & Hold',
       'Deprem · Sigorta/Tehlike Kontrolü': 'Earthquake · Utility / Hazard Check',
       'Deprem · Güvenli Tahliye': 'Earthquake · Safe Evacuation',
       'Yangın · Alarm & 112': 'Fire · Alarm & Emergency Call',
       'Yangın · PASS Söndürücü': 'Fire · PASS Extinguisher',
       'Yangın · Duman Altı Tahliye': 'Fire · Low-Smoke Evacuation',
-      'Yangın · Kapı Sıcaklığı Kontrolü': 'Fire · Door Thermal Check',
     };
     const PERSONA_EN = {
       thorough: 'Thorough & Systematic',
@@ -199,22 +197,24 @@
       'Soğukkanlı & Sistemli': 'Thorough & Systematic',
       'Aceleci / Hızlı Risk Alan': 'Hasty / High-Risk',
       'Tereddütlü / Donan': 'Hesitant / Freezing',
-      'Risk Körlüğü': 'Risk-Blind',
+      'Panik / Tehlike Körlüğü': 'Risk-Blind',
     };
     const RISK_EN = { 'Düşük Risk': 'Low Risk', 'Orta Risk': 'Medium Risk', 'Yüksek Risk': 'High Risk' };
     const BRANCH_EN = {
-      'Sıcak Kapı · Oda İzolasyonu (Shelter-in-Place)': 'Hot Door · Shelter-in-Place',
-      'Boş Tüp · Eşyasız Hızlı Tahliye': 'Empty Extinguisher · Rapid Evacuation',
-      'Standart Güvenli Tahliye': 'Standard Safe Evacuation',
+      'Standart Tahliye Yolu': 'Standard Evacuation Route',
+      'Sıcak Kapı → AFAD Oda İzolasyonu': 'Hot Door → AFAD Shelter-in-Place',
+      'Boş Yangın Tüpü → Hızlı Tahliye': 'Empty Extinguisher → Rapid Evacuation',
     };
 
     function applyDashLang(lang) {
       dashLang = lang === 'en' ? 'en' : 'tr';
       localStorage.setItem('lunaLang', dashLang);
+      document.documentElement.lang = dashLang;
       const en = dashLang === 'en';
       const t = DASH_I18N[dashLang];
       document.getElementById('btnDashLang').textContent = t.btn;
       document.getElementById('dashTitle').textContent = t.title;
+      document.title = t.title;
       document.getElementById('dashSub').textContent = t.sub;
       document.getElementById('btnRunTrain').textContent = t.train;
       document.getElementById('btnCsv').textContent = t.csv;
@@ -458,7 +458,9 @@
       const btn = document.getElementById('btnRunTrain');
       const status = document.getElementById('trainStatus');
       btn.disabled = true;
-      status.textContent = 'S19 BKT modeli 4 veri seti üzerinde eğitiliyor…';
+      status.textContent = dashLang === 'en'
+        ? 'Training the S19 BKT model on 4 datasets…'
+        : 'S19 BKT modeli 4 veri seti üzerinde eğitiliyor…';
       try {
         const res = await fetch('/api/training/run', {
           method: 'POST',

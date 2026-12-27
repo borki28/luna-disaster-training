@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { L } from './i18n.js';
 
 // The rig handles locomotion. The XR runtime owns the camera pose and projections.
 export function createVR({renderer, scene, camera, state, startScenario, interact, resize}) {
@@ -43,7 +44,7 @@ export function createVR({renderer, scene, camera, state, startScenario, interac
     context.fillText(message,512,53,976);
     context.font = '26px sans-serif';
     context.fillStyle = '#9edcff';
-    context.fillText('Sol çubuk: yürü   ·   Sağ: dön   ·   Tetik: etkileşim   ·   Kavrama: çömel',512,102,980);
+    context.fillText(L('Sol çubuk: yürü   ·   Sağ: dön   ·   Tetik: etkileşim   ·   Kavrama: çömel'),512,102,980);
     map.needsUpdate = true;
   }
   function select() {
@@ -73,7 +74,7 @@ export function createVR({renderer, scene, camera, state, startScenario, interac
       button.textContent = 'VR';
     } catch {
       if (session) await session.end().catch(() => {});
-      button.textContent = 'VR açılamadı · Tekrar dene';
+      button.textContent = L('VR açılamadı · Tekrar dene');
     } finally {
       button.disabled = false;
     }

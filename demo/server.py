@@ -275,6 +275,7 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
 
         if self.path in ("/api/live", "/api/summary", "/api/complete", "/api/debrief"):
             try:
+                lang = data.pop("lang", "tr")
                 report = score_telemetry_session(data)
                 if isinstance(data.get("real_case"), dict):
                     report["real_case"] = data["real_case"]
@@ -289,6 +290,8 @@ class LunaDemoHandler(SimpleHTTPRequestHandler):
                         metrics=report.get("metrics"),
                         plan=report.get("plan"),
                         chunks_path=RAG_CHUNKS,
+                        # Gemini writes Turkish and Guardian only checks Turkish; demo/i18n.js translates the fixed text
+                        use_llm=lang != "en",
                     )
                 self._send_json(report)
             except (KeyError, TypeError, ValueError) as exc:
