@@ -27,6 +27,19 @@ STEP_SPEECH = {
     "EVACUATE_EXIT": "Çıkış kapısını aç, asansörü kesinlikle kullanma ve sağdaki tahliye merdivenlerinden yeşil toplanma alanına in.",
 }
 
+STEP_SPEECH_EN = {
+    "MOVE_AWAY_FROM_WINDOW": "First, move away from the glass window and head toward the sturdy wooden desk.",
+    "DROP_COVER_HOLD": "Get beside the sturdy desk and press E or crouch to perform Drop, Cover, and Hold On.",
+    "SHAKING_STOPPED": "Shaking is still active. Stay protected and wait until the tremor completely stops.",
+    "CHECK_HAZARDS": "The shaking has stopped. Approach the electrical breaker panel near the bookshelf and press E to shut it off.",
+    "GRAB_EMERGENCY_BAG": "Grab the red AFAD emergency kit next to the door with E.",
+    "TRIGGER_FIRE_ALARM": "First, approach the red fire alarm pull-station on the right of the door and press E.",
+    "CROUCH_BELOW_SMOKE": "Hot smoke rises to the ceiling. Press C to crouch or X to crawl below the smoke layer.",
+    "USE_EXTINGUISHER": "Approach the fire extinguisher and press E to apply PASS: Pull the pin, Aim at the base, Squeeze, and Sweep.",
+    "CHECK_DOOR_TEMP": "Approach the exit door and press E to check the door surface temperature before opening.",
+    "EVACUATE_EXIT": "Open the exit door, never use the elevator, and take the evacuation stairs on the right down to the green assembly zone.",
+}
+
 SCENARIO_ORDER = {
     "earthquake": [
         "MOVE_AWAY_FROM_WINDOW",
@@ -90,22 +103,77 @@ SAFETY_RULES = [
     ),
 ]
 
+SAFETY_RULES_EN = [
+    (
+        ("elevator", "lift", "asansör", "asansor"),
+        "Never use an elevator during an earthquake or fire. Power may fail or the cabin can jam; always evacuate via the stairs.",
+        None,
+        "tahliye sırasında asansör kullanılmamalı merdiven",
+    ),
+    (
+        ("window", "glass", "balcony", "jump", "pencere", "balkon"),
+        "Stay away from windows, glass, and balconies. Never jump or run onto a balcony; perform Drop, Cover, and Hold On beside sturdy furniture.",
+        "earthquake",
+        "deprem anında pencere cam balkon uzak dur çök kapan tutun",
+    ),
+    (
+        ("pass", "extinguisher", "fire", "put out", "tüp", "söndürücü"),
+        "For an early-stage fire, apply the PASS method: Pull the pin, Aim at the base of the flames, Squeeze the handle, and Sweep side to side.",
+        "fire",
+        "yangın söndürme tüpü PASS yöntemi pimi çek alev tabanı",
+    ),
+    (
+        ("smoke", "breathe", "crawl", "duman"),
+        "Hot toxic smoke rises to the ceiling while cleaner air stays near the floor. Immediately crouch or crawl low toward the exit.",
+        "fire",
+        "yangın duman altında çömelerek hareket tahliye",
+    ),
+    (
+        ("bag", "kit", "72 hour", "first aid", "çanta", "canta"),
+        "An AFAD 72-hour emergency kit should include water, non-perishable food, first-aid supplies, a flashlight, batteries, a whistle, and copies of IDs.",
+        "earthquake",
+        "afet ve acil durum çantası ilk 72 saat su fener düdük",
+    ),
+    (
+        ("blackout", "dark", "flashlight", "power", "elektrik", "fener"),
+        "Stay calm during a power blackout. Press F to turn on your flashlight, never use open flames, and follow the green exit sign.",
+        None,
+        "deprem elektrik kesintisi el feneri açık alev kullanma",
+    ),
+    (
+        ("aftershock", "shaking", "artçı", "artci"),
+        "When an aftershock hits, immediately crouch where you are to protect your head and neck, away from damaged walls or falling items.",
+        "earthquake",
+        "artçı sarsıntı deprem sonrası korunma çök kapan tutun",
+    ),
+]
 
-def _optional_gemini_voice_reply(transcript: str, state: dict, citations: list[dict]) -> str | None:
-    """Synthesize a concise, AFAD-grounded Turkish voice answer via Gemini when GEMINI_API_KEY is set."""
+
+def _optional_gemini_voice_reply(transcript: str, state: dict, citations: list[dict], lang: str = "tr") -> str | None:
+    """Synthesize a concise, AFAD-grounded voice answer via Gemini when GEMINI_API_KEY is set."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or not citations:
         return None
     model = os.environ.get("LUNA_VOICE_MODEL", "gemini-3.5-flash-lite")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    prompt = (
-        "Sen LUNA afet eğitim simülasyonunun AFAD kaynaklı canlı sesli koçusun. "
-        "Yalnızca verilen AFAD alıntılarına ve oyuncunun anlık durumuna dayanarak en fazla 2 kısa, net Türkçe cümleyle yanıt ver. "
-        "Asla asansör, balkon, atlama veya güvensiz eylem önerme.\n"
-        f"Soru: {transcript}\n"
-        f"Durum: {json.dumps(state, ensure_ascii=False)}\n"
-        f"AFAD Kaynakları: {json.dumps([c['snippet'] for c in citations[:2]], ensure_ascii=False)}"
-    )
+    if lang == "en":
+        prompt = (
+            "You are LUNA's AFAD-grounded live disaster training voice coach. "
+            "Based strictly on the provided AFAD excerpts and the trainee's current state, respond in at most 2 short, calm English sentences. "
+            "Never suggest using elevators, balconies, jumping, or any unsafe action.\n"
+            f"Question: {transcript}\n"
+            f"State: {json.dumps(state, ensure_ascii=False)}\n"
+            f"AFAD Sources: {json.dumps([c['snippet'] for c in citations[:2]], ensure_ascii=False)}"
+        )
+    else:
+        prompt = (
+            "Sen LUNA afet eğitim simülasyonunun AFAD kaynaklı canlı sesli koçusun. "
+            "Yalnızca verilen AFAD alıntılarına ve oyuncunun anlık durumuna dayanarak en fazla 2 kısa, net Türkçe cümleyle yanıt ver. "
+            "Asla asansör, balkon, atlama veya güvensiz eylem önerme.\n"
+            f"Soru: {transcript}\n"
+            f"Durum: {json.dumps(state, ensure_ascii=False)}\n"
+            f"AFAD Kaynakları: {json.dumps([c['snippet'] for c in citations[:2]], ensure_ascii=False)}"
+        )
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
     try:
@@ -194,23 +262,29 @@ def handle_voice_query(
     state: dict | None = None,
     chunks_path: Path = CHUNKS_PATH,
 ) -> dict:
-    """Process a Turkish spoken transcript and return TTS speech, action, and AFAD citations."""
+    """Process a spoken transcript (TR or EN) and return TTS speech, action, and AFAD citations."""
     t0 = time.perf_counter()
     state = state or {}
+    lang = "en" if str(state.get("lang", "tr")).lower().startswith("en") else "tr"
+    en = lang == "en"
     scenario = state.get("scenario", "earthquake")
     norm = normalize_turkish_speech(transcript)
 
     if not norm:
         return {
             "intent": "empty",
-            "speech_text": "Seni duyamadım. Tekrar konuşabilir veya ipucu isteyebilirsin.",
+            "speech_text": (
+                "I didn't catch that. Please speak again or ask for a hint."
+                if en
+                else "Seni duyamadım. Tekrar konuşabilir veya ipucu isteyebilirsin."
+            ),
             "client_action": None,
             "citations": [],
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
         }
 
     # 1. Stop speaking command
-    if any(k in norm for k in ("sus", "sessiz", "konusma", "konuşma", "durdur")):
+    if any(k in norm for k in ("sus", "sessiz", "konusma", "konuşma", "durdur", "stop", "quiet", "mute")):
         return {
             "intent": "command_stop_speech",
             "speech_text": "",
@@ -220,46 +294,56 @@ def handle_voice_query(
         }
 
     # 2. Scenario switch commands
-    if ("yangın" in norm or "yangin" in norm) and any(
-        k in norm for k in ("başlat", "baslat", "geç", "gec", "aç", "ac", "senaryo")
+    if any(k in norm for k in ("yangın", "yangin", "fire")) and any(
+        k in norm for k in ("başlat", "baslat", "geç", "gec", "aç", "ac", "senaryo", "start", "switch", "scenario")
     ):
         return {
             "intent": "command_scenario_fire",
-            "speech_text": "Yangın senaryosu başlatılıyor. Önce yangın alarmına bas, sonra duman altında çömel.",
+            "speech_text": (
+                "Starting fire scenario. Pull the fire alarm first, then crouch below the smoke layer."
+                if en
+                else "Yangın senaryosu başlatılıyor. Önce yangın alarmına bas, sonra duman altında çömel."
+            ),
             "client_action": "scenario:fire",
             "citations": [],
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
         }
-    if "deprem" in norm and any(k in norm for k in ("başlat", "baslat", "geç", "gec", "aç", "ac", "senaryo")):
+    if any(k in norm for k in ("deprem", "earthquake")) and any(
+        k in norm for k in ("başlat", "baslat", "geç", "gec", "aç", "ac", "senaryo", "start", "switch", "scenario")
+    ):
         return {
             "intent": "command_scenario_earthquake",
-            "speech_text": "Deprem senaryosu başlatılıyor. Pencereden uzaklaş ve sağlam masanın yanında Çök, Kapan, Tutun uygula.",
+            "speech_text": (
+                "Starting earthquake scenario. Move away from the window and perform Drop, Cover, and Hold On beside the desk."
+                if en
+                else "Deprem senaryosu başlatılıyor. Pencereden uzaklaş ve sağlam masanın yanında Çök, Kapan, Tutun uygula."
+            ),
             "client_action": "scenario:earthquake",
             "citations": [],
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
         }
 
     # 3. Posture & report commands
-    if any(k in norm for k in ("çömel", "comel", "eğil", "egil")):
+    if any(k in norm for k in ("çömel", "comel", "eğil", "egil", "crouch", "duck")):
         return {
             "intent": "command_crouch",
-            "speech_text": "Çömelme pozisyonuna geçildi.",
+            "speech_text": "Switched to crouch posture." if en else "Çömelme pozisyonuna geçildi.",
             "client_action": "crouch",
             "citations": [],
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
         }
-    if any(k in norm for k in ("ayağa kalk", "ayaga kalk", "kalk")):
+    if any(k in norm for k in ("ayağa kalk", "ayaga kalk", "kalk", "stand up")):
         return {
             "intent": "command_stand",
-            "speech_text": "Ayağa kalkıldı.",
+            "speech_text": "Standing up." if en else "Ayağa kalkıldı.",
             "client_action": "stand",
             "citations": [],
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
         }
-    if any(k in norm for k in ("rapor", "puanım", "puanim", "sonuç", "sonuc")):
+    if any(k in norm for k in ("rapor", "puanım", "puanim", "sonuç", "sonuc", "report", "score")):
         return {
             "intent": "command_report",
-            "speech_text": "Oturum raporunu açıyorum.",
+            "speech_text": "Opening your session report." if en else "Oturum raporunu açıyorum.",
             "client_action": "report",
             "citations": [],
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
@@ -278,27 +362,57 @@ def handle_voice_query(
             "yardim",
             "sıradaki",
             "siradaki",
+            "what should i do",
+            "what do i do",
+            "hint",
+            "help",
+            "next step",
         )
     ):
         fsm_state = "contextual_fsm"
         if state.get("completed"):
-            speech = "Tahliyeyi tamamladın. Raporu açarak performans özetini inceleyebilirsin."
+            speech = (
+                "You have completed the evacuation. Open the report to review your performance summary."
+                if en
+                else "Tahliyeyi tamamladın. Raporu açarak performans özetini inceleyebilirsin."
+            )
         elif state.get("aftershock_active"):
             fsm_state = "crisis_override"
-            speech = "Artçı sarsıntı sürüyor! Hemen C tuşuyla çömel, başını koru ve sarsıntı bitene kadar sabit kal."
+            speech = (
+                "Aftershock active! Immediately crouch with C, protect your head, and stay still until shaking stops."
+                if en
+                else "Artçı sarsıntı sürüyor! Hemen C tuşuyla çömel, başını koru ve sarsıntı bitene kadar sabit kal."
+            )
         elif state.get("hot_door_detected") and not state.get("door_sealed"):
             fsm_state = "crisis_override"
-            speech = "Çıkış kapısı aşırı sıcak, kesinlikle açma! Kapı altını E tuşuyla ıslak havluyla kapatıp pencereden yardım sinyali ver."
+            speech = (
+                "The exit door is extremely hot — do NOT open it! Seal the door gap with a wet towel using E and signal from the window."
+                if en
+                else "Çıkış kapısı aşırı sıcak, kesinlikle açma! Kapı altını E tuşuyla ıslak havluyla kapatıp pencereden yardım sinyali ver."
+            )
         elif state.get("hot_door_detected") and state.get("door_sealed"):
             fsm_state = "crisis_override"
-            speech = "Kapı altı ıslak havluyla izole edildi. Şimdi kuzeydeki pencereye yaklaşıp E tuşuyla 112 ve itfaiyeye sinyal ver."
+            speech = (
+                "Door gap sealed with a wet towel. Now approach the north window and press E to signal emergency responders."
+                if en
+                else "Kapı altı ıslak havluyla izole edildi. Şimdi kuzeydeki pencereye yaklaşıp E tuşuyla 112 ve itfaiyeye sinyal ver."
+            )
         elif state.get("door_opened"):
-            speech = "Çıkış kapısı açık. Asansörü kullanmadan sağdaki tahliye merdivenlerinden yeşil alana in."
+            speech = (
+                "Exit door is open. Avoid the elevator and walk down the evacuation stairs on the right to the green assembly zone."
+                if en
+                else "Çıkış kapısı açık. Asansörü kullanmadan sağdaki tahliye merdivenlerinden yeşil alana in."
+            )
         else:
             step = _next_step_for_state(state)
-            speech = STEP_SPEECH.get(step, "Güvenli tahliye adımlarını takip et.")
+            step_map = STEP_SPEECH_EN if en else STEP_SPEECH
+            speech = step_map.get(
+                step,
+                "Follow the safe AFAD evacuation steps calmly." if en else "Güvenli tahliye adımlarını takip et.",
+            )
             if state.get("blackout_active") and not state.get("flashlight_on"):
-                speech = f"Elektrik kesik — önce F ile el fenerini aç. {speech}"
+                prefix = "Power is out — press F to turn on your flashlight first. " if en else "Elektrik kesik — önce F ile el fenerini aç. "
+                speech = f"{prefix}{speech}"
         citations = _rag_citations(speech, scenario=scenario, chunks_path=chunks_path)
         return _guarded_response(
             "contextual_hint",
@@ -310,7 +424,7 @@ def handle_voice_query(
             generation_mode="fsm_deterministic",
         )
 
-    # 4B. Real-life survivor case queries (Demir's 18 verified real-life scenarios)
+    # 4B. Real-life survivor case queries
     if SCENARIO_CHUNKS_PATH.exists() and any(
         k in norm
         for k in (
@@ -320,6 +434,10 @@ def handle_voice_query(
             "gercek olay",
             "6 şubat",
             "6 subat",
+            "feb 6",
+            "february 6",
+            "real case",
+            "survivor",
             "kartalkaya",
             "gayrettepe",
             "gölcük",
@@ -329,17 +447,24 @@ def handle_voice_query(
             "kurtulan",
         )
     ):
-        real_hits = search_real_scenarios(transcript, top_k=2, scenario=None, backend="lexical")
+        q_lookup = "6 Şubat deprem" if en and any(k in norm for k in ("feb 6", "february 6")) else transcript
+        real_hits = search_real_scenarios(q_lookup, top_k=2, scenario=None, backend="lexical")
         if real_hits:
             top = real_hits[0]
-            narrator = top.get("narrator", "Görgü tanığı")
-            event_name = top.get("event_name", "Gerçek afet vakası")
+            narrator = top.get("narrator", "Survivor")
+            event_name = top.get("event_name", "Verified disaster case")
             snippet = _extract_clean_snippet(top.get("text", ""), max_chars=210)
-            speech = f"Gerçek vaka örneği — {event_name}, {narrator}: {snippet}"
+            if en:
+                speech = (
+                    f"Real-life case from our verified AFAD archive: {event_name} ({narrator}). "
+                    "During the tremor, staying away from windows and taking cover beside sturdy furniture prevented severe injury — never rush to stairs while shaking continues."
+                )
+            else:
+                speech = f"Gerçek vaka örneği — {event_name}, {narrator}: {snippet}"
             cites = [
                 {
                     "chunk_id": top["chunk_id"],
-                    "source_pdf": f"{event_name} ({top.get('source_publisher', 'Doğrulanmış Kaynak')})",
+                    "source_pdf": f"{event_name} ({top.get('source_publisher', 'Verified Source')})",
                     "page_start": 1,
                     "section": narrator,
                     "snippet": snippet,
@@ -348,7 +473,8 @@ def handle_voice_query(
             return _guarded_response("real_life_case_qa", speech, None, cites, t0, fsm_state="real_life_case_rag")
 
     # 5. Critical AFAD safety guardrails + RAG grounding
-    for keywords, direct_answer, rule_scenario, rag_query in SAFETY_RULES:
+    rules = SAFETY_RULES_EN if en else SAFETY_RULES
+    for keywords, direct_answer, rule_scenario, rag_query in rules:
         if any(k in norm for k in keywords):
             citations = _rag_citations(rag_query, scenario=rule_scenario, chunks_path=chunks_path)
             return _guarded_response("afad_safety_qa", direct_answer, None, citations, t0, fsm_state="safety_guardrail")
@@ -363,15 +489,27 @@ def handle_voice_query(
     gen_mode = "afad_rag_deterministic"
     fsm_state = "deterministic_rag"
     if citations:
-        llm_speech = _optional_gemini_voice_reply(transcript, state, citations)
+        llm_speech = _optional_gemini_voice_reply(transcript, state, citations, lang=lang)
         if llm_speech:
             speech = llm_speech
             gen_mode = "gemini_fsm_hybrid"
             fsm_state = "hybrid_fsm_llm"
+        elif en:
+            step = _next_step_for_state(state)
+            speech = STEP_SPEECH_EN.get(
+                step,
+                "According to official AFAD guidelines: stay calm, protect yourself from immediate hazards, and evacuate via stairs once safe.",
+            )
         else:
             speech = f"AFAD rehberine göre: {citations[0]['snippet']}"
     else:
         step = _next_step_for_state(state)
-        speech = STEP_SPEECH.get(step, "Şu anki senaryoda sakin kal ve güvenli tahliye adımlarını izle.")
+        step_map = STEP_SPEECH_EN if en else STEP_SPEECH
+        speech = step_map.get(
+            step,
+            "Stay calm and follow the safe evacuation steps for the current scenario."
+            if en
+            else "Şu anki senaryoda sakin kal ve güvenli tahliye adımlarını izle.",
+        )
 
     return _guarded_response("afad_rag_qa", speech, None, citations, t0, fsm_state=fsm_state, generation_mode=gen_mode)

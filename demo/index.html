@@ -381,10 +381,10 @@
         <button id="voiceSendBtn">Sor</button>
       </div>
       <div class="voice-chips">
-        <button class="voice-chip" data-q="Şimdi ne yapmalıyım?">Ne yapmalıyım?</button>
-        <button class="voice-chip" data-q="Asansöre binebilir miyim?">Asansör?</button>
-        <button class="voice-chip" data-q="Yangın tüpü PASS yöntemi nedir?">PASS nedir?</button>
-        <button class="voice-chip" data-q="6 Şubat depreminde gerçek vaka örneği ver">6 Şubat Vakası</button>
+        <button class="voice-chip" data-q="Şimdi ne yapmalıyım?" data-q-en="What should I do now?">Ne yapmalıyım?</button>
+        <button class="voice-chip" data-q="Asansöre binebilir miyim?" data-q-en="Can I use the elevator?">Asansör?</button>
+        <button class="voice-chip" data-q="Yangın tüpü PASS yöntemi nedir?" data-q-en="What is the PASS extinguisher method?">PASS nedir?</button>
+        <button class="voice-chip" data-q="6 Şubat depreminde gerçek vaka örneği ver" data-q-en="Give me a real Feb 6 earthquake case">6 Şubat Vakası</button>
       </div>
     </section>
     <div class="card">
@@ -1405,15 +1405,28 @@
       div.textContent = `${ev.t_sec.toFixed(1)} sn · ${details}`;
       div.title = actionId;
       log.prepend(div);
-      if (isError) voice?.announce(details.replace(/^KRİTİK HATA \(-25\):\s*/i, 'Dikkat! '), { urgent: true });
-      else if (actionId === 'SHAKING_STOPPED') voice?.announce('Sarsıntı durdu. Sigorta kontrolünü yapıp çantanı al ve merdivenlerden tahliye ol.');
-      else if (actionId === 'EVACUATE_EXIT') voice?.announce('Tebrikler! Tahliye merdivenlerinden güvenli çıkışa ulaştın.');
+      if (isError) {
+        const errMsg = currentLang === 'en'
+          ? (actionId === 'USE_ELEVATOR'
+              ? 'Critical error! Never use the elevator during a disaster. Take the stairs.'
+              : actionId === 'HOT_DOOR_OPENED'
+                ? 'Critical error! Never open a hot door during a fire. Seal the gap and signal at the window.'
+                : 'Critical error! Wait until shaking stops before evacuating.')
+          : details.replace(/^KRİTİK HATA \(-25\):\s*/i, 'Dikkat! ');
+        voice?.announce(errMsg, { urgent: true });
+      }
+      else if (actionId === 'SHAKING_STOPPED') voice?.announce(currentLang === 'en'
+        ? 'Shaking has stopped. Check the circuit breaker, grab your emergency kit, and evacuate via the stairs.'
+        : 'Sarsıntı durdu. Sigorta kontrolünü yapıp çantanı al ve merdivenlerden tahliye ol.');
+      else if (actionId === 'EVACUATE_EXIT') voice?.announce(currentLang === 'en'
+        ? 'Well done! You safely reached the evacuation assembly zone.'
+        : 'Tebrikler! Tahliye merdivenlerinden güvenli çıkışa ulaştın.');
       refreshScore();
     }
 
     function renderChecklist(doneSet) {
       const ul = document.getElementById('checklist'); ul.innerHTML = '';
-      for (const [id, label] of EXPECTED_STEPS[state.scenario]) {
+      for (const [id, label] of getExpectedSteps(state.scenario)) {
         const li = document.createElement('li');
         const done = doneSet.has(id);
         li.className = done ? 'done' : '';
@@ -1566,21 +1579,58 @@
       EVACUATE_EXIT: 'Kapıyı E ile aç ve koridordaki merdivenlerden aşağı in.'
     };
 
+    const EXPECTED_STEPS_EN = {
+      earthquake: [
+        ['MOVE_AWAY_FROM_WINDOW', 'Move Away from Window'],
+        ['DROP_COVER_HOLD', 'Drop, Cover & Hold (Desk)'],
+        ['SHAKING_STOPPED', 'Wait for Shaking to Stop'],
+        ['CHECK_HAZARDS', 'Check Breaker / Hazards'],
+        ['GRAB_EMERGENCY_BAG', 'Grab AFAD Emergency Kit'],
+        ['EVACUATE_EXIT', 'Safe Stair Evacuation']
+      ],
+      fire: [
+        ['TRIGGER_FIRE_ALARM', 'Pull Fire Alarm'],
+        ['CROUCH_BELOW_SMOKE', 'Crouch Below Smoke'],
+        ['USE_EXTINGUISHER', 'Use Extinguisher (PASS)'],
+        ['CHECK_DOOR_TEMP', 'Check Door Temperature'],
+        ['EVACUATE_EXIT', 'Safe Stair Evacuation']
+      ]
+    };
+    const guidanceEn = {
+      MOVE_AWAY_FROM_WINDOW: 'Step away from the glass window toward the sturdy wooden desk.',
+      DROP_COVER_HOLD: 'Get next to the sturdy desk and press E or C to Drop, Cover & Hold.',
+      SHAKING_STOPPED: 'Stay protected until the earthquake shaking stops completely.',
+      CHECK_HAZARDS: 'Approach the circuit breaker near the bookshelf and press E.',
+      GRAB_EMERGENCY_BAG: 'Grab the red AFAD emergency kit by the door with E.',
+      TRIGGER_FIRE_ALARM: 'Pull the red fire alarm next to the exit door with E.',
+      CROUCH_BELOW_SMOKE: 'Smoke rises! Press C to crouch or X to crawl low below smoke.',
+      USE_EXTINGUISHER: 'Approach the fire extinguisher and press E to apply PASS.',
+      CHECK_DOOR_TEMP: 'Check the exit door surface temperature with E before opening.',
+      SEAL_DOOR_GAP: 'Door is scorching hot! Seal the door gap with a wet towel using E.',
+      SIGNAL_AT_WINDOW: 'Approach the north window and press E to signal emergency responders.',
+      EVACUATE_EXIT: 'Open the door with E and take the stairs down to the green assembly zone.'
+    };
+    function getExpectedSteps(sc) {
+      return (typeof currentLang !== 'undefined' && currentLang === 'en' ? EXPECTED_STEPS_EN : EXPECTED_STEPS)[sc];
+    }
+
     function updateHint(elapsed) {
+      const en = typeof currentLang !== 'undefined' && currentLang === 'en';
+      const gMap = en ? guidanceEn : guidance;
       const done = new Set(state.events.filter(e => !e.is_error).map(e => e.action_id));
-      const next = EXPECTED_STEPS[state.scenario].find(([id]) => !done.has(id) &&
+      const next = getExpectedSteps(state.scenario).find(([id]) => !done.has(id) &&
         !(state.scenario === 'earthquake' && !state.shakingActive &&
           ['MOVE_AWAY_FROM_WINDOW','DROP_COVER_HOLD'].includes(id)));
-      let message = 'Tahliye tamamlandı. R ile raporu açabilirsin.';
+      let message = en ? 'Evacuation complete. Press R to open your report.' : 'Tahliye tamamlandı. R ile raporu açabilirsin.';
       if (!state.completed && state.hotDoorDetected && !state.doorSealed) {
-        message = guidance.SEAL_DOOR_GAP;
+        message = gMap.SEAL_DOOR_GAP;
       } else if (!state.completed && state.hotDoorDetected && state.doorSealed) {
-        message = guidance.SIGNAL_AT_WINDOW;
+        message = gMap.SIGNAL_AT_WINDOW;
       } else if (!state.completed && state.doorOpened) {
-        message = 'Koridordan merdivenlere gir. Yeşil alana kadar ilerle.';
+        message = en ? 'Enter the evacuation stairs in the corridor down to the green zone.' : 'Koridordan merdivenlere gir. Yeşil alana kadar ilerle.';
       } else if (!state.completed && next) {
         const expand = !renderer.xr.isPresenting && (hintRequested || elapsed - lastProgress >= hintDelay);
-        message = expand ? guidance[next[0]] : next[1];
+        message = expand ? gMap[next[0]] : next[1];
       }
       if (hint.textContent !== message) hint.textContent = message;
     }
@@ -1923,7 +1973,9 @@
             item.name,
             'SÜRPRİZ KRİZ: Yangın tüpü basınçsız/boş çıktı! Müdahaleyi bırakıp hemen tahliyeye geç.'
           );
-          voice?.announce('Dikkat! Yangın tüpü boş çıktı! Zaman kaybetmeden eşyasız tahliyeye geç ve kapı sıcaklığını kontrol et.', { urgent: true });
+          voice?.announce(currentLang === 'en'
+            ? 'Warning! The fire extinguisher is empty. Stop fighting the fire, evacuate immediately, and check the exit door temperature.'
+            : 'Dikkat! Yangın tüpü boş çıktı! Zaman kaybetmeden eşyasız tahliyeye geç ve kapı sıcaklığını kontrol et.', { urgent: true });
           return;
         }
         state.fireExtinguished = true; playSpraySound(); fireGroup.visible = false;
@@ -1947,7 +1999,9 @@
             item.name,
             'KAPI AŞIRI SICAK! Koridorda yoğun duman/alev var — KAPIYI AÇMA, Oda İzolasyonu uygula!'
           );
-          voice?.announce('Kapı aşırı sıcak! Kapıyı kesinlikle açma. Kapı altını E ile ıslak havluyla kapatıp pencereden yardım sinyali ver.', { urgent: true });
+          voice?.announce(currentLang === 'en'
+            ? 'The exit door is extremely hot! Do NOT open it. Seal the door gap with a wet towel using E and signal for help from the window.'
+            : 'Kapı aşırı sıcak! Kapıyı kesinlikle açma. Kapı altını E ile ıslak havluyla kapatıp pencereden yardım sinyali ver.', { urgent: true });
         } else {
           recordEvent('CHECK_DOOR_TEMP', item.zone, false, item.name, 'Kapı yüzeyi sıcaklığı kontrol edildi — güvenli');
         }
@@ -1959,7 +2013,9 @@
         directorSmokeBoost = Math.max(-0.04, directorSmokeBoost - 0.035);
         playBeep(680, 0.14, 'triangle', 0.08);
         recordEvent('SEAL_DOOR_GAP', item.zone, false, 'WetTowel', 'Kapı altı ıslak havluyla izole edildi — duman sızması yavaşlatıldı');
-        voice?.announce('Kapı altı ıslak havluyla izole edildi. Şimdi pencereye yaklaşıp E tuşuyla 112 ve itfaiyeye sinyal ver.');
+        voice?.announce(currentLang === 'en'
+          ? 'Door gap sealed with a wet towel. Now approach the window and press E to signal emergency responders.'
+          : 'Kapı altı ıslak havluyla izole edildi. Şimdi pencereye yaklaşıp E tuşuyla 112 ve itfaiyeye sinyal ver.');
         return;
       }
       if (item.id === 'SIGNAL_AT_WINDOW') {
@@ -1967,7 +2023,9 @@
         setFlashlight(true);
         playBeep(880, 0.22, 'sine', 0.09);
         recordEvent('SIGNAL_AT_WINDOW', item.zone, false, 'WindowSignal', 'Pencereden 112/itfaiyeye görünür sinyal verildi — AFAD Oda İzolasyonu başarıyla tamamlandı!');
-        voice?.announce('Tebrikler! Sıcak kapıyı açmadan oda izolasyonu yapıp pencereden kurtarma ekiplerine konumunu bildirdin.');
+        voice?.announce(currentLang === 'en'
+          ? 'Well done! You completed shelter-in-place without opening the hot door and signaled rescue teams from the window.'
+          : 'Tebrikler! Sıcak kapıyı açmadan oda izolasyonu yapıp pencereden kurtarma ekiplerine konumunu bildirdin.');
         showReport();
         return;
       }
@@ -2378,7 +2436,10 @@
         }
         if (dec.runtime_hint && dec.runtime_hint.level === 2 && dec.runtime_hint.prompt_tr && !dec.inject_event) {
           lastDirectorHintAt = elapsed;
-          voice?.announce(dec.runtime_hint.prompt_tr);
+          const hintMsg = currentLang === 'en'
+            ? (guidanceEn[dec.runtime_hint.target_object] || 'Stay calm and follow the highlighted next step.')
+            : dec.runtime_hint.prompt_tr;
+          voice?.announce(hintMsg);
         }
 
         const tag = dec.inject_payload?.tag || dec.inject_event;
@@ -2388,7 +2449,7 @@
           const div = document.createElement('div');
           div.className = 'ev-item';
           div.style.borderLeftColor = '#f59e0b';
-          div.textContent = `${elapsed.toFixed(1)} sn · [AI] ${dec.reason_tr}`;
+          div.textContent = `${elapsed.toFixed(1)} ${currentLang === 'en' ? 's' : 'sn'} · [AI] ${dec.reason_tr}`;
           log?.prepend(div);
 
           if (dec.inject_event === 'INJECT_BLACKOUT') {
@@ -2401,7 +2462,14 @@
             directorGrowthBoost += dec.inject_payload?.growth_boost || 0.015;
           }
           if (dec.coach_message) {
-            voice?.announce(dec.coach_message, { urgent: dec.inject_payload?.urgency === 'high' });
+            const enCoach = dec.inject_event === 'INJECT_BLACKOUT'
+              ? 'Power outage! Press F for your flashlight and stay calm.'
+              : dec.inject_event === 'INJECT_AFTERSHOCK'
+                ? 'Aftershock! Crouch immediately with C and protect your head.'
+                : dec.inject_event === 'INJECT_SMOKE_SURGE'
+                  ? 'Dense smoke surge! Crouch or crawl low below the smoke.'
+                  : 'Stay calm. Follow the next AFAD safety step on your screen.';
+            voice?.announce(currentLang === 'en' ? enCoach : dec.coach_message, { urgent: dec.inject_payload?.urgency === 'high' });
           }
         }
       } catch {
@@ -2803,6 +2871,13 @@
         if (firstSpan) firstSpan.textContent = t.titles[i];
         else if (ct.firstChild && ct.firstChild.nodeType === 3) ct.firstChild.textContent = t.titles[i] + ' ';
       });
+      if (typeof voice !== 'undefined' && voice?.setLang) voice.setLang(currentLang);
+      renderChecklist(new Set(state.events.filter(e => !e.is_error).map(e => e.action_id)));
+      updateHint(tSec());
+      const gateLbl = document.querySelector('.bar-head span');
+      if (gateLbl) gateLbl.textContent = currentLang === 'en' ? 'Critical Error Gate' : 'Kritik Hata Barajı';
+      const apiEl = document.getElementById('apiStatus');
+      if (apiEl && apiEl.classList.contains('ok')) apiEl.textContent = currentLang === 'en' ? 'Python API Connected' : 'Python API Bağlı';
     }
     document.getElementById('btnLang').onclick = () => applyLanguage(currentLang === 'tr' ? 'en' : 'tr');
     applyLanguage(currentLang);

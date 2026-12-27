@@ -1,5 +1,5 @@
 /**
- * LUNA S12 Voice Gateway Client (Turkish Web Speech ASR + Barge-in + Turkish TTS Coach).
+ * LUNA S12 Voice Gateway Client (Bilingual TR/EN Web Speech ASR + Barge-in + TTS Coach).
  * Connects browser microphone & quick voice queries to POST /api/voice/query.
  */
 export function createVoiceAssistant({
@@ -21,30 +21,41 @@ export function createVoiceAssistant({
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const synth = window.speechSynthesis || null;
 
+  let lang = localStorage.getItem('lunaLang') === 'en' ? 'en' : 'tr';
   let recognition = null;
   let listening = false;
   let coachEnabled = localStorage.getItem('lunaVoiceCoach') !== 'off';
   let turkishVoice = null;
+  let englishVoice = null;
   let lastAnnouncement = '';
   let lastAnnouncementAt = 0;
 
-  function pickTurkishVoice() {
-    if (!synth) return null;
+  const isEn = () => lang === 'en';
+  const readyLabel = () => (isEn() ? 'Ready · EN' : 'Hazır · TR');
+
+  function pickVoices() {
+    if (!synth) return;
     const voices = synth.getVoices();
     turkishVoice =
       voices.find(v => /^tr(-|_)?TR$/i.test(v.lang)) ||
       voices.find(v => /^tr/i.test(v.lang)) ||
       null;
-    return turkishVoice;
+    englishVoice =
+      voices.find(v => /^en(-|_)?US$/i.test(v.lang)) ||
+      voices.find(v => /^en(-|_)?GB$/i.test(v.lang)) ||
+      voices.find(v => /^en/i.test(v.lang)) ||
+      null;
   }
   if (synth) {
-    pickTurkishVoice();
-    synth.onvoiceschanged = pickTurkishVoice;
+    pickVoices();
+    synth.onvoiceschanged = pickVoices;
   }
 
   function updateCoachButton() {
     if (!coachToggle) return;
-    coachToggle.textContent = coachEnabled ? 'Sesli Koç: Açık' : 'Sesli Koç: Kapalı';
+    coachToggle.textContent = isEn()
+      ? (coachEnabled ? 'Voice Coach: On' : 'Voice Coach: Off')
+      : (coachEnabled ? 'Sesli Koç: Açık' : 'Sesli Koç: Kapalı');
     coachToggle.classList.toggle('muted', !coachEnabled);
   }
   updateCoachButton();
@@ -61,19 +72,35 @@ export function createVoiceAssistant({
     }
   }
 
+  function setLang(nextLang) {
+    lang = nextLang === 'en' ? 'en' : 'tr';
+    stopSpeaking();
+    updateCoachButton();
+    setStatus(readyLabel(), 'badge ok');
+    if (micBtn && !listening) {
+      micBtn.textContent = isEn() ? '[V] Speak (EN)' : '[V] Konuş (TR)';
+    }
+    if (replyEl && (!lastAnnouncement || replyEl.textContent.includes('Mikrofona') || replyEl.textContent.includes('Click mic'))) {
+      replyEl.textContent = isEn()
+        ? 'Press mic or type an English question for AFAD-grounded guidance.'
+        : 'Mikrofona basıp Türkçe soru sorabilir veya komut verebilirsin.';
+    }
+  }
+
   function speak(text, { force = false } = {}) {
     if (!text || !synth) return;
     if (!force && (!coachEnabled || !isAudioEnabled())) return;
     stopSpeaking();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'tr-TR';
-    utter.rate = 1.04;
+    utter.lang = isEn() ? 'en-US' : 'tr-TR';
+    utter.rate = 1.03;
     utter.pitch = 1.0;
-    const voice = turkishVoice || pickTurkishVoice();
-    if (voice) utter.voice = voice;
-    utter.onstart = () => setStatus('Konuşuyor…', 'badge ok');
-    utter.onend = () => setStatus(listening ? 'Dinliyor…' : 'Hazır · TR', 'badge ok');
-    utter.onerror = () => setStatus('Hazır · TR', 'badge ok');
+    if (!turkishVoice || !englishVoice) pickVoices();
+    const chosen = isEn() ? englishVoice : turkishVoice;
+    if (chosen) utter.voice = chosen;
+    utter.onstart = () => setStatus(isEn() ? 'Speaking…' : 'Konuşuyor…', 'badge ok');
+    utter.onend = () => setStatus(listening ? (isEn() ? 'Listening…' : 'Dinliyor…') : readyLabel(), 'badge ok');
+    utter.onerror = () => setStatus(readyLabel(), 'badge ok');
     try {
       synth.speak(utter);
     } catch {
@@ -96,22 +123,27 @@ export function createVoiceAssistant({
     const cleaned = String(text || '').trim();
     if (!cleaned) return;
     if (transcriptEl) transcriptEl.textContent = `“${cleaned}”`;
-    setStatus('Yanıtlanıyor…', 'badge');
+    setStatus(isEn() ? 'Answering…' : 'Yanıtlanıyor…', 'badge');
 
     try {
+      const payloadState = { ...getState(), lang };
       const res = await fetch('/api/voice/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transcript: cleaned, state: getState() }),
+        body: JSON.stringify({ transcript: cleaned, state: payloadState }),
       });
       if (!res.ok) throw new Error('voice query failed');
       const data = await res.json();
 
-      if (replyEl) replyEl.textContent = data.speech_text || 'Sesli yanıt durduruldu.';
+      if (replyEl) {
+        replyEl.textContent = data.speech_text || (isEn() ? 'Voice output stopped.' : 'Sesli yanıt durduruldu.');
+      }
       if (citationEl) {
         if (data.citations && data.citations.length > 0) {
           const top = data.citations[0];
-          citationEl.textContent = `Kaynak: ${top.source_pdf.replaceAll('_', ' ')} · s. ${top.page_start} (${data.latency_ms} ms)`;
+          const prefix = isEn() ? 'Source' : 'Kaynak';
+          const pg = isEn() ? 'p.' : 's.';
+          citationEl.textContent = `${prefix}: ${top.source_pdf.replaceAll('_', ' ')} · ${pg} ${top.page_start} (${data.latency_ms} ms)`;
           citationEl.hidden = false;
         } else {
           citationEl.hidden = true;
@@ -123,13 +155,17 @@ export function createVoiceAssistant({
         else onAction(data.client_action);
       }
 
-      setStatus('Hazır · TR', 'badge ok');
+      setStatus(readyLabel(), 'badge ok');
       if (speakReply && data.speech_text) {
         speak(data.speech_text, { force: isAudioEnabled() });
       }
     } catch {
-      setStatus('Ses API Hatası', 'badge err');
-      if (replyEl) replyEl.textContent = 'Sesli asistana ulaşılamadı. Sunucuyu kontrol et.';
+      setStatus(isEn() ? 'Voice API Error' : 'Ses API Hatası', 'badge err');
+      if (replyEl) {
+        replyEl.textContent = isEn()
+          ? 'Could not reach the voice assistant. Check the server.'
+          : 'Sesli asistana ulaşılamadı. Sunucuyu kontrol et.';
+      }
     }
   }
 
@@ -137,19 +173,27 @@ export function createVoiceAssistant({
     listening = active;
     if (topBtn) {
       topBtn.classList.toggle('active', active);
-      topBtn.textContent = active ? '[V] Dinliyor…' : '[V] Sesli Asistan';
+      topBtn.textContent = active
+        ? (isEn() ? '[V] Listening…' : '[V] Dinliyor…')
+        : (isEn() ? '[V] Voice Coach' : '[V] Sesli Asistan');
     }
     if (micBtn) {
       micBtn.classList.toggle('active', active);
-      micBtn.textContent = active ? 'Dinliyor… (Durdur)' : '[V] Konuş (TR)';
+      micBtn.textContent = active
+        ? (isEn() ? 'Listening… (Stop)' : 'Dinliyor… (Durdur)')
+        : (isEn() ? '[V] Speak (EN)' : '[V] Konuş (TR)');
     }
-    setStatus(active ? 'Dinliyor…' : 'Hazır · TR', active ? 'badge ok' : 'badge ok');
+    setStatus(active ? (isEn() ? 'Listening…' : 'Dinliyor…') : readyLabel(), 'badge ok');
   }
 
   function toggleListening() {
     if (!SpeechRecognition) {
-      setStatus('Mikrofon desteklenmiyor', 'badge');
-      if (replyEl) replyEl.textContent = 'Bu tarayıcıda mikrofon ASR yok; aşağıdaki kutudan soru sorabilirsin.';
+      setStatus(isEn() ? 'Mic unsupported' : 'Mikrofon desteklenmiyor', 'badge');
+      if (replyEl) {
+        replyEl.textContent = isEn()
+          ? 'Speech recognition is unavailable in this browser; type your question below.'
+          : 'Bu tarayıcıda mikrofon ASR yok; aşağıdaki kutudan soru sorabilirsin.';
+      }
       inputEl?.focus();
       return;
     }
@@ -160,11 +204,10 @@ export function createVoiceAssistant({
       return;
     }
 
-    // Barge-in: immediately stop assistant speech when user activates mic
     stopSpeaking();
 
     recognition = new SpeechRecognition();
-    recognition.lang = 'tr-TR';
+    recognition.lang = isEn() ? 'en-US' : 'tr-TR';
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
     recognition.continuous = false;
@@ -172,7 +215,7 @@ export function createVoiceAssistant({
     let finalText = '';
     recognition.onstart = () => {
       setListeningUI(true);
-      if (transcriptEl) transcriptEl.textContent = 'Konuşmanı dinliyorum…';
+      if (transcriptEl) transcriptEl.textContent = isEn() ? 'Listening to you…' : 'Konuşmanı dinliyorum…';
     };
     recognition.onresult = event => {
       let interim = '';
@@ -186,9 +229,9 @@ export function createVoiceAssistant({
     recognition.onerror = event => {
       setListeningUI(false);
       if (event.error === 'not-allowed') {
-        setStatus('Mikrofon izni gerekli', 'badge err');
+        setStatus(isEn() ? 'Mic permission needed' : 'Mikrofon izni gerekli', 'badge err');
       } else {
-        setStatus('Hazır · TR', 'badge ok');
+        setStatus(readyLabel(), 'badge ok');
       }
     };
     recognition.onend = () => {
@@ -230,18 +273,20 @@ export function createVoiceAssistant({
     });
   }
   quickBtns.forEach(btn => {
-    btn.onclick = () => sendQuery(btn.dataset.q || btn.textContent, { speakReply: true });
+    btn.onclick = () => {
+      const q = isEn() ? (btn.dataset.qEn || btn.textContent) : (btn.dataset.q || btn.textContent);
+      sendQuery(q, { speakReply: true });
+    };
   });
 
-  // Check backend voice gateway readiness on load
   fetch('/api/voice/status')
     .then(r => (r.ok ? r.json() : null))
     .then(info => {
       if (info && info.status === 'ok') {
-        setStatus('Hazır · TR', 'badge ok');
+        setStatus(readyLabel(), 'badge ok');
       }
     })
-    .catch(() => setStatus('Çevrimdışı', 'badge err'));
+    .catch(() => setStatus(isEn() ? 'Offline' : 'Çevrimdışı', 'badge err'));
 
-  return { toggleListening, sendQuery, announce, stopSpeaking, inputEl };
+  return { toggleListening, sendQuery, announce, stopSpeaking, setLang, inputEl };
 }
