@@ -318,6 +318,7 @@
           <button id="btnExport">JSON Kaydet</button>
           <button id="btnReport">[R] Rapor</button>
           <button id="btnDashboard" onclick="window.open('./dashboard.html','_blank')">Kurumsal Panel</button>
+          <button id="btnLang" title="Dil Değiştir / Switch Language">🌐 EN</button>
           <button id="btnVR" hidden>VR</button>
         </div>
       </div>
@@ -1808,27 +1809,28 @@
     }
 
     function evaluateReplayHighlight(t, pose) {
+      const en = currentLang === 'en';
       const errEv = [...state.events].reverse().find(
         e => e.is_error && t >= e.t_sec - 0.25 && t <= e.t_sec + 2.6
       );
-      if (errEv) return { level: 'red', label: 'KRİTİK HATA', text: errEv.details };
+      if (errEv) return { level: 'red', label: en ? 'CRITICAL ERROR' : 'KRİTİK HATA', text: errEv.details };
 
       const okEv = [...state.events].reverse().find(
         e => !e.is_error && e.action_id !== 'SIM_START' && t >= e.t_sec - 0.2 && t <= e.t_sec + 2.2
       );
-      if (okEv) return { level: 'green', label: 'DOĞRU HAREKET', text: okEv.details };
+      if (okEv) return { level: 'green', label: en ? 'CORRECT ACTION' : 'DOĞRU HAREKET', text: okEv.details };
 
       const dist = pose.hazard_distance_m ?? 9.9;
       if (dist < 1.25 && (state.scenario === 'fire' || t < layout.shakingSeconds)) {
-        return { level: 'red', label: 'TEHLİKE BÖLGESİ', text: `Tehlike kaynağına çok yakınsınız (${dist.toFixed(1)} m) — hemen uzaklaşın!` };
+        return { level: 'red', label: en ? 'DANGER ZONE' : 'TEHLİKE BÖLGESİ', text: en ? `Critically close to hazard (${dist.toFixed(1)} m) — move away!` : `Tehlike kaynağına çok yakınsınız (${dist.toFixed(1)} m) — hemen uzaklaşın!` };
       }
       if (dist < 2.25 && (state.scenario === 'fire' || t < layout.shakingSeconds)) {
-        return { level: 'yellow', label: 'DİKKAT / RİSKLİ', text: `Pencere veya tehlike hattına yaklaşılıyor (${dist.toFixed(1)} m).` };
+        return { level: 'yellow', label: en ? 'CAUTION / RISKY' : 'DİKKAT / RİSKLİ', text: en ? `Approaching window or hazard zone (${dist.toFixed(1)} m).` : `Pencere veya tehlike hattına yaklaşılıyor (${dist.toFixed(1)} m).` };
       }
       if (state.scenario === 'fire' && !pose.is_crouching && t > 2.5) {
-        return { level: 'yellow', label: 'DUMAN MARUZİYETİ', text: 'Yangın dumanında ayakta kalmak riskli — çömelerek/sürünerek ilerleyin.' };
+        return { level: 'yellow', label: en ? 'SMOKE EXPOSURE' : 'DUMAN MARUZİYETİ', text: en ? 'Standing upright in smoke — crouch or crawl low.' : 'Yangın dumanında ayakta kalmak riskli — çömelerek/sürünerek ilerleyin.' };
       }
-      return { level: 'neutral', label: 'İZLENİYOR', text: pose.is_crouching ? 'Güvenli alçak duruş korunuyor.' : 'Normal hareket seyri.' };
+      return { level: 'neutral', label: en ? 'REPLAYING' : 'İZLENİYOR', text: en ? (pose.is_crouching ? 'Safe low posture maintained.' : 'Normal movement trajectory.') : (pose.is_crouching ? 'Güvenli alçak duruş korunuyor.' : 'Normal hareket seyri.') };
     }
 
     function applyReplayFrame(dt) {
@@ -2722,18 +2724,88 @@
       if (now - lastHud >= 100) {
         lastHud = now;
         updateHint(elapsed);
-        const zoneLabel = state.z >= STAIR_START_Z ? 'TAHLİYE MERDİVENİ' : (state.z > HALF_D ? 'KORİDOR' : 'ANA ODA');
-        const scenarioName = state.scenario === 'fire' ? 'YANGIN' : 'DEPREM';
-        const postureLabel = state.posture === 'crawl' ? 'SÜRÜNÜYOR' : (state.posture === 'crouch' ? 'ÇÖMELİK' : (state.sprinting ? 'KOŞUYOR' : 'AYAKTA'));
+        const en = currentLang === 'en';
+        const zoneLabel = state.z >= STAIR_START_Z
+          ? (en ? 'EVAC STAIRS' : 'TAHLİYE MERDİVENİ')
+          : (state.z > HALF_D ? (en ? 'CORRIDOR' : 'KORİDOR') : (en ? 'MAIN ROOM' : 'ANA ODA'));
+        const scenarioName = state.scenario === 'fire' ? (en ? 'FIRE' : 'YANGIN') : (en ? 'EARTHQUAKE' : 'DEPREM');
+        const postureLabel = state.posture === 'crawl'
+          ? (en ? 'CRAWLING' : 'SÜRÜNÜYOR')
+          : (state.posture === 'crouch' ? (en ? 'CROUCHING' : 'ÇÖMELİK') : (state.sprinting ? (en ? 'SPRINTING' : 'KOŞUYOR') : (en ? 'STANDING' : 'AYAKTA')));
         const varLabel = activeVariation ? ` · ${activeVariation.label}` : '';
         document.getElementById('hudMeta').textContent =
-          `${scenarioName}${varLabel} · ${zoneLabel} · ${elapsed.toFixed(1)} sn · ${postureLabel}`;
+          `${scenarioName}${varLabel} · ${zoneLabel} · ${elapsed.toFixed(1)} ${en ? 's' : 'sn'} · ${postureLabel}`;
 
         drawMinimap();
       }
       if (detailed && !inVR) composer.render();
       else renderer.render(scene, camera);
     }
+
+    // Bilingual UI Switcher (TR / EN)
+    let currentLang = localStorage.getItem('lunaLang') === 'en' ? 'en' : 'tr';
+    const I18N = {
+      tr: {
+        btnLang: '🌐 EN', btnEq: '[1] Deprem', btnFire: '[2] Yangın',
+        btnCrouch: '[C] Çömel', btnCrawl: '[X] Sürün', btnFlashlight: '[F] Fener',
+        btnVoice: '[V] Sesli Asistan', btnExport: 'JSON Kaydet', btnReport: '[R] Rapor',
+        btnDashboard: 'Kurumsal Panel', btnHint: '[H] İpucu',
+        btnPlayRealCase: 'Başlat', btnAiRecommendCase: 'AI Önersin (BKT)',
+        voiceMicBtn: '[V] Konuş (TR)', voiceSendBtn: 'Sor',
+        voicePlaceholder: 'Örn: Asansör kullanabilir miyim?',
+        voiceDefaultReply: 'Mikrofona basıp Türkçe soru sorabilir veya komut verebilirsin.',
+        summaryTitle: 'Oturum raporu', resume: 'Devam et',
+        replaySession: '▶ Tekrar İzle (AI Vurgulu)', speakReport: 'Sesli Dinle',
+        printReport: 'Yazdır / PDF', restart: 'Yeniden dene',
+        replayPlayPause: 'Duraklat', replayExit: 'Rapora Dön',
+        keysHint: 'Tıkla (Fare bakış) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Yürü · <kbd>Shift</kbd> Koş · <kbd>C</kbd> Çömel · <kbd>X</kbd> Sürün · <kbd>F</kbd> Fener · <kbd>E</kbd> Etkileşim · <kbd>Esc</kbd> İmleç',
+        titles: ['Sıradaki adım', 'AI Yönetmen · Adaptif Motor', 'Sesli Asistan · S12', 'Senaryo puanı', 'Oturum akışı', 'Çalışma planı', 'Senaryo laboratuvarı · S15–S18', 'AFAD kaynakları'],
+        chips: ['Ne yapmalıyım?', 'Asansör?', 'PASS nedir?', '6 Şubat Vakası']
+      },
+      en: {
+        btnLang: '🌐 TR', btnEq: '[1] Earthquake', btnFire: '[2] Fire',
+        btnCrouch: '[C] Crouch', btnCrawl: '[X] Crawl', btnFlashlight: '[F] Flashlight',
+        btnVoice: '[V] Voice Coach', btnExport: 'Save JSON', btnReport: '[R] Report',
+        btnDashboard: 'Analytics Panel', btnHint: '[H] Hint',
+        btnPlayRealCase: 'Launch', btnAiRecommendCase: 'AI Recommend (BKT)',
+        voiceMicBtn: '[V] Speak (TR/EN)', voiceSendBtn: 'Ask',
+        voicePlaceholder: 'e.g. Can I use the elevator?',
+        voiceDefaultReply: 'Click mic or type a disaster question for AFAD-grounded guidance.',
+        summaryTitle: 'Session Report', resume: 'Continue',
+        replaySession: '▶ Watch Replay (AI Highlighted)', speakReport: 'Listen',
+        printReport: 'Print / PDF', restart: 'Try Again',
+        replayPlayPause: 'Pause', replayExit: 'Back to Report',
+        keysHint: 'Click (Mouse look) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move · <kbd>Shift</kbd> Sprint · <kbd>C</kbd> Crouch · <kbd>X</kbd> Crawl · <kbd>F</kbd> Flashlight · <kbd>E</kbd> Interact · <kbd>Esc</kbd> Cursor',
+        titles: ['Next Step', 'AI Director · Adaptive Engine', 'Voice Assistant · S12', 'Scenario Score', 'Session Event Log', 'Study Plan', 'Scenario Lab · S15–S18', 'AFAD Sources'],
+        chips: ['What should I do?', 'Elevator?', 'What is PASS?', 'Feb 6 Case']
+      }
+    };
+    function applyLanguage(lang) {
+      currentLang = lang === 'en' ? 'en' : 'tr';
+      localStorage.setItem('lunaLang', currentLang);
+      document.documentElement.lang = currentLang;
+      const t = I18N[currentLang];
+      for (const id of ['btnLang','btnEq','btnFire','btnCrouch','btnCrawl','btnFlashlight','btnVoice','btnExport','btnReport','btnDashboard','btnHint','btnPlayRealCase','btnAiRecommendCase','voiceMicBtn','voiceSendBtn','summaryTitle','resume','replaySession','speakReport','printReport','restart','replayExit']) {
+        const el = document.getElementById(id);
+        if (el && t[id]) el.textContent = t[id];
+      }
+      const vi = document.getElementById('voiceInput');
+      if (vi) vi.placeholder = t.voicePlaceholder;
+      const kh = document.querySelector('.keys-hint');
+      if (kh) kh.innerHTML = t.keysHint;
+      document.querySelectorAll('.voice-chip').forEach((chip, i) => {
+        if (t.chips[i]) chip.textContent = t.chips[i];
+      });
+      const cardSpans = document.querySelectorAll('.sidebar .card-title');
+      cardSpans.forEach((ct, i) => {
+        if (!t.titles[i]) return;
+        const firstSpan = ct.querySelector('span');
+        if (firstSpan) firstSpan.textContent = t.titles[i];
+        else if (ct.firstChild && ct.firstChild.nodeType === 3) ct.firstChild.textContent = t.titles[i] + ' ';
+      });
+    }
+    document.getElementById('btnLang').onclick = () => applyLanguage(currentLang === 'tr' ? 'en' : 'tr');
+    applyLanguage(currentLang);
 
     loadBackendData();
     renderer.compile(scene, camera);

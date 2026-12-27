@@ -70,13 +70,14 @@
   <div class="container">
     <header>
       <div>
-        <h1>LUNA · Kurumsal & Eğitmen Analitik Paneli (S19–S20)</h1>
-        <p>Gerçek oyuncu oturumları, beceri ustalık dağılımı, risk sınıflandırması ve çoklu veri seti BKT eğitim orkestrasyonu</p>
+        <h1 id="dashTitle">LUNA · Kurumsal & Eğitmen Analitik Paneli (S19–S20)</h1>
+        <p id="dashSub">Gerçek oyuncu oturumları, beceri ustalık dağılımı, risk sınıflandırması ve çoklu veri seti BKT eğitim orkestrasyonu</p>
       </div>
       <div class="actions">
+        <button id="btnDashLang" title="Dil Değiştir / Switch Language">🌐 EN</button>
         <button id="btnRunTrain" class="primary">Model Eğitimini Başlat (S19)</button>
-        <a class="btn" href="/api/analytics/export.csv" download="luna_institutional_analytics.csv">CSV İndir</a>
-        <a class="btn" href="./index.html">← 3B Simülasyona Dön</a>
+        <a id="btnCsv" class="btn" href="/api/analytics/export.csv" download="luna_institutional_analytics.csv">CSV İndir</a>
+        <a id="btnBack3d" class="btn" href="./index.html">← 3B Simülasyona Dön</a>
       </div>
     </header>
 
@@ -148,6 +149,57 @@
   </div>
 
   <script>
+    let dashLang = localStorage.getItem('lunaLang') === 'en' ? 'en' : 'tr';
+    const DASH_I18N = {
+      tr: {
+        btn: '🌐 EN',
+        title: 'LUNA · Kurumsal & Eğitmen Analitik Paneli (S19–S20)',
+        sub: 'Gerçek oyuncu oturumları, beceri ustalık dağılımı, risk sınıflandırması ve çoklu veri seti BKT eğitim orkestrasyonu',
+        train: 'Model Eğitimini Başlat (S19)', csv: 'CSV İndir', back: '← 3B Simülasyona Dön',
+        h2s: [
+          'Beceri Bazlı Kurumsal Ustalık (S20)',
+          'Öğrenci Risk & Performans Tablosu',
+          'S6 Davranışsal Persona Dağılımı (Soft-GMM) & Dallanan Kriz Yolları',
+          'Dallanan Kriz Başarı Oranları (S3)',
+          'S5 2PL-IRT Gizil Yetenek (θ) Grafiği',
+          'S19 Model Eğitim Orkestratörü · Çoklu Veri Seti Karşılaştırması'
+        ]
+      },
+      en: {
+        btn: '🌐 TR',
+        title: 'LUNA · Institutional & Instructor Analytics Dashboard (S19–S20)',
+        sub: 'Live trainee sessions, skill mastery distribution, risk classification, and multi-dataset BKT training orchestration',
+        train: 'Start Model Training (S19)', csv: 'Download CSV', back: '← Back to 3D Simulation',
+        h2s: [
+          'Skill-Based Institutional Mastery (S20)',
+          'Trainee Risk & Performance Table',
+          'S6 Behavioral Persona Distribution (Soft-GMM)',
+          'Branching Crisis Success Rates (S3)',
+          'S5 2PL-IRT Latent Ability (θ) Plot',
+          'S19 Training Orchestrator · Multi-Dataset Benchmark'
+        ]
+      }
+    };
+    function applyDashLang(lang) {
+      dashLang = lang === 'en' ? 'en' : 'tr';
+      localStorage.setItem('lunaLang', dashLang);
+      const t = DASH_I18N[dashLang];
+      document.getElementById('btnDashLang').textContent = t.btn;
+      document.getElementById('dashTitle').textContent = t.title;
+      document.getElementById('dashSub').textContent = t.sub;
+      document.getElementById('btnRunTrain').textContent = t.train;
+      document.getElementById('btnCsv').textContent = t.csv;
+      document.getElementById('btnBack3d').textContent = t.back;
+      document.querySelectorAll('.card h2').forEach((h, i) => {
+        if (!t.h2s[i]) return;
+        const sp = h.querySelector('span');
+        if (sp) sp.textContent = t.h2s[i];
+        else h.textContent = t.h2s[i];
+      });
+    }
+    document.getElementById('btnDashLang').onclick = () => applyDashLang(dashLang === 'tr' ? 'en' : 'tr');
+    applyDashLang(dashLang);
+
     function renderKPIs(kpis) {
       const grid = document.getElementById('kpiGrid');
       const passPct = Math.round((kpis.critical_gate_pass_rate ?? 1) * 100);
