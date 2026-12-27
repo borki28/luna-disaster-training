@@ -99,6 +99,7 @@ ignore = [
 "components/mastery_tracker/run_session_assessment.py" = ["E402"]
 "demo/server.py" = ["E402"]
 "scripts/run_academic_validation.py" = ["E402"]
+"scripts/run_method_comparison.py" = ["E402"]
 "tests/test_luna_pipeline.py" = ["E402"]
 
 # ============================================================

@@ -234,6 +234,35 @@
       background: rgba(14,165,233,0.12); border: 1px solid rgba(56,189,248,0.32);
       font-style: italic; color: #dff3ff;
     }
+    #replayOverlay {
+      position: absolute; inset: 0; pointer-events: none; z-index: 25;
+      opacity: 0; transition: opacity 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      border: 5px solid transparent;
+    }
+    #replayOverlay.active { opacity: 1; }
+    #replayOverlay.green { border-color: rgba(34,197,94,0.92); box-shadow: inset 0 0 85px rgba(16,185,129,0.52); }
+    #replayOverlay.yellow { border-color: rgba(245,158,11,0.92); box-shadow: inset 0 0 85px rgba(245,158,11,0.48); }
+    #replayOverlay.red { border-color: rgba(239,68,68,0.95); box-shadow: inset 0 0 110px rgba(239,68,68,0.62); }
+    #replayBar {
+      position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+      z-index: 35; width: min(760px, 92%); padding: 12px 16px; border-radius: 14px;
+      background: rgba(8,14,26,0.92); border: 1px solid rgba(148,163,184,0.35);
+      backdrop-filter: blur(10px); display: none; flex-direction: column; gap: 8px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    #replayBar.open { display: flex; }
+    .replay-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .replay-badge {
+      padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(148,163,184,0.2); color: #e2e8f0; white-space: nowrap;
+    }
+    .replay-badge.green { background: rgba(16,185,129,0.25); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.5); }
+    .replay-badge.yellow { background: rgba(245,158,11,0.25); color: #fde68a; border: 1px solid rgba(245,158,11,0.5); }
+    .replay-badge.red { background: rgba(239,68,68,0.28); color: #fca5a5; border: 1px solid rgba(239,68,68,0.55); }
+    #replayNote { font-size: 13px; color: #f8fafc; flex: 1; }
+    .replay-controls { display: flex; align-items: center; gap: 10px; }
+    #replayScrub { flex: 1; accent-color: #38bdf8; cursor: pointer; }
+    #replayTime { font-size: 12px; color: #94a3b8; min-width: 82px; text-align: right; font-variant-numeric: tabular-nums; }
     @media(max-width: 1300px) {
       body { grid-template-columns: minmax(0,1fr) 330px; }
       .status-banner { top: 165px; }
@@ -251,6 +280,20 @@
   <div class="viewport-wrap">
     <canvas id="canvas3d"></canvas>
     <div id="smokeVignette"></div>
+    <div id="replayOverlay" aria-hidden="true"></div>
+    <div id="replayBar" role="region" aria-label="AI Vurgulu Tekrar Oynatma">
+      <div class="replay-top">
+        <span id="replayBadge" class="replay-badge">REPLAY</span>
+        <span id="replayNote">Oturum tekrarı hazırlanıyor...</span>
+      </div>
+      <div class="replay-controls">
+        <button id="replayPlayPause" class="active">Duraklat</button>
+        <button id="replaySpeed">1.0x</button>
+        <input id="replayScrub" type="range" min="0" max="1" step="0.05" value="0" aria-label="Tekrar zaman çizelgesi" />
+        <span id="replayTime">0.0 / 0.0 sn</span>
+        <button id="replayExit">Rapora Dön</button>
+      </div>
+    </div>
     <div id="crosshair" class="crosshair"></div>
     <div id="statusBanner" class="status-banner"></div>
     <div id="interactPrompt" class="interact-prompt"></div>
@@ -423,6 +466,7 @@
     <section id="summaryBody"></section>
     <div class="scenario-btns">
       <button id="resume" class="active">Devam et</button>
+      <button id="replaySession">▶ Tekrar İzle (AI Vurgulu)</button>
       <button id="speakReport">Sesli Dinle</button>
       <button id="printReport">Yazdır / PDF</button>
       <button id="restart">Yeniden dene</button>
@@ -1720,12 +1764,133 @@
     };
     document.getElementById('printReport').onclick = () => window.print();
     document.getElementById('restart').onclick = () => summary.close('restart');
+
+    // Post-Session AI-Highlighted Replay (Green = Correct, Yellow = Caution, Red = Critical)
+    const replayOverlay = document.getElementById('replayOverlay');
+    const replayBar = document.getElementById('replayBar');
+    const replayBadge = document.getElementById('replayBadge');
+    const replayNote = document.getElementById('replayNote');
+    const replayScrub = document.getElementById('replayScrub');
+    const replayTime = document.getElementById('replayTime');
+    const replayPlayPause = document.getElementById('replayPlayPause');
+    const replaySpeedBtn = document.getElementById('replaySpeed');
+    const replay = { active: false, playing: true, time: 0, duration: 0, speed: 1.0, lastPos: null };
+
+    function startReplay() {
+      if (!state.poseSamples.length) {
+        alert('Tekrar izlemek için en az birkaç saniyelik oturum kaydı gerekiyor.');
+        return;
+      }
+      replay.duration = Math.max(state.poseSamples[state.poseSamples.length - 1].t_sec, 0.5);
+      replay.time = 0;
+      replay.playing = true;
+      replay.active = true;
+      replay.lastPos = { x: state.x, z: state.z, y: state.curCamY, yaw: state.yaw, pitch: state.pitch };
+      replayScrub.max = replay.duration.toFixed(2);
+      replayScrub.value = '0';
+      replayPlayPause.textContent = 'Duraklat';
+      replayBar.classList.add('open');
+      replayOverlay.className = 'active';
+      summary.close('replay');
+      if (document.pointerLockElement) document.exitPointerLock();
+    }
+
+    function stopReplay(reopenReport = true) {
+      if (!replay.active) return;
+      replay.active = false;
+      replayBar.classList.remove('open');
+      replayOverlay.className = '';
+      if (replay.lastPos) {
+        state.x = replay.lastPos.x; state.z = replay.lastPos.z; state.curCamY = replay.lastPos.y;
+        state.yaw = replay.lastPos.yaw; state.pitch = replay.lastPos.pitch;
+      }
+      if (reopenReport) showReport();
+    }
+
+    function evaluateReplayHighlight(t, pose) {
+      const errEv = [...state.events].reverse().find(
+        e => e.is_error && t >= e.t_sec - 0.25 && t <= e.t_sec + 2.6
+      );
+      if (errEv) return { level: 'red', label: 'KRİTİK HATA', text: errEv.details };
+
+      const okEv = [...state.events].reverse().find(
+        e => !e.is_error && e.action_id !== 'SIM_START' && t >= e.t_sec - 0.2 && t <= e.t_sec + 2.2
+      );
+      if (okEv) return { level: 'green', label: 'DOĞRU HAREKET', text: okEv.details };
+
+      const dist = pose.hazard_distance_m ?? 9.9;
+      if (dist < 1.25 && (state.scenario === 'fire' || t < layout.shakingSeconds)) {
+        return { level: 'red', label: 'TEHLİKE BÖLGESİ', text: `Tehlike kaynağına çok yakınsınız (${dist.toFixed(1)} m) — hemen uzaklaşın!` };
+      }
+      if (dist < 2.25 && (state.scenario === 'fire' || t < layout.shakingSeconds)) {
+        return { level: 'yellow', label: 'DİKKAT / RİSKLİ', text: `Pencere veya tehlike hattına yaklaşılıyor (${dist.toFixed(1)} m).` };
+      }
+      if (state.scenario === 'fire' && !pose.is_crouching && t > 2.5) {
+        return { level: 'yellow', label: 'DUMAN MARUZİYETİ', text: 'Yangın dumanında ayakta kalmak riskli — çömelerek/sürünerek ilerleyin.' };
+      }
+      return { level: 'neutral', label: 'İZLENİYOR', text: pose.is_crouching ? 'Güvenli alçak duruş korunuyor.' : 'Normal hareket seyri.' };
+    }
+
+    function applyReplayFrame(dt) {
+      const samples = state.poseSamples;
+      if (!samples.length) return;
+      if (replay.playing) {
+        replay.time += dt * replay.speed;
+        if (replay.time >= replay.duration) {
+          replay.time = replay.duration;
+          replay.playing = false;
+          replayPlayPause.textContent = 'Baştan Oynat';
+        }
+      }
+      let idx = 0;
+      while (idx < samples.length - 1 && samples[idx + 1].t_sec < replay.time) idx++;
+      const a = samples[idx];
+      const b = samples[Math.min(idx + 1, samples.length - 1)];
+      const span = Math.max(0.001, b.t_sec - a.t_sec);
+      const alpha = a === b ? 0 : THREE.MathUtils.clamp((replay.time - a.t_sec) / span, 0, 1);
+
+      state.x = THREE.MathUtils.lerp(a.x, b.x, alpha);
+      state.z = THREE.MathUtils.lerp(a.z, b.z, alpha);
+      state.curCamY = THREE.MathUtils.lerp(a.y, b.y, alpha);
+      state.yaw = (THREE.MathUtils.lerp(a.yaw_deg, b.yaw_deg, alpha) * Math.PI) / 180;
+      state.pitch = (THREE.MathUtils.lerp(a.pitch_deg, b.pitch_deg, alpha) * Math.PI) / 180;
+
+      camera.position.set(state.x, state.curCamY, state.z);
+      camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
+
+      const hl = evaluateReplayHighlight(replay.time, a);
+      replayOverlay.className = 'active' + (hl.level !== 'neutral' ? ' ' + hl.level : '');
+      replayBadge.className = 'replay-badge' + (hl.level !== 'neutral' ? ' ' + hl.level : '');
+      replayBadge.textContent = hl.label;
+      replayNote.textContent = hl.text;
+      replayScrub.value = replay.time.toFixed(2);
+      replayTime.textContent = `${replay.time.toFixed(1)} / ${replay.duration.toFixed(1)} sn`;
+      drawMinimap();
+    }
+
+    document.getElementById('replaySession').onclick = startReplay;
+    replayPlayPause.onclick = () => {
+      if (replay.time >= replay.duration) replay.time = 0;
+      replay.playing = !replay.playing;
+      replayPlayPause.textContent = replay.playing ? 'Duraklat' : 'Oynat';
+    };
+    replaySpeedBtn.onclick = () => {
+      replay.speed = replay.speed === 1.0 ? 1.5 : (replay.speed === 1.5 ? 2.0 : 1.0);
+      replaySpeedBtn.textContent = `${replay.speed.toFixed(1)}x`;
+    };
+    replayScrub.oninput = () => {
+      replay.time = parseFloat(replayScrub.value) || 0;
+      applyReplayFrame(0);
+    };
+    document.getElementById('replayExit').onclick = () => stopReplay(true);
+
     summary.onclose = () => {
       reportVersion++;
       prevTime = performance.now();
-      const restart = summary.returnValue === 'restart';
+      const action = summary.returnValue;
       summary.returnValue = '';
-      if (restart) startScenario(state.scenario);
+      if (action === 'replay') return;
+      if (action === 'restart') startScenario(state.scenario);
       else if (!state.completed) {
         state.startMs += prevTime - pausedAt;
         pausedAt = null;
@@ -2247,6 +2412,14 @@
     loadRealCasesMenu();
     const vr = createVR({renderer, scene, camera, state, startScenario, interact:interactNearby, resize});
     function animate(now, frame) {
+      if (replay.active) {
+        const rdt = Math.min(0.05, (now - prevTime) / 1000);
+        prevTime = now;
+        applyReplayFrame(rdt);
+        if (detailed && !renderer.xr.isPresenting) composer.render();
+        else renderer.render(scene, camera);
+        return;
+      }
       if (pausedAt !== null) return;
       const dt = Math.min(0.05, (now - prevTime) / 1000);
       prevTime = now;

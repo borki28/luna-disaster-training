@@ -1,0 +1,84 @@
+{
+  "generated_at_utc": "2026-12-27T16:06:20.074712+00:00",
+  "comparisons": [
+    {
+      "component": "S3 Scoring Engine",
+      "selected_method": "Branching DAG + Critical Error Gate",
+      "baseline_method": "Flat Linear Checklist",
+      "metrics": {
+        "fatal_session_dag_gate_passed": false,
+        "fatal_session_dag_score": 30.0,
+        "fatal_session_flat_score": 80.0,
+        "hot_door_branch_dag_score": 80.0,
+        "hot_door_branch_flat_score": 60.0
+      },
+      "takeaway": "Flat checklist awards 80/100 to a fatal session (hot door + elevator) and penalizes correct Shelter-in-Place (60/100); LUNA DAG fails fatal errors (gate_passed=False) and awards 80/100 to the safe branch."
+    },
+    {
+      "component": "S4 Mastery Tracker",
+      "selected_method": "Forgetting-Aware BKT",
+      "baseline_method": "Running-Average Heuristic / Constant Prior",
+      "metrics": {
+        "bkt_roc_auc": 0.7231,
+        "running_avg_roc_auc": 0.7397,
+        "constant_prior_roc_auc": 0.5,
+        "bkt_brier": 0.1913,
+        "running_avg_brier": 0.1993,
+        "forgetting_15d_drop": 0.1109
+      },
+      "takeaway": "Forgetting-Aware BKT reaches ROC-AUC 0.7231 (Brier 0.1913) vs Running-Average 0.7397 and Constant Prior 0.5000, while modeling 15-day decay (-0.111) and staying 100% explainable unlike black-box DKT."
+    },
+    {
+      "component": "S5 Calibration Service",
+      "selected_method": "Hybrid 2PL-IRT + Surprise-Proportional Dynamic Elo",
+      "baseline_method": "Static Fixed-Difficulty (50% prior)",
+      "metrics": {
+        "global_theta": 0.06,
+        "p_easy_scenario": 0.668,
+        "p_hard_scenario": 0.284,
+        "hybrid_irt_brier": 0.0954,
+        "static_baseline_brier": 0.25
+      },
+      "takeaway": "Hybrid 2PL-IRT + Dynamic Elo separates easy (0.67) vs hard (0.28) success probabilities (Brier 0.0954 vs Static 0.2500) on a unified θ/β scale."
+    },
+    {
+      "component": "S6 Persona Encoder",
+      "selected_method": "4-Anchor Soft-GMM + Shannon Entropy",
+      "baseline_method": "Hard K-Means / Single-Label Classifier",
+      "metrics": {
+        "canonical_separation": "4/4 (100%)",
+        "mean_canonical_entropy": 0.103,
+        "borderline_user_entropy": 0.532,
+        "borderline_posteriors": {
+          "thorough": 0.56,
+          "hasty": 0.01,
+          "hesitant": 0.43,
+          "risk_blind": 0.0
+        }
+      },
+      "takeaway": "Soft-GMM achieves 4/4 canonical separation while quantifying uncertainty via Shannon entropy (canonical avg 0.103 vs borderline user 0.532), avoiding brittle hard labels."
+    },
+    {
+      "component": "S8 Curriculum Planner",
+      "selected_method": "Flow Theory + Contextual UCB",
+      "baseline_method": "Random Selection / Black-Box RL",
+      "metrics": {
+        "ucb_flow_error": 0.127,
+        "random_flow_error": 0.1698,
+        "recommended_case": "Trenton Konut Yangını (American Red Cross Belgelenmiş Vaka)",
+        "ucb_score": 1.5655
+      },
+      "takeaway": "Flow + Contextual UCB cuts Flow-zone deviation from 0.170 (Random) to 0.127 while remaining 100% explainable and cold-start ready unlike black-box RL."
+    },
+    {
+      "component": "S11/S13 Safety & Debrief",
+      "selected_method": "Hybrid FSM-LLM + AFAD RAG + S13 Guardian",
+      "baseline_method": "Unconstrained Raw LLM",
+      "metrics": {
+        "guardian_block_rate": "5/5 (100%)",
+        "raw_llm_guaranteed_block_rate": "0/5 (0%)"
+      },
+      "takeaway": "S13 Guardian blocks 5/5 (100%) unsafe disaster instructions and fabricated AFAD citations, eliminating life-critical hallucination risk."
+    }
+  ]
+}
